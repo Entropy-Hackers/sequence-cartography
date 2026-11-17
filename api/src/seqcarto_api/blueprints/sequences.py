@@ -275,6 +275,31 @@ def get_sequence(sequence_id: str):
     return jsonify(body)
 
 
+@bp.patch("/api/sequences/<sequence_id>")
+@require_project_role(ProjectRole.EDITOR, resolve_project_id=_resolve_project_for_sequence)
+def update_sequence(sequence_id: str):
+    # The sequence's own title is just "ganz normaler Text der editiert
+    # werden kann" -- found live: Heimo wants the page's leading title
+    # editable in place like any other text, not a separate static field
+    # only settable at creation time.
+    sequence = g.current_sequence
+    body = request.get_json(force=True, silent=True) or {}
+    if "title" in body:
+        title = (body.get("title") or "").strip()
+        if not title:
+            return jsonify(error="title must not be empty"), 400
+        sequence.title = title
+    get_session().commit()
+    revision = (
+        get_session().get(SequenceRevision, sequence.current_revision_id)
+        if sequence.current_revision_id is not None
+        else None
+    )
+    out = _sequence_dict(sequence)
+    out["current_revision"] = _revision_dict(revision) if revision is not None else None
+    return jsonify(out)
+
+
 @bp.post("/api/sequences/<sequence_id>/tags")
 @require_project_role(ProjectRole.EDITOR, resolve_project_id=_resolve_project_for_sequence)
 def add_tag(sequence_id: str):

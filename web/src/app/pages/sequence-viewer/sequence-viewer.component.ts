@@ -35,6 +35,15 @@ const LEVEL_LABEL: Record<number, string> = { 0: 'Entfernen', 1: 'Absatz', 2: 'F
  * reliably once CSS zoom is in play. */
 const PAGE_WIDTH_PX = 760;
 
+/** A real document has a defined page size independent of how much content
+ * happens to be on it -- found live: "Gesamte Seite" was computing its
+ * target height from the content's own (unbounded, ever-growing)
+ * scrollHeight, which made "fit page" keep shrinking as more clips got
+ * added instead of showing one page-sized view. A4's own aspect ratio
+ * (297/210) applied to PAGE_WIDTH_PX, same idea as a real word processor
+ * assuming A4/Letter rather than measuring whatever's currently typed. */
+const PAGE_HEIGHT_PX = Math.round((PAGE_WIDTH_PX * 297) / 210);
+
 /** The whole document -- titles and clips alike -- is one flat, time-ordered
  * list rendered inside a single real `contenteditable` region ("einen
  * einzigen durchgehenden editierbaren Fluss"). A title is a plain inline
@@ -44,10 +53,23 @@ const PAGE_WIDTH_PX = 760;
  * like an inline image in Google Docs: the browser treats it as one unit
  * for cursor movement/selection, and native drag-selection spanning text
  * and clips together just works. */
-type FlowItem =
-  | { kind: 'title'; tag: StructureTag }
-  | { kind: 'cut'; tag: StructureTag }
-  | { kind: 'clip'; tile: OmTile };
+type FlowItem = { kind: 'cut'; tag: StructureTag } | { kind: 'clip'; tile: OmTile };
+
+/** One paragraph block in the flow: a block-level element (so it starts on
+ * its own line, like any real paragraph) whose own title text and
+ * following clips/cuts are still all inside the ONE shared contenteditable
+ * region -- found live: making titles `display:inline` with no block
+ * grouping at all lost paragraph line breaks entirely ("du hast jetzt die
+ * Absätze verloren, quasi das Linebreak"). No border/background/padding
+ * box, just block-level stacking -- that's the "no Klammern" part, which
+ * is a different concern from "no line breaks at all". `headingTag` is
+ * only ever null for the leading run of clips before the sequence's first
+ * paragraph tag (shouldn't normally happen -- every sequence is seeded
+ * with one at position 0 -- but handled defensively). */
+interface FlowParagraph {
+  headingTag: StructureTag | null;
+  items: FlowItem[];
+}
 
 /** Where the native caret currently sits, resolved from the real DOM
  * Selection (see resolveCaretContext) -- replaces the old hand-maintained
@@ -105,7 +127,6 @@ export class SequenceViewerComponent {
 
   private readonly video = viewChild<ElementRef<HTMLVideoElement>>('video');
   private readonly pageScroll = viewChild<ElementRef<HTMLDivElement>>('pageScroll');
-  private readonly pageEl = viewChild<ElementRef<HTMLDivElement>>('pageEl');
   private readonly flowRoot = viewChild<ElementRef<HTMLDivElement>>('flowRoot');
   private dragging = false;
 
@@ -122,25 +143,42 @@ export class SequenceViewerComponent {
     () => this.sequence()?.styles.filter((s) => s.target === 'clip') ?? [],
   );
 
-  /** The flat, time-ordered list the template renders -- replaces the old
-   * nested paragraph/words grouping. Every tile is preceded by whichever
-   * tag (if any) sits at its exact start: a level-1 tag becomes a `title`
-   * item, a level-2 tag a `cut` item. */
-  protected readonly flowItems = computed<FlowItem[]>(() => {
+  /** The flow grouped into paragraph blocks -- every level-1 tag starts a
+   * new block; a level-2 (fine cut) tag never does, it's just an atomic
+   * marker item inside whichever paragraph it falls in. */
+  protected readonly flowParagraphs = computed<FlowParagraph[]>(() => {
     const byAt = new Map(this.sortedTags().map((t) => [t.at, t]));
-    const items: FlowItem[] = [];
+    const groups: FlowParagraph[] = [];
+    let current: FlowParagraph = { headingTag: null, items: [] };
+    let started = false;
     for (const tile of this.omTiles()) {
       const tag = byAt.get(tile.startMs);
-      if (tag) {
-        items.push(tag.level === HEADING_LEVEL ? { kind: 'title', tag } : { kind: 'cut', tag });
+      if (tag?.level === HEADING_LEVEL) {
+        if (started) {
+          groups.push(current);
+        }
+        current = { headingTag: tag, items: [] };
+        started = true;
+      } else {
+        started = true;
+        if (tag) {
+          current.items.push({ kind: 'cut', tag });
+        }
       }
-      items.push({ kind: 'clip', tile });
+      current.items.push({ kind: 'clip', tile });
     }
-    return items;
+    if (started) {
+      groups.push(current);
+    }
+    return groups;
   });
 
+  protected trackParagraph(para: FlowParagraph): string {
+    return para.headingTag?.id ?? 'leading';
+  }
+
   protected trackFlowItem(item: FlowItem): string {
-    return item.kind === 'clip' ? `clip:${item.tile.derivativeId}` : `${item.kind}:${item.tag.id}`;
+    return item.kind === 'clip' ? `clip:${item.tile.derivativeId}` : `cut:${item.tag.id}`;
   }
 
   /** Formatting (style assignment, bold/size/indent/...) only makes sense
@@ -436,6 +474,60 @@ export class SequenceViewerComponent {
     }
   }
 
+  // ---- the sequence's own leading title: "ein ganz normaler Text der
+  // editiert werden kann" -- editable in place exactly like any paragraph
+  // title, just backed by Sequence.title (via updateSequence) instead of a
+  // StructureTag. Same live-buffer idea as displayTitle/liveTitleEdits
+  // above, just for the one field instead of a per-tag Map. ----
+
+  private pageTitleBuffer: string | null = null;
+  private pageTitleSyncTimer: ReturnType<typeof setTimeout> | null = null;
+
+  protected displayPageTitle(): string {
+    return this.pageTitleBuffer ?? this.sequence()?.title ?? '';
+  }
+
+  protected onPageTitleInput(event: Event): void {
+    this.pageTitleBuffer = (event.target as HTMLElement).textContent ?? '';
+    if (this.pageTitleSyncTimer) {
+      clearTimeout(this.pageTitleSyncTimer);
+    }
+    this.pageTitleSyncTimer = setTimeout(() => void this.syncPageTitle(), 600);
+  }
+
+  protected onPageTitleFocusOut(): void {
+    if (this.pageTitleSyncTimer) {
+      clearTimeout(this.pageTitleSyncTimer);
+      this.pageTitleSyncTimer = null;
+    }
+    void this.syncPageTitle();
+  }
+
+  private async syncPageTitle(): Promise<void> {
+    const sequence = this.sequence();
+    const text = this.pageTitleBuffer;
+    if (!sequence || text === null) {
+      return;
+    }
+    const title = text.trim();
+    if (!title || title === sequence.title) {
+      if (this.pageTitleBuffer === text) {
+        this.pageTitleBuffer = null;
+      }
+      return;
+    }
+    this.error.set(null);
+    try {
+      const updated = await this.sequencesService.updateSequence(sequence.id, { title });
+      this.sequence.set(updated);
+      if (this.pageTitleBuffer === text) {
+        this.pageTitleBuffer = null;
+      }
+    } catch {
+      this.error.set('Titel ändern fehlgeschlagen.');
+    }
+  }
+
   // ---- caret/selection: the single source of truth is the real DOM
   // Selection, resolved on every selectionchange. Replaces the old
   // hand-maintained active/editingTagId/pendingCaretPoint/placeCaretAt
@@ -472,10 +564,15 @@ export class SequenceViewerComponent {
         return tag.level === HEADING_LEVEL ? { kind: 'title', tag } : { kind: 'cut', tag };
       }
     }
-    if (node === root) {
-      const after = root.children[sel.anchorOffset] as HTMLElement | undefined;
+    // A bare gap: the caret sits directly in a container between two
+    // non-text children (contenteditable always allows this even with no
+    // text node there) -- either the flow root itself (between paragraph
+    // blocks) or, far more commonly, inside one paragraph block (between
+    // its title and the first clip, or between two clips/cuts).
+    if (node instanceof HTMLElement && (node === root || (node.classList.contains('flow-paragraph') && root.contains(node)))) {
+      const after = node.children[sel.anchorOffset] as HTMLElement | undefined;
       const ms = after ? Number(after.dataset['ms']) : NaN;
-      if (Number.isFinite(ms)) {
+      if (Number.isFinite(ms) && !this.tagAt(ms)) {
         return { kind: 'gap', at: ms };
       }
     }
@@ -748,13 +845,11 @@ export class SequenceViewerComponent {
 
   protected fitPage(): void {
     const scrollEl = this.pageScroll()?.nativeElement;
-    const pageEl = this.pageEl()?.nativeElement;
-    if (!scrollEl || !pageEl) {
+    if (!scrollEl) {
       return;
     }
-    const naturalHeight = pageEl.scrollHeight / this.zoom();
     const widthRatio = (scrollEl.clientWidth - 32) / PAGE_WIDTH_PX;
-    const heightRatio = (scrollEl.clientHeight - 32) / naturalHeight;
+    const heightRatio = (scrollEl.clientHeight - 32) / PAGE_HEIGHT_PX;
     this.zoom.set(this.clampZoom(Math.min(widthRatio, heightRatio)));
   }
 

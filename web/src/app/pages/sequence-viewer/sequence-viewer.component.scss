@@ -234,6 +234,12 @@
 // wrapping never changes with zoom or window size.
 .page {
   width: 760px;
+  // A4's own aspect ratio (297/210) at the page's fixed width -- a real
+  // document assumes a page size independent of how much content is on
+  // it (same number "Gesamte Seite"'s zoom targets, see PAGE_HEIGHT_PX).
+  // min-height, not height: more content than fits one page still just
+  // grows the sheet downward (scrollable), not clipped or paginated.
+  min-height: calc(760px * 297 / 210);
   margin: 0 auto;
   background: #fbf8f1;
   color: #211c1a;
@@ -252,12 +258,18 @@
   }
 }
 
+// "Auch ein ganz normaler Text der editiert werden kann" -- the sequence's
+// own leading title is now directly editable in place (see
+// onPageTitleInput/syncPageTitle), not a one-time-only field.
 .page-title {
   font-size: 24px;
   font-weight: 700;
   margin: 0 0 20px;
   padding-bottom: 20px;
   border-bottom: 1px solid #e7e0d5;
+  outline: none;
+  cursor: text;
+  caret-color: #0f766e;
 }
 
 // One real contenteditable flow -- titles and clips sit as direct,
@@ -266,10 +278,7 @@
 // explicit font-size on every title eliminates the classic
 // inline-block-whitespace gap (literal whitespace between elements in the
 // rendered HTML otherwise shows up as a visible extra gap) without
-// affecting title text size, which always sets its own. No boxes, no
-// background, no per-paragraph wrapper any more -- found live: "diese
-// blöde Sache mit Klammern brauchst du nicht, ich will einen einzigen
-// durchgehenden editierbaren Fluss".
+// affecting title text size, which always sets its own.
 .doc-flow {
   font-size: 0;
   line-height: 1.5;
@@ -278,12 +287,30 @@
   min-height: 1.4em;
 }
 
+// One paragraph block per level-1 tag -- block-level so it starts on its
+// own line (a real paragraph break), but no border/background/padding box
+// around it: that's the "no Klammern" part, a different concern from "no
+// line breaks at all" (found live: making titles inline with no block
+// grouping at all lost paragraph breaks entirely, "du hast jetzt die
+// Absätze verloren"). Its own title text and following clips/cuts are
+// still all inside the one shared contenteditable flow -- this is purely
+// a layout grouping, not a return to the old per-span edit-mode toggling.
+.flow-paragraph {
+  display: block;
+  margin: 0 0 20px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
 // Plain "Normal Text" by default -- a paragraph-start isn't a heading
 // just because it exists. Weight/size/color/etc. are all driven by the
 // tag's effective style via inline bindings in the template; these are
-// only the un-styled fallback. display:inline (not block) is what makes a
-// title actually flow and wrap alongside clips like a run of words,
-// instead of forcing its own line the way the old <h2> did.
+// only the un-styled fallback. display:inline (not block) is what lets a
+// title's own text wrap normally and its paragraph's clips flow right
+// after it on the same line, instead of forcing clips onto a new line the
+// way the old <h2> did.
 .flow-title {
   display: inline;
   font-size: 16px;

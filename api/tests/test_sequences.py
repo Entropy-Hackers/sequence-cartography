@@ -69,6 +69,56 @@ def test_create_sequence_rejects_not_ready_source(client, tmp_path, monkeypatch)
     assert resp.status_code == 409
 
 
+def test_update_sequence_title(client, app, tmp_path, monkeypatch):
+    monkeypatch.setenv("SEQCARTO_STORAGE_ROOT", str(tmp_path))
+    token, _ = register_and_login(client)
+    project_id = _create_project(client, token)
+    source_id = _upload_source(client, token, project_id)
+    mark_source_ready(app, source_id, length=24000)
+    sequence_id = client.post(
+        f"/api/projects/{project_id}/sequences",
+        json={"title": "Original Title", "source_id": source_id},
+        headers=auth_headers(token),
+    ).get_json()["id"]
+
+    resp = client.patch(
+        f"/api/sequences/{sequence_id}",
+        json={"title": "Renamed In Place"},
+        headers=auth_headers(token),
+    )
+    assert resp.status_code == 200
+    body = resp.get_json()
+    assert body["title"] == "Renamed In Place"
+    # full sequence payload, same shape as GET -- a caller must be able to
+    # replace its whole sequence snapshot with this response without losing
+    # the current revision's tags/placements.
+    assert body["current_revision"]["id"]
+    assert len(body["current_revision"]["tags"]) == 1
+
+    get_resp = client.get(f"/api/sequences/{sequence_id}", headers=auth_headers(token))
+    assert get_resp.get_json()["title"] == "Renamed In Place"
+
+
+def test_update_sequence_title_rejects_empty(client, app, tmp_path, monkeypatch):
+    monkeypatch.setenv("SEQCARTO_STORAGE_ROOT", str(tmp_path))
+    token, _ = register_and_login(client)
+    project_id = _create_project(client, token)
+    source_id = _upload_source(client, token, project_id)
+    mark_source_ready(app, source_id, length=24000)
+    sequence_id = client.post(
+        f"/api/projects/{project_id}/sequences",
+        json={"title": "Original Title", "source_id": source_id},
+        headers=auth_headers(token),
+    ).get_json()["id"]
+
+    resp = client.patch(
+        f"/api/sequences/{sequence_id}",
+        json={"title": "   "},
+        headers=auth_headers(token),
+    )
+    assert resp.status_code == 400
+
+
 def test_get_sequence_includes_hierarchy_from_tags(client, app, tmp_path, monkeypatch):
     monkeypatch.setenv("SEQCARTO_STORAGE_ROOT", str(tmp_path))
     token, _ = register_and_login(client)

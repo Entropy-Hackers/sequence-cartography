@@ -22,6 +22,12 @@ export class SequencesService {
     );
   }
 
+  /** The sequence's own leading title -- editable in place like any other
+   * text, not just a one-time creation field. */
+  updateSequence(sequenceId: string, changes: { title?: string }): Promise<Sequence> {
+    return firstValueFrom(this.http.patch<Sequence>(`${API_BASE}/sequences/${sequenceId}`, changes));
+  }
+
   addTag(
     sequenceId: string,
     expectedRevisionId: string,
