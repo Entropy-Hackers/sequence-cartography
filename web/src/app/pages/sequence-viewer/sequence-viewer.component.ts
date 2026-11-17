@@ -28,6 +28,11 @@ import { SourcesService } from '../../core/sources.service';
 const HEADING_LEVEL = 1;
 const LEVEL_LABEL: Record<number, string> = { 0: 'Entfernen', 1: 'Absatz', 2: 'Feine Grenze' };
 
+/** The predefined styles that read as an actual heading, as opposed to
+ * body text -- used only to decide first-line indent (see displayIndent),
+ * not a structural concept (that's the deferred Phase 4 hierarchy work). */
+const HEADING_STYLE_NAMES = new Set(['Title', 'H1', 'H2', 'H3', 'H4']);
+
 /** .page's own fixed CSS width -- kept in sync with the SCSS value. Fit
  * Width/Fit Page need this exact number to compute a zoom ratio; reading
  * it back from the DOM (getBoundingClientRect) would already be *scaled*
@@ -397,6 +402,37 @@ export class SequenceViewerComponent {
     return parts.length ? parts.join(' ') : 'none';
   }
 
+  private isHeadingStyled(tag: StructureTag): boolean {
+    const name = tag.style_id ? this.textStyles().find((s) => s.id === tag.style_id)?.name : undefined;
+    return !!name && HEADING_STYLE_NAMES.has(name);
+  }
+
+  private previousParagraphTag(tag: StructureTag): StructureTag | null {
+    const tags = this.sortedTags().filter((t) => t.level === HEADING_LEVEL);
+    const idx = tags.findIndex((t) => t.id === tag.id);
+    return idx > 0 ? tags[idx - 1] : null;
+  }
+
+  /** First-line indent, TeX-style: a heading uses its own configured
+   * indent as-is (normally 0); a body paragraph that's the *first* one
+   * after a heading (or the very first paragraph of the document) never
+   * indents, regardless of its style's indent setting; a body paragraph
+   * that directly follows *another* body paragraph (no heading between
+   * them) indents by whatever its style specifies -- found live: "der
+   * erste Paragraph rückt nicht ein ... dann rückt er so viel ein wie im
+   * Format eines Paragraphen angegeben ist". */
+  protected displayIndent(tag: StructureTag): number {
+    const configured = this.effectiveStyle(tag).indent || 0;
+    if (this.isHeadingStyled(tag)) {
+      return configured;
+    }
+    const prev = this.previousParagraphTag(tag);
+    if (!prev || this.isHeadingStyled(prev)) {
+      return 0;
+    }
+    return configured;
+  }
+
   // ---- title text: the DOM, not a reactive {{ }} binding, is the source
   // of truth for whatever's currently being typed -- see displayTitle and
   // the "persisting title text edits" block below for why. ----
@@ -748,12 +784,21 @@ export class SequenceViewerComponent {
     }
   }
 
-  /** The clip immediately following a tag's own position, if any -- the
-   * only well-defined "right after this paragraph" position, since a new
-   * StructureTag can only land exactly on an existing clip's start. */
+  /** The clip immediately following the END of this tag's whole paragraph
+   * (its last clip, not just its own first one) -- the only well-defined
+   * "right after this paragraph" position, since a new StructureTag can
+   * only land exactly on an existing clip's start. Found live: using the
+   * tag's own position directly split right after the paragraph's *first*
+   * clip, not after all of it ("das Return fügt einen Page-Break an einer
+   * falschen Stelle ein"). */
   private nextTileAfter(tag: StructureTag): OmTile | null {
+    const para = this.flowParagraphs().find((p) => p.headingTag?.id === tag.id);
+    const lastClip = para
+      ? [...para.items].reverse().find((item): item is { kind: 'clip'; tile: OmTile } => item.kind === 'clip')
+      : undefined;
+    const lastMs = lastClip?.tile.startMs ?? tag.at;
     const tiles = this.omTiles();
-    const idx = tiles.findIndex((t) => t.startMs === tag.at);
+    const idx = tiles.findIndex((t) => t.startMs === lastMs);
     return idx >= 0 && idx + 1 < tiles.length ? tiles[idx + 1] : null;
   }
 

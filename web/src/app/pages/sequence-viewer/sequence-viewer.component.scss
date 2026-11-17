@@ -269,7 +269,13 @@
   border-bottom: 1px solid #e7e0d5;
   outline: none;
   cursor: text;
-  caret-color: #0f766e;
+  // A dark teal caret against dark title text read as barely visible --
+  // found live: "mach den Textcursor besser sichtbar (gelb / blinken /
+  // etwas dicker)". Native blinking is already the browser default (it
+  // just didn't read as blinking against low contrast); CSS has no
+  // standard way to set the caret's *width*, only its color, so a bright,
+  // high-contrast color is the lever actually available here.
+  caret-color: #facc15;
 }
 
 // One real contenteditable flow -- titles and clips sit as direct,
@@ -283,7 +289,7 @@
   font-size: 0;
   line-height: 1.5;
   outline: none;
-  caret-color: #0f766e;
+  caret-color: #facc15;
   min-height: 1.4em;
 }
 

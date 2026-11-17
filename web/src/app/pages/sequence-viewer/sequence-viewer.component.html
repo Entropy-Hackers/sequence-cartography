@@ -90,7 +90,7 @@
                   [style.font-size.px]="effectiveStyle(tag).size || 16"
                   [style.color]="effectiveStyle(tag).color || null"
                   [style.background-color]="effectiveStyle(tag).highlightColor || null"
-                  [style.margin-left.px]="effectiveStyle(tag).indent || 0"
+                  [style.margin-left.px]="displayIndent(tag)"
                   [style.line-height]="effectiveStyle(tag).lineHeight || 1.4"
                   [style.font-family]="effectiveStyle(tag).font || null"
                   [style.letter-spacing.px]="effectiveStyle(tag).letterSpacing || null"
