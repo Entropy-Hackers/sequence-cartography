@@ -606,13 +606,31 @@ export class SequenceViewerComponent {
     // blocks) or, far more commonly, inside one paragraph block (between
     // its title and the first clip, or between two clips/cuts).
     if (node instanceof HTMLElement && (node === root || (node.classList.contains('flow-paragraph') && root.contains(node)))) {
-      const after = node.children[sel.anchorOffset] as HTMLElement | undefined;
+      const after = this.elementAtChildOffset(node, sel.anchorOffset);
       const ms = after ? Number(after.dataset['ms']) : NaN;
       if (Number.isFinite(ms) && !this.tagAt(ms)) {
         return { kind: 'gap', at: ms };
       }
     }
     return null;
+  }
+
+  /** `Selection.anchorOffset` (like `Range.setStart`'s offset) indexes
+   * into `childNodes` -- ALL nodes, comments included -- not `.children`.
+   * Angular's `@if`/`@for`/`@switch` control-flow blocks insert comment
+   * nodes as view anchors, so indexing `.children` with that offset (or
+   * vice versa) silently lands on the wrong element, or no element at
+   * all -- found live: this was the real reason gap-cursor placement and
+   * Return kept not working even after adding explicit markers. Walks
+   * forward from the raw offset to the next actual element. */
+  private elementAtChildOffset(parent: Element, offset: number): HTMLElement | undefined {
+    const nodes = parent.childNodes;
+    for (let i = offset; i < nodes.length; i++) {
+      if (nodes[i].nodeType === Node.ELEMENT_NODE) {
+        return nodes[i] as HTMLElement;
+      }
+    }
+    return undefined;
   }
 
   private clipsInSelection(sel: Selection, root: HTMLDivElement): OmTile[] {
@@ -721,7 +739,11 @@ export class SequenceViewerComponent {
       this.caretContext.set(existing.level === HEADING_LEVEL ? { kind: 'title', tag: existing } : { kind: 'cut', tag: existing });
       return;
     }
-    const idx = Array.prototype.indexOf.call(parent.children, marker);
+    // Range.setStart's offset indexes into childNodes (comments included,
+    // Angular's @for/@switch anchors among them), not .children -- found
+    // live: indexing .children here was the actual reason the caret never
+    // landed where this marker was clicked.
+    const idx = Array.prototype.indexOf.call(parent.childNodes, marker);
     const range = document.createRange();
     range.setStart(parent, idx);
     range.collapse(true);
