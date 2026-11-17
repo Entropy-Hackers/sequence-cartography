@@ -377,11 +377,37 @@
   }
 
   // Clicking the clip's own body selects it for clip formatting (Clips
-  // und Text sind gleichwertig).
+  // und Text sind gleichwertig). Found live: a thin inset border read as
+  // too subtle against a busy thumbnail -- "wenn ein Clip oder mehrere
+  // selektiert sind soll man das besser sehen". A solid ring plus a
+  // translucent color wash over the whole tile (::after, since the <img>
+  // itself can't take a background without covering its own pixels) reads
+  // unmistakably as "selected" the way a text highlight does -- same
+  // yellow as the text selection below, for one consistent "this is
+  // selected" visual language across clips and text.
   &.clip-selected {
-    box-shadow: inset 0 0 0 2px #0f766e;
+    box-shadow: 0 0 0 3px #eab308;
     border-radius: 2px;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(234, 179, 8, 0.32);
+      border-radius: 2px;
+      pointer-events: none;
+    }
   }
+}
+
+// Text selection, consistent with the clip-selected wash above -- found
+// live: "das Selektieren soll sehr intuitiv gehen, wie man auch Text
+// selektiert", i.e. clips and text should read as one and the same kind
+// of selection, not two different things that happen to coexist.
+.doc-flow ::selection,
+.page-title::selection {
+  background: rgba(234, 179, 8, 0.45);
+  color: inherit;
 }
 
 // Cursor (A): the position in the sequence itself, embedded directly in

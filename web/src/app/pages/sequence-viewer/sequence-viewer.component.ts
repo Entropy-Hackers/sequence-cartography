@@ -655,6 +655,16 @@ export class SequenceViewerComponent {
     if (event.shiftKey) {
       return;
     }
+    // A genuine drag spanning several clips/text can still fire a
+    // trailing click in some browsers -- only force a single-clip
+    // selection for a real plain click (nothing dragged); never collapse
+    // an actual multi-item selection the user just made (onSelectionChange
+    // already picked it up) back down to just the one clip under the
+    // pointer at mouseup. Found live: "das Selektieren soll sehr intuitiv
+    // gehen, wie man auch Text selektiert".
+    if (window.getSelection()?.isCollapsed === false) {
+      return;
+    }
     this.clipSelection.set([tile]);
     this.caretContext.set(null);
   }
