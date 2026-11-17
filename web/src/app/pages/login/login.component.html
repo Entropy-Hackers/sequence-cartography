@@ -1,0 +1,42 @@
+<div class="login-page">
+  <mat-card class="login-card">
+    <mat-card-header>
+      <mat-card-title>Sequence Cartography</mat-card-title>
+      <mat-card-subtitle>Ein Atlas deiner Sequenzen</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <mat-button-toggle-group [value]="mode()" (change)="mode.set($event.value)" class="mode-toggle">
+        <mat-button-toggle value="login">Anmelden</mat-button-toggle>
+        <mat-button-toggle value="register">Registrieren</mat-button-toggle>
+      </mat-button-toggle-group>
+
+      <form (ngSubmit)="submit()" class="login-form">
+        <mat-form-field appearance="outline">
+          <mat-label>E-Mail</mat-label>
+          <input matInput type="email" name="email" [ngModel]="email()" (ngModelChange)="email.set($event)" required />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Passwort</mat-label>
+          <input
+            matInput
+            type="password"
+            name="password"
+            [ngModel]="password()"
+            (ngModelChange)="password.set($event)"
+            required
+          />
+        </mat-form-field>
+
+        @if (error()) {
+          <p class="error">{{ error() }}</p>
+        }
+
+        <button mat-flat-button color="primary" type="submit" [disabled]="busy()">
+          {{ mode() === 'login' ? 'Anmelden' : 'Registrieren' }}
+        </button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

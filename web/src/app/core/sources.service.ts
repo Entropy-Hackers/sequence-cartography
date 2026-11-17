@@ -1,0 +1,39 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { API_BASE } from './api-base';
+import { AuthService } from './auth.service';
+import { SourceAsset } from './models';
+
+@Injectable({ providedIn: 'root' })
+export class SourcesService {
+  constructor(
+    private readonly http: HttpClient,
+    private readonly auth: AuthService,
+  ) {}
+
+  list(projectId: string): Promise<SourceAsset[]> {
+    return firstValueFrom(this.http.get<SourceAsset[]>(`${API_BASE}/projects/${projectId}/sources`));
+  }
+
+  get(sourceId: string): Promise<SourceAsset> {
+    return firstValueFrom(this.http.get<SourceAsset>(`${API_BASE}/sources/${sourceId}`));
+  }
+
+  upload(projectId: string, file: File): Promise<SourceAsset> {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    return firstValueFrom(this.http.post<SourceAsset>(`${API_BASE}/projects/${projectId}/sources`, form));
+  }
+
+  /** A <video>/<img> element can't send an Authorization header, so the
+   * token rides along as a query param -- the same mechanism GET /events
+   * already needs for EventSource, accepted by the same JWT config. */
+  fileUrl(sourceId: string): string {
+    return `${API_BASE}/sources/${sourceId}/file?token=${encodeURIComponent(this.auth.token() ?? '')}`;
+  }
+
+  derivativeUrl(sourceId: string, derivativeId: string): string {
+    return `${API_BASE}/sources/${sourceId}/derivatives/${derivativeId}/file?token=${encodeURIComponent(this.auth.token() ?? '')}`;
+  }
+}

@@ -1,0 +1,720 @@
+from __future__ import annotations
+
+import uuid
+
+from flask import Blueprint, g, jsonify, request
+from seqcarto_core import build_hierarchy, sequence_length
+
+from ..database import get_session
+from ..models import (
+    AnalysisRun,
+    Feature,
+    ParagraphStyle,
+    Placement,
+    ProjectRole,
+    Sequence,
+    SequenceRevision,
+    SourceAsset,
+    SourceStatus,
+    StructureTag,
+)
+from ..rbac import NotFound, require_project_role
+
+bp = Blueprint("sequences", __name__)
+
+STYLE_TARGETS = ("text", "clip")
+
+# Seeded onto every new sequence (create_sequence) so the format editor
+# never starts empty -- Heimo's own named set, not invented defaults:
+# a text heading scale (Title down to H4), an explicit "Text" style for
+# plain body paragraphs, and three clip-paragraph presets.
+DEFAULT_TEXT_STYLES = (
+    ("Title", {"size": 32, "bold": True}),
+    ("H1", {"size": 26, "bold": True}),
+    ("H2", {"size": 22, "bold": True}),
+    ("H3", {"size": 19, "bold": True}),
+    ("H4", {"size": 16, "bold": True}),
+    ("Text", {"size": 16, "bold": False}),
+)
+DEFAULT_CLIP_STYLES = (
+    # "size" is a direct, pt-like height (not a multiplier of some base
+    # height) -- the actual clip equivalent of a font's pt size.
+    ("ClipOMImage", {"size": 42}),
+    ("ClipTiny", {"size": 24}),
+    ("Motion", {"size": 78, "clipStyle": "highlight"}),
+)
+
+
+def _style_dict(style: ParagraphStyle) -> dict:
+    return {"id": str(style.id), "target": style.target, "name": style.name, "attributes": style.attributes}
+
+
+def _feature_dict(feature: Feature) -> dict:
+    return {
+        "id": str(feature.id),
+        "type": feature.type,
+        "start": feature.start,
+        "end": feature.end,
+        "properties": feature.properties,
+        "style_id": str(feature.style_id) if feature.style_id else None,
+        "origin": feature.origin,
+    }
+
+
+def _sequence_dict(sequence: Sequence) -> dict:
+    return {
+        "id": str(sequence.id),
+        "project_id": str(sequence.project_id),
+        "title": sequence.title,
+        "profile": sequence.profile.value,
+        "current_revision_id": str(sequence.current_revision_id) if sequence.current_revision_id else None,
+        "styles": [_style_dict(s) for s in sequence.styles],
+        "features": [_feature_dict(f) for f in sequence.clip_features],
+    }
+
+
+def _revision_dict(revision: SequenceRevision) -> dict:
+    core_placements = [p.to_core() for p in revision.placements]
+    core_tags = [t.to_core() for t in revision.tags]
+    total_length = sequence_length(core_placements)
+    hierarchy = build_hierarchy(core_tags, total_length) if core_tags else []
+    return {
+        "id": str(revision.id),
+        "sequence_id": str(revision.sequence_id),
+        "parent_revision_id": str(revision.parent_revision_id) if revision.parent_revision_id else None,
+        "length": total_length,
+        "placements": [
+            {
+                "id": str(p.id),
+                "source_id": str(p.source_id),
+                "source_start": p.source_start,
+                "source_end": p.source_end,
+            }
+            for p in revision.placements
+        ],
+        "tags": [
+            {
+                "id": str(t.id),
+                "at": t.at,
+                "level": t.level,
+                "title": t.title,
+                "origin": t.origin,
+                "style_id": str(t.style_id) if t.style_id else None,
+                "style": t.style,
+            }
+            for t in revision.tags
+        ],
+        "hierarchy": [
+            {
+                "tag_id": section.tag_id,
+                "level": section.level,
+                "title": section.title,
+                "start": section.start,
+                "end": section.end,
+                "parent_index": section.parent_index,
+            }
+            for section in hierarchy
+        ],
+    }
+
+
+def _fork_revision(session, sequence: Sequence, base: SequenceRevision, tags: list[dict]) -> SequenceRevision:
+    """Every structure edit creates a new revision cloning the base
+    revision's placements, with a caller-computed final tag set --
+    Bauprompt section 9: a write names its starting revision and is
+    rejected (409) rather than silently merged if the sequence has
+    moved on, never mutated in place."""
+
+    new_revision = SequenceRevision(sequence_id=sequence.id, parent_revision_id=base.id)
+    session.add(new_revision)
+    session.flush()
+
+    for placement in base.placements:
+        session.add(
+            Placement(
+                revision_id=new_revision.id,
+                order_index=placement.order_index,
+                source_id=placement.source_id,
+                source_start=placement.source_start,
+                source_end=placement.source_end,
+            )
+        )
+    for tag in tags:
+        session.add(
+            StructureTag(
+                revision_id=new_revision.id,
+                at=tag["at"],
+                level=tag["level"],
+                title=tag["title"],
+                origin=tag["origin"],
+                style_id=tag.get("style_id"),
+                style=tag.get("style") or {},
+            )
+        )
+    sequence.current_revision_id = new_revision.id
+    return new_revision
+
+
+def _check_expected_revision(sequence: Sequence, body: dict):
+    """Returns (revision, None) on a match, or (None, (response, status))
+    to return straight from the view on a mismatch or missing id."""
+
+    expected = body.get("expected_revision_id")
+    if not expected:
+        return None, (jsonify(error="expected_revision_id is required"), 400)
+    if sequence.current_revision_id is None or str(sequence.current_revision_id) != expected:
+        return None, (jsonify(error="sequence has moved on since expected_revision_id"), 409)
+    return get_session().get(SequenceRevision, sequence.current_revision_id), None
+
+
+def _resolve_style_id(session, sequence: Sequence, raw, target: str):
+    """Validates an incoming style_id (None clears it) against this
+    sequence's own styles of the given target. Returns (style_id_or_None,
+    None) on success, or (None, (response, status)) to return straight
+    from the view."""
+
+    if raw is None:
+        return None, None
+    try:
+        style_uuid = uuid.UUID(raw)
+    except (ValueError, TypeError):
+        return None, (jsonify(error="style_id must be a valid id or null"), 400)
+    style = session.get(ParagraphStyle, style_uuid)
+    if style is None or style.sequence_id != sequence.id or style.target != target:
+        return None, (jsonify(error="style not found on this sequence"), 404)
+    return style_uuid, None
+
+
+def _resolve_project_for_sequence(session, **kwargs) -> uuid.UUID:
+    raw = kwargs.get("sequence_id")
+    try:
+        sequence_id = uuid.UUID(raw)
+    except (ValueError, TypeError) as exc:
+        raise NotFound() from exc
+    sequence = session.get(Sequence, sequence_id)
+    if sequence is None:
+        raise NotFound()
+    g.current_sequence = sequence
+    return sequence.project_id
+
+
+@bp.post("/api/projects/<project_id>/sequences")
+@require_project_role(ProjectRole.EDITOR)
+def create_sequence(project_id: str):
+    """Creates a sequence from a single ready source, as one placement
+    spanning the whole source -- Bauauftrag section 0's 'first
+    end-to-end video case'. Splitting/reordering/inserting other
+    sources happens via later revisions, not at creation time."""
+
+    body = request.get_json(force=True, silent=True) or {}
+    title = (body.get("title") or "").strip()
+    if not title:
+        return jsonify(error="title is required"), 400
+    try:
+        source_id = uuid.UUID(body.get("source_id"))
+    except (ValueError, TypeError):
+        return jsonify(error="a valid source_id is required"), 400
+
+    session = get_session()
+    source = session.get(SourceAsset, source_id)
+    if source is None or source.project_id != g.current_project.id:
+        return jsonify(error="source not found in this project"), 404
+    if source.status != SourceStatus.READY or source.length is None:
+        return jsonify(error="source is not ready for use in a sequence yet"), 409
+
+    sequence = Sequence(project_id=g.current_project.id, title=title, profile=source.profile, hierarchy_profile={})
+    session.add(sequence)
+    session.flush()
+
+    revision = SequenceRevision(sequence_id=sequence.id)
+    session.add(revision)
+    session.flush()
+
+    session.add(
+        Placement(
+            revision_id=revision.id, order_index=0, source_id=source.id, source_start=0, source_end=source.length
+        )
+    )
+    # Every sequence starts with one real paragraph at position 0 -- without
+    # it, the leading stretch of tiles has no tag at all, so paragraphs()
+    # groups it under headingTag=null and the template renders no editable
+    # title there (found live: "ich kann den Text ganz am Anfang nicht
+    # editieren"). Blank and un-styled, same as any Return-created
+    # paragraph -- the caller types into it and assigns a style (e.g. a
+    # "Title" style) themselves, no special-casing elsewhere needed.
+    session.add(StructureTag(revision_id=revision.id, at=0, level=1, title="", origin="manual"))
+    for name, attributes in DEFAULT_TEXT_STYLES:
+        session.add(ParagraphStyle(sequence_id=sequence.id, target="text", name=name, attributes=dict(attributes)))
+    for name, attributes in DEFAULT_CLIP_STYLES:
+        session.add(ParagraphStyle(sequence_id=sequence.id, target="clip", name=name, attributes=dict(attributes)))
+    sequence.current_revision_id = revision.id
+    session.commit()
+
+    body = _sequence_dict(sequence)
+    body["current_revision"] = _revision_dict(revision)
+    return jsonify(body), 201
+
+
+@bp.get("/api/projects/<project_id>/sequences")
+@require_project_role(ProjectRole.READER)
+def list_sequences(project_id: str):
+    return jsonify([_sequence_dict(s) for s in g.current_project.sequences])
+
+
+@bp.get("/api/sequences/<sequence_id>")
+@require_project_role(ProjectRole.READER, resolve_project_id=_resolve_project_for_sequence)
+def get_sequence(sequence_id: str):
+    sequence = g.current_sequence
+    revision = (
+        get_session().get(SequenceRevision, sequence.current_revision_id)
+        if sequence.current_revision_id is not None
+        else None
+    )
+    body = _sequence_dict(sequence)
+    body["current_revision"] = _revision_dict(revision) if revision is not None else None
+    return jsonify(body)
+
+
+@bp.post("/api/sequences/<sequence_id>/tags")
+@require_project_role(ProjectRole.EDITOR, resolve_project_id=_resolve_project_for_sequence)
+def add_tag(sequence_id: str):
+    sequence = g.current_sequence
+    body = request.get_json(force=True, silent=True) or {}
+    revision, error = _check_expected_revision(sequence, body)
+    if error:
+        return error
+
+    try:
+        at = int(body.get("at"))
+        level = int(body.get("level", 1))
+    except (TypeError, ValueError):
+        return jsonify(error="at and level must be integers"), 400
+    # Empty is a real, intended value here, not an omission: a new
+    # paragraph boundary from Return starts out as blank, un-styled
+    # "Normal Text" that the caller types into afterwards -- it isn't
+    # implicitly a heading just because level defaults to 1.
+    title = (body.get("title") or "").strip()
+
+    session = get_session()
+    style_id, error = _resolve_style_id(session, sequence, body.get("style_id"), "text")
+    if error:
+        return error
+
+    tags = [
+        {
+            "at": t.at, "level": t.level, "title": t.title, "origin": t.origin,
+            "style_id": t.style_id, "style": t.style,
+        }
+        for t in revision.tags
+    ]
+    tags.append({"at": at, "level": level, "title": title, "origin": "manual", "style_id": style_id, "style": {}})
+
+    new_revision = _fork_revision(session, sequence, revision, tags)
+    session.commit()
+
+    out = _sequence_dict(sequence)
+    out["current_revision"] = _revision_dict(new_revision)
+    return jsonify(out), 201
+
+
+@bp.delete("/api/sequences/<sequence_id>/tags/<tag_id>")
+@require_project_role(ProjectRole.EDITOR, resolve_project_id=_resolve_project_for_sequence)
+def delete_tag(sequence_id: str, tag_id: str):
+    sequence = g.current_sequence
+    body = request.get_json(force=True, silent=True) or {}
+    revision, error = _check_expected_revision(sequence, body)
+    if error:
+        return error
+
+    remaining = [
+        {
+            "at": t.at, "level": t.level, "title": t.title, "origin": t.origin,
+            "style_id": t.style_id, "style": t.style,
+        }
+        for t in revision.tags
+        if str(t.id) != tag_id
+    ]
+    if len(remaining) == len(revision.tags):
+        return jsonify(error="tag not found on the current revision"), 404
+
+    session = get_session()
+    new_revision = _fork_revision(session, sequence, revision, remaining)
+    session.commit()
+
+    out = _sequence_dict(sequence)
+    out["current_revision"] = _revision_dict(new_revision)
+    return jsonify(out)
+
+
+@bp.patch("/api/sequences/<sequence_id>/tags/<tag_id>")
+@require_project_role(ProjectRole.EDITOR, resolve_project_id=_resolve_project_for_sequence)
+def move_tag(sequence_id: str, tag_id: str):
+    """Updates an existing tag in place rather than delete+add -- keeps
+    whichever of `at`/`title`/`level` the caller didn't send, on a new
+    revision like every other structure edit. This is also how a
+    document-editor-style promote/demote (cut <-> heading) and an inline
+    title rename both work: same endpoint, just a different subset of
+    fields in the body."""
+
+    sequence = g.current_sequence
+    body = request.get_json(force=True, silent=True) or {}
+    revision, error = _check_expected_revision(sequence, body)
+    if error:
+        return error
+
+    has_at = "at" in body
+    has_title = "title" in body
+    has_level = "level" in body
+    has_style = "style" in body
+    has_style_id = "style_id" in body
+    if not (has_at or has_title or has_level or has_style or has_style_id):
+        return jsonify(error="at least one of at, title, level, style, style_id must be given"), 400
+
+    at = None
+    if has_at:
+        try:
+            at = int(body["at"])
+        except (TypeError, ValueError):
+            return jsonify(error="at must be an integer"), 400
+
+    level = None
+    if has_level:
+        try:
+            level = int(body["level"])
+        except (TypeError, ValueError):
+            return jsonify(error="level must be an integer"), 400
+        if level < 1:
+            return jsonify(error="level must be >= 1"), 400
+
+    title = None
+    if has_title:
+        title = body["title"]
+        if not isinstance(title, str):
+            return jsonify(error="title must be a string"), 400
+
+    style_patch = None
+    if has_style:
+        style_patch = body["style"]
+        if not isinstance(style_patch, dict):
+            return jsonify(error="style must be an object"), 400
+
+    session = get_session()
+    new_style_id = None
+    if has_style_id:
+        new_style_id, error = _resolve_style_id(session, sequence, body.get("style_id"), "text")
+        if error:
+            return error
+
+    found = False
+    tags = []
+    for t in revision.tags:
+        if str(t.id) == tag_id:
+            found = True
+            # style is a shallow merge (set a key to null to clear it), not
+            # a replace -- changing just the color shouldn't drop the font.
+            merged_style = {**t.style, **style_patch} if has_style else t.style
+            merged_style = {k: v for k, v in merged_style.items() if v is not None}
+            tags.append({
+                "at": at if has_at else t.at,
+                "level": level if has_level else t.level,
+                "title": title if has_title else t.title,
+                "origin": t.origin,
+                "style_id": new_style_id if has_style_id else t.style_id,
+                "style": merged_style,
+            })
+        else:
+            tags.append({
+                "at": t.at, "level": t.level, "title": t.title, "origin": t.origin,
+                "style_id": t.style_id, "style": t.style,
+            })
+    if not found:
+        return jsonify(error="tag not found on the current revision"), 404
+
+    new_revision = _fork_revision(session, sequence, revision, tags)
+    session.commit()
+
+    out = _sequence_dict(sequence)
+    out["current_revision"] = _revision_dict(new_revision)
+    return jsonify(out)
+
+
+@bp.post("/api/sequences/<sequence_id>/tags/from-suggestions")
+@require_project_role(ProjectRole.EDITOR, resolve_project_id=_resolve_project_for_sequence)
+def adopt_suggestions(sequence_id: str):
+    """Turns an AnalysisRun's cut-candidate suggestions into real
+    StructureTags on a new revision -- the 'computed, then editable'
+    structure Bauprompt section 4 describes. Suggestion positions are in
+    their source's own coordinate space, so each one is relocated into
+    sequence-space via whichever placement actually covers it."""
+
+    sequence = g.current_sequence
+    body = request.get_json(force=True, silent=True) or {}
+    revision, error = _check_expected_revision(sequence, body)
+    if error:
+        return error
+
+    try:
+        run_id = uuid.UUID(body.get("analysis_run_id"))
+    except (ValueError, TypeError):
+        return jsonify(error="a valid analysis_run_id is required"), 400
+
+    session = get_session()
+    run = session.get(AnalysisRun, run_id)
+    if run is None:
+        return jsonify(error="analysis run not found"), 404
+
+    # Default to the finer "cut" level, not the coarsest one: adopted
+    # suggestions are individual scene boundaries, not chapter headings.
+    level = int(body.get("level", 2))
+    title_prefix = (body.get("title_prefix") or "Szene").strip()
+
+    placements = sorted(revision.placements, key=lambda p: p.order_index)
+    offsets = []
+    cursor = 0
+    for placement in placements:
+        offsets.append(cursor)
+        cursor += placement.source_end - placement.source_start
+
+    def to_sequence_position(source_position: int) -> int | None:
+        for placement, offset in zip(placements, offsets):
+            if placement.source_id == run.source_id and placement.source_start <= source_position < placement.source_end:
+                return offset + (source_position - placement.source_start)
+        return None
+
+    tags = [
+        {
+            "at": t.at, "level": t.level, "title": t.title, "origin": t.origin,
+            "style_id": t.style_id, "style": t.style,
+        }
+        for t in revision.tags
+    ]
+    taken_positions = {t["at"] for t in tags}
+
+    adopted = 0
+    for index, suggestion in enumerate(sorted(run.suggestions, key=lambda s: s.position), start=1):
+        if suggestion.kind != "cut_candidate":
+            continue
+        position = to_sequence_position(suggestion.position)
+        if position is None or position in taken_positions:
+            continue
+        tags.append(
+            {
+                "at": position, "level": level, "title": f"{title_prefix} {index}",
+                "origin": "suggestion", "style_id": None, "style": {},
+            }
+        )
+        taken_positions.add(position)
+        adopted += 1
+
+    new_revision = _fork_revision(session, sequence, revision, tags)
+    session.commit()
+
+    out = _sequence_dict(sequence)
+    out["current_revision"] = _revision_dict(new_revision)
+    out["adopted_count"] = adopted
+    return jsonify(out), 201
+
+
+@bp.get("/api/sequences/<sequence_id>/styles")
+@require_project_role(ProjectRole.READER, resolve_project_id=_resolve_project_for_sequence)
+def list_styles(sequence_id: str):
+    target = request.args.get("target")
+    styles = g.current_sequence.styles
+    if target:
+        styles = [s for s in styles if s.target == target]
+    return jsonify([_style_dict(s) for s in styles])
+
+
+@bp.post("/api/sequences/<sequence_id>/styles")
+@require_project_role(ProjectRole.EDITOR, resolve_project_id=_resolve_project_for_sequence)
+def create_style(sequence_id: str):
+    """Styles are sequence-scoped metadata, not part of a SequenceRevision
+    -- no expected_revision_id, no forking: every paragraph referencing a
+    style sees an edit to it immediately, which is the whole point."""
+
+    sequence = g.current_sequence
+    body = request.get_json(force=True, silent=True) or {}
+    target = body.get("target")
+    if target not in STYLE_TARGETS:
+        return jsonify(error=f"target must be one of {STYLE_TARGETS}"), 400
+    name = (body.get("name") or "").strip()
+    if not name:
+        return jsonify(error="name is required"), 400
+    attributes = body.get("attributes") or {}
+    if not isinstance(attributes, dict):
+        return jsonify(error="attributes must be an object"), 400
+
+    style = ParagraphStyle(sequence_id=sequence.id, target=target, name=name, attributes=attributes)
+    session = get_session()
+    session.add(style)
+    session.commit()
+    return jsonify(_style_dict(style)), 201
+
+
+@bp.patch("/api/sequences/<sequence_id>/styles/<style_id>")
+@require_project_role(ProjectRole.EDITOR, resolve_project_id=_resolve_project_for_sequence)
+def update_style(sequence_id: str, style_id: str):
+    """The 'apply current formatting to the style' action: the caller
+    sends the paragraph's current effective attributes (its local
+    override already merged over this style, computed client-side) as
+    `attributes`, which lands here on the shared style and so propagates
+    to every other paragraph referencing it."""
+
+    sequence = g.current_sequence
+    session = get_session()
+    try:
+        style = session.get(ParagraphStyle, uuid.UUID(style_id))
+    except (ValueError, TypeError):
+        style = None
+    if style is None or style.sequence_id != sequence.id:
+        return jsonify(error="style not found on this sequence"), 404
+
+    body = request.get_json(force=True, silent=True) or {}
+    if "name" in body:
+        name = (body["name"] or "").strip()
+        if not name:
+            return jsonify(error="name must not be empty"), 400
+        style.name = name
+    if "attributes" in body:
+        patch = body["attributes"]
+        if not isinstance(patch, dict):
+            return jsonify(error="attributes must be an object"), 400
+        merged = {**style.attributes, **patch}
+        style.attributes = {k: v for k, v in merged.items() if v is not None}
+    session.commit()
+    return jsonify(_style_dict(style))
+
+
+@bp.delete("/api/sequences/<sequence_id>/styles/<style_id>")
+@require_project_role(ProjectRole.EDITOR, resolve_project_id=_resolve_project_for_sequence)
+def delete_style(sequence_id: str, style_id: str):
+    sequence = g.current_sequence
+    session = get_session()
+    try:
+        style = session.get(ParagraphStyle, uuid.UUID(style_id))
+    except (ValueError, TypeError):
+        style = None
+    if style is None or style.sequence_id != sequence.id:
+        return jsonify(error="style not found on this sequence"), 404
+
+    # The DB's own ON DELETE SET NULL handles this on Postgres, but
+    # SQLite (used in tests) only honors FK actions with a pragma this
+    # app doesn't set -- clear references explicitly so both backends
+    # behave the same, across every revision, not just the current one.
+    session.query(StructureTag).filter(StructureTag.style_id == style.id).update({"style_id": None})
+    session.query(Feature).filter(Feature.style_id == style.id).update({"style_id": None})
+    session.delete(style)
+    session.commit()
+    return "", 204
+
+
+# ---------- clip features: the clip-paragraph equivalent of a StructureTag.
+# Sequence-scoped like a style, not revision-scoped -- a clip's style
+# assignment survives every revision fork untouched, same reasoning as
+# styles themselves, so no expected_revision_id/forking here either. ----
+
+
+@bp.get("/api/sequences/<sequence_id>/features")
+@require_project_role(ProjectRole.READER, resolve_project_id=_resolve_project_for_sequence)
+def list_features(sequence_id: str):
+    feature_type = request.args.get("type")
+    features = g.current_sequence.clip_features
+    if feature_type:
+        features = [f for f in features if f.type == feature_type]
+    return jsonify([_feature_dict(f) for f in features])
+
+
+@bp.post("/api/sequences/<sequence_id>/features")
+@require_project_role(ProjectRole.EDITOR, resolve_project_id=_resolve_project_for_sequence)
+def create_feature(sequence_id: str):
+    sequence = g.current_sequence
+    body = request.get_json(force=True, silent=True) or {}
+    feature_type = (body.get("type") or "").strip()
+    if not feature_type:
+        return jsonify(error="type is required"), 400
+    try:
+        start = int(body.get("start"))
+    except (TypeError, ValueError):
+        return jsonify(error="start must be an integer"), 400
+    end = None
+    if body.get("end") is not None:
+        try:
+            end = int(body["end"])
+        except (TypeError, ValueError):
+            return jsonify(error="end must be an integer or null"), 400
+    properties = body.get("properties") or {}
+    if not isinstance(properties, dict):
+        return jsonify(error="properties must be an object"), 400
+
+    session = get_session()
+    style_id, error = _resolve_style_id(session, sequence, body.get("style_id"), "clip")
+    if error:
+        return error
+
+    feature = Feature(
+        sequence_id=sequence.id, type=feature_type, start=start, end=end,
+        properties=properties, origin="manual", style_id=style_id,
+    )
+    session.add(feature)
+    session.commit()
+    return jsonify(_feature_dict(feature)), 201
+
+
+@bp.patch("/api/sequences/<sequence_id>/features/<feature_id>")
+@require_project_role(ProjectRole.EDITOR, resolve_project_id=_resolve_project_for_sequence)
+def update_feature(sequence_id: str, feature_id: str):
+    sequence = g.current_sequence
+    session = get_session()
+    try:
+        feature = session.get(Feature, uuid.UUID(feature_id))
+    except (ValueError, TypeError):
+        feature = None
+    if feature is None or feature.sequence_id != sequence.id:
+        return jsonify(error="feature not found on this sequence"), 404
+
+    body = request.get_json(force=True, silent=True) or {}
+    if "start" in body:
+        try:
+            feature.start = int(body["start"])
+        except (TypeError, ValueError):
+            return jsonify(error="start must be an integer"), 400
+    if "end" in body:
+        if body["end"] is None:
+            feature.end = None
+        else:
+            try:
+                feature.end = int(body["end"])
+            except (TypeError, ValueError):
+                return jsonify(error="end must be an integer or null"), 400
+    if "properties" in body:
+        patch = body["properties"]
+        if not isinstance(patch, dict):
+            return jsonify(error="properties must be an object"), 400
+        # shallow merge, null clears a key -- same semantics as a tag's style
+        merged = {**feature.properties, **patch}
+        feature.properties = {k: v for k, v in merged.items() if v is not None}
+    if "style_id" in body:
+        style_id, error = _resolve_style_id(session, sequence, body.get("style_id"), "clip")
+        if error:
+            return error
+        feature.style_id = style_id
+
+    session.commit()
+    return jsonify(_feature_dict(feature))
+
+
+@bp.delete("/api/sequences/<sequence_id>/features/<feature_id>")
+@require_project_role(ProjectRole.EDITOR, resolve_project_id=_resolve_project_for_sequence)
+def delete_feature(sequence_id: str, feature_id: str):
+    sequence = g.current_sequence
+    session = get_session()
+    try:
+        feature = session.get(Feature, uuid.UUID(feature_id))
+    except (ValueError, TypeError):
+        feature = None
+    if feature is None or feature.sequence_id != sequence.id:
+        return jsonify(error="feature not found on this sequence"), 404
+
+    session.delete(feature)
+    session.commit()
+    return "", 204

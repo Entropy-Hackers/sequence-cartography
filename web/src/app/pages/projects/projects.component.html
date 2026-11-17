@@ -1,0 +1,28 @@
+<div class="projects-page">
+  <h1>Deine Projekte</h1>
+
+  <form class="create-form" (ngSubmit)="createProject()">
+    <mat-form-field appearance="outline">
+      <mat-label>Neues Projekt</mat-label>
+      <input matInput [ngModel]="newProjectName()" (ngModelChange)="newProjectName.set($event)" name="name" />
+    </mat-form-field>
+    <button mat-flat-button color="primary" type="submit" [disabled]="creating()">
+      <mat-icon>add</mat-icon>
+      Erstellen
+    </button>
+  </form>
+
+  <div class="project-grid">
+    @for (project of projects(); track project.id) {
+      <a [routerLink]="['/projects', project.id]" class="project-link">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>{{ project.name }}</mat-card-title>
+          </mat-card-header>
+        </mat-card>
+      </a>
+    } @empty {
+      <p class="empty">Noch keine Projekte -- leg oben eines an.</p>
+    }
+  </div>
+</div>

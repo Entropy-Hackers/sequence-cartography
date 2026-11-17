@@ -1,0 +1,39 @@
+.login-page {
+  // Percentage heights don't resolve through <main>'s min-height alone,
+  // so anchor to the viewport minus the toolbar's fixed height instead.
+  min-height: calc(100vh - 64px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+}
+
+.mode-toggle {
+  width: 100%;
+  display: flex;
+  margin-bottom: 16px;
+
+  ::ng-deep .mat-button-toggle {
+    flex: 1;
+  }
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.error {
+  color: var(--mat-sys-error);
+  font-size: 13px;
+}

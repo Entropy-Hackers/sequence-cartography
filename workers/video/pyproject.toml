@@ -1,0 +1,32 @@
+[project]
+name = "seqcarto-video-worker"
+version = "0.1.0"
+description = "Celery worker: video probe, scene detection, OM-tile rendering"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "seqcarto-core",
+    "seqcarto-api",
+    "celery>=5.4",
+    "redis>=5.0",
+    "scenedetect>=0.7",
+    "opencv-python-headless>=4.10",
+    "numpy>=2.0",
+    "tqdm>=4.66",
+]
+
+[build-system]
+requires = ["uv_build>=0.10.9,<0.11.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.uv]
+python-preference = "only-managed"
+
+[tool.uv.sources]
+seqcarto-core = { path = "../../core", editable = true }
+seqcarto-api = { path = "../../api", editable = true }

@@ -1,0 +1,31 @@
+.projects-page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 16px;
+}
+
+.create-form {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 24px;
+
+  button {
+    margin-top: 8px;
+  }
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.project-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.empty {
+  color: var(--mat-sys-on-surface-variant);
+}

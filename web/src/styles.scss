@@ -1,0 +1,47 @@
+@use '@angular/material' as mat;
+
+// Dark by default (the Atlas is meant to be looked at like a planetarium,
+// not a spreadsheet) with a light variant for anyone who prefers it --
+// toggled by ThemeService setting [data-theme] on <html>, defaulting to
+// the OS preference when no explicit choice has been made yet.
+@mixin palette($theme-type) {
+  @include mat.theme((
+    color: (
+      theme-type: $theme-type,
+      primary: mat.$violet-palette,
+      tertiary: mat.$magenta-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+}
+
+html {
+  @include palette(dark);
+}
+
+html[data-theme='light'] {
+  @include palette(light);
+}
+
+@media (prefers-color-scheme: light) {
+  html:not([data-theme='dark']) {
+    @include palette(light);
+  }
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+}
+
+a {
+  color: inherit;
+}

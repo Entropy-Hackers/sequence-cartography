@@ -1,0 +1,488 @@
+<div class="viewer-page">
+  <div class="doc-topbar">
+    <a [routerLink]="['/projects', projectId]" class="back-link">
+      <button mat-stroked-button>
+        <mat-icon>arrow_back</mat-icon>
+        Zurück zum Atlas
+      </button>
+    </a>
+    @if (sequence(); as seq) {
+      <span class="doc-title">{{ seq.title }}</span>
+    }
+    <div class="zoom-control">
+      <button type="button" mat-icon-button [disabled]="zoom() <= 0.5" (click)="adjustZoom(-0.1)">
+        <mat-icon>remove</mat-icon>
+      </button>
+      <span class="zoom-value">{{ zoomPercent() }}%</span>
+      <button type="button" mat-icon-button [disabled]="zoom() >= 2" (click)="adjustZoom(0.1)">
+        <mat-icon>add</mat-icon>
+      </button>
+      <button type="button" mat-icon-button aria-label="Seitenbreite" title="Seitenbreite" (click)="fitWidth()">
+        <mat-icon>swap_horiz</mat-icon>
+      </button>
+      <button type="button" mat-icon-button aria-label="Gesamte Seite" title="Gesamte Seite" (click)="fitPage()">
+        <mat-icon>fit_screen</mat-icon>
+      </button>
+    </div>
+    <button type="button" mat-icon-button class="play-toggle" [attr.aria-label]="playing() ? 'Pause' : 'Abspielen'" (click)="togglePlayback()">
+      <mat-icon>{{ playing() ? 'pause' : 'play_arrow' }}</mat-icon>
+    </button>
+
+    <div class="toolbar-group" title="Schnitt am Playhead">
+      <button type="button" mat-icon-button [disabled]="!canCut()" aria-label="Schneiden" (click)="cutAtPlayhead()">
+        <mat-icon>call_split</mat-icon>
+      </button>
+      <button type="button" mat-icon-button [disabled]="!canJoin()" aria-label="Verbinden" (click)="joinAtPlayhead()">
+        <mat-icon>call_merge</mat-icon>
+      </button>
+    </div>
+
+    <div class="toolbar-group" title="Zwischenablage">
+      <button type="button" mat-icon-button aria-label="Kopieren" (click)="copySelection()">
+        <mat-icon>content_copy</mat-icon>
+      </button>
+      <button type="button" mat-icon-button aria-label="Ausschneiden" (click)="cutSelection()">
+        <mat-icon>content_cut</mat-icon>
+      </button>
+      <button type="button" mat-icon-button aria-label="Einfügen" (click)="pasteAtCaret()">
+        <mat-icon>content_paste</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  @if (sequence(); as seq) {
+    <div class="doc-workspace">
+      <div class="page-scroll" #pageScroll>
+        <div class="page" #pageEl [style.zoom]="zoom()">
+        <h2 class="page-title">{{ seq.title }}</h2>
+        <div class="doc-flow" [class.navigate-mode]="effectiveMode() === 'navigate'">
+          @for (para of paragraphs(); track $index) {
+            <div class="paragraph" [class.active]="isActiveParagraph(para)">
+              @if (para.headingTag; as h) {
+                <h2
+                  class="boundary-title"
+                  [class.untitled]="!h.title"
+                  [attr.contenteditable]="editingTagId() === h.id"
+                  [attr.data-tag-id]="h.id"
+                  [style.font-weight]="effectiveStyle(h).bold ? 700 : 400"
+                  [style.font-style]="effectiveStyle(h).italic ? 'italic' : 'normal'"
+                  [style.text-decoration]="textDecorationFor(h)"
+                  [style.font-size.px]="effectiveStyle(h).size || 16"
+                  [style.color]="effectiveStyle(h).color || null"
+                  [style.background-color]="effectiveStyle(h).highlightColor || null"
+                  [style.text-align]="effectiveStyle(h).align || null"
+                  [style.margin-left.px]="effectiveStyle(h).indent || 0"
+                  [style.line-height]="effectiveStyle(h).lineHeight || 1.4"
+                  [style.font-family]="effectiveStyle(h).font || null"
+                  [style.letter-spacing.px]="effectiveStyle(h).letterSpacing || null"
+                  [style.word-spacing.px]="effectiveStyle(h).wordSpacing || null"
+                  (click)="onHeadingClick(h, $event)"
+                  (blur)="onHeadingBlur(h, $event)"
+                  (keydown.enter)="$event.preventDefault()"
+                >
+                  {{ h.title }}
+                </h2>
+              }
+              <div class="words">
+                @for (tile of para.tiles; track tile.derivativeId) {
+                  @if (showGapBefore(para, tile)) {
+                    <button
+                      type="button"
+                      class="cut-divider"
+                      [class.has-cut]="!!tagAt(tile.startMs)"
+                      [class.selected]="isActiveGapAt(tile.startMs)"
+                      [style.width.px]="spacingForTile(tile)"
+                      (click)="onGapClick(tile)"
+                    ></button>
+                  }
+                  <span
+                    class="om-tile"
+                    [class.active]="isActiveTile(tile)"
+                    [class.clip-selected]="isClipSelected(tile)"
+                    [attr.data-derivative-id]="tile.derivativeId"
+                    (click)="onTileClick(tile, $event)"
+                  >
+                    <img
+                      [src]="derivativeUrl(tile.derivativeId)"
+                      loading="lazy"
+                      [alt]="'Szene ' + (tile.sceneIndex + 1)"
+                      [style.height.px]="sizeForTile(tile)"
+                    />
+                    @if (isActiveTile(tile)) {
+                      <span class="cursor-line" [style.left.%]="cursorFraction(tile)">
+                        <span
+                          class="cursor-handle"
+                          [class.draggable]="effectiveMode() === 'navigate'"
+                          (pointerdown)="onCursorPointerDown($event)"
+                        ></span>
+                      </span>
+                    }
+                  </span>
+                }
+              </div>
+            </div>
+          } @empty {
+            <p class="empty">Noch keine Analyse für diese Quelle -- das Video enthält noch keine Szenen.</p>
+          }
+        </div>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <div class="side-video">
+          @if (videoUrl()) {
+            <video
+              #video
+              [src]="videoUrl()"
+              controls
+              (timeupdate)="onTimeUpdate()"
+              (play)="playing.set(true)"
+              (pause)="playing.set(false)"
+            ></video>
+          }
+          <p class="position-readout">Position: {{ (positionMs() / 1000).toFixed(2) }} s</p>
+        </div>
+
+        @if (effectiveMode() === 'edit') {
+          <div class="fmt-panel">
+            @if (active() !== null) {
+              <p class="selection-readout">Grenze: <b>{{ levelLabel() }}</b></p>
+              <div class="pill-col">
+                <button type="button" class="lvl-pill" [class.active]="currentLevel() === 0" (click)="setLevel(0)">
+                  Entfernen
+                </button>
+                <button type="button" class="lvl-pill" [class.active]="currentLevel() === 1" (click)="setLevel(1)">
+                  Absatz
+                </button>
+                <button type="button" class="lvl-pill" [class.active]="currentLevel() === 2" (click)="setLevel(2)">
+                  Feine Grenze
+                </button>
+              </div>
+            }
+
+            @if (canFormatText()) {
+              <div class="style-section">
+                <label class="field-label">Style</label>
+                <select class="style-select" [value]="activeStyleId() ?? ''" (change)="onStyleSelectChange($event)">
+                  <option value="">Normal Text</option>
+                  @for (s of textStyles(); track s.id) {
+                    <option [value]="s.id">{{ s.name }}</option>
+                  }
+                </select>
+
+                <div class="fmt-row">
+                  <button type="button" class="fmt-btn" [class.active]="activeAttr('bold')" (click)="toggleBold()"><b>B</b></button>
+                  <button type="button" class="fmt-btn" [class.active]="activeAttr('italic')" (click)="toggleItalic()"><i>I</i></button>
+                  <button type="button" class="fmt-btn" [class.active]="activeAttr('underline')" (click)="toggleUnderline()"><u>U</u></button>
+                  <button type="button" class="fmt-btn" [class.active]="activeAttr('strikethrough')" (click)="toggleStrikethrough()"><s>S</s></button>
+                  <button type="button" class="fmt-btn" title="Schrift wechseln" (click)="cycleFont()">Aa</button>
+                </div>
+
+                <div class="fmt-row">
+                  <label class="style-attr-label" title="Textfarbe">
+                    Farbe
+                    <input type="color" class="style-attr-color" [value]="activeColor()" (change)="onColorInput($event)" />
+                  </label>
+                  <label class="style-attr-label" title="Hervorhebung (Hintergrundfarbe)">
+                    Hervorhebung
+                    <input
+                      type="color"
+                      class="style-attr-color"
+                      [value]="activeHighlightColor() || '#ffffff'"
+                      (change)="onHighlightColorInput($event)"
+                    />
+                  </label>
+                  <button type="button" class="fmt-btn" title="Hervorhebung entfernen" (click)="clearHighlightColor()">×</button>
+                </div>
+
+                <div class="fmt-row">
+                  <button type="button" class="fmt-btn" (click)="setAlign('left')">⟸</button>
+                  <button type="button" class="fmt-btn" (click)="setAlign('center')">↔</button>
+                  <button type="button" class="fmt-btn" (click)="setAlign('right')">⟹</button>
+                  <button type="button" class="fmt-btn" (click)="setAlign('justify')">≡</button>
+                </div>
+
+                <div class="stepper-row">
+                  <span class="field-label">Größe (pt)</span>
+                  <button type="button" class="step-btn" (click)="adjustSize(-2)">–</button>
+                  <span class="step-value">{{ activeSize() }}</span>
+                  <button type="button" class="step-btn" (click)="adjustSize(2)">+</button>
+                </div>
+
+                <div class="stepper-row">
+                  <span class="field-label">Einzug</span>
+                  <button type="button" class="step-btn" (click)="adjustIndent(-16)">–</button>
+                  <span class="step-value">{{ activeIndent() }}</span>
+                  <button type="button" class="step-btn" (click)="adjustIndent(16)">+</button>
+                </div>
+
+                <div class="stepper-row">
+                  <span class="field-label">Zeilenabstand</span>
+                  <button type="button" class="step-btn" (click)="adjustLineHeight(-0.1)">–</button>
+                  <span class="step-value">{{ activeLineHeight() }}</span>
+                  <button type="button" class="step-btn" (click)="adjustLineHeight(0.1)">+</button>
+                </div>
+
+                <div class="stepper-row">
+                  <span class="field-label">Buchstabenabstand</span>
+                  <button type="button" class="step-btn" (click)="adjustLetterSpacing(-0.5)">–</button>
+                  <span class="step-value">{{ activeLetterSpacing() }}</span>
+                  <button type="button" class="step-btn" (click)="adjustLetterSpacing(0.5)">+</button>
+                </div>
+
+                <div class="stepper-row">
+                  <span class="field-label">Wortabstand</span>
+                  <button type="button" class="step-btn" (click)="adjustWordSpacing(-1)">–</button>
+                  <span class="step-value">{{ activeWordSpacing() }}</span>
+                  <button type="button" class="step-btn" (click)="adjustWordSpacing(1)">+</button>
+                </div>
+
+                @if (activeStyleId()) {
+                  <button type="button" class="fmt-action" (click)="applyFormattingToStyle()">
+                    Aktuelle Formatierung in den Style übernehmen
+                  </button>
+                }
+                <div class="new-style-row">
+                  <input
+                    class="new-style-input"
+                    placeholder="Neuer Stilname"
+                    [value]="newStyleName()"
+                    (input)="onNewStyleNameInput($event)"
+                  />
+                  <button type="button" class="fmt-action" [disabled]="!newStyleName().trim()" (click)="saveAsNewStyle()">
+                    Als Style speichern
+                  </button>
+                </div>
+              </div>
+            }
+
+            @if (canFormatClip()) {
+              <div class="style-section">
+                <p class="selection-readout">Auswahl: <b>{{ clipSelection().length }} Clip(s)</b></p>
+                <label class="field-label">Style</label>
+                <select class="style-select" [value]="activeClipStyleId() ?? ''" (change)="onClipStyleSelectChange($event)">
+                  <option value="">Normaler Clip</option>
+                  @for (s of clipStyles(); track s.id) {
+                    <option [value]="s.id">{{ s.name }}</option>
+                  }
+                </select>
+
+                <div class="stepper-row">
+                  <span class="field-label">Größe (pt)</span>
+                  <button type="button" class="step-btn" (click)="adjustClipSize(-6)">–</button>
+                  <span class="step-value">{{ activeClipSize() }}</span>
+                  <button type="button" class="step-btn" (click)="adjustClipSize(6)">+</button>
+                </div>
+
+                <div class="stepper-row">
+                  <span class="field-label">Einzug</span>
+                  <button type="button" class="step-btn" (click)="adjustClipIndent(-16)">–</button>
+                  <span class="step-value">{{ activeClipIndent() }}</span>
+                  <button type="button" class="step-btn" (click)="adjustClipIndent(16)">+</button>
+                </div>
+
+                <div class="stepper-row">
+                  <span class="field-label">Zeilenabstand</span>
+                  <button type="button" class="step-btn" (click)="adjustClipLineSpacing(-0.1)">–</button>
+                  <span class="step-value">{{ activeClipLineSpacing() }}</span>
+                  <button type="button" class="step-btn" (click)="adjustClipLineSpacing(0.1)">+</button>
+                </div>
+
+                <div class="stepper-row">
+                  <span class="field-label">Clip-Abstand</span>
+                  <button type="button" class="step-btn" (click)="adjustClipSpacing(-2)">–</button>
+                  <span class="step-value">{{ activeClipSpacing() }}</span>
+                  <button type="button" class="step-btn" (click)="adjustClipSpacing(2)">+</button>
+                </div>
+
+                <div class="fmt-row">
+                  <button type="button" class="fmt-btn" title="Clip-Stil wechseln" (click)="cycleClipStyleName()">
+                    {{ activeClipStyleName() }}
+                  </button>
+                </div>
+
+                @if (activeClipStyleId()) {
+                  <button type="button" class="fmt-action" (click)="applyClipFormattingToStyle()">
+                    Aktuelle Formatierung in den Style übernehmen
+                  </button>
+                }
+                <div class="new-style-row">
+                  <input
+                    class="new-style-input"
+                    placeholder="Neuer Stilname"
+                    [value]="newClipStyleName()"
+                    (input)="onNewClipStyleNameInput($event)"
+                  />
+                  <button
+                    type="button"
+                    class="fmt-action"
+                    [disabled]="!newClipStyleName().trim()"
+                    (click)="saveClipSelectionAsNewStyle()"
+                  >
+                    Als Style speichern
+                  </button>
+                </div>
+              </div>
+            }
+
+            @if (!canFormatText() && !canFormatClip() && active() === null) {
+              <p class="outline-empty">Klicke auf einen Clip oder eine Absatz-Überschrift, um zu formatieren.</p>
+            }
+          </div>
+        }
+
+        <div class="fmt-panel format-editor-disclosure">
+          <button type="button" class="disclosure-toggle" (click)="toggleFormatEditor()">
+            <mat-icon>{{ formatEditorOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
+            Format-Editor
+          </button>
+          @if (formatEditorOpen()) {
+          <div class="format-editor-panel">
+            <mat-button-toggle-group
+              class="editor-target-toggle"
+              [value]="editorTarget()"
+              (change)="onEditorTargetChange($event.value)"
+            >
+              <mat-button-toggle value="text">Text-Styles</mat-button-toggle>
+              <mat-button-toggle value="clip">Clip-Styles</mat-button-toggle>
+            </mat-button-toggle-group>
+
+            <select class="style-select" [value]="editorStyleId() ?? ''" (change)="onEditorStyleSelect($event)">
+              @for (s of editorStyles(); track s.id) {
+                <option [value]="s.id">{{ s.name }}</option>
+              } @empty {
+                <option value="" disabled>Noch kein Style</option>
+              }
+            </select>
+
+            <div class="fmt-row">
+              <button type="button" class="fmt-action" (click)="createStyleInEditor()">+ Neu</button>
+              <button type="button" class="fmt-action" [disabled]="!editorSelectedStyle()" (click)="duplicateStyleInEditor()">
+                Kopieren
+              </button>
+              <button type="button" class="fmt-btn danger" [disabled]="!editorSelectedStyle()" (click)="deleteStyleInEditor()">
+                Löschen
+              </button>
+            </div>
+
+            @if (editorSelectedStyle(); as style) {
+              <input class="style-name-input" [value]="style.name" (blur)="onEditorStyleRename($event)" />
+
+              @if (editorTarget() === 'text') {
+                <section class="attr-group">
+                  <h5 class="attr-group-title">Zeichen</h5>
+                  <label class="style-attr-label full">
+                    Schriftart
+                    <select class="style-attr-select" [value]="editorAttr('font') ?? ''" (change)="onEditorTextInput('font', $event)">
+                      <option value="">Standard</option>
+                      @for (f of fontChoices; track f) {
+                        <option [value]="f">{{ f }}</option>
+                      }
+                    </select>
+                  </label>
+                  <div class="style-row-attrs">
+                    <label class="style-attr-label">
+                      Größe (pt)
+                      <input type="number" class="style-attr-input" [value]="editorAttr('size') ?? 16" (change)="onEditorNumberInput('size', $event)" />
+                    </label>
+                    <label class="style-attr-label">
+                      Farbe
+                      <input type="color" class="style-attr-color" [value]="editorAttr('color') ?? '#211c1a'" (change)="onEditorTextInput('color', $event)" />
+                    </label>
+                  </div>
+                  <div class="style-row-attrs">
+                    <label class="style-attr-label">
+                      <input type="checkbox" [checked]="!!editorAttr('bold')" (change)="onEditorBoolToggle('bold', $event)" />
+                      Fett
+                    </label>
+                    <label class="style-attr-label">
+                      <input type="checkbox" [checked]="!!editorAttr('italic')" (change)="onEditorBoolToggle('italic', $event)" />
+                      Kursiv
+                    </label>
+                    <label class="style-attr-label">
+                      <input type="checkbox" [checked]="!!editorAttr('underline')" (change)="onEditorBoolToggle('underline', $event)" />
+                      Unterstrichen
+                    </label>
+                  </div>
+                </section>
+
+                <section class="attr-group">
+                  <h5 class="attr-group-title">Absatz</h5>
+                  <label class="style-attr-label full">
+                    Ausrichtung
+                    <select class="style-attr-select" [value]="editorAttr('align') ?? 'left'" (change)="onEditorTextInput('align', $event)">
+                      @for (a of alignChoices; track a) {
+                        <option [value]="a">{{ a }}</option>
+                      }
+                    </select>
+                  </label>
+                  <div class="style-row-attrs">
+                    <label class="style-attr-label">
+                      Einzug
+                      <input type="number" class="style-attr-input" [value]="editorAttr('indent') ?? 0" (change)="onEditorNumberInput('indent', $event)" />
+                    </label>
+                    <label class="style-attr-label">
+                      Zeilenabstand
+                      <input type="number" step="0.1" class="style-attr-input" [value]="editorAttr('lineHeight') ?? 1.4" (change)="onEditorNumberInput('lineHeight', $event)" />
+                    </label>
+                  </div>
+                  <div class="style-row-attrs">
+                    <label class="style-attr-label">
+                      Buchstabenabstand
+                      <input type="number" step="0.5" class="style-attr-input" [value]="editorAttr('letterSpacing') ?? 0" (change)="onEditorNumberInput('letterSpacing', $event)" />
+                    </label>
+                    <label class="style-attr-label">
+                      Wortabstand
+                      <input type="number" class="style-attr-input" [value]="editorAttr('wordSpacing') ?? 0" (change)="onEditorNumberInput('wordSpacing', $event)" />
+                    </label>
+                  </div>
+                </section>
+              } @else {
+                <section class="attr-group">
+                  <h5 class="attr-group-title">Clip</h5>
+                  <div class="style-row-attrs">
+                    <label class="style-attr-label">
+                      Größe (pt)
+                      <input type="number" step="6" class="style-attr-input" [value]="editorAttr('size') ?? 42" (change)="onEditorNumberInput('size', $event)" />
+                    </label>
+                  </div>
+                  <label class="style-attr-label full">
+                    Clip-Stil
+                    <select class="style-attr-select" [value]="editorAttr('clipStyle') ?? 'default'" (change)="onEditorTextInput('clipStyle', $event)">
+                      @for (c of clipStyleChoices; track c) {
+                        <option [value]="c">{{ c }}</option>
+                      }
+                    </select>
+                  </label>
+                </section>
+
+                <section class="attr-group">
+                  <h5 class="attr-group-title">Absatz</h5>
+                  <div class="style-row-attrs">
+                    <label class="style-attr-label">
+                      Einzug
+                      <input type="number" class="style-attr-input" [value]="editorAttr('indent') ?? 0" (change)="onEditorNumberInput('indent', $event)" />
+                    </label>
+                    <label class="style-attr-label">
+                      Zeilenabstand
+                      <input type="number" step="0.1" class="style-attr-input" [value]="editorAttr('lineSpacing') ?? 1" (change)="onEditorNumberInput('lineSpacing', $event)" />
+                    </label>
+                  </div>
+                  <label class="style-attr-label">
+                    Clip-Abstand
+                    <input type="number" class="style-attr-input" [value]="editorAttr('clipSpacing') ?? 4" (change)="onEditorNumberInput('clipSpacing', $event)" />
+                  </label>
+                </section>
+              }
+            }
+          </div>
+          }
+        </div>
+      </aside>
+    </div>
+  }
+</div>

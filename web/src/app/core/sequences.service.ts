@@ -1,0 +1,146 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { API_BASE } from './api-base';
+import { ClipStyleAttributes, Feature, ParagraphStyle, ParagraphStyleTarget, Sequence, TextStyleAttributes } from './models';
+
+@Injectable({ providedIn: 'root' })
+export class SequencesService {
+  constructor(private readonly http: HttpClient) {}
+
+  list(projectId: string): Promise<Sequence[]> {
+    return firstValueFrom(this.http.get<Sequence[]>(`${API_BASE}/projects/${projectId}/sequences`));
+  }
+
+  get(sequenceId: string): Promise<Sequence> {
+    return firstValueFrom(this.http.get<Sequence>(`${API_BASE}/sequences/${sequenceId}`));
+  }
+
+  createFromSource(projectId: string, title: string, sourceId: string): Promise<Sequence> {
+    return firstValueFrom(
+      this.http.post<Sequence>(`${API_BASE}/projects/${projectId}/sequences`, { title, source_id: sourceId }),
+    );
+  }
+
+  addTag(
+    sequenceId: string,
+    expectedRevisionId: string,
+    at: number,
+    title: string,
+    level = 1,
+    styleId: string | null = null,
+  ): Promise<Sequence> {
+    return firstValueFrom(
+      this.http.post<Sequence>(`${API_BASE}/sequences/${sequenceId}/tags`, {
+        expected_revision_id: expectedRevisionId,
+        at,
+        level,
+        title,
+        style_id: styleId,
+      }),
+    );
+  }
+
+  /** Updates whichever of at/title/level/style/style_id is given, leaving
+   * the rest of the tag untouched -- the same endpoint backs a
+   * reposition, an inline title rename, a promote/demote between heading
+   * and fine cut, a local formatting override, and a style re-assignment,
+   * since all of these are just "this tag, with one field changed". */
+  updateTag(
+    sequenceId: string,
+    expectedRevisionId: string,
+    tagId: string,
+    changes: { at?: number; title?: string; level?: number; style?: TextStyleAttributes; style_id?: string | null },
+  ): Promise<Sequence> {
+    return firstValueFrom(
+      this.http.patch<Sequence>(`${API_BASE}/sequences/${sequenceId}/tags/${tagId}`, {
+        expected_revision_id: expectedRevisionId,
+        ...changes,
+      }),
+    );
+  }
+
+  deleteTag(sequenceId: string, expectedRevisionId: string, tagId: string): Promise<Sequence> {
+    return firstValueFrom(
+      this.http.request<Sequence>('DELETE', `${API_BASE}/sequences/${sequenceId}/tags/${tagId}`, {
+        body: { expected_revision_id: expectedRevisionId },
+      }),
+    );
+  }
+
+  adoptSuggestions(sequenceId: string, expectedRevisionId: string, analysisRunId: string): Promise<Sequence> {
+    return firstValueFrom(
+      this.http.post<Sequence>(`${API_BASE}/sequences/${sequenceId}/tags/from-suggestions`, {
+        expected_revision_id: expectedRevisionId,
+        analysis_run_id: analysisRunId,
+      }),
+    );
+  }
+
+  listStyles(sequenceId: string, target?: ParagraphStyleTarget): Promise<ParagraphStyle[]> {
+    const url = `${API_BASE}/sequences/${sequenceId}/styles${target ? `?target=${target}` : ''}`;
+    return firstValueFrom(this.http.get<ParagraphStyle[]>(url));
+  }
+
+  createStyle(
+    sequenceId: string,
+    target: ParagraphStyleTarget,
+    name: string,
+    attributes: TextStyleAttributes = {},
+  ): Promise<ParagraphStyle> {
+    return firstValueFrom(
+      this.http.post<ParagraphStyle>(`${API_BASE}/sequences/${sequenceId}/styles`, { target, name, attributes }),
+    );
+  }
+
+  /** Also how "apply current formatting to the style" works: the caller
+   * passes the paragraph's current effective (already-merged) attributes
+   * as `attributes` here, which the backend merges into the shared style
+   * -- every other paragraph referencing it picks up the change at once. */
+  updateStyle(
+    sequenceId: string,
+    styleId: string,
+    changes: { name?: string; attributes?: TextStyleAttributes },
+  ): Promise<ParagraphStyle> {
+    return firstValueFrom(
+      this.http.patch<ParagraphStyle>(`${API_BASE}/sequences/${sequenceId}/styles/${styleId}`, changes),
+    );
+  }
+
+  deleteStyle(sequenceId: string, styleId: string): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`${API_BASE}/sequences/${sequenceId}/styles/${styleId}`));
+  }
+
+  createFeature(
+    sequenceId: string,
+    type: string,
+    start: number,
+    end: number | null,
+    properties: ClipStyleAttributes = {},
+    styleId: string | null = null,
+  ): Promise<Feature> {
+    return firstValueFrom(
+      this.http.post<Feature>(`${API_BASE}/sequences/${sequenceId}/features`, {
+        type,
+        start,
+        end,
+        properties,
+        style_id: styleId,
+      }),
+    );
+  }
+
+  updateFeature(
+    sequenceId: string,
+    featureId: string,
+    changes: { start?: number; end?: number | null; properties?: ClipStyleAttributes; style_id?: string | null },
+  ): Promise<Feature> {
+    return firstValueFrom(
+      this.http.patch<Feature>(`${API_BASE}/sequences/${sequenceId}/features/${featureId}`, changes),
+    );
+  }
+
+  deleteFeature(sequenceId: string, featureId: string): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`${API_BASE}/sequences/${sequenceId}/features/${featureId}`));
+  }
+}

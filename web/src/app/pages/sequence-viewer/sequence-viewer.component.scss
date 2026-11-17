@@ -1,0 +1,681 @@
+.viewer-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+
+.doc-topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.play-toggle {
+  margin-left: auto;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 8px;
+  border-left: 1px solid var(--mat-sys-outline-variant);
+}
+
+// ---------- Format-Editor: a standalone style manager, independent of the
+// current selection -- the actual place to define/rename/edit/delete named
+// styles, not just assign one to whatever happens to be selected. A plain
+// collapsible disclosure sitting in the sidebar itself, not a separate
+// topbar button or a floating overlay. ----
+.format-editor-disclosure {
+  padding-top: 0;
+}
+
+.disclosure-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mat-sys-on-surface);
+  background: none;
+  border: none;
+  padding: 0 0 4px;
+  cursor: pointer;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+
+  &:hover {
+    color: var(--mat-sys-primary);
+  }
+}
+
+.format-editor-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 50vh;
+  overflow-y: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+
+.editor-target-toggle {
+  align-self: flex-start;
+}
+
+// A style is picked first (the dropdown), then its full attribute set
+// shows below, grouped the way a document editor's font/paragraph dialogs
+// do -- character-level attributes separate from paragraph-level ones.
+.attr-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container);
+}
+
+.attr-group-title {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.style-row-attrs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.style-name-input {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+}
+
+.style-attr-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--mat-sys-on-surface-variant);
+  white-space: nowrap;
+
+  &.full {
+    flex-direction: column;
+    align-items: stretch;
+    white-space: normal;
+  }
+}
+
+.style-attr-input {
+  width: 48px;
+  font: inherit;
+  font-size: 12px;
+  padding: 3px 5px;
+  border-radius: 5px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+}
+
+.style-attr-select {
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+}
+
+.style-attr-color {
+  width: 32px;
+  height: 24px;
+  padding: 0;
+  border-radius: 5px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface);
+  cursor: pointer;
+}
+
+
+.back-link {
+  text-decoration: none;
+  display: inline-block;
+}
+
+.doc-title {
+  font-weight: 600;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.error {
+  color: var(--mat-sys-error);
+}
+
+.empty {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+// outline | page | side panel -- the same three-part layout as the mockup,
+// just with real om-tiles instead of placeholder clips.
+.doc-workspace {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 980px) {
+  .doc-workspace {
+    grid-template-columns: 1fr;
+  }
+  .side-panel {
+    max-width: 420px;
+  }
+}
+
+.outline-empty {
+  font-size: 12px;
+  color: var(--mat-sys-on-surface-variant);
+  font-style: italic;
+}
+
+// Zoom means zooming INTO the page, not resizing it: the page's own
+// content (hence its line wrapping) is always laid out at the exact same
+// fixed width (see .page's width below), completely independent of zoom
+// or of however much space happens to be available -- found live:
+// without a fixed width, the page's width (and so its wrapping) could
+// shift with the zoom level. CSS `zoom` (not `transform`) is what then
+// scales that fixed layout up/down for display while still correctly
+// participating in layout, so page-scroll's height + overflow:auto
+// produces a real, correctly-sized scrollbar with no extra sizing math.
+.page-scroll {
+  overflow: auto;
+  height: calc(100vh - 140px);
+}
+
+.zoom-control {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.zoom-value {
+  font-size: 12px;
+  color: var(--mat-sys-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+  min-width: 3.2em;
+  text-align: center;
+}
+
+// The page itself: a light sheet, same as a real document's page,
+// regardless of the app's own (possibly dark) theme -- a document stays
+// paper-colored. A fixed width -- not a percentage/1fr of whatever
+// column space happens to be available -- is what actually guarantees
+// wrapping never changes with zoom or window size.
+.page {
+  width: 760px;
+  margin: 0 auto;
+  background: #fbf8f1;
+  color: #211c1a;
+  border-radius: 4px;
+  padding: 40px 48px 56px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.12),
+    0 18px 40px rgba(0, 0, 0, 0.28);
+  box-sizing: border-box;
+}
+
+@media (max-width: 560px) {
+  .page {
+    width: 100%;
+    padding: 28px 20px 40px;
+  }
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0 0 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e7e0d5;
+}
+
+// One continuous flowing page, not a stack of separate boxed cards --
+// found live: "diese blöde Sache mit Klammern brauchst du nicht, ich will
+// einen einzigen durchgehenden editierbaren Fluss". No background, no
+// border-radius, no padding box around each paragraph any more -- just
+// ordinary paragraph spacing, the way a real document page reads. The
+// active/selected section (a heading plus everything nested under it,
+// see isActiveParagraph/sectionRangeFor) gets a thin left accent bar
+// instead of a filled box -- a marker alongside the flow, not a bracket
+// around it.
+.paragraph {
+  margin: 0 0 20px;
+  padding-left: 10px;
+  border-left: 2px solid transparent;
+  transition: border-color 0.12s;
+
+  &:first-child {
+    margin-top: 0;
+  }
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &.active {
+    border-left-color: #0f766e;
+  }
+}
+
+// Plain "Normal Text" by default -- a paragraph-start isn't a heading
+// just because it exists. Weight/size/color/etc. are all driven by the
+// tag's effective style via inline bindings in the template; these are
+// only the un-styled fallback.
+.boundary-title {
+  display: block;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+  margin: 0 0 12px;
+  padding: 2px 4px;
+  margin-left: -4px;
+  border-radius: 6px;
+  outline: none;
+  border: 1px dashed transparent;
+  cursor: pointer;
+  min-height: 1.4em;
+
+  &.untitled:not([contenteditable='true']) {
+    color: #a39a8c;
+
+    &::before {
+      content: 'Normaler Text …';
+      font-style: italic;
+    }
+  }
+
+  &[contenteditable='true'] {
+    border-color: #0f766e;
+    background: #fff8e1;
+    cursor: text;
+    // the blinking text caret otherwise follows the paragraph's own
+    // effective text color (effectiveStyle(h).color) -- a light or
+    // unusual color made it nearly invisible against the editing
+    // background, so force a plain, always-visible black bar here.
+    caret-color: #000;
+  }
+}
+
+// The legacy app's trick for "OM-images flow like words in a paragraph":
+// no flex, no grid, no explicit wrapping container at all -- a plain
+// inline element after another plain inline element just wraps at the
+// line's edge exactly like text does.
+.words {
+  line-height: 0;
+  text-align: left;
+  user-select: none;
+}
+
+.om-tile {
+  display: inline-block;
+  position: relative;
+  border: none;
+  background: none;
+  padding: 0;
+  margin: 0 0 2px 0;
+  cursor: pointer;
+  line-height: 0;
+  user-select: none;
+
+  // Fixed by HEIGHT, not width: a scene with two keyframes renders at
+  // double the width of a one-keyframe scene (same source geometry, just
+  // more columns). The actual height comes from [style.height.px] in the
+  // template (sizeForTile, default 42) -- the clip-equivalent of a font's
+  // pt size, so a bigger clip really does take more room in the line,
+  // same as bigger text would. user-select/user-drag: none -- without
+  // this, an <img> is natively selectable/draggable, so scrubbing the
+  // cursor handle across several tiles was highlighting every one it
+  // passed over instead of just moving the playhead.
+  img {
+    width: auto;
+    display: block;
+    border-radius: 2px;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  // Clicking the clip's own body selects it for clip formatting (Clips
+  // und Text sind gleichwertig) -- a different concern from the gap
+  // strip just before it, which selects a structural boundary instead.
+  &.clip-selected {
+    box-shadow: inset 0 0 0 2px #0f766e;
+    border-radius: 2px;
+  }
+}
+
+// The gap strip sits before every tile (see showGapBefore/onGapClick), not
+// just where a fine cut already exists -- a plain, un-marked gap is still
+// a real, selectable position for Backspace/Enter. Its width IS the
+// clip-to-clip spacing, driven per clip by its effective clipSpacing style
+// attribute (see spacingForTile) -- just enough for a text cursor to land
+// in by default (4px), not the big fixed 14px gap it used to be. A faint
+// tint only on hover/selection keeps it from looking cluttered; has-cut
+// gives an existing fine cut a slightly steadier, always-visible mark.
+.cut-divider {
+  display: inline-block;
+  width: 4px;
+  height: 42px;
+  vertical-align: top;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  background: transparent;
+  border-radius: 2px;
+  flex-shrink: 0;
+
+  &.has-cut {
+    background: rgba(15, 118, 110, 0.07);
+  }
+
+  &:hover {
+    background: rgba(194, 24, 91, 0.14);
+  }
+
+  &.selected {
+    background: rgba(15, 118, 110, 0.16);
+    box-shadow: inset 0 0 0 1px #0f766e;
+  }
+}
+
+// Cursor (A): the position in the sequence itself, embedded directly in
+// whichever tile the playback position falls in. Only ever moved by
+// clicking an actual element (onTileClick/onTimeUpdate) -- never by
+// clicking a title or a divider, which edit structure instead.
+.cursor-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  z-index: 2;
+  border-left: 2px solid #ff2d78;
+  pointer-events: none;
+}
+
+.cursor-handle {
+  position: absolute;
+  bottom: -3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff2d78;
+
+  // the cursor-line it sits in is pointer-events:none, so re-enable just
+  // the handle itself to make it grabbable in navigate mode
+  &.draggable {
+    pointer-events: auto;
+    cursor: grab;
+    touch-action: none;
+    width: 14px;
+    height: 14px;
+    bottom: -6px;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+}
+
+// navigate mode: the document is read-only, nothing but the cursor itself
+// (and clicking a tile to jump) responds -- titles/dividers go inert.
+.doc-flow.navigate-mode {
+  .boundary-title,
+  .cut-divider {
+    pointer-events: none;
+    cursor: default;
+  }
+}
+
+// ---------- side panel: a compact video preview, then the Struktur control ----------
+.side-panel {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.side-video {
+  background: var(--mat-sys-surface-container);
+  border-radius: 12px;
+  padding: 12px;
+
+  video {
+    width: 100%;
+    display: block;
+    border-radius: 8px;
+    background: black;
+  }
+}
+
+.position-readout {
+  color: var(--mat-sys-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  margin: 8px 0 0;
+}
+
+.fmt-panel {
+  background: var(--mat-sys-surface-container);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.selection-readout {
+  font-size: 11px;
+  color: var(--mat-sys-on-surface-variant);
+  margin: 0 0 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+
+  b {
+    color: var(--mat-sys-on-surface);
+  }
+}
+
+.pill-col {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+
+.lvl-pill {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--mat-sys-on-surface);
+  background: var(--mat-sys-surface-container-high);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 7px;
+  padding: 8px 10px;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: var(--mat-sys-primary);
+  }
+
+  &.active {
+    color: #fff;
+    background: var(--mat-sys-primary);
+    border-color: var(--mat-sys-primary);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+// ---------- real formatting: style assignment + direct controls ----------
+.style-section {
+  padding-top: 12px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.field-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mat-sys-on-surface-variant);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.style-select {
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface);
+}
+
+.fmt-row {
+  display: flex;
+  gap: 6px;
+}
+
+.fmt-btn {
+  flex: 1;
+  font: inherit;
+  font-size: 13px;
+  color: var(--mat-sys-on-surface);
+  background: var(--mat-sys-surface-container-high);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 7px;
+  padding: 6px 0;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--mat-sys-primary);
+  }
+
+  &.active {
+    color: #fff;
+    background: var(--mat-sys-primary);
+    border-color: var(--mat-sys-primary);
+  }
+
+  &.danger {
+    flex: 0 0 auto;
+    color: var(--mat-sys-error);
+    border-color: var(--mat-sys-error);
+
+    &:hover {
+      background: var(--mat-sys-error-container);
+    }
+  }
+
+  &.swatch {
+    flex: 0 0 28px;
+    padding: 0;
+    height: 28px;
+    border-color: var(--mat-sys-outline-variant);
+  }
+}
+
+.stepper-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .field-label {
+    flex: 1;
+  }
+}
+
+.step-btn {
+  font: inherit;
+  width: 22px;
+  height: 22px;
+  line-height: 1;
+  color: var(--mat-sys-on-surface);
+  background: var(--mat-sys-surface-container-high);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 6px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--mat-sys-primary);
+  }
+}
+
+.step-value {
+  min-width: 2.4em;
+  text-align: center;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fmt-action {
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  color: var(--mat-sys-primary);
+  background: none;
+  border: none;
+  padding: 2px 0;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    text-decoration: underline;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.new-style-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.new-style-input {
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface);
+}
+

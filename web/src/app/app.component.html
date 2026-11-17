@@ -1,0 +1,16 @@
+<mat-toolbar color="primary">
+  <a routerLink="/projects" class="brand">Sequence Cartography</a>
+  <span class="spacer"></span>
+  <button mat-icon-button (click)="theme.toggle()" aria-label="Design umschalten">
+    <mat-icon>{{ theme.choice() === 'light' ? 'dark_mode' : 'light_mode' }}</mat-icon>
+  </button>
+  @if (auth.isAuthenticated()) {
+    <button mat-icon-button (click)="logout()" aria-label="Abmelden">
+      <mat-icon>logout</mat-icon>
+    </button>
+  }
+</mat-toolbar>
+
+<main>
+  <router-outlet />
+</main>

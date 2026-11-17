@@ -1,0 +1,114 @@
+.atlas-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 16px 64px;
+}
+
+.atlas-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.error {
+  color: var(--mat-sys-error);
+}
+
+h2 {
+  font-weight: 500;
+  color: var(--mat-sys-on-surface-variant);
+  margin: 32px 0 12px;
+}
+
+.spiral-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 20px;
+}
+
+// A padded, small precomputed icon, not a live-rendered edge-to-edge spiral --
+// the icon derivative is already the full square image, just shown plainly.
+.atlas-icon-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+
+  &:hover {
+    transform: scale(1.02);
+  }
+}
+
+.atlas-icon {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 16px;
+  background: var(--mat-sys-surface-container-high);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  mat-icon {
+    color: var(--mat-sys-on-surface-variant);
+    transform: scale(1.6);
+  }
+}
+
+.atlas-title {
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.atlas-meta {
+  font-size: 11px;
+  color: var(--mat-sys-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+.source-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.source-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.source-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.source-name {
+  font-weight: 500;
+}
+
+mat-chip.status-ready {
+  --mat-chip-label-text-color: var(--mat-sys-tertiary);
+}
+
+mat-chip.status-invalid {
+  --mat-chip-label-text-color: var(--mat-sys-error);
+}
+
+.empty {
+  color: var(--mat-sys-on-surface-variant);
+}
