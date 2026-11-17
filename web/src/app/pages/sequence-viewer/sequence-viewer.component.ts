@@ -717,13 +717,67 @@ export class SequenceViewerComponent {
       return;
     }
     if (event.key === 'Enter') {
-      // A title never gets a literal newline -- it stays one line, same as
-      // today; a title's text has no sub-position timestamp, so splitting
-      // it into two tags mid-string isn't well-defined.
+      // A title never gets a literal newline inside its own text -- it
+      // stays one line, same as today; a title's text has no sub-position
+      // timestamp, so splitting it into two tags mid-string isn't
+      // well-defined. But Return has to do *something* while typing, same
+      // as any real editor -- found live: "ich kann jetzt schon editieren
+      // aber ein RETURN macht noch keine Linebreak". The well-defined
+      // equivalent here: start a new paragraph right after this one, at
+      // the position of its own next clip (promoting an existing fine cut
+      // there to a paragraph, or creating a fresh tag if that position is
+      // still bare) -- not a true mid-sentence split, but it gives the
+      // expected "press Return, get a new line to type into".
       event.preventDefault();
-      if (ctx?.kind === 'gap' && this.effectiveMode() === 'edit') {
-        void this.createParagraphAt(ctx.at, '');
+      if (this.effectiveMode() !== 'edit') {
+        return;
       }
+      if (ctx?.kind === 'gap') {
+        void this.createParagraphAt(ctx.at, '');
+      } else if (ctx?.kind === 'title') {
+        const next = this.nextTileAfter(ctx.tag);
+        if (next) {
+          const existing = this.tagAt(next.startMs);
+          if (existing) {
+            void this.promoteToParagraph(existing);
+          } else {
+            void this.createParagraphAt(next.startMs, '');
+          }
+        }
+      }
+    }
+  }
+
+  /** The clip immediately following a tag's own position, if any -- the
+   * only well-defined "right after this paragraph" position, since a new
+   * StructureTag can only land exactly on an existing clip's start. */
+  private nextTileAfter(tag: StructureTag): OmTile | null {
+    const tiles = this.omTiles();
+    const idx = tiles.findIndex((t) => t.startMs === tag.at);
+    return idx >= 0 && idx + 1 < tiles.length ? tiles[idx + 1] : null;
+  }
+
+  /** Return hit right after a paragraph that already has a fine cut at its
+   * very next clip: promote that cut to a full paragraph instead of trying
+   * to add a second tag at the same position. */
+  private async promoteToParagraph(tag: StructureTag): Promise<void> {
+    const sequence = this.sequence();
+    if (!sequence?.current_revision_id) {
+      return;
+    }
+    this.error.set(null);
+    try {
+      const updated = await this.sequencesService.updateTag(sequence.id, sequence.current_revision_id, tag.id, {
+        level: HEADING_LEVEL,
+      });
+      this.sequence.set(updated);
+      const newTag = updated.current_revision?.tags.find((t) => t.id === tag.id);
+      if (newTag) {
+        this.caretContext.set({ kind: 'title', tag: newTag });
+        queueMicrotask(() => this.placeCaretAtEndOfTitle(newTag.id));
+      }
+    } catch {
+      this.error.set('Ändern fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
     }
   }
 
