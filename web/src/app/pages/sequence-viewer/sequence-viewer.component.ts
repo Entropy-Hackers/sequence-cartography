@@ -1,13 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  ElementRef,
-  HostListener,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, HostListener, signal, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
@@ -28,26 +19,14 @@ import {
 import { SequencesService } from '../../core/sequences.service';
 import { SourcesService } from '../../core/sources.service';
 
-interface Paragraph {
-  headingTag: StructureTag | null;
-  tiles: OmTile[];
-}
-
 /** One leveled hierarchy: a paragraph-start and a fine cut are the same
  * StructureTag concept at different depth, purely structural. Level 0
  * means "nothing here yet" (never persisted); 1 starts a paragraph
  * (titled or not -- whether it *looks* like a heading is entirely a
  * matter of style, see effectiveStyle, never the level); 2 is a fine,
- * title-less cut rendered as a small divider -- never its own paragraph. */
+ * title-less cut rendered as a small inline marker. */
 const HEADING_LEVEL = 1;
 const LEVEL_LABEL: Record<number, string> = { 0: 'Entfernen', 1: 'Absatz', 2: 'Feine Grenze' };
-
-/** Outline rank by named text style -- lower nests OUTSIDE higher (Title is
- * the outermost section, H1 inside it, H2 inside that, ...), exactly like a
- * real document outline's H1 > H2 > H3. A custom or unassigned style has no
- * recognized rank and never acts as a section boundary -- only these
- * predefined heading styles do (see sectionRangeFor). */
-const HEADING_STYLE_RANK: Record<string, number> = { Title: 0, H1: 1, H2: 2, H3: 3, H4: 4 };
 
 /** .page's own fixed CSS width -- kept in sync with the SCSS value. Fit
  * Width/Fit Page need this exact number to compute a zoom ratio; reading
@@ -56,17 +35,38 @@ const HEADING_STYLE_RANK: Record<string, number> = { Title: 0, H1: 1, H2: 2, H3:
  * reliably once CSS zoom is in play. */
 const PAGE_WIDTH_PX = 760;
 
-/** What the Struktur control is currently pointed at: either an existing
- * tag (click a heading or a divider directly), or a gap that doesn't have
- * one yet (click a plain element -- "at" is where a new tag would land). */
-type ActiveGap = { kind: 'tag'; tag: StructureTag } | { kind: 'none'; at: number };
+/** The whole document -- titles and clips alike -- is one flat, time-ordered
+ * list rendered inside a single real `contenteditable` region ("einen
+ * einzigen durchgehenden editierbaren Fluss"). A title is a plain inline
+ * span, directly editable because it sits inside the editable parent --
+ * no per-span contenteditable toggle, no hand-rolled caret placement. A
+ * cut or a clip is an atomic `contenteditable="false"` island, exactly
+ * like an inline image in Google Docs: the browser treats it as one unit
+ * for cursor movement/selection, and native drag-selection spanning text
+ * and clips together just works. */
+type FlowItem =
+  | { kind: 'title'; tag: StructureTag }
+  | { kind: 'cut'; tag: StructureTag }
+  | { kind: 'clip'; tile: OmTile };
+
+/** Where the native caret currently sits, resolved from the real DOM
+ * Selection (see resolveCaretContext) -- replaces the old hand-maintained
+ * `active` click-state entirely. `gap` is a bare boundary position with no
+ * tag yet (a caret landed directly in the flow between two atomic
+ * children, which contenteditable always allows even with no text node
+ * there); `at` is the ms position a new tag would land at. */
+type CaretContext =
+  | { kind: 'title'; tag: StructureTag }
+  | { kind: 'cut'; tag: StructureTag }
+  | { kind: 'gap'; at: number }
+  | null;
 
 /** There's no persistent mode toggle any more -- the document is always
- * in "edit" behavior (click selects a boundary/clip/text position,
- * Backspace/Enter edit structure) except while Cmd is physically held,
- * which is a momentary peek at "navigate" (the cursor becomes a draggable
- * scrubber, titles/dividers go inert) for exactly as long as it's down --
- * see metaHeld/effectiveMode. */
+ * in "edit" behavior (click/type edits structure and text, Backspace/Enter
+ * edit structure) except while Cmd is physically held, which is a momentary
+ * peek at "navigate" (the cursor becomes a draggable scrubber, the whole
+ * flow goes inert except the clips themselves, which stay clickable to
+ * seek) for exactly as long as it's down -- see metaHeld/effectiveMode. */
 type ViewerMode = 'navigate' | 'edit';
 
 @Component({
@@ -83,14 +83,13 @@ export class SequenceViewerComponent {
   protected readonly sequence = signal<Sequence | null>(null);
   protected readonly source = signal<SourceAsset | null>(null);
   protected readonly positionMs = signal(0);
-  protected readonly active = signal<ActiveGap | null>(null);
+  protected readonly caretContext = signal<CaretContext>(null);
   /** A clip (or contiguous range of clips) selected for clip formatting --
-   * a separate concern from `active` (a structural boundary/gap): clicking
-   * a clip's own body selects it here; clicking the gap strip just before
-   * it selects a boundary in `active` instead. Only one of the two shows
-   * a format section at a time (see onTileClick/onGapClick). */
+   * either a plain click on one clip, or a native drag-selection spanning
+   * several (see onSelectionChange/clipsInSelection). A separate concern
+   * from caretContext: only one of the two shows a format section at a
+   * time. */
   protected readonly clipSelection = signal<OmTile[]>([]);
-  protected readonly editingTagId = signal<string | null>(null);
   protected readonly formatEditorOpen = signal(false);
   protected readonly zoom = signal(1);
   protected readonly error = signal<string | null>(null);
@@ -107,19 +106,13 @@ export class SequenceViewerComponent {
   private readonly video = viewChild<ElementRef<HTMLVideoElement>>('video');
   private readonly pageScroll = viewChild<ElementRef<HTMLDivElement>>('pageScroll');
   private readonly pageEl = viewChild<ElementRef<HTMLDivElement>>('pageEl');
+  private readonly flowRoot = viewChild<ElementRef<HTMLDivElement>>('flowRoot');
   private dragging = false;
 
   protected readonly omTiles = () => (this.source() ? omTilesFromDerivatives(this.source()!.derivatives) : []);
   protected readonly videoUrl = () => (this.source() ? this.sourcesService.fileUrl(this.source()!.id) : '');
   protected readonly sortedTags = computed<StructureTag[]>(() =>
     [...(this.sequence()?.current_revision?.tags ?? [])].sort((a, b) => a.at - b.at),
-  );
-  /** Every level-1 tag starts a paragraph in the tile flow, titled or
-   * not -- Return creates a blank, un-styled "Normal Text" paragraph you
-   * type into, not automatically a heading (that's a style, applied
-   * afterwards, see setStyleId/applyLocalStyle). */
-  protected readonly paragraphTags = computed<StructureTag[]>(() =>
-    this.sortedTags().filter((t) => t.level === HEADING_LEVEL),
   );
 
   protected readonly textStyles = computed<ParagraphStyle[]>(
@@ -129,38 +122,31 @@ export class SequenceViewerComponent {
     () => this.sequence()?.styles.filter((s) => s.target === 'clip') ?? [],
   );
 
-  /** Groups the flowing OM-tiles into paragraphs at every level-1 tag,
-   * titled or not -- a fine cut never starts one, it's just a divider
-   * inside whichever paragraph it falls in (see showGapBefore/onGapClick). */
-  protected readonly paragraphs = computed<Paragraph[]>(() => {
-    const headingAt = new Map(this.paragraphTags().map((h) => [h.at, h]));
-    const groups: Paragraph[] = [];
-    let current: Paragraph = { headingTag: null, tiles: [] };
+  /** The flat, time-ordered list the template renders -- replaces the old
+   * nested paragraph/words grouping. Every tile is preceded by whichever
+   * tag (if any) sits at its exact start: a level-1 tag becomes a `title`
+   * item, a level-2 tag a `cut` item. */
+  protected readonly flowItems = computed<FlowItem[]>(() => {
+    const byAt = new Map(this.sortedTags().map((t) => [t.at, t]));
+    const items: FlowItem[] = [];
     for (const tile of this.omTiles()) {
-      const heading = headingAt.get(tile.startMs);
-      if (heading) {
-        if (current.tiles.length > 0) {
-          groups.push(current);
-          current = { headingTag: heading, tiles: [] };
-        } else {
-          current.headingTag = heading;
-        }
+      const tag = byAt.get(tile.startMs);
+      if (tag) {
+        items.push(tag.level === HEADING_LEVEL ? { kind: 'title', tag } : { kind: 'cut', tag });
       }
-      current.tiles.push(tile);
+      items.push({ kind: 'clip', tile });
     }
-    if (current.tiles.length > 0) {
-      groups.push(current);
-    }
-    return groups;
+    return items;
   });
 
+  protected trackFlowItem(item: FlowItem): string {
+    return item.kind === 'clip' ? `clip:${item.tile.derivativeId}` : `${item.kind}:${item.tag.id}`;
+  }
+
   /** Formatting (style assignment, bold/size/indent/...) only makes sense
-   * for a titled-or-not paragraph-start, never for a fine cut (level 2,
-   * no text of its own) or an empty gap. */
-  protected readonly canFormatText = computed<boolean>(() => {
-    const a = this.active();
-    return a?.kind === 'tag' && a.tag.level === HEADING_LEVEL;
-  });
+   * while the caret actually sits inside a title's text, never on a fine
+   * cut (no text of its own) or a bare gap. */
+  protected readonly canFormatText = computed<boolean>(() => this.caretContext()?.kind === 'title');
 
   protected readonly canFormatClip = computed<boolean>(() => this.clipSelection().length > 0);
 
@@ -172,11 +158,11 @@ export class SequenceViewerComponent {
   protected readonly alignChoices: Array<'left' | 'center' | 'right' | 'justify'> = ['left', 'center', 'right', 'justify'];
 
   protected readonly currentLevel = computed<number | null>(() => {
-    const a = this.active();
-    if (!a) {
+    const ctx = this.caretContext();
+    if (!ctx) {
       return null;
     }
-    return a.kind === 'tag' ? a.tag.level : 0;
+    return ctx.kind === 'gap' ? 0 : ctx.tag.level;
   });
   protected readonly levelLabel = computed(() => {
     const level = this.currentLevel();
@@ -191,72 +177,6 @@ export class SequenceViewerComponent {
     this.projectId = route.snapshot.paramMap.get('id')!;
     this.sequenceId = route.snapshot.paramMap.get('sequenceId')!;
     void this.load();
-
-    // Focusing a newly-editable title is a DOM concern the template can't
-    // express -- this is cursor (B), the ordinary text caret, and it only
-    // ever touches whichever title just became editable, never the
-    // sequence's own playback position (positionMs stays untouched here).
-    // The element only *becomes* contenteditable reactively, one tick
-    // after the click that triggered it (onHeadingClick), so the click's
-    // own position can't place the caret by itself -- plain .focus()
-    // alone just drops it at a browser-default spot (found live: "das
-    // Setzen des Textcursors funktioniert nicht gut"). pendingCaretPoint
-    // carries that click's coordinates over to here, where the element
-    // actually is editable.
-    effect(() => {
-      const id = this.editingTagId();
-      if (!id) {
-        return;
-      }
-      const point = this.pendingCaretPoint;
-      this.pendingCaretPoint = null;
-      queueMicrotask(() => {
-        const el = document.querySelector(`[data-tag-id="${id}"]`) as HTMLElement | null;
-        if (!el) {
-          return;
-        }
-        el.focus();
-        // A drag that already produced a real text selection (for Cut/
-        // Copy) must survive focusing -- only place a fresh caret when
-        // nothing is selected, i.e. this was a plain click.
-        const selection = window.getSelection();
-        if (point && (!selection || selection.isCollapsed)) {
-          this.placeCaretAt(el, point.x, point.y);
-        }
-      });
-    });
-  }
-
-  private pendingCaretPoint: { x: number; y: number } | null = null;
-
-  /** Resolves a click's screen coordinates to the nearest character
-   * position inside el and collapses the selection there -- the
-   * character-precise "between letters" placement a plain .focus() can't
-   * give you. Falls back to doing nothing (leaves whatever .focus()
-   * already gave) if the browser has neither API or the point misses. */
-  private placeCaretAt(el: HTMLElement, x: number, y: number): void {
-    type CaretDocument = Document & {
-      caretRangeFromPoint?: (x: number, y: number) => Range | null;
-      caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null;
-    };
-    const doc = document as CaretDocument;
-    let range: Range | null = null;
-    if (doc.caretRangeFromPoint) {
-      range = doc.caretRangeFromPoint(x, y);
-    } else if (doc.caretPositionFromPoint) {
-      const pos = doc.caretPositionFromPoint(x, y);
-      if (pos) {
-        range = document.createRange();
-        range.setStart(pos.offsetNode, pos.offset);
-        range.collapse(true);
-      }
-    }
-    if (!range || !el.contains(range.startContainer)) {
-      return;
-    }
-    const selection = window.getSelection();
-    selection?.removeAllRanges();
-    selection?.addRange(range);
   }
 
   private async load(): Promise<void> {
@@ -281,11 +201,13 @@ export class SequenceViewerComponent {
   }
 
   // ---- the usual editing tools -- Copy/Cut act on whatever's currently
-  // selected inside the editable title (execCommand works directly on the
-  // browser's own selection and, unlike the async Clipboard API, doesn't
-  // need a secure context, which this dev stack often isn't over
-  // Tailscale). Paste tries the modern API first for a real clipboard
-  // read, falling back to execCommand's own (more restricted) paste. ----
+  // selected in the flow (execCommand works directly on the browser's own
+  // selection and, unlike the async Clipboard API, doesn't need a secure
+  // context, which this dev stack often isn't over Tailscale). Now that the
+  // whole flow is one real contenteditable region, a selection can
+  // genuinely span text and clips together, not just within one title.
+  // Paste tries the modern API first for a real clipboard read, falling
+  // back to execCommand's own (more restricted) paste. ----
 
   protected copySelection(): void {
     document.execCommand('copy');
@@ -308,10 +230,10 @@ export class SequenceViewerComponent {
 
   // ---- Cut/Join: structural editing driven straight by the playhead,
   // the topbar equivalent of Backspace/Enter but without needing a
-  // boundary already selected via the gap strip first. Cut splits
-  // whichever clip the playhead currently sits inside, exactly at that
-  // position, into two; Join removes the boundary the playhead (or the
-  // currently selected gap) sits on, merging its neighbors. ----
+  // boundary already selected first. Cut splits whichever clip the
+  // playhead currently sits inside, exactly at that position, into two;
+  // Join removes the boundary the playhead (or the currently selected
+  // boundary) sits on, merging its neighbors. ----
 
   protected canCut(): boolean {
     const pos = this.positionMs();
@@ -322,8 +244,8 @@ export class SequenceViewerComponent {
   }
 
   protected canJoin(): boolean {
-    const a = this.active();
-    return !!this.tagAt(this.positionMs()) || a?.kind === 'tag';
+    const ctx = this.caretContext();
+    return !!this.tagAt(this.positionMs()) || ctx?.kind === 'title' || ctx?.kind === 'cut';
   }
 
   protected async cutAtPlayhead(): Promise<void> {
@@ -338,7 +260,7 @@ export class SequenceViewerComponent {
       this.sequence.set(updated);
       const newTag = updated.current_revision?.tags.find((t) => t.at === at && t.level === 2);
       if (newTag) {
-        this.active.set({ kind: 'tag', tag: newTag });
+        this.caretContext.set({ kind: 'cut', tag: newTag });
       }
     } catch {
       this.error.set('Schneiden fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
@@ -347,8 +269,8 @@ export class SequenceViewerComponent {
 
   protected async joinAtPlayhead(): Promise<void> {
     const sequence = this.sequence();
-    const a = this.active();
-    const tag = this.tagAt(this.positionMs()) ?? (a?.kind === 'tag' ? a.tag : null);
+    const ctx = this.caretContext();
+    const tag = this.tagAt(this.positionMs()) ?? (ctx?.kind === 'title' || ctx?.kind === 'cut' ? ctx.tag : null);
     if (!sequence?.current_revision_id || !tag) {
       return;
     }
@@ -356,7 +278,7 @@ export class SequenceViewerComponent {
     try {
       const updated = await this.sequencesService.deleteTag(sequence.id, sequence.current_revision_id, tag.id);
       this.sequence.set(updated);
-      this.active.set(null);
+      this.caretContext.set(null);
     } catch {
       this.error.set('Verbinden fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
     }
@@ -368,13 +290,14 @@ export class SequenceViewerComponent {
   }
 
   // ---- cursor (A): the position in the sequence itself, same thing the
-  // video element's own playhead shows. Only a click on an actual element
-  // moves it (seekWithinTile/onTimeUpdate) -- clicking a title or a
-  // divider to edit structure never does. ----
+  // video element's own playhead shows. Only a click on an actual clip
+  // moves it (seekWithinTile/onTimeUpdate) -- clicking/typing in the text
+  // flow to edit structure never does. ----
 
   protected seekWithinTile(tile: OmTile, event: MouseEvent): void {
-    const img = event.currentTarget as HTMLElement;
-    const fraction = Math.min(1, Math.max(0, event.offsetX / img.clientWidth));
+    const img = (event.currentTarget as HTMLElement).querySelector('img');
+    const rect = (img ?? (event.currentTarget as HTMLElement)).getBoundingClientRect();
+    const fraction = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
     this.seekTo(Math.round(tile.startMs + fraction * (tile.endMs - tile.startMs)));
   }
 
@@ -409,29 +332,10 @@ export class SequenceViewerComponent {
     this.positionMs.set(Math.round(video.currentTime * 1000) - placement.source_start);
   }
 
-  // ---- structure: click anything, the Struktur control shows and edits
-  // the level right there -- no separate insert action. ----
-
-  /** The tag already sitting at this tile's own start, if any -- used both
-   * to resolve a tile click to its gap and to decide whether a fine-cut
-   * divider belongs right before a given tile. */
+  /** The tag already sitting at this ms position, if any -- used both for
+   * Cut/Join and to build flowItems. */
   protected tagAt(ms: number): StructureTag | undefined {
     return this.sortedTags().find((t) => Math.abs(t.at - ms) < 1);
-  }
-
-  /** The gap strip is rendered before every tile except a paragraph's own
-   * first one -- that position is already represented by the paragraph's
-   * title element itself (clicking it selects the same boundary). */
-  protected showGapBefore(para: Paragraph, tile: OmTile): boolean {
-    return !(para.tiles[0] === tile && para.headingTag);
-  }
-
-  protected isActiveGapAt(ms: number): boolean {
-    const a = this.active();
-    if (!a) {
-      return false;
-    }
-    return Math.abs((a.kind === 'tag' ? a.tag.at : a.at) - ms) < 1;
   }
 
   /** What a title should actually render as right now: its named style's
@@ -455,128 +359,190 @@ export class SequenceViewerComponent {
     return parts.length ? parts.join(' ') : 'none';
   }
 
-  /** The named style's outline rank (Title=0 .. H4=4, see HEADING_STYLE_RANK),
-   * or Infinity for a custom/unassigned style -- an unrecognized style is a
-   * leaf, never a section boundary. */
-  private headingRank(tag: StructureTag): number {
-    const name = tag.style_id ? this.textStyles().find((s) => s.id === tag.style_id)?.name : undefined;
-    return name !== undefined && name in HEADING_STYLE_RANK ? HEADING_STYLE_RANK[name] : Infinity;
+  // ---- title text: the DOM, not a reactive {{ }} binding, is the source
+  // of truth for whatever's currently being typed -- see displayTitle and
+  // the "persisting title text edits" block below for why. ----
+
+  private readonly liveTitleEdits = new Map<string, string>();
+  private titleSyncTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /** Whatever's currently in the DOM for this title (the live, possibly
+   * unsynced buffer) if it differs from the server, otherwise the server's
+   * own value. Property bindings only touch the DOM when the bound value
+   * actually changes, so once a span's live text is reflected here, an
+   * unrelated re-render (e.g. a different title's own PATCH resolving)
+   * becomes a no-op write for THIS span -- the classic
+   * contenteditable-vs-reactive-framework trap (stomping the caret
+   * mid-keystroke) this is specifically here to avoid. */
+  protected displayTitle(tag: StructureTag): string {
+    return this.liveTitleEdits.get(tag.id) ?? tag.title;
   }
 
-  /** The outline section a heading paragraph owns: itself plus every
-   * following paragraph until (not including) the next heading whose style
-   * ranks the same or higher -- "Hierarchie/Einklappen soll nur bei H1,
-   * H2 ... bis zum nächsten Level gehen", the same idea as selecting an H1
-   * in a real outline covers every nested H2/H3 under it and stops only at
-   * the next H1. */
-  private sectionRangeFor(tag: StructureTag): { start: number; end: number } {
-    const rank = this.headingRank(tag);
-    const tags = this.paragraphTags();
-    const idx = tags.findIndex((t) => t.id === tag.id);
-    let end = Infinity;
-    for (let i = idx + 1; i < tags.length; i++) {
-      if (this.headingRank(tags[i]) <= rank) {
-        end = tags[i].at;
-        break;
-      }
-    }
-    return { start: tag.at, end };
-  }
-
-  protected isActiveParagraph(para: Paragraph): boolean {
-    const a = this.active();
-    if (!a) {
-      return false;
-    }
-    if (a.kind === 'none') {
-      return para.tiles.some((t) => t.startMs === a.at);
-    }
-    if (a.tag.level !== HEADING_LEVEL) {
-      // A fine cut has no rank/section of its own -- only the one
-      // paragraph it falls inside highlights.
-      return para.headingTag?.at === a.tag.at || para.tiles.some((t) => t.startMs === a.tag.at);
-    }
-    const { start, end } = this.sectionRangeFor(a.tag);
-    const first = para.tiles[0];
-    const last = para.tiles[para.tiles.length - 1];
-    return !!first && !!last && first.startMs < end && last.endMs > start;
-  }
-
-  /** Navigate: this click only seeks, nothing is "selected" and no format
-   * section shows. Edit: this click selects the clip itself for clip
-   * formatting (Clips und Text sind gleichwertig -- a clip gets the same
-   * "click it, then assign a style" flow text paragraphs already have).
-   * Selecting a structural boundary/gap is a *different* click target,
-   * the always-present gap strip just before each tile -- see
-   * onGapClick -- so the two concerns never collide on one click. */
-  protected onTileClick(tile: OmTile, event: MouseEvent): void {
-    if (this.effectiveMode() === 'navigate') {
-      this.seekWithinTile(tile, event);
+  protected onFlowInput(event: Event): void {
+    const target = event.target as HTMLElement;
+    const tagEl = target.closest<HTMLElement>('[data-tag-id]');
+    const tagId = tagEl?.dataset['tagId'];
+    if (!tagId || !tagEl.isContentEditable) {
       return;
     }
-    if (event.shiftKey && this.clipSelection().length > 0) {
-      this.extendClipSelectionTo(tile);
-    } else {
-      this.clipSelection.set([tile]);
+    this.liveTitleEdits.set(tagId, tagEl.textContent ?? '');
+    if (this.titleSyncTimer) {
+      clearTimeout(this.titleSyncTimer);
     }
-    this.active.set(null);
+    this.titleSyncTimer = setTimeout(() => void this.syncTitleEdits(), 600);
+  }
+
+  protected onFlowFocusOut(): void {
+    if (this.titleSyncTimer) {
+      clearTimeout(this.titleSyncTimer);
+      this.titleSyncTimer = null;
+    }
+    void this.syncTitleEdits();
+  }
+
+  private async syncTitleEdits(): Promise<void> {
+    const sequence = this.sequence();
+    if (!sequence?.current_revision_id || this.liveTitleEdits.size === 0) {
+      return;
+    }
+    for (const [tagId, text] of [...this.liveTitleEdits]) {
+      const tag = this.sortedTags().find((t) => t.id === tagId);
+      const title = text.trim();
+      if (!tag || tag.title === title) {
+        if (this.liveTitleEdits.get(tagId) === text) {
+          this.liveTitleEdits.delete(tagId);
+        }
+        continue;
+      }
+      this.error.set(null);
+      try {
+        const updated = await this.sequencesService.updateTag(sequence.id, sequence.current_revision_id, tagId, { title });
+        this.sequence.set(updated);
+        // Only clear the buffer if nothing newer was typed while this
+        // PATCH was in flight -- otherwise the next sync picks it up.
+        if (this.liveTitleEdits.get(tagId) === text) {
+          this.liveTitleEdits.delete(tagId);
+        }
+        const ctx = this.caretContext();
+        if (ctx?.kind === 'title' && ctx.tag.id === tagId) {
+          const newTag = updated.current_revision?.tags.find((t) => t.id === tagId);
+          if (newTag) {
+            this.caretContext.set({ kind: 'title', tag: newTag });
+          }
+        }
+      } catch {
+        this.error.set('Umbenennen fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
+      }
+    }
+  }
+
+  // ---- caret/selection: the single source of truth is the real DOM
+  // Selection, resolved on every selectionchange. Replaces the old
+  // hand-maintained active/editingTagId/pendingCaretPoint/placeCaretAt
+  // machinery entirely -- native caret placement is free once there's one
+  // real contenteditable region. ----
+
+  @HostListener('document:selectionchange')
+  protected onSelectionChange(): void {
+    const sel = document.getSelection();
+    const root = this.flowRoot()?.nativeElement;
+    if (!root || !sel || !sel.anchorNode || !root.contains(sel.anchorNode)) {
+      // Selection is elsewhere (a sidebar input, nothing at all, ...) --
+      // leave caretContext/clipSelection exactly as they were, same as a
+      // real editor keeps showing the last selection's formatting while
+      // you're typing a style name in a side panel.
+      return;
+    }
+    if (sel.isCollapsed) {
+      this.clipSelection.set([]);
+      this.caretContext.set(this.resolveCaretContext(sel, root));
+    } else {
+      this.caretContext.set(null);
+      this.clipSelection.set(this.clipsInSelection(sel, root));
+    }
+  }
+
+  private resolveCaretContext(sel: Selection, root: HTMLDivElement): CaretContext {
+    const node = sel.anchorNode!;
+    const parentEl = node instanceof HTMLElement ? node : node.parentElement;
+    const tagEl = parentEl?.closest<HTMLElement>('[data-tag-id]');
+    if (tagEl && root.contains(tagEl)) {
+      const tag = this.sortedTags().find((t) => t.id === tagEl.dataset['tagId']);
+      if (tag) {
+        return tag.level === HEADING_LEVEL ? { kind: 'title', tag } : { kind: 'cut', tag };
+      }
+    }
+    if (node === root) {
+      const after = root.children[sel.anchorOffset] as HTMLElement | undefined;
+      const ms = after ? Number(after.dataset['ms']) : NaN;
+      if (Number.isFinite(ms)) {
+        return { kind: 'gap', at: ms };
+      }
+    }
+    return null;
+  }
+
+  private clipsInSelection(sel: Selection, root: HTMLDivElement): OmTile[] {
+    const range = sel.getRangeAt(0);
+    const tiles: OmTile[] = [];
+    for (const el of root.querySelectorAll<HTMLElement>('.flow-clip')) {
+      if (range.intersectsNode(el)) {
+        const id = el.dataset['derivativeId'];
+        const tile = id ? this.omTiles().find((t) => t.derivativeId === id) : undefined;
+        if (tile) {
+          tiles.push(tile);
+        }
+      }
+    }
+    return tiles;
   }
 
   protected isClipSelected(tile: OmTile): boolean {
     return this.clipSelection().some((t) => t.derivativeId === tile.derivativeId);
   }
 
-  private extendClipSelectionTo(tile: OmTile): void {
-    const all = this.omTiles();
-    const anchor = this.clipSelection()[0];
-    const anchorIdx = all.findIndex((t) => t.derivativeId === anchor.derivativeId);
-    const targetIdx = all.findIndex((t) => t.derivativeId === tile.derivativeId);
-    if (anchorIdx === -1 || targetIdx === -1) {
-      this.clipSelection.set([tile]);
-      return;
-    }
-    const [from, to] = anchorIdx <= targetIdx ? [anchorIdx, targetIdx] : [targetIdx, anchorIdx];
-    this.clipSelection.set(all.slice(from, to + 1));
+  protected isCutSelected(tag: StructureTag): boolean {
+    const ctx = this.caretContext();
+    return !!ctx && ctx.kind === 'cut' && ctx.tag.id === tag.id;
   }
 
-  protected onHeadingClick(tag: StructureTag, event: MouseEvent): void {
+  /** Navigate: this click only seeks, nothing is "selected". Edit: a plain
+   * click selects the clip itself for clip formatting (Clips und Text sind
+   * gleichwertig); shift-click lets the browser's own native selection
+   * extend across clips/text, picked up by onSelectionChange -- whether a
+   * simple click on an atomic contenteditable=false node collapses to an
+   * adjacent caret or selects the node itself differs across engines, so
+   * the deterministic single-click case is set explicitly here rather
+   * than inferred from that selection. */
+  protected onTileClick(tile: OmTile, event: MouseEvent): void {
+    if (this.effectiveMode() === 'navigate') {
+      this.seekWithinTile(tile, event);
+      return;
+    }
+    if (event.shiftKey) {
+      return;
+    }
+    this.clipSelection.set([tile]);
+    this.caretContext.set(null);
+  }
+
+  protected onCutClick(tag: StructureTag): void {
     if (this.effectiveMode() !== 'edit') {
       return;
     }
-    this.active.set({ kind: 'tag', tag });
     this.clipSelection.set([]);
-    // Only matters for the click that *makes* this title editable --
-    // once editingTagId already equals tag.id, this signal write is a
-    // no-op and the constructor's effect (which reads it) never re-runs,
-    // so a second click while already editing goes through the browser's
-    // own native contenteditable caret placement untouched.
-    if (this.editingTagId() !== tag.id) {
-      this.pendingCaretPoint = { x: event.clientX, y: event.clientY };
-    }
-    this.editingTagId.set(tag.id);
-  }
-
-  /** The gap strip rendered just before every tile (whether or not a fine
-   * cut already exists there) -- the sole way to select a structural
-   * boundary/empty position, decoupled from clicking the clip itself. */
-  protected onGapClick(tile: OmTile): void {
-    if (this.effectiveMode() !== 'edit') {
-      return;
-    }
-    const tag = this.tagAt(tile.startMs);
-    this.active.set(tag ? { kind: 'tag', tag } : { kind: 'none', at: tile.startMs });
-    this.clipSelection.set([]);
+    this.caretContext.set({ kind: 'cut', tag });
   }
 
   // ---- navigate mode: the cursor handle itself is a draggable scrubber.
   // Listeners live on `document`, not on the handle element itself: the
-  // handle only exists inside whichever tile is currently "active"
+  // handle only exists inside whichever clip is currently "active"
   // (`@if (isActiveTile(tile))` in the template), so the moment a drag
-  // crosses into a different tile -- i.e. the normal case of scrubbing
-  // across more than one tile or line -- Angular destroys that exact DOM
+  // crosses into a different clip -- i.e. the normal case of scrubbing
+  // across more than one clip or line -- Angular destroys that exact DOM
   // node and creates a new one elsewhere. Pointer capture or listeners
   // bound to the old node would silently stop receiving events right
-  // there, breaking the drag at every tile/line boundary; elementFromPoint
+  // there, breaking the drag at every clip/line boundary; elementFromPoint
   // from document-level events has no such dependency. ----
 
   private readonly boundDocPointerMove = (event: PointerEvent) => this.onDocumentPointerMove(event);
@@ -588,10 +554,10 @@ export class SequenceViewerComponent {
     }
     // preventDefault on pointerdown both stops the browser's native
     // text/image selection from starting -- dragging the handle was
-    // highlighting every OM-tile it passed over, since an <img> is
+    // highlighting every clip it passed over, since an <img> is
     // selectable/draggable by default -- and, per the Pointer Events spec,
     // suppresses this gesture's compatibility mouse events (mousedown/up,
-    // click), so releasing over a tile doesn't *also* fire that tile's own
+    // click), so releasing over a clip doesn't *also* fire that clip's own
     // click-to-seek with a different, less precise position.
     event.preventDefault();
     event.stopPropagation();
@@ -616,7 +582,7 @@ export class SequenceViewerComponent {
 
   private seekAtClientPoint(clientX: number, clientY: number): void {
     const el = document.elementFromPoint(clientX, clientY);
-    const tileEl = (el as HTMLElement | null)?.closest<HTMLElement>('.om-tile');
+    const tileEl = (el as HTMLElement | null)?.closest<HTMLElement>('.flow-clip');
     const derivativeId = tileEl?.dataset['derivativeId'];
     const tile = derivativeId ? this.omTiles().find((t) => t.derivativeId === derivativeId) : undefined;
     if (!tile || !tileEl) {
@@ -627,28 +593,98 @@ export class SequenceViewerComponent {
     this.seekTo(Math.round(tile.startMs + fraction * (tile.endMs - tile.startMs)));
   }
 
-  // ---- edit mode: the keyboard IS the editor, same as any text editor --
-  // Backspace on a selected boundary removes it (merge), Enter on a bare
-  // gap starts a heading (new paragraph). Both just call the existing
-  // setLevel -- only the trigger is new. ----
+  // ---- edit mode: the keyboard IS the editor, same as any text editor.
+  // Bound directly on the flow element (not document-level) so it never
+  // fires while focus is in a sidebar field like the style-name input. ----
+
+  protected onFlowKeydown(event: KeyboardEvent): void {
+    const ctx = this.caretContext();
+    if (event.key === 'Backspace') {
+      if (ctx?.kind === 'title') {
+        const sel = document.getSelection();
+        if (sel?.isCollapsed && sel.anchorOffset === 0) {
+          event.preventDefault();
+          if (this.effectiveMode() === 'edit') {
+            void this.setLevel(0);
+          }
+        }
+        return;
+      }
+      // Never let the browser delete an atomic clip/cut node directly,
+      // navigate peek or not -- a clip is a real video scene, not
+      // arbitrary deletable content.
+      event.preventDefault();
+      if (ctx?.kind === 'cut' && this.effectiveMode() === 'edit') {
+        void this.setLevel(0);
+      }
+      return;
+    }
+    if (event.key === 'Enter') {
+      // A title never gets a literal newline -- it stays one line, same as
+      // today; a title's text has no sub-position timestamp, so splitting
+      // it into two tags mid-string isn't well-defined.
+      event.preventDefault();
+      if (ctx?.kind === 'gap' && this.effectiveMode() === 'edit') {
+        void this.createParagraphAt(ctx.at, '');
+      }
+    }
+  }
+
+  /** Typing the very first character into a bare gap both creates the
+   * paragraph tag *and* inserts that character in one motion -- "just
+   * start typing" rather than requiring an explicit Enter first. */
+  protected onFlowBeforeInput(event: InputEvent): void {
+    if (this.effectiveMode() !== 'edit') {
+      return;
+    }
+    const ctx = this.caretContext();
+    if (ctx?.kind === 'gap' && event.inputType === 'insertText' && event.data) {
+      event.preventDefault();
+      void this.createParagraphAt(ctx.at, event.data);
+    }
+  }
+
+  private async createParagraphAt(at: number, initialText: string): Promise<void> {
+    const sequence = this.sequence();
+    if (!sequence?.current_revision_id) {
+      return;
+    }
+    this.error.set(null);
+    try {
+      const updated = await this.sequencesService.addTag(sequence.id, sequence.current_revision_id, at, initialText, HEADING_LEVEL);
+      this.sequence.set(updated);
+      const newTag = updated.current_revision?.tags.find((t) => t.at === at && t.level === HEADING_LEVEL);
+      if (newTag) {
+        this.caretContext.set({ kind: 'title', tag: newTag });
+        queueMicrotask(() => this.placeCaretAtEndOfTitle(newTag.id));
+      }
+    } catch {
+      this.error.set('Anlegen fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
+    }
+  }
+
+  /** Moves the native caret to the end of a title span's text -- used
+   * after creating a brand-new paragraph (via Enter or by typing directly
+   * into a gap) so continued typing appends naturally. */
+  private placeCaretAtEndOfTitle(tagId: string): void {
+    const root = this.flowRoot()?.nativeElement;
+    const el = root?.querySelector<HTMLElement>(`[data-tag-id="${tagId}"]`);
+    if (!el) {
+      return;
+    }
+    el.focus();
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    range.collapse(false);
+    const sel = document.getSelection();
+    sel?.removeAllRanges();
+    sel?.addRange(range);
+  }
+
   @HostListener('document:keydown', ['$event'])
   protected onKeydown(event: KeyboardEvent): void {
     if (event.key === 'Meta') {
       this.metaHeld.set(true);
-    }
-    if (this.effectiveMode() !== 'edit' || this.editingTagId() !== null) {
-      return;
-    }
-    const a = this.active();
-    if (!a) {
-      return;
-    }
-    if (event.key === 'Backspace' && a.kind === 'tag') {
-      event.preventDefault();
-      void this.setLevel(0);
-    } else if (event.key === 'Enter' && a.kind === 'none') {
-      event.preventDefault();
-      void this.setLevel(HEADING_LEVEL);
     }
   }
 
@@ -673,12 +709,10 @@ export class SequenceViewerComponent {
   // browser's own Cmd+T, ...) before the page's own keyup for "Meta" ever
   // fires, since the OS/browser chrome consumed the key entirely. metaHeld
   // then stays stuck true forever with no window blur involved either, so
-  // *every* later click silently stayed in the navigate peek -- titles
-  // never entered edit, tiles never selected for clip formatting, exactly
-  // the two symptoms reported together. Every pointer move's event.metaKey
-  // carries the key's actual, current state straight from the OS, so
-  // resyncing here self-heals within one mouse move and can't desync the
-  // same way again.
+  // *every* later click silently stayed in the navigate peek. Every
+  // pointer move's event.metaKey carries the key's actual, current state
+  // straight from the OS, so resyncing here self-heals within one mouse
+  // move and can't desync the same way again.
   @HostListener('document:pointermove', ['$event'])
   protected onGlobalPointerMove(event: PointerEvent): void {
     if (event.metaKey !== this.metaHeld()) {
@@ -686,9 +720,6 @@ export class SequenceViewerComponent {
     }
   }
 
-  /** Outline navigation is a jump, not a structure edit -- it always
-   * seeks, in either mode. It only also selects the tag for the Struktur
-   * control when there's a Struktur control to show (edit mode). */
   protected adjustZoom(delta: number): void {
     this.zoom.set(this.clampZoom(this.zoom() + delta));
   }
@@ -727,79 +758,47 @@ export class SequenceViewerComponent {
     this.zoom.set(this.clampZoom(Math.min(widthRatio, heightRatio)));
   }
 
-  protected onHeadingBlur(tag: StructureTag, event: FocusEvent): void {
-    this.editingTagId.set(null);
-    const el = event.target as HTMLElement;
-    // Empty is a real, committed value, not "cancel" -- a paragraph can
-    // stay title-less (plain mixed-in text, see paragraphTags above), so
-    // blurring an emptied title must save the empty string, not revert
-    // to whatever it said before.
-    const newTitle = (el.textContent ?? '').trim();
-    if (newTitle !== tag.title) {
-      void this.commitTitle(tag, newTitle);
-    }
-  }
-
   protected async setLevel(newLevel: number): Promise<void> {
-    const a = this.active();
+    const ctx = this.caretContext();
     const sequence = this.sequence();
-    if (!a || !sequence?.current_revision_id) {
+    if (!ctx || !sequence?.current_revision_id) {
       return;
     }
     this.error.set(null);
     try {
-      if (a.kind === 'none') {
+      if (ctx.kind === 'gap') {
         if (newLevel === 0) {
           return;
         }
         // Blank and un-styled on purpose: a new paragraph starts as plain
         // "Normal Text", not a heading -- the caller types into it right
-        // away (editingTagId below) and can apply a heading-looking style
-        // afterwards, same as any real editor's "change paragraph style".
-        const updated = await this.sequencesService.addTag(sequence.id, sequence.current_revision_id, a.at, '', newLevel);
+        // away and can apply a heading-looking style afterwards, same as
+        // any real editor's "change paragraph style".
+        const updated = await this.sequencesService.addTag(sequence.id, sequence.current_revision_id, ctx.at, '', newLevel);
         this.sequence.set(updated);
-        const newTag = updated.current_revision?.tags.find((t) => t.at === a.at && t.level === newLevel);
+        const newTag = updated.current_revision?.tags.find((t) => t.at === ctx.at && t.level === newLevel);
         if (newTag) {
-          this.active.set({ kind: 'tag', tag: newTag });
+          this.caretContext.set(newLevel === HEADING_LEVEL ? { kind: 'title', tag: newTag } : { kind: 'cut', tag: newTag });
           if (newLevel === HEADING_LEVEL) {
-            this.editingTagId.set(newTag.id);
+            queueMicrotask(() => this.placeCaretAtEndOfTitle(newTag.id));
           }
         }
       } else if (newLevel === 0) {
-        const updated = await this.sequencesService.deleteTag(sequence.id, sequence.current_revision_id, a.tag.id);
+        const updated = await this.sequencesService.deleteTag(sequence.id, sequence.current_revision_id, ctx.tag.id);
         this.sequence.set(updated);
-        this.active.set(null);
+        this.caretContext.set(null);
       } else {
-        const updated = await this.sequencesService.updateTag(sequence.id, sequence.current_revision_id, a.tag.id, {
+        const updated = await this.sequencesService.updateTag(sequence.id, sequence.current_revision_id, ctx.tag.id, {
           level: newLevel,
         });
         this.sequence.set(updated);
-        const newTag = updated.current_revision?.tags.find((t) => t.id === a.tag.id);
+        const newTag = updated.current_revision?.tags.find((t) => t.id === ctx.tag.id);
         if (newTag) {
-          this.active.set({ kind: 'tag', tag: newTag });
+          this.caretContext.set(newLevel === HEADING_LEVEL ? { kind: 'title', tag: newTag } : { kind: 'cut', tag: newTag });
         }
       }
     } catch {
       this.error.set('Ändern fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
-    }
-  }
-
-  private async commitTitle(tag: StructureTag, title: string): Promise<void> {
-    const sequence = this.sequence();
-    if (!sequence?.current_revision_id) {
-      return;
-    }
-    this.error.set(null);
-    try {
-      const updated = await this.sequencesService.updateTag(sequence.id, sequence.current_revision_id, tag.id, { title });
-      this.sequence.set(updated);
-      const newTag = updated.current_revision?.tags.find((t) => t.id === tag.id);
-      const current = this.active();
-      if (newTag && current?.kind === 'tag' && current.tag.id === tag.id) {
-        this.active.set({ kind: 'tag', tag: newTag });
-      }
-    } catch {
-      this.error.set('Umbenennen fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
     }
   }
 
@@ -808,8 +807,8 @@ export class SequenceViewerComponent {
   // one of the two, never replaces the whole style object. ----
 
   private activeTextTag(): StructureTag | null {
-    const a = this.active();
-    return a?.kind === 'tag' ? a.tag : null;
+    const ctx = this.caretContext();
+    return ctx && ctx.kind === 'title' ? ctx.tag : null;
   }
 
   protected activeStyleId(): string | null {
@@ -863,7 +862,7 @@ export class SequenceViewerComponent {
       this.sequence.set(updated);
       const newTag = updated.current_revision?.tags.find((t) => t.id === tag.id);
       if (newTag) {
-        this.active.set({ kind: 'tag', tag: newTag });
+        this.caretContext.set({ kind: 'title', tag: newTag });
       }
     } catch {
       this.error.set('Formatieren fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
@@ -964,7 +963,7 @@ export class SequenceViewerComponent {
       this.sequence.set(updated);
       const newTag = updated.current_revision?.tags.find((t) => t.id === tag.id);
       if (newTag) {
-        this.active.set({ kind: 'tag', tag: newTag });
+        this.caretContext.set({ kind: 'title', tag: newTag });
       }
     } catch {
       this.error.set('Style zuweisen fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
@@ -992,7 +991,7 @@ export class SequenceViewerComponent {
       this.sequence.set(updated);
       const newTag = updated.current_revision?.tags.find((t) => t.id === tag.id);
       if (newTag) {
-        this.active.set({ kind: 'tag', tag: newTag });
+        this.caretContext.set({ kind: 'title', tag: newTag });
       }
     } catch {
       this.error.set('Style aktualisieren fehlgeschlagen.');
@@ -1025,7 +1024,7 @@ export class SequenceViewerComponent {
       this.sequence.set(updated);
       const newTag = updated.current_revision?.tags.find((t) => t.id === tag.id);
       if (newTag) {
-        this.active.set({ kind: 'tag', tag: newTag });
+        this.caretContext.set({ kind: 'title', tag: newTag });
       }
       this.newStyleName.set('');
     } catch {
@@ -1194,9 +1193,9 @@ export class SequenceViewerComponent {
     return effectiveClipStyle(this.featureForTile(tile), this.clipStyles()).size ?? 42;
   }
 
-  /** The gap strip's width just before this tile -- the clip-to-clip
-   * spacing, found live to default far too wide (a fixed 14px); 4px is
-   * just enough for a text cursor to visibly land in. */
+  /** The clip-to-clip spacing, rendered as this clip's own margin-left --
+   * found live to default far too wide (a fixed 14px); 4px is just enough
+   * for a text cursor to visibly land in. */
   protected spacingForTile(tile: OmTile): number {
     return effectiveClipStyle(this.featureForTile(tile), this.clipStyles()).clipSpacing ?? 4;
   }

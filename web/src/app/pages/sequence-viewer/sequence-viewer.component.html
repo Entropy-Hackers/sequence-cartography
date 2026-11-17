@@ -59,72 +59,77 @@
       <div class="page-scroll" #pageScroll>
         <div class="page" #pageEl [style.zoom]="zoom()">
         <h2 class="page-title">{{ seq.title }}</h2>
-        <div class="doc-flow" [class.navigate-mode]="effectiveMode() === 'navigate'">
-          @for (para of paragraphs(); track $index) {
-            <div class="paragraph" [class.active]="isActiveParagraph(para)">
-              @if (para.headingTag; as h) {
-                <h2
-                  class="boundary-title"
-                  [class.untitled]="!h.title"
-                  [attr.contenteditable]="editingTagId() === h.id"
-                  [attr.data-tag-id]="h.id"
-                  [style.font-weight]="effectiveStyle(h).bold ? 700 : 400"
-                  [style.font-style]="effectiveStyle(h).italic ? 'italic' : 'normal'"
-                  [style.text-decoration]="textDecorationFor(h)"
-                  [style.font-size.px]="effectiveStyle(h).size || 16"
-                  [style.color]="effectiveStyle(h).color || null"
-                  [style.background-color]="effectiveStyle(h).highlightColor || null"
-                  [style.text-align]="effectiveStyle(h).align || null"
-                  [style.margin-left.px]="effectiveStyle(h).indent || 0"
-                  [style.line-height]="effectiveStyle(h).lineHeight || 1.4"
-                  [style.font-family]="effectiveStyle(h).font || null"
-                  [style.letter-spacing.px]="effectiveStyle(h).letterSpacing || null"
-                  [style.word-spacing.px]="effectiveStyle(h).wordSpacing || null"
-                  (click)="onHeadingClick(h, $event)"
-                  (blur)="onHeadingBlur(h, $event)"
-                  (keydown.enter)="$event.preventDefault()"
-                >
-                  {{ h.title }}
-                </h2>
+        <div
+          class="doc-flow"
+          [class.navigate-mode]="effectiveMode() === 'navigate'"
+          contenteditable="true"
+          spellcheck="false"
+          #flowRoot
+          (keydown)="onFlowKeydown($event)"
+          (beforeinput)="onFlowBeforeInput($event)"
+          (input)="onFlowInput($event)"
+          (focusout)="onFlowFocusOut()"
+        >
+          @for (item of flowItems(); track trackFlowItem(item)) {
+            @switch (item.kind) {
+              @case ('title') {
+                <span
+                  class="flow-title"
+                  [class.untitled]="!displayTitle(item.tag)"
+                  [attr.data-tag-id]="item.tag.id"
+                  [attr.data-ms]="item.tag.at"
+                  [style.font-weight]="effectiveStyle(item.tag).bold ? 700 : 400"
+                  [style.font-style]="effectiveStyle(item.tag).italic ? 'italic' : 'normal'"
+                  [style.text-decoration]="textDecorationFor(item.tag)"
+                  [style.font-size.px]="effectiveStyle(item.tag).size || 16"
+                  [style.color]="effectiveStyle(item.tag).color || null"
+                  [style.background-color]="effectiveStyle(item.tag).highlightColor || null"
+                  [style.margin-left.px]="effectiveStyle(item.tag).indent || 0"
+                  [style.line-height]="effectiveStyle(item.tag).lineHeight || 1.4"
+                  [style.font-family]="effectiveStyle(item.tag).font || null"
+                  [style.letter-spacing.px]="effectiveStyle(item.tag).letterSpacing || null"
+                  [style.word-spacing.px]="effectiveStyle(item.tag).wordSpacing || null"
+                >{{ displayTitle(item.tag) }}</span>
               }
-              <div class="words">
-                @for (tile of para.tiles; track tile.derivativeId) {
-                  @if (showGapBefore(para, tile)) {
-                    <button
-                      type="button"
-                      class="cut-divider"
-                      [class.has-cut]="!!tagAt(tile.startMs)"
-                      [class.selected]="isActiveGapAt(tile.startMs)"
-                      [style.width.px]="spacingForTile(tile)"
-                      (click)="onGapClick(tile)"
-                    ></button>
+              @case ('cut') {
+                <span
+                  class="flow-cut"
+                  contenteditable="false"
+                  [class.selected]="isCutSelected(item.tag)"
+                  [attr.data-tag-id]="item.tag.id"
+                  [attr.data-ms]="item.tag.at"
+                  (click)="onCutClick(item.tag)"
+                ></span>
+              }
+              @case ('clip') {
+                <span
+                  class="flow-clip"
+                  contenteditable="false"
+                  [class.active]="isActiveTile(item.tile)"
+                  [class.clip-selected]="isClipSelected(item.tile)"
+                  [attr.data-derivative-id]="item.tile.derivativeId"
+                  [attr.data-ms]="item.tile.startMs"
+                  [style.margin-left.px]="spacingForTile(item.tile)"
+                  (click)="onTileClick(item.tile, $event)"
+                >
+                  <img
+                    [src]="derivativeUrl(item.tile.derivativeId)"
+                    loading="lazy"
+                    [alt]="'Szene ' + (item.tile.sceneIndex + 1)"
+                    [style.height.px]="sizeForTile(item.tile)"
+                  />
+                  @if (isActiveTile(item.tile)) {
+                    <span class="cursor-line" [style.left.%]="cursorFraction(item.tile)">
+                      <span
+                        class="cursor-handle"
+                        [class.draggable]="effectiveMode() === 'navigate'"
+                        (pointerdown)="onCursorPointerDown($event)"
+                      ></span>
+                    </span>
                   }
-                  <span
-                    class="om-tile"
-                    [class.active]="isActiveTile(tile)"
-                    [class.clip-selected]="isClipSelected(tile)"
-                    [attr.data-derivative-id]="tile.derivativeId"
-                    (click)="onTileClick(tile, $event)"
-                  >
-                    <img
-                      [src]="derivativeUrl(tile.derivativeId)"
-                      loading="lazy"
-                      [alt]="'Szene ' + (tile.sceneIndex + 1)"
-                      [style.height.px]="sizeForTile(tile)"
-                    />
-                    @if (isActiveTile(tile)) {
-                      <span class="cursor-line" [style.left.%]="cursorFraction(tile)">
-                        <span
-                          class="cursor-handle"
-                          [class.draggable]="effectiveMode() === 'navigate'"
-                          (pointerdown)="onCursorPointerDown($event)"
-                        ></span>
-                      </span>
-                    }
-                  </span>
-                }
-              </div>
-            </div>
+                </span>
+              }
+            }
           } @empty {
             <p class="empty">Noch keine Analyse für diese Quelle -- das Video enthält noch keine Szenen.</p>
           }
@@ -149,7 +154,7 @@
 
         @if (effectiveMode() === 'edit') {
           <div class="fmt-panel">
-            @if (active() !== null) {
+            @if (caretContext() !== null) {
               <p class="selection-readout">Grenze: <b>{{ levelLabel() }}</b></p>
               <div class="pill-col">
                 <button type="button" class="lvl-pill" [class.active]="currentLevel() === 0" (click)="setLevel(0)">
@@ -329,7 +334,7 @@
               </div>
             }
 
-            @if (!canFormatText() && !canFormatClip() && active() === null) {
+            @if (!canFormatText() && !canFormatClip() && caretContext() === null) {
               <p class="outline-empty">Klicke auf einen Clip oder eine Absatz-Überschrift, um zu formatieren.</p>
             }
           </div>

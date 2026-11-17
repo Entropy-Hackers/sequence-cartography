@@ -260,52 +260,38 @@
   border-bottom: 1px solid #e7e0d5;
 }
 
-// One continuous flowing page, not a stack of separate boxed cards --
-// found live: "diese blöde Sache mit Klammern brauchst du nicht, ich will
-// einen einzigen durchgehenden editierbaren Fluss". No background, no
-// border-radius, no padding box around each paragraph any more -- just
-// ordinary paragraph spacing, the way a real document page reads. The
-// active/selected section (a heading plus everything nested under it,
-// see isActiveParagraph/sectionRangeFor) gets a thin left accent bar
-// instead of a filled box -- a marker alongside the flow, not a bracket
-// around it.
-.paragraph {
-  margin: 0 0 20px;
-  padding-left: 10px;
-  border-left: 2px solid transparent;
-  transition: border-color 0.12s;
-
-  &:first-child {
-    margin-top: 0;
-  }
-  &:last-child {
-    margin-bottom: 0;
-  }
-
-  &.active {
-    border-left-color: #0f766e;
-  }
+// One real contenteditable flow -- titles and clips sit as direct,
+// time-ordered siblings, the same idea as an inline image mixed into
+// running text in Google Docs. font-size:0 on the container plus an
+// explicit font-size on every title eliminates the classic
+// inline-block-whitespace gap (literal whitespace between elements in the
+// rendered HTML otherwise shows up as a visible extra gap) without
+// affecting title text size, which always sets its own. No boxes, no
+// background, no per-paragraph wrapper any more -- found live: "diese
+// blöde Sache mit Klammern brauchst du nicht, ich will einen einzigen
+// durchgehenden editierbaren Fluss".
+.doc-flow {
+  font-size: 0;
+  line-height: 1.5;
+  outline: none;
+  caret-color: #0f766e;
+  min-height: 1.4em;
 }
 
 // Plain "Normal Text" by default -- a paragraph-start isn't a heading
 // just because it exists. Weight/size/color/etc. are all driven by the
 // tag's effective style via inline bindings in the template; these are
-// only the un-styled fallback.
-.boundary-title {
-  display: block;
+// only the un-styled fallback. display:inline (not block) is what makes a
+// title actually flow and wrap alongside clips like a run of words,
+// instead of forcing its own line the way the old <h2> did.
+.flow-title {
+  display: inline;
   font-size: 16px;
   font-weight: 400;
-  line-height: 1.4;
-  margin: 0 0 12px;
-  padding: 2px 4px;
-  margin-left: -4px;
-  border-radius: 6px;
-  outline: none;
-  border: 1px dashed transparent;
-  cursor: pointer;
-  min-height: 1.4em;
+  line-height: 1.5;
+  cursor: text;
 
-  &.untitled:not([contenteditable='true']) {
+  &.untitled {
     color: #a39a8c;
 
     &::before {
@@ -313,39 +299,32 @@
       font-style: italic;
     }
   }
+}
 
-  &[contenteditable='true'] {
-    border-color: #0f766e;
-    background: #fff8e1;
-    cursor: text;
-    // the blinking text caret otherwise follows the paragraph's own
-    // effective text color (effectiveStyle(h).color) -- a light or
-    // unusual color made it nearly invisible against the editing
-    // background, so force a plain, always-visible black bar here.
-    caret-color: #000;
+// A fine cut: a small, always-visible atomic marker inline in the flow
+// (contenteditable="false" -- the browser treats it as one unit, never as
+// text to edit character-by-character).
+.flow-cut {
+  display: inline-block;
+  width: 2px;
+  height: 18px;
+  vertical-align: middle;
+  margin: 0 5px;
+  border-radius: 1px;
+  background: rgba(15, 118, 110, 0.4);
+  cursor: pointer;
+
+  &.selected {
+    background: #0f766e;
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.18);
   }
 }
 
-// The legacy app's trick for "OM-images flow like words in a paragraph":
-// no flex, no grid, no explicit wrapping container at all -- a plain
-// inline element after another plain inline element just wraps at the
-// line's edge exactly like text does.
-.words {
-  line-height: 0;
-  text-align: left;
-  user-select: none;
-}
-
-.om-tile {
+.flow-clip {
   display: inline-block;
   position: relative;
-  border: none;
-  background: none;
-  padding: 0;
-  margin: 0 0 2px 0;
+  vertical-align: middle;
   cursor: pointer;
-  line-height: 0;
-  user-select: none;
 
   // Fixed by HEIGHT, not width: a scene with two keyframes renders at
   // double the width of a one-keyframe scene (same source geometry, just
@@ -354,7 +333,7 @@
   // pt size, so a bigger clip really does take more room in the line,
   // same as bigger text would. user-select/user-drag: none -- without
   // this, an <img> is natively selectable/draggable, so scrubbing the
-  // cursor handle across several tiles was highlighting every one it
+  // cursor handle across several clips was highlighting every one it
   // passed over instead of just moving the playhead.
   img {
     width: auto;
@@ -365,45 +344,10 @@
   }
 
   // Clicking the clip's own body selects it for clip formatting (Clips
-  // und Text sind gleichwertig) -- a different concern from the gap
-  // strip just before it, which selects a structural boundary instead.
+  // und Text sind gleichwertig).
   &.clip-selected {
     box-shadow: inset 0 0 0 2px #0f766e;
     border-radius: 2px;
-  }
-}
-
-// The gap strip sits before every tile (see showGapBefore/onGapClick), not
-// just where a fine cut already exists -- a plain, un-marked gap is still
-// a real, selectable position for Backspace/Enter. Its width IS the
-// clip-to-clip spacing, driven per clip by its effective clipSpacing style
-// attribute (see spacingForTile) -- just enough for a text cursor to land
-// in by default (4px), not the big fixed 14px gap it used to be. A faint
-// tint only on hover/selection keeps it from looking cluttered; has-cut
-// gives an existing fine cut a slightly steadier, always-visible mark.
-.cut-divider {
-  display: inline-block;
-  width: 4px;
-  height: 42px;
-  vertical-align: top;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  background: transparent;
-  border-radius: 2px;
-  flex-shrink: 0;
-
-  &.has-cut {
-    background: rgba(15, 118, 110, 0.07);
-  }
-
-  &:hover {
-    background: rgba(194, 24, 91, 0.14);
-  }
-
-  &.selected {
-    background: rgba(15, 118, 110, 0.16);
-    box-shadow: inset 0 0 0 1px #0f766e;
   }
 }
 
@@ -448,12 +392,15 @@
 }
 
 // navigate mode: the document is read-only, nothing but the cursor itself
-// (and clicking a tile to jump) responds -- titles/dividers go inert.
+// (and clicking a clip to jump) responds -- the whole flow goes inert
+// except clips, which stay clickable to seek.
 .doc-flow.navigate-mode {
-  .boundary-title,
-  .cut-divider {
-    pointer-events: none;
-    cursor: default;
+  pointer-events: none;
+  cursor: default;
+
+  .flow-clip {
+    pointer-events: auto;
+    cursor: pointer;
   }
 }
 
