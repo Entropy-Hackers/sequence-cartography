@@ -98,6 +98,13 @@
                 >{{ displayTitle(tag) }}</span>
               }
               @for (item of para.items; track trackFlowItem(item)) {
+                <span
+                  class="flow-gap"
+                  contenteditable="false"
+                  [class.selected]="isGapSelected(item)"
+                  [style.width.px]="item.kind === 'clip' ? spacingForTile(item.tile) : 5"
+                  (click)="onGapMarkerClick($event)"
+                ></span>
                 @switch (item.kind) {
                   @case ('cut') {
                     <span
@@ -117,7 +124,6 @@
                       [class.clip-selected]="isClipSelected(item.tile)"
                       [attr.data-derivative-id]="item.tile.derivativeId"
                       [attr.data-ms]="item.tile.startMs"
-                      [style.margin-left.px]="spacingForTile(item.tile)"
                       (click)="onTileClick(item.tile, $event)"
                     >
                       <img

@@ -334,6 +334,34 @@
   }
 }
 
+// The reliable way to place a text caret in a bare gap between two clips
+// (or before a cut) -- found live: relying on an ambiguous native click
+// landing "in the empty margin between two atomic islands" didn't work
+// consistently ("das RETURN geht immer noch nicht richtig ... den
+// Textcursor kann ich auch zwischen zwei Clips setzen"). A real, clickable
+// element rendered right before every clip/cut (see onGapMarkerClick,
+// which places the caret programmatically) -- its own width IS the
+// clip-to-clip spacing (spacingForTile), so this single element now does
+// both jobs at once, just enough for a cursor to visibly land in by
+// default (4px).
+.flow-gap {
+  display: inline-block;
+  height: 18px;
+  min-width: 4px;
+  vertical-align: middle;
+  cursor: text;
+  background: transparent;
+  border-radius: 2px;
+
+  &:hover {
+    background: rgba(234, 179, 8, 0.18);
+  }
+
+  &.selected {
+    background: rgba(234, 179, 8, 0.35);
+  }
+}
+
 // A fine cut: a small, always-visible atomic marker inline in the flow
 // (contenteditable="false" -- the browser treats it as one unit, never as
 // text to edit character-by-character).
@@ -342,7 +370,6 @@
   width: 2px;
   height: 18px;
   vertical-align: middle;
-  margin: 0 5px;
   border-radius: 1px;
   background: rgba(15, 118, 110, 0.4);
   cursor: pointer;

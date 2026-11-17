@@ -677,6 +677,61 @@ export class SequenceViewerComponent {
     this.caretContext.set({ kind: 'cut', tag });
   }
 
+  /** The item (clip or cut) this gap marker sits right before -- its own
+   * ms position is where a new paragraph would land. */
+  protected gapMs(item: FlowItem): number {
+    return item.kind === 'clip' ? item.tile.startMs : item.tag.at;
+  }
+
+  protected isGapSelected(item: FlowItem): boolean {
+    const ctx = this.caretContext();
+    return !!ctx && ctx.kind === 'gap' && ctx.at === this.gapMs(item);
+  }
+
+  /** The actual, reliable way to place a caret in a bare gap -- letting
+   * the browser resolve an ambiguous click to "the empty space between two
+   * atomic contenteditable=false islands" turned out not to work
+   * consistently (found live: typing/Return between two clips still
+   * didn't do anything). A dedicated marker element, explicitly placed
+   * right before every clip/cut, sidesteps that entirely: on click, it
+   * programmatically builds a Range at its own DOM position and focuses
+   * the flow, so the native caret genuinely lands there -- everything
+   * downstream (onSelectionChange, onFlowKeydown/onFlowBeforeInput) then
+   * works exactly as it already does for a title. */
+  protected onGapMarkerClick(event: MouseEvent): void {
+    if (this.effectiveMode() !== 'edit') {
+      return;
+    }
+    const marker = event.currentTarget as HTMLElement;
+    const parent = marker.parentElement;
+    const after = marker.nextElementSibling as HTMLElement | null;
+    const root = this.flowRoot()?.nativeElement;
+    if (!parent || !after || !root) {
+      return;
+    }
+    const ms = Number(after.dataset['ms']);
+    if (!Number.isFinite(ms)) {
+      return;
+    }
+    const existing = this.tagAt(ms);
+    this.clipSelection.set([]);
+    if (existing) {
+      // Already occupied -- select that boundary instead of trying to
+      // create a duplicate tag at the same position.
+      this.caretContext.set(existing.level === HEADING_LEVEL ? { kind: 'title', tag: existing } : { kind: 'cut', tag: existing });
+      return;
+    }
+    const idx = Array.prototype.indexOf.call(parent.children, marker);
+    const range = document.createRange();
+    range.setStart(parent, idx);
+    range.collapse(true);
+    root.focus();
+    const sel = document.getSelection();
+    sel?.removeAllRanges();
+    sel?.addRange(range);
+    this.caretContext.set({ kind: 'gap', at: ms });
+  }
+
   // ---- navigate mode: the cursor handle itself is a draggable scrubber.
   // Listeners live on `document`, not on the handle element itself: the
   // handle only exists inside whichever clip is currently "active"
