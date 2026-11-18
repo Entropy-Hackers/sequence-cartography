@@ -109,12 +109,11 @@
                   @case ('cut') {
                     <span
                       class="flow-cut"
-                      contenteditable="false"
                       [class.selected]="isCutSelected(item.tag)"
                       [attr.data-tag-id]="item.tag.id"
                       [attr.data-ms]="item.tag.at"
-                      (click)="onCutClick(item.tag)"
-                    ></span>
+                      (click)="onTitleClick($event, item.tag)"
+                    >{{ renderedTitle(item.tag) }}</span>
                   }
                   @case ('clip') {
                     <span

@@ -366,18 +366,21 @@
 // A fine cut: a small, always-visible atomic marker inline in the flow
 // (contenteditable="false" -- the browser treats it as one unit, never as
 // text to edit character-by-character).
+// A sentence mark -- a literal punctuation character placed after a clip
+// (Phase 3bis: level=2 is formatting/markup, like typing a "." in running
+// text, not a structural boundary). Genuinely editable text now, same
+// mechanism as a title, just smaller and unstyled by default so it reads
+// as a mark, not a heading.
 .flow-cut {
-  display: inline-block;
-  width: 2px;
-  height: 18px;
-  vertical-align: middle;
-  border-radius: 1px;
-  background: rgba(15, 118, 110, 0.4);
-  cursor: pointer;
+  display: inline;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--mat-sys-on-surface-variant, #6b6358);
+  cursor: text;
+  border-radius: 2px;
 
   &.selected {
-    background: #0f766e;
-    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.18);
+    background: rgba(15, 118, 110, 0.16);
   }
 }
 

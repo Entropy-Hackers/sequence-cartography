@@ -26,7 +26,7 @@ import { SourcesService } from '../../core/sources.service';
  * matter of style, see effectiveStyle, never the level); 2 is a fine,
  * title-less cut rendered as a small inline marker. */
 const HEADING_LEVEL = 1;
-const LEVEL_LABEL: Record<number, string> = { 0: 'Entfernen', 1: 'Absatz', 2: 'Feine Grenze' };
+const LEVEL_LABEL: Record<number, string> = { 0: 'Entfernen', 1: 'Absatz', 2: 'Satzzeichen' };
 
 /** The predefined styles that read as an actual heading, as opposed to
  * body text -- used only to decide first-line indent (see displayIndent),
@@ -299,7 +299,12 @@ export class SequenceViewerComponent {
     }
     this.error.set(null);
     try {
-      const updated = await this.sequencesService.addTag(sequence.id, sequence.current_revision_id, at, '', 2);
+      // A level-2 tag is a sentence mark (a literal punctuation character
+      // placed after a clip, see the Phase 3bis plan) -- defaults to "."
+      // so a freshly-cut mark reads as a real character immediately,
+      // rather than an empty editable span the user has to type into
+      // first.
+      const updated = await this.sequencesService.addTag(sequence.id, sequence.current_revision_id, at, '.', 2);
       this.sequence.set(updated);
       const newTag = updated.current_revision?.tags.find((t) => t.at === at && t.level === 2);
       if (newTag) {
@@ -743,17 +748,10 @@ export class SequenceViewerComponent {
     this.caretContext.set(null);
   }
 
-  protected onCutClick(tag: StructureTag): void {
-    if (this.effectiveMode() !== 'edit') {
-      return;
-    }
-    this.clipSelection.set([]);
-    this.caretContext.set({ kind: 'cut', tag });
-  }
-
-  /** Native click-to-caret is precise and reliable for a title with real
-   * text (verified live, character-exact) -- only overridden for an
-   * empty/placeholder title. Verified live with a headless Firefox,
+  /** Native click-to-caret is precise and reliable for a title or sentence
+   * mark (Phase 3bis -- a mark is genuinely editable text too now) with
+   * real content (verified live, character-exact) -- only overridden for
+   * an empty/placeholder one. Verified live with a headless Firefox,
    * several different ways: Gecko's own click-driven selection resolution
    * is unreliable there, consistently falling back to the very start of
    * the whole editable region (a completely different, unrelated
@@ -776,7 +774,7 @@ export class SequenceViewerComponent {
     sel?.removeAllRanges();
     sel?.addRange(range);
     this.clipSelection.set([]);
-    this.caretContext.set({ kind: 'title', tag });
+    this.caretContext.set(tag.level === HEADING_LEVEL ? { kind: 'title', tag } : { kind: 'cut', tag });
   }
 
   /** The item (clip or cut) this gap marker sits right before -- its own
@@ -910,7 +908,11 @@ export class SequenceViewerComponent {
       return;
     }
     if (event.key === 'Backspace') {
-      if (ctx?.kind === 'title') {
+      // A sentence mark (ctx.kind==='cut') is genuinely editable text now,
+      // same as a title (Phase 3bis -- level=2 is formatting/markup, a
+      // literal punctuation character, not an atomic structural boundary)
+      // -- treated identically here.
+      if (ctx?.kind === 'title' || ctx?.kind === 'cut') {
         const sel = document.getSelection();
         if (sel?.isCollapsed && sel.anchorOffset === 0) {
           event.preventDefault();
@@ -920,13 +922,10 @@ export class SequenceViewerComponent {
         }
         return;
       }
-      // Never let the browser delete an atomic clip/cut node directly,
+      // Never let the browser delete an atomic clip node directly,
       // navigate peek or not -- a clip is a real video scene, not
       // arbitrary deletable content.
       event.preventDefault();
-      if (ctx?.kind === 'cut' && this.effectiveMode() === 'edit') {
-        void this.setLevel(0);
-      }
       return;
     }
     if (event.key === 'Enter') {
@@ -950,6 +949,13 @@ export class SequenceViewerComponent {
           this.pendingGapCreation = ctx.at;
           void this.createParagraphAt(ctx.at, '');
         }
+      } else if (ctx?.kind === 'cut') {
+        // The caret sits right on an existing fine cut (not a bare gap) --
+        // found live: "das Return geht immer noch nicht, wenn der Cursor
+        // zwischen zwei Clips steht" turned out to be this exact case,
+        // completely unhandled before. Promote it to a paragraph, same as
+        // landing on one via nextTileAfter below.
+        void this.promoteToParagraph(ctx.tag);
       } else if (ctx?.kind === 'title') {
         const next = this.nextTileAfter(ctx.tag);
         const existing = next ? this.tagAt(next.startMs) : undefined;
@@ -984,14 +990,35 @@ export class SequenceViewerComponent {
   /** Return hit right after a paragraph that already has a fine cut at its
    * very next clip: promote that cut to a full paragraph instead of trying
    * to add a second tag at the same position. */
+  /** Clears any pending debounced title/mark edit (see liveTitleEdits)
+   * *before* a structural mutation (level change, new tag) touches the
+   * same revision -- found live: typing/arrow/backspace right before
+   * Return on a mark left the side panel permanently blank afterward,
+   * even though the backend always ended up correct. The two were racing:
+   * syncTitleEdits's own debounced PATCH could still be in flight (or
+   * about to fire) when the structural PATCH fired right after it,
+   * forking the revision out from under whichever one lost the race. */
+  private async flushPendingTitleSync(): Promise<void> {
+    if (this.titleSyncTimer) {
+      clearTimeout(this.titleSyncTimer);
+      this.titleSyncTimer = null;
+    }
+    await this.syncTitleEdits();
+  }
+
   private async promoteToParagraph(tag: StructureTag): Promise<void> {
+    await this.flushPendingTitleSync();
+    // Re-resolve by `at` now that the flush above may have forked the
+    // revision (and so regenerated this tag's id) -- never trust the
+    // `tag` reference passed in past this point.
+    const current = this.sortedTags().find((t) => t.at === tag.at) ?? tag;
     // Already a paragraph (Return landed right next to an existing one,
     // not a fine cut) -- found live, via the full gap-type-Enter-type
     // chain: an unnecessary no-op PATCH round trip here left the caret
     // stuck nowhere typeable afterward. Just move into it directly.
-    if (tag.level === HEADING_LEVEL) {
-      this.caretContext.set({ kind: 'title', tag });
-      queueMicrotask(() => this.placeCaretAtEndOfTitle(tag.id));
+    if (current.level === HEADING_LEVEL) {
+      this.caretContext.set({ kind: 'title', tag: current });
+      setTimeout(() => this.placeCaretAtEndOfTitle(current.id), 0);
       return;
     }
     const sequence = this.sequence();
@@ -1000,14 +1027,24 @@ export class SequenceViewerComponent {
     }
     this.error.set(null);
     try {
-      const updated = await this.sequencesService.updateTag(sequence.id, sequence.current_revision_id, tag.id, {
+      const updated = await this.sequencesService.updateTag(sequence.id, sequence.current_revision_id, current.id, {
         level: HEADING_LEVEL,
       });
       this.sequence.set(updated);
-      const newTag = updated.current_revision?.tags.find((t) => t.at === tag.at);
+      const newTag = updated.current_revision?.tags.find((t) => t.at === current.at);
       if (newTag) {
         this.caretContext.set({ kind: 'title', tag: newTag });
-        queueMicrotask(() => this.placeCaretAtEndOfTitle(newTag.id));
+        // A plain queueMicrotask (used everywhere else this pattern
+        // appears) isn't late enough here specifically: promoting a mark
+        // mid-paragraph *splits* that paragraph into two separate
+        // .flow-paragraph blocks, a bigger DOM restructuring than the
+        // simpler "add one item" cases elsewhere. Verified live: the
+        // microtask ran before Angular had actually finished re-rendering,
+        // so placeCaretAtEndOfTitle's querySelector found nothing (or a
+        // stale node), and the browser silently fell back the caret to an
+        // unrelated position -- a plain setTimeout(0) yields to the
+        // browser's render pipeline first.
+        setTimeout(() => this.placeCaretAtEndOfTitle(newTag.id), 0);
       }
     } catch {
       this.error.set('Ändern fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
@@ -1120,7 +1157,10 @@ export class SequenceViewerComponent {
     if (!ctx) {
       return false;
     }
-    if (ctx.kind === 'title') {
+    // A sentence mark (ctx.kind==='cut') is genuinely editable text now,
+    // same as a title (Phase 3bis) -- native character-level movement
+    // within its own text is left alone the same way.
+    if (ctx.kind === 'title' || ctx.kind === 'cut') {
       const sel = document.getSelection();
       if (!sel?.isCollapsed) {
         return false;
