@@ -101,11 +101,10 @@
               @for (item of para.items; track trackFlowItem(item)) {
                 <span
                   class="flow-gap"
-                  contenteditable="false"
                   [class.selected]="isGapSelected(item)"
                   [style.width.px]="item.kind === 'clip' ? spacingForTile(item.tile) : 5"
                   (click)="onGapMarkerClick($event)"
-                ></span>
+                >&#8203;</span>
                 @switch (item.kind) {
                   @case ('cut') {
                     <span

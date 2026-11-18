@@ -111,7 +111,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-18 11:10 -- fixed hardcoded "Feine Grenze" pill label';
+  protected readonly buildMarker = 'build 2026-11-18 11:25 -- gap-marker caret placement fix';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -845,9 +845,15 @@ export class SequenceViewerComponent {
     const existing = this.tagAt(ms);
     this.clipSelection.set([]);
     if (existing) {
-      // Already occupied -- select that boundary instead of trying to
-      // create a duplicate tag at the same position.
+      // Already occupied -- found live: leaving the native Selection
+      // wherever the browser's own click resolution put it (inside this
+      // very marker span, a contenteditable=false childless element with
+      // no line box) meant caretContext correctly tracked "at the title"
+      // while the real caret rendered at ~0px height, invisible. Place it
+      // explicitly at the start of the existing tag's own text instead,
+      // same mechanism arrow-key stepping already relies on.
       this.caretContext.set(existing.level === HEADING_LEVEL ? { kind: 'title', tag: existing } : { kind: 'cut', tag: existing });
+      this.placeCaretAtStartOfTitle(existing.id);
       return;
     }
     // Range.setStart's offset indexes into childNodes (comments included,
