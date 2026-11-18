@@ -351,6 +351,38 @@
   font-weight: 400;
   line-height: 1.5;
   cursor: text;
+
+  // An empty title's text is just the nbsp caret-anchor (renderedTitle's
+  // EMPTY_PLACEHOLDER) -- real, visible-width content Gecko reliably
+  // click-resolves into, but found live: "am Anfang eines Absatzes ist
+  // auch kein Abstand, der Clip soll ganz links stehen und der Cursor
+  // blinkt am Clip" -- that placeholder's own glyph width was still
+  // pushing the first item right. inline-block + width:0 keeps the real
+  // text node (so click/caret reliability is untouched) but the box
+  // itself takes no room in the flow; overflow:visible lets its content
+  // (and the caret in it) still render exactly where it naturally would.
+  &.collapsed {
+    display: inline-block;
+    position: relative;
+    width: 0;
+    overflow: visible;
+    white-space: nowrap;
+
+    // Found live: width:0 alone makes this un-clickable for a real mouse
+    // too, not just WebDriver -- a zero-width box has no area to click.
+    // ::before is purely visual/hit-testing (a click on it still bubbles
+    // to this span's own (click) handler normally), so it restores a
+    // real click target without giving the box itself any width that
+    // would push the first clip to the right.
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -6px;
+      right: 6px;
+    }
+  }
 }
 
 // The reliable way to place a text caret in a bare gap between two clips

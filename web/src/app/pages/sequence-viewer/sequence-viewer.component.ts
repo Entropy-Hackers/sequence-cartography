@@ -115,7 +115,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-18 21:00 -- caret defaults to document start on load';
+  protected readonly buildMarker = 'build 2026-11-18 21:08 -- empty-title 0-width + click overlay';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
