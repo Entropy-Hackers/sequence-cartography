@@ -644,6 +644,20 @@ export class SequenceViewerComponent {
         return tag.level === HEADING_LEVEL ? { kind: 'title', tag } : { kind: 'cut', tag };
       }
     }
+    // The caret landed directly inside a gap marker itself, not its
+    // parent -- found live: clicking the very first gap in a paragraph
+    // (right after a title's own real text) resolves this way, unlike a
+    // gap sitting between two atomic clip/cut islands with no adjacent
+    // text, which resolves to the parent container instead (next branch
+    // below). The item right after THIS specific marker is simply its
+    // next sibling.
+    if (node instanceof HTMLElement && node.classList.contains('flow-gap') && root.contains(node)) {
+      const after = node.nextElementSibling as HTMLElement | null;
+      const ms = after ? Number(after.dataset['ms']) : NaN;
+      if (Number.isFinite(ms)) {
+        return this.resolveTagOrGapAt(ms);
+      }
+    }
     // The caret sits directly in a container, positioned just before
     // whichever item (clip/cut/title) comes next -- contenteditable always
     // allows this even with no text node there. Either the flow root
@@ -659,14 +673,21 @@ export class SequenceViewerComponent {
       const after = this.elementAtChildOffset(node, sel.anchorOffset);
       const ms = after ? Number(after.dataset['ms']) : NaN;
       if (Number.isFinite(ms)) {
-        const existing = this.tagAt(ms);
-        if (existing) {
-          return existing.level === HEADING_LEVEL ? { kind: 'title', tag: existing } : { kind: 'cut', tag: existing };
-        }
-        return { kind: 'gap', at: ms };
+        return this.resolveTagOrGapAt(ms);
       }
     }
     return null;
+  }
+
+  /** Shared by both resolveCaretContext branches above: a position that
+   * already has a tag resolves to that tag (title/cut), otherwise it's a
+   * bare gap. */
+  private resolveTagOrGapAt(ms: number): CaretContext {
+    const existing = this.tagAt(ms);
+    if (existing) {
+      return existing.level === HEADING_LEVEL ? { kind: 'title', tag: existing } : { kind: 'cut', tag: existing };
+    }
+    return { kind: 'gap', at: ms };
   }
 
   /** `Selection.anchorOffset` (like `Range.setStart`'s offset) indexes
