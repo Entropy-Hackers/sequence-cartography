@@ -452,6 +452,27 @@ export class SequenceViewerComponent {
     return this.liveTitleEdits.get(tag.id) ?? tag.title;
   }
 
+  /** What actually goes in the span's text node. A truly empty element (no
+   * text node at all -- the "Normaler Text …" placeholder is only CSS
+   * ::before content, never real DOM) turned out to give the browser
+   * nothing stable to anchor a caret to: verified live that clicking an
+   * empty title showed the *correct* caretContext/readout, yet subsequent
+   * typing landed in a completely different, unrelated paragraph (the
+   * very first one in the document). A zero-width space didn't fix it
+   * either -- also verified live: Gecko's real click-to-selection
+   * resolution treats a zero-width-space-only text node as if it weren't
+   * there and falls back to the very start of the editable region, even
+   * though `caretRangeFromPoint` at that exact point geometrically finds
+   * it correctly. A non-breaking space is real, visible-width content
+   * Gecko (and other engines) reliably click-resolve into -- the standard
+   * placeholder trick production editors use for exactly this reason.
+   * Stripped back out in onFlowInput before anything is ever persisted. */
+  private static readonly EMPTY_PLACEHOLDER = ' ';
+
+  protected renderedTitle(tag: StructureTag): string {
+    return this.displayTitle(tag) || SequenceViewerComponent.EMPTY_PLACEHOLDER;
+  }
+
   protected onFlowInput(event: Event): void {
     const target = event.target as HTMLElement;
     const tagEl = target.closest<HTMLElement>('[data-tag-id]');
@@ -459,7 +480,8 @@ export class SequenceViewerComponent {
     if (!tagId || !tagEl.isContentEditable) {
       return;
     }
-    this.liveTitleEdits.set(tagId, tagEl.textContent ?? '');
+    const text = (tagEl.textContent ?? '').replaceAll(SequenceViewerComponent.EMPTY_PLACEHOLDER, '');
+    this.liveTitleEdits.set(tagId, text);
     if (this.titleSyncTimer) {
       clearTimeout(this.titleSyncTimer);
     }
@@ -620,13 +642,20 @@ export class SequenceViewerComponent {
    * Angular's `@if`/`@for`/`@switch` control-flow blocks insert comment
    * nodes as view anchors, so indexing `.children` with that offset (or
    * vice versa) silently lands on the wrong element, or no element at
-   * all -- found live: this was the real reason gap-cursor placement and
-   * Return kept not working even after adding explicit markers. Walks
-   * forward from the raw offset to the next actual element. */
+   * all. Also skips `.flow-gap` markers themselves: a Range set to a gap
+   * marker's own position (see onGapMarkerClick) lands exactly ON that
+   * marker, which has no data-ms of its own -- verified live with a
+   * headless Firefox instance driven directly: the click handler set
+   * caretContext correctly, but the very next selectionchange re-resolved
+   * the same position, found the marker itself (not the real clip after
+   * it), got NaN, and silently overwrote the correct value with null.
+   * Walks forward from the raw offset to the next actual *content*
+   * element. */
   private elementAtChildOffset(parent: Element, offset: number): HTMLElement | undefined {
     const nodes = parent.childNodes;
     for (let i = offset; i < nodes.length; i++) {
-      if (nodes[i].nodeType === Node.ELEMENT_NODE) {
+      const n = nodes[i];
+      if (n.nodeType === Node.ELEMENT_NODE && !(n as Element).classList.contains('flow-gap')) {
         return nodes[i] as HTMLElement;
       }
     }
@@ -693,6 +722,34 @@ export class SequenceViewerComponent {
     }
     this.clipSelection.set([]);
     this.caretContext.set({ kind: 'cut', tag });
+  }
+
+  /** Native click-to-caret is precise and reliable for a title with real
+   * text (verified live, character-exact) -- only overridden for an
+   * empty/placeholder title. Verified live with a headless Firefox,
+   * several different ways: Gecko's own click-driven selection resolution
+   * is unreliable there, consistently falling back to the very start of
+   * the whole editable region (a completely different, unrelated
+   * paragraph) even though the click geometrically lands exactly on the
+   * right element (confirmed via caretRangeFromPoint/elementFromPoint at
+   * the same coordinates) and even with a non-breaking-space placeholder
+   * character giving it real, visible-width content to click on.
+   * Programmatically placing the Range, the same technique already
+   * proven reliable for gap markers, sidesteps it entirely. */
+  protected onTitleClick(event: MouseEvent, tag: StructureTag): void {
+    if (this.effectiveMode() !== 'edit' || this.displayTitle(tag)) {
+      return;
+    }
+    const el = event.currentTarget as HTMLElement;
+    el.focus();
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    range.collapse(false);
+    const sel = document.getSelection();
+    sel?.removeAllRanges();
+    sel?.addRange(range);
+    this.clipSelection.set([]);
+    this.caretContext.set({ kind: 'title', tag });
   }
 
   /** The item (clip or cut) this gap marker sits right before -- its own
@@ -856,11 +913,14 @@ export class SequenceViewerComponent {
         return;
       }
       if (ctx?.kind === 'gap') {
-        void this.createParagraphAt(ctx.at, '');
+        if (this.pendingGapCreation !== ctx.at) {
+          this.pendingGapCreation = ctx.at;
+          void this.createParagraphAt(ctx.at, '');
+        }
       } else if (ctx?.kind === 'title') {
         const next = this.nextTileAfter(ctx.tag);
+        const existing = next ? this.tagAt(next.startMs) : undefined;
         if (next) {
-          const existing = this.tagAt(next.startMs);
           if (existing) {
             void this.promoteToParagraph(existing);
           } else {
@@ -871,21 +931,20 @@ export class SequenceViewerComponent {
     }
   }
 
-  /** The clip immediately following the END of this tag's whole paragraph
-   * (its last clip, not just its own first one) -- the only well-defined
-   * "right after this paragraph" position, since a new StructureTag can
-   * only land exactly on an existing clip's start. Found live: using the
-   * tag's own position directly split right after the paragraph's *first*
-   * clip, not after all of it ("das Return fügt einen Page-Break an einer
-   * falschen Stelle ein"). */
+  /** The clip immediately following this tag's own position -- the only
+   * well-defined "right after this paragraph" position, since a new
+   * StructureTag can only land exactly on an existing clip's start.
+   * Briefly tried walking to the paragraph's true *last* clip instead
+   * (reasoning a long paragraph's "end" was more intuitive), but verified
+   * live with a headless Firefox that this makes Return jump across
+   * however many clips the paragraph happens to span -- confusing and
+   * unpredictable for anything but a single-clip paragraph. Splitting
+   * right after the title's own clip, the way a real editor splits a
+   * paragraph at the cursor, is the version that actually reads as "press
+   * Return, get a line break right here". */
   private nextTileAfter(tag: StructureTag): OmTile | null {
-    const para = this.flowParagraphs().find((p) => p.headingTag?.id === tag.id);
-    const lastClip = para
-      ? [...para.items].reverse().find((item): item is { kind: 'clip'; tile: OmTile } => item.kind === 'clip')
-      : undefined;
-    const lastMs = lastClip?.tile.startMs ?? tag.at;
     const tiles = this.omTiles();
-    const idx = tiles.findIndex((t) => t.startMs === lastMs);
+    const idx = tiles.findIndex((t) => t.startMs === tag.at);
     return idx >= 0 && idx + 1 < tiles.length ? tiles[idx + 1] : null;
   }
 
@@ -893,6 +952,15 @@ export class SequenceViewerComponent {
    * very next clip: promote that cut to a full paragraph instead of trying
    * to add a second tag at the same position. */
   private async promoteToParagraph(tag: StructureTag): Promise<void> {
+    // Already a paragraph (Return landed right next to an existing one,
+    // not a fine cut) -- found live, via the full gap-type-Enter-type
+    // chain: an unnecessary no-op PATCH round trip here left the caret
+    // stuck nowhere typeable afterward. Just move into it directly.
+    if (tag.level === HEADING_LEVEL) {
+      this.caretContext.set({ kind: 'title', tag });
+      queueMicrotask(() => this.placeCaretAtEndOfTitle(tag.id));
+      return;
+    }
     const sequence = this.sequence();
     if (!sequence?.current_revision_id) {
       return;
@@ -913,6 +981,18 @@ export class SequenceViewerComponent {
     }
   }
 
+  /** The ms position a paragraph is currently being created at, if any --
+   * createParagraphAt is async (one API round trip), and caretContext only
+   * flips from 'gap' to 'title' once it resolves. Found live by actually
+   * typing several characters fast into a gap: every keystroke that landed
+   * before the first one's round trip completed still saw caretContext as
+   * 'gap' and tried to create a *second*, competing paragraph at the exact
+   * same position -- only one survived, with the wrong character. This
+   * guard (plus gapTypeBuffer below) makes every keystroke after the first
+   * queue up instead of racing a duplicate creation. */
+  private pendingGapCreation: number | null = null;
+  private gapTypeBuffer = '';
+
   /** Typing the very first character into a bare gap both creates the
    * paragraph tag *and* inserts that character in one motion -- "just
    * start typing" rather than requiring an explicit Enter first. */
@@ -923,6 +1003,12 @@ export class SequenceViewerComponent {
     const ctx = this.caretContext();
     if (ctx?.kind === 'gap' && event.inputType === 'insertText' && event.data) {
       event.preventDefault();
+      if (this.pendingGapCreation === ctx.at) {
+        this.gapTypeBuffer += event.data;
+        return;
+      }
+      this.pendingGapCreation = ctx.at;
+      this.gapTypeBuffer = '';
       void this.createParagraphAt(ctx.at, event.data);
     }
   }
@@ -930,6 +1016,7 @@ export class SequenceViewerComponent {
   private async createParagraphAt(at: number, initialText: string): Promise<void> {
     const sequence = this.sequence();
     if (!sequence?.current_revision_id) {
+      this.pendingGapCreation = null;
       return;
     }
     this.error.set(null);
@@ -938,11 +1025,22 @@ export class SequenceViewerComponent {
       this.sequence.set(updated);
       const newTag = updated.current_revision?.tags.find((t) => t.at === at && t.level === HEADING_LEVEL);
       if (newTag) {
+        const buffered = this.gapTypeBuffer;
+        this.gapTypeBuffer = '';
+        if (buffered) {
+          this.liveTitleEdits.set(newTag.id, initialText + buffered);
+          if (this.titleSyncTimer) {
+            clearTimeout(this.titleSyncTimer);
+          }
+          this.titleSyncTimer = setTimeout(() => void this.syncTitleEdits(), 600);
+        }
         this.caretContext.set({ kind: 'title', tag: newTag });
         queueMicrotask(() => this.placeCaretAtEndOfTitle(newTag.id));
       }
     } catch {
       this.error.set('Anlegen fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
+    } finally {
+      this.pendingGapCreation = null;
     }
   }
 

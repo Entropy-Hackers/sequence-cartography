@@ -95,7 +95,8 @@
                   [style.font-family]="effectiveStyle(tag).font || null"
                   [style.letter-spacing.px]="effectiveStyle(tag).letterSpacing || null"
                   [style.word-spacing.px]="effectiveStyle(tag).wordSpacing || null"
-                >{{ displayTitle(tag) }}</span>
+                  (click)="onTitleClick($event, tag)"
+                >{{ renderedTitle(tag) }}</span>
               }
               @for (item of para.items; track trackFlowItem(item)) {
                 <span
