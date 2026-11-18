@@ -31,6 +31,13 @@ const HEADING_LEVEL = 1;
  * "ein Clip zu selektieren genügt, wenn man in den inneren 70% klickt". */
 const CLIP_EDGE_GAP_FRACTION = 0.15;
 const LEVEL_LABEL: Record<number, string> = { 0: 'Entfernen', 1: 'Absatz', 2: 'Satzzeichen' };
+/** Found live: "Zeilenabstand ist das gleiche für Clips und Text-
+ * Paragraphen, wir geben das in Punkten an" -- one shared default, in
+ * points, for both effectiveStyle(tag).lineSpacing (text) and
+ * effectiveClipStyle(...).lineSpacing (clips). */
+const DEFAULT_LINE_SPACING_PT = 6;
+/** 1pt = 1/72in, CSS px = 1/96in. */
+const PT_TO_PX = 96 / 72;
 
 /** The predefined styles that read as an actual heading, as opposed to
  * body text -- used only to decide first-line indent (see displayIndent),
@@ -115,7 +122,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-18 21:20 -- Delete merges next paragraph + show-marks toggle';
+  protected readonly buildMarker = 'build 2026-11-18 22:05 -- unified pt-based line spacing for text+clips';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -1609,8 +1616,10 @@ export class SequenceViewerComponent {
     return this.activeTextTag() ? (this.effectiveStyle(this.activeTextTag()!).indent ?? 0) : 0;
   }
 
-  protected activeLineHeight(): number {
-    return this.activeTextTag() ? (this.effectiveStyle(this.activeTextTag()!).lineHeight ?? 1.4) : 1.4;
+  protected activeLineSpacing(): number {
+    return this.activeTextTag()
+      ? (this.effectiveStyle(this.activeTextTag()!).lineSpacing ?? DEFAULT_LINE_SPACING_PT)
+      : DEFAULT_LINE_SPACING_PT;
   }
 
   protected activeLetterSpacing(): number {
@@ -1699,9 +1708,9 @@ export class SequenceViewerComponent {
     void this.setLocalStyle({ indent: Math.min(160, Math.max(0, this.activeIndent() + delta)) });
   }
 
-  protected adjustLineHeight(delta: number): void {
-    const next = Math.round(Math.min(2.4, Math.max(1, this.activeLineHeight() + delta)) * 10) / 10;
-    void this.setLocalStyle({ lineHeight: next });
+  protected adjustLineSpacing(delta: number): void {
+    const next = Math.round(Math.min(40, Math.max(0, this.activeLineSpacing() + delta)));
+    void this.setLocalStyle({ lineSpacing: next });
   }
 
   protected adjustLetterSpacing(delta: number): void {
@@ -1863,7 +1872,7 @@ export class SequenceViewerComponent {
   }
 
   protected activeClipLineSpacing(): number {
-    return this.clipEffectiveStyle().lineSpacing ?? 1;
+    return this.clipEffectiveStyle().lineSpacing ?? DEFAULT_LINE_SPACING_PT;
   }
 
   protected activeClipStyleName(): string {
@@ -1907,7 +1916,7 @@ export class SequenceViewerComponent {
   }
 
   protected adjustClipLineSpacing(delta: number): void {
-    const next = Math.round(Math.min(2.4, Math.max(1, this.activeClipLineSpacing() + delta)) * 10) / 10;
+    const next = Math.round(Math.min(40, Math.max(0, this.activeClipLineSpacing() + delta)));
     void this.setLocalClipProperty({ lineSpacing: next });
   }
 
@@ -1979,6 +1988,21 @@ export class SequenceViewerComponent {
    * for a text cursor to visibly land in. */
   protected spacingForTile(tile: OmTile): number {
     return effectiveClipStyle(this.featureForTile(tile), this.clipStyles()).clipSpacing ?? 4;
+  }
+
+  /** Found live: "hier ist kein Zeilenabstand bei den Clips" -- wrapped
+   * rows of clips had no visible gap at all, since the default line-
+   * height only affects a line box when it's *larger* than the tallest
+   * inline content, and a clip's own fixed px height always dominates.
+   * Real vertical spacing between rows needs margin instead; half this
+   * value goes above and below each clip/gap so consecutive rows get the
+   * full amount between them, matching how a text line's leading splits
+   * the same way. Same field, same unit (pt) as the text side's
+   * lineSpacing -- "Zeilenabstand ist das gleiche für Clips und Text-
+   * Paragraphen, wir geben das in Punkten an". */
+  protected lineSpacingPxForTile(tile: OmTile): number {
+    const pt = effectiveClipStyle(this.featureForTile(tile), this.clipStyles()).lineSpacing ?? DEFAULT_LINE_SPACING_PT;
+    return (pt * PT_TO_PX) / 2;
   }
 
   protected async saveClipSelectionAsNewStyle(): Promise<void> {

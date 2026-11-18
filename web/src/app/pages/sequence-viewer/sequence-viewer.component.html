@@ -105,7 +105,7 @@
                   [style.color]="effectiveStyle(tag).color || null"
                   [style.background-color]="effectiveStyle(tag).highlightColor || null"
                   [style.margin-left.px]="displayIndent(tag)"
-                  [style.line-height]="effectiveStyle(tag).lineHeight || 1.4"
+                  [style.line-height.pt]="effectiveStyle(tag).lineSpacing ?? 6"
                   [style.font-family]="effectiveStyle(tag).font || null"
                   [style.letter-spacing.px]="effectiveStyle(tag).letterSpacing || null"
                   [style.word-spacing.px]="effectiveStyle(tag).wordSpacing || null"
@@ -118,6 +118,8 @@
                   [class.selected]="isGapSelected(item)"
                   [style.width.px]="i === 0 ? 0 : (item.kind === 'clip' ? spacingForTile(item.tile) : 5)"
                   [style.height.px]="item.kind === 'clip' ? sizeForTile(item.tile) : 18"
+                  [style.margin-top.px]="item.kind === 'clip' ? lineSpacingPxForTile(item.tile) : 0"
+                  [style.margin-bottom.px]="item.kind === 'clip' ? lineSpacingPxForTile(item.tile) : 0"
                   (click)="onGapMarkerClick($event)"
                 >&#8203;</span>
                 @switch (item.kind) {
@@ -138,6 +140,8 @@
                       [class.clip-selected]="isClipSelected(item.tile)"
                       [attr.data-derivative-id]="item.tile.derivativeId"
                       [attr.data-ms]="item.tile.startMs"
+                      [style.margin-top.px]="lineSpacingPxForTile(item.tile)"
+                      [style.margin-bottom.px]="lineSpacingPxForTile(item.tile)"
                       (click)="onTileClick(item.tile, $event)"
                     >
                       <img
@@ -148,6 +152,8 @@
                       />
                       @if (isActiveTile(item.tile)) {
                         <span class="cursor-line" [style.left.%]="cursorFraction(item.tile)">
+                          <span class="cursor-line-top"></span>
+                          <span class="cursor-line-bottom"></span>
                           <span
                             class="cursor-handle"
                             [class.draggable]="effectiveMode() === 'navigate'"
@@ -256,10 +262,10 @@
                 </div>
 
                 <div class="stepper-row">
-                  <span class="field-label">Zeilenabstand</span>
-                  <button type="button" class="step-btn" (click)="adjustLineHeight(-0.1)">–</button>
-                  <span class="step-value">{{ activeLineHeight() }}</span>
-                  <button type="button" class="step-btn" (click)="adjustLineHeight(0.1)">+</button>
+                  <span class="field-label">Zeilenabstand (pt)</span>
+                  <button type="button" class="step-btn" (click)="adjustLineSpacing(-1)">–</button>
+                  <span class="step-value">{{ activeLineSpacing() }}</span>
+                  <button type="button" class="step-btn" (click)="adjustLineSpacing(1)">+</button>
                 </div>
 
                 <div class="stepper-row">
@@ -321,10 +327,10 @@
                 </div>
 
                 <div class="stepper-row">
-                  <span class="field-label">Zeilenabstand</span>
-                  <button type="button" class="step-btn" (click)="adjustClipLineSpacing(-0.1)">–</button>
+                  <span class="field-label">Zeilenabstand (pt)</span>
+                  <button type="button" class="step-btn" (click)="adjustClipLineSpacing(-1)">–</button>
                   <span class="step-value">{{ activeClipLineSpacing() }}</span>
-                  <button type="button" class="step-btn" (click)="adjustClipLineSpacing(0.1)">+</button>
+                  <button type="button" class="step-btn" (click)="adjustClipLineSpacing(1)">+</button>
                 </div>
 
                 <div class="stepper-row">
@@ -461,8 +467,8 @@
                       <input type="number" class="style-attr-input" [value]="editorAttr('indent') ?? 0" (change)="onEditorNumberInput('indent', $event)" />
                     </label>
                     <label class="style-attr-label">
-                      Zeilenabstand
-                      <input type="number" step="0.1" class="style-attr-input" [value]="editorAttr('lineHeight') ?? 1.4" (change)="onEditorNumberInput('lineHeight', $event)" />
+                      Zeilenabstand (pt)
+                      <input type="number" step="1" class="style-attr-input" [value]="editorAttr('lineSpacing') ?? 6" (change)="onEditorNumberInput('lineSpacing', $event)" />
                     </label>
                   </div>
                   <div class="style-row-attrs">
@@ -503,8 +509,8 @@
                       <input type="number" class="style-attr-input" [value]="editorAttr('indent') ?? 0" (change)="onEditorNumberInput('indent', $event)" />
                     </label>
                     <label class="style-attr-label">
-                      Zeilenabstand
-                      <input type="number" step="0.1" class="style-attr-input" [value]="editorAttr('lineSpacing') ?? 1" (change)="onEditorNumberInput('lineSpacing', $event)" />
+                      Zeilenabstand (pt)
+                      <input type="number" step="1" class="style-attr-input" [value]="editorAttr('lineSpacing') ?? 6" (change)="onEditorNumberInput('lineSpacing', $event)" />
                     </label>
                   </div>
                   <label class="style-attr-label">

@@ -78,7 +78,15 @@ export interface TextStyleAttributes {
   strikethrough?: boolean;
   align?: 'left' | 'center' | 'right' | 'justify';
   indent?: number;
-  lineHeight?: number;
+  /** Extra leading between wrapped lines, in points -- same field name
+   * and unit as ClipStyleAttributes.lineSpacing below: "Zeilenabstand
+   * ist das gleiche für Clips und Text-Paragraphen, wir geben das in
+   * Punkten an" (found live). An absolute pt value, not a multiplier of
+   * font size -- for text this sets line-height directly; a clip line's
+   * spacing comes from margin instead (line-height has no effect once a
+   * clip's own fixed px height already exceeds it), see sizeForTile's
+   * sibling lineSpacingPxForTile. */
+  lineSpacing?: number;
   letterSpacing?: number;
   wordSpacing?: number;
 }

@@ -352,6 +352,7 @@
 // caret-anchoring mechanism, never meant to be visible as text).
 .flow-title {
   display: inline;
+  position: relative;
   font-size: 16px;
   font-weight: 400;
   line-height: 1.5;
@@ -396,11 +397,24 @@
 // [in] Word gibt". Pure ::after decoration, never real DOM text, so it
 // can't affect caret placement, click resolution, or what gets persisted.
 .show-marks {
+  // An empty title collapses to width:0 with overflow:visible (see
+  // .flow-title.collapsed above) -- found live, a plain inline ::after
+  // simply never painted there (an inline-block's own zero-width
+  // formatting context apparently doesn't let generated content escape
+  // the way plain overflow text does). Positioned absolutely instead,
+  // in the page's own left gutter, so it never depends on the title's
+  // own box width at all -- works identically whether the title is
+  // empty or has real text.
   .flow-title::after {
     content: '¶';
-    margin-left: 2px;
-    color: #94a3b8;
-    font-size: 0.85em;
+    position: absolute;
+    right: 100%;
+    top: 0;
+    margin-right: 4px;
+    color: #ea580c;
+    font-weight: 700;
+    font-size: 1.1em;
+    white-space: nowrap;
     pointer-events: none;
     user-select: none;
   }
@@ -412,7 +426,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #94a3b8;
+    color: #ea580c;
     font-weight: 700;
     pointer-events: none;
     user-select: none;
@@ -565,25 +579,45 @@
 // whichever tile the playback position falls in. Only ever moved by
 // clicking an actual element (onTileClick/onTimeUpdate) -- never by
 // clicking a title or a divider, which edit structure instead.
+// Found live: a single pink line spanning the whole clip blurred together
+// two different things it can mean at once -- "where the video playback
+// position is" (bottom half, pink, matches the playhead/scrubber) vs.
+// "where the text/edit caret conceptually is" (top half, orange, matches
+// the real contenteditable caret-color) -- split into two stacked halves
+// instead of one solid line.
 .cursor-line {
   position: absolute;
   top: 0;
   bottom: 0;
   width: 0;
   z-index: 2;
-  border-left: 2px solid #ff2d78;
   pointer-events: none;
+  display: flex;
+  flex-direction: column;
 }
 
+.cursor-line-top {
+  flex: 1;
+  border-left: 2px solid #f97316;
+}
+
+.cursor-line-bottom {
+  flex: 1;
+  border-left: 2px solid #ff2d78;
+}
+
+// A right-pointing play-triangle instead of a circle, sitting at the
+// very bottom of the line.
 .cursor-handle {
   position: absolute;
-  bottom: -3px;
+  bottom: -8px;
   left: 50%;
   transform: translateX(-50%);
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #ff2d78;
+  width: 0;
+  height: 0;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-left: 10px solid #ff2d78;
 
   // the cursor-line it sits in is pointer-events:none, so re-enable just
   // the handle itself to make it grabbable in navigate mode
@@ -591,9 +625,10 @@
     pointer-events: auto;
     cursor: grab;
     touch-action: none;
-    width: 14px;
-    height: 14px;
-    bottom: -6px;
+    bottom: -12px;
+    border-top-width: 9px;
+    border-bottom-width: 9px;
+    border-left-width: 15px;
 
     &:active {
       cursor: grabbing;
