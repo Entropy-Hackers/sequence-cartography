@@ -26,6 +26,10 @@ import { SourcesService } from '../../core/sources.service';
  * matter of style, see effectiveStyle, never the level); 2 is a fine,
  * title-less cut rendered as a small inline marker. */
 const HEADING_LEVEL = 1;
+/** A click within this fraction of a clip's own left/right edge acts like
+ * clicking the adjacent gap instead of selecting the clip -- found live:
+ * "ein Clip zu selektieren genügt, wenn man in den inneren 70% klickt". */
+const CLIP_EDGE_GAP_FRACTION = 0.15;
 const LEVEL_LABEL: Record<number, string> = { 0: 'Entfernen', 1: 'Absatz', 2: 'Satzzeichen' };
 
 /** The predefined styles that read as an actual heading, as opposed to
@@ -111,7 +115,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-18 20:30 -- arrow-step text-node fix + wider gap highlight';
+  protected readonly buildMarker = 'build 2026-11-18 20:40 -- 70/15/15 clip edge click redirects to gap';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -773,6 +777,21 @@ export class SequenceViewerComponent {
     if (window.getSelection()?.isCollapsed === false) {
       return;
     }
+    // Clicking near the clip's own edge acts like clicking the adjacent
+    // gap marker instead of selecting the clip.
+    const el = event.currentTarget as HTMLElement;
+    const rect = el.getBoundingClientRect();
+    const fraction = rect.width > 0 ? (event.clientX - rect.left) / rect.width : 0.5;
+    let gap: HTMLElement | null = null;
+    if (fraction < CLIP_EDGE_GAP_FRACTION) {
+      gap = el.previousElementSibling as HTMLElement | null;
+    } else if (fraction > 1 - CLIP_EDGE_GAP_FRACTION) {
+      gap = el.nextElementSibling as HTMLElement | null;
+    }
+    if (gap?.classList.contains('flow-gap')) {
+      this.placeCaretAtGapMarker(gap);
+      return;
+    }
     this.clipSelection.set([tile]);
     this.caretContext.set(null);
   }
@@ -831,11 +850,19 @@ export class SequenceViewerComponent {
     if (this.effectiveMode() !== 'edit') {
       return;
     }
-    const marker = event.currentTarget as HTMLElement;
-    const parent = marker.parentElement;
-    const after = marker.nextElementSibling as HTMLElement | null;
+    this.placeCaretAtGapMarker(event.currentTarget as HTMLElement);
+  }
+
+  /** Shared by onGapMarkerClick (a real click on the marker itself) and
+   * onTileClick's edge redirect (clicking near a clip's own left/right
+   * edge -- found live: "ein Clip zu selektieren genügt, wenn man in den
+   * inneren 70% klickt", i.e. the outer 15% on each side should act like
+   * clicking the adjacent gap instead of selecting the clip). */
+  private placeCaretAtGapMarker(marker: HTMLElement | null): void {
+    const parent = marker?.parentElement;
+    const after = marker?.nextElementSibling as HTMLElement | null;
     const root = this.flowRoot()?.nativeElement;
-    if (!parent || !after || !root) {
+    if (!marker || !parent || !after || !root) {
       return;
     }
     const ms = Number(after.dataset['ms']);
