@@ -49,6 +49,18 @@
         <mat-icon>content_paste</mat-icon>
       </button>
     </div>
+
+    <div class="toolbar-group" title="Formatierungszeichen ein-/ausblenden">
+      <button
+        type="button"
+        mat-icon-button
+        [class.active]="showFormattingMarks()"
+        aria-label="Formatierungszeichen ein-/ausblenden"
+        (click)="toggleFormattingMarks()"
+      >
+        <mat-icon>{{ showFormattingMarks() ? 'visibility' : 'visibility_off' }}</mat-icon>
+      </button>
+    </div>
   </div>
 
   @if (error()) {
@@ -69,6 +81,7 @@
         <div
           class="doc-flow"
           [class.navigate-mode]="effectiveMode() === 'navigate'"
+          [class.show-marks]="showFormattingMarks()"
           contenteditable="true"
           spellcheck="false"
           #flowRoot

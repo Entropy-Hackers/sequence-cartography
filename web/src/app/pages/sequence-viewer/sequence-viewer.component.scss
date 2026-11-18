@@ -36,6 +36,11 @@
   gap: 2px;
   padding-left: 8px;
   border-left: 1px solid var(--mat-sys-outline-variant);
+
+  button.active {
+    background: var(--mat-sys-secondary-container, rgba(234, 179, 8, 0.22));
+    color: var(--mat-sys-on-secondary-container, inherit);
+  }
 }
 
 // ---------- Format-Editor: a standalone style manager, independent of the
@@ -382,6 +387,35 @@
       left: -6px;
       right: 6px;
     }
+  }
+}
+
+// Word's "Formatierungszeichen anzeigen" (¶) toggle -- found live: "mach
+// im Menü auch ein Zeichen, dass die Paragraphen- und andere
+// Formatierungszeichen angezeigt bzw ausgeblendet werden, die es auch
+// [in] Word gibt". Pure ::after decoration, never real DOM text, so it
+// can't affect caret placement, click resolution, or what gets persisted.
+.show-marks {
+  .flow-title::after {
+    content: '¶';
+    margin-left: 2px;
+    color: #94a3b8;
+    font-size: 0.85em;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .flow-gap::after {
+    content: '·';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    font-weight: 700;
+    pointer-events: none;
+    user-select: none;
   }
 }
 

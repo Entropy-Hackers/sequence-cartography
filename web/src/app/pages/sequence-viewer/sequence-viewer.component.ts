@@ -115,7 +115,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-18 21:08 -- empty-title 0-width + click overlay';
+  protected readonly buildMarker = 'build 2026-11-18 21:20 -- Delete merges next paragraph + show-marks toggle';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -130,6 +130,13 @@ export class SequenceViewerComponent {
    * time. */
   protected readonly clipSelection = signal<OmTile[]>([]);
   protected readonly formatEditorOpen = signal(false);
+  /** Word's "Formatierungszeichen anzeigen"/¶ toggle -- found live: "mach
+   * im Menü auch ein Zeichen, dass die Paragraphen- und andere
+   * Formatierungszeichen angezeigt bzw ausgeblendet werden, die es auch
+   * [in] Word gibt". Purely visual (CSS ::before/::after content, see
+   * .show-marks in the stylesheet) -- never touches real DOM text, so it
+   * can't affect caret placement/click resolution. */
+  protected readonly showFormattingMarks = signal(false);
   protected readonly zoom = signal(1);
   protected readonly error = signal<string | null>(null);
   protected readonly metaHeld = signal(false);
@@ -277,6 +284,10 @@ export class SequenceViewerComponent {
     } else {
       video.pause();
     }
+  }
+
+  protected toggleFormattingMarks(): void {
+    this.showFormattingMarks.update((v) => !v);
   }
 
   // ---- the usual editing tools -- Copy/Cut act on whatever's currently
@@ -1020,6 +1031,28 @@ export class SequenceViewerComponent {
       event.preventDefault();
       return;
     }
+    if (event.key === 'Delete') {
+      // The forward-delete mirror of Backspace above -- found live: "auf
+      // der letzten Position [eines Paragraphen] ein Delete machen, dass
+      // dann der Paragraphenumbruch verschwindet und es wieder ein
+      // Paragraph wird". Only triggers at the very END of the current
+      // title/mark's own text (not offset 0 -- Delete conventionally
+      // deletes forward, it shouldn't hijack "delete this tag's first
+      // character" the way Backspace legitimately owns offset 0).
+      if (ctx?.kind === 'title' || ctx?.kind === 'cut') {
+        const sel = document.getSelection();
+        const textLength = (sel?.anchorNode?.textContent ?? '').length;
+        if (sel?.isCollapsed && sel.anchorOffset >= textLength) {
+          event.preventDefault();
+          if (this.effectiveMode() === 'edit') {
+            void this.mergeNextParagraphIfAny(ctx.tag);
+          }
+        }
+        return;
+      }
+      event.preventDefault();
+      return;
+    }
     if (event.key === 'Enter') {
       // A title never gets a literal newline inside its own text -- it
       // stays one line, same as today; a title's text has no sub-position
@@ -1137,6 +1170,52 @@ export class SequenceViewerComponent {
         // unrelated position -- a plain setTimeout(0) yields to the
         // browser's render pipeline first.
         setTimeout(() => this.placeCaretAtEndOfTitle(newTag.id), 0);
+      }
+    } catch {
+      this.error.set('Ändern fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
+    }
+  }
+
+  /** Delete at the end of a title/mark's own text -- see onFlowKeydown's
+   * 'Delete' branch. Only acts when the very next *tagged* position
+   * (skipping any untagged clips still part of this same paragraph) is
+   * another paragraph start -- a following mark, or no tag at all (plain
+   * clips), means there's no paragraph boundary here to remove, so this
+   * is a no-op (same conservative fallback as the atomic-clip protection
+   * right above it). */
+  private async mergeNextParagraphIfAny(currentTag: StructureTag): Promise<void> {
+    await this.flushPendingTitleSync();
+    const current = this.sortedTags().find((t) => t.at === currentTag.at) ?? currentTag;
+    const tiles = this.omTiles();
+    const idx = tiles.findIndex((t) => t.startMs === current.at);
+    if (idx === -1) {
+      return;
+    }
+    let nextTag: StructureTag | undefined;
+    for (let i = idx + 1; i < tiles.length; i++) {
+      const found = this.tagAt(tiles[i].startMs);
+      if (found) {
+        nextTag = found;
+        break;
+      }
+    }
+    if (!nextTag || nextTag.level !== HEADING_LEVEL) {
+      return;
+    }
+    const sequence = this.sequence();
+    if (!sequence?.current_revision_id) {
+      return;
+    }
+    this.error.set(null);
+    try {
+      const updated = await this.sequencesService.deleteTag(sequence.id, sequence.current_revision_id, nextTag.id);
+      this.sequence.set(updated);
+      const refreshed = updated.current_revision?.tags.find((t) => t.at === current.at);
+      if (refreshed) {
+        this.caretContext.set(
+          refreshed.level === HEADING_LEVEL ? { kind: 'title', tag: refreshed } : { kind: 'cut', tag: refreshed },
+        );
+        setTimeout(() => this.placeCaretAtEndOfTitle(refreshed.id), 0);
       }
     } catch {
       this.error.set('Ändern fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
