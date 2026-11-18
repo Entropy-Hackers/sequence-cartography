@@ -122,7 +122,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-18 22:15 -- play-triangle left-aligned to the line';
+  protected readonly buildMarker = 'build 2026-11-18 23:30 -- guard against creating a tag at sequence end';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -729,6 +729,22 @@ export class SequenceViewerComponent {
       if (Number.isFinite(ms)) {
         return this.resolveTagOrGapAt(ms);
       }
+      // Nothing comes after this position at all -- the very end of a
+      // paragraph or the whole document (no next item to anchor on).
+      // Found live: placing the caret past the last clip resolved to
+      // null here, which onFlowBeforeInput's "typing in a bare gap
+      // creates a paragraph" check silently ignored -- the Selection
+      // itself landed correctly, but typing there did nothing ("Anfang
+      // und Ende lassen sich immer noch nicht selektieren"). Fall back
+      // to the nearest *preceding* content element's end position.
+      const before = this.elementBeforeChildOffset(node, sel.anchorOffset);
+      if (before?.classList.contains('flow-clip')) {
+        const startMs = Number(before.dataset['ms']);
+        const tile = this.omTiles().find((t) => t.startMs === startMs);
+        if (tile) {
+          return this.resolveTagOrGapAt(tile.endMs);
+        }
+      }
     }
     return null;
   }
@@ -764,6 +780,20 @@ export class SequenceViewerComponent {
       const n = nodes[i];
       if (n.nodeType === Node.ELEMENT_NODE && !(n as Element).classList.contains('flow-gap')) {
         return nodes[i] as HTMLElement;
+      }
+    }
+    return undefined;
+  }
+
+  /** Mirror of elementAtChildOffset, searching backward -- used when
+   * nothing comes after the caret's position at all (the very end of a
+   * paragraph or the whole document). */
+  private elementBeforeChildOffset(parent: Element, offset: number): HTMLElement | undefined {
+    const nodes = parent.childNodes;
+    for (let i = Math.min(offset, nodes.length) - 1; i >= 0; i--) {
+      const n = nodes[i];
+      if (n.nodeType === Node.ELEMENT_NODE && !(n as Element).classList.contains('flow-gap')) {
+        return n as HTMLElement;
       }
     }
     return undefined;
@@ -834,8 +864,48 @@ export class SequenceViewerComponent {
       this.placeCaretAtGapMarker(gap);
       return;
     }
+    // Found live: "Anfang und Ende lassen sich immer noch nicht
+    // selektieren" -- the very first/last clip in the whole document has
+    // no adjacent .flow-gap to redirect an edge click to (nothing comes
+    // before the first item of a paragraph besides its title, nothing
+    // comes after the last item of the last paragraph at all). Leaving
+    // native click resolution in charge there silently falls back to the
+    // very start of the whole editable region (same class of bug fixed
+    // earlier for gap markers) -- place the caret explicitly instead.
+    if (fraction > 1 - CLIP_EDGE_GAP_FRACTION && !gap) {
+      this.clipSelection.set([]);
+      this.placeCaretAdjacentToElement(el, 'after');
+      this.caretContext.set({ kind: 'gap', at: tile.endMs });
+      return;
+    }
+    if (fraction < CLIP_EDGE_GAP_FRACTION && !gap) {
+      this.clipSelection.set([]);
+      this.placeCaretAdjacentToElement(el, 'before');
+      this.caretContext.set({ kind: 'gap', at: tile.startMs });
+      return;
+    }
     this.clipSelection.set([tile]);
     this.caretContext.set(null);
+  }
+
+  /** Places the caret directly before/after `el` within its own parent --
+   * the same Range-construction placeCaretAtGapMarker already uses, just
+   * anchored on an arbitrary element instead of a .flow-gap marker (for
+   * document/paragraph edges where no gap marker exists at all). */
+  private placeCaretAdjacentToElement(el: HTMLElement, side: 'before' | 'after'): void {
+    const parent = el.parentElement;
+    const root = this.flowRoot()?.nativeElement;
+    if (!parent || !root) {
+      return;
+    }
+    const idx = Array.prototype.indexOf.call(parent.childNodes, el) + (side === 'after' ? 1 : 0);
+    const range = document.createRange();
+    range.setStart(parent, idx);
+    range.collapse(true);
+    root.focus();
+    const sel = document.getSelection();
+    sel?.removeAllRanges();
+    sel?.addRange(range);
   }
 
   /** Native click-to-caret is precise and reliable for a title or sentence
@@ -1077,7 +1147,7 @@ export class SequenceViewerComponent {
         return;
       }
       if (ctx?.kind === 'gap') {
-        if (this.pendingGapCreation !== ctx.at) {
+        if (this.pendingGapCreation !== ctx.at && this.canCreateTagAt(ctx.at)) {
           this.pendingGapCreation = ctx.at;
           void this.createParagraphAt(ctx.at, '');
         }
@@ -1251,6 +1321,16 @@ export class SequenceViewerComponent {
     const ctx = this.caretContext();
     if (ctx?.kind === 'gap' && event.inputType === 'insertText' && event.data) {
       event.preventDefault();
+      // The absolute end of the document (no tile after it at all) has
+      // no valid position to anchor a new tag to -- the backend's own
+      // hierarchy invariant requires every tag strictly *before* the
+      // sequence end, found live the hard way: typing there created a
+      // tag exactly at the sequence's own length, breaking every
+      // subsequent GET of this sequence (HierarchyError, 500) until
+      // fixed by hand via the API.
+      if (!this.canCreateTagAt(ctx.at)) {
+        return;
+      }
       if (this.pendingGapCreation === ctx.at) {
         this.gapTypeBuffer += event.data;
         return;
@@ -1259,6 +1339,13 @@ export class SequenceViewerComponent {
       this.gapTypeBuffer = '';
       void this.createParagraphAt(ctx.at, event.data);
     }
+  }
+
+  /** See onFlowBeforeInput's guard above -- shared with setLevel's gap
+   * branch (Enter on a bare gap creates a paragraph the same way). */
+  private canCreateTagAt(ms: number): boolean {
+    const length = this.sequence()?.current_revision?.length;
+    return length === undefined || length === null || ms < length;
   }
 
   private async createParagraphAt(at: number, initialText: string): Promise<void> {
@@ -1555,7 +1642,7 @@ export class SequenceViewerComponent {
     this.error.set(null);
     try {
       if (ctx.kind === 'gap') {
-        if (newLevel === 0) {
+        if (newLevel === 0 || !this.canCreateTagAt(ctx.at)) {
           return;
         }
         // Blank and un-styled on purpose: a new paragraph starts as plain

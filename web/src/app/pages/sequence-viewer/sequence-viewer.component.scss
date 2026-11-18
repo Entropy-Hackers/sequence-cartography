@@ -397,20 +397,14 @@
 // [in] Word gibt". Pure ::after decoration, never real DOM text, so it
 // can't affect caret placement, click resolution, or what gets persisted.
 .show-marks {
-  // An empty title collapses to width:0 with overflow:visible (see
-  // .flow-title.collapsed above) -- found live, a plain inline ::after
-  // simply never painted there (an inline-block's own zero-width
-  // formatting context apparently doesn't let generated content escape
-  // the way plain overflow text does). Positioned absolutely instead,
-  // in the page's own left gutter, so it never depends on the title's
-  // own box width at all -- works identically whether the title is
-  // empty or has real text.
-  .flow-title::after {
+  // Word puts ¶ at the END of the paragraph it closes, not the start of
+  // the next one -- found live: "du zeigst die Paragraphen-Grenze am
+  // Anfang an, nicht am Ende eines Paragraphen". .flow-paragraph is the
+  // whole block (title + every clip/cut after it), so its own ::after
+  // naturally lands right after the last item, inline with the last row.
+  .flow-paragraph::after {
     content: '¶';
-    position: absolute;
-    right: 100%;
-    top: 0;
-    margin-right: 4px;
+    margin-left: 4px;
     color: #ea580c;
     font-weight: 700;
     font-size: 1.1em;
@@ -579,47 +573,39 @@
 // whichever tile the playback position falls in. Only ever moved by
 // clicking an actual element (onTileClick/onTimeUpdate) -- never by
 // clicking a title or a divider, which edit structure instead.
-// Found live: a single pink line spanning the whole clip blurred together
-// two different things it can mean at once -- "where the video playback
-// position is" (bottom half, pink, matches the playhead/scrubber) vs.
-// "where the text/edit caret conceptually is" (top half, orange, matches
-// the real contenteditable caret-color) -- split into two stacked halves
-// instead of one solid line.
+// Found live: a line spanning the whole clip blurred together two
+// different things -- "where the video playback position is" vs. "where
+// the real text/edit caret is" (its own, separate, native caret-color).
+// Only the bottom half is the playhead; the top half is left clear so
+// the real caret isn't visually fought over by this decorative line.
 .cursor-line {
   position: absolute;
-  top: 0;
+  top: 50%;
   bottom: 0;
   width: 0;
   z-index: 2;
-  pointer-events: none;
-  display: flex;
-  flex-direction: column;
-}
-
-.cursor-line-top {
-  flex: 1;
-  border-left: 2px solid #f97316;
-}
-
-.cursor-line-bottom {
-  flex: 1;
   border-left: 2px solid #ff2d78;
+  pointer-events: none;
 }
 
 // A right-pointing play-triangle instead of a circle, sitting at the
-// very bottom of the line. Left-aligned to the line itself -- found
-// live: "das Play auch nicht zentriert sondern linksbündig zur Linie"
-// -- so no translateX centering; the triangle's flat left edge sits
-// exactly on the line, pointing right from there.
+// very bottom of the line. Left-aligned to the line itself ("das Play
+// auch nicht zentriert sondern linksbündig zur Linie" -- so no
+// translateX centering, the flat edge sits exactly on the line).
+// Found live, a first attempt at this looked chunky/oversized against
+// the thin 2px line and the small clip thumbnails ("das ist vom Design
+// sehr schlecht") -- scaled down significantly and given a soft shadow
+// instead of a flat, heavy-looking shape.
 .cursor-handle {
   position: absolute;
-  bottom: -8px;
+  bottom: -4px;
   left: 0;
   width: 0;
   height: 0;
-  border-top: 6px solid transparent;
-  border-bottom: 6px solid transparent;
-  border-left: 10px solid #ff2d78;
+  border-top: 3px solid transparent;
+  border-bottom: 3px solid transparent;
+  border-left: 5px solid #ff2d78;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2));
 
   // the cursor-line it sits in is pointer-events:none, so re-enable just
   // the handle itself to make it grabbable in navigate mode
@@ -627,10 +613,10 @@
     pointer-events: auto;
     cursor: grab;
     touch-action: none;
-    bottom: -12px;
-    border-top-width: 9px;
-    border-bottom-width: 9px;
-    border-left-width: 15px;
+    bottom: -5px;
+    border-top-width: 4px;
+    border-bottom-width: 4px;
+    border-left-width: 7px;
 
     &:active {
       cursor: grabbing;

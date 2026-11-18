@@ -152,8 +152,6 @@
                       />
                       @if (isActiveTile(item.tile)) {
                         <span class="cursor-line" [style.left.%]="cursorFraction(item.tile)">
-                          <span class="cursor-line-top"></span>
-                          <span class="cursor-line-bottom"></span>
                           <span
                             class="cursor-handle"
                             [class.draggable]="effectiveMode() === 'navigate'"
