@@ -366,6 +366,8 @@
 // default (4px).
 .flow-gap {
   display: inline-block;
+  position: relative;
+  z-index: 1;
   // .doc-flow sets font-size:0 (the inline-block-whitespace-gap fix) --
   // found live: "Cursor zwischen Clip ist nicht sichtbar". A caret's
   // rendered height derives from the font metrics of its surrounding
@@ -380,11 +382,29 @@
   background: transparent;
   border-radius: 2px;
 
-  &:hover {
+  // The element's own hit area is only a few px wide -- found live
+  // ("mach den Bereich der selektiert wird ein wenig größer"): too small
+  // to clearly see where the cursor sits. An absolutely-positioned overlay
+  // extends the visible hover/selected highlight a few px into the
+  // neighboring clips on either side without affecting layout (the real
+  // element keeps its own width, which is still what the clip-to-clip
+  // spacing math relies on).
+  &::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    left: -6px;
+    right: -6px;
+    border-radius: 4px;
+    pointer-events: none;
+  }
+
+  &:hover::before {
     background: rgba(234, 179, 8, 0.18);
   }
 
-  &.selected {
+  &.selected::before {
     background: rgba(234, 179, 8, 0.35);
   }
 }

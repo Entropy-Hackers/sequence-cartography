@@ -111,7 +111,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-18 11:25 -- gap-marker caret placement fix';
+  protected readonly buildMarker = 'build 2026-11-18 20:30 -- arrow-step text-node fix + wider gap highlight';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -1168,8 +1168,22 @@ export class SequenceViewerComponent {
     }
     el.focus();
     const range = document.createRange();
-    range.selectNodeContents(el);
-    range.collapse(atStart);
+    // Found live: placing the boundary as (el, 0/childNodes.length) via
+    // selectNodeContents+collapse -- an *element*-offset boundary -- made
+    // the very next ArrowRight/ArrowLeft press a no-op (Gecko needs one
+    // keypress just to resolve an element-offset boundary into a concrete
+    // text position before a second press actually moves the caret; also
+    // broke handleArrowStep's atEnd/atStart check, which compares
+    // anchorOffset against a *character* count, but anchorOffset on an
+    // element boundary is a *childNode* index, basically always 0 or 1).
+    // Target the real text node directly when there is one.
+    const textNode = el.firstChild && el.firstChild.nodeType === Node.TEXT_NODE ? (el.firstChild as Text) : null;
+    if (textNode) {
+      range.setStart(textNode, atStart ? 0 : textNode.length);
+    } else {
+      range.setStart(el, 0);
+    }
+    range.collapse(true);
     const sel = document.getSelection();
     sel?.removeAllRanges();
     sel?.addRange(range);
