@@ -284,14 +284,13 @@
   border-bottom: 1px solid #e7e0d5;
   outline: none;
   cursor: text;
-  // Found live, twice: yellow still wasn't visible/big enough -- "mach den
-  // Textcursor rot und größer". CSS has no standard, broadly-supported way
-  // to set the caret's *width* (there's an experimental caret-shape
-  // property but it isn't reliably supported, Firefox included, so it's
-  // added here as a harmless progressive enhancement, not relied on);
-  // color is the one lever that reliably works everywhere, so red/strong
-  // contrast is what's actually doing the work.
-  caret-color: #dc2626;
+  // Found live, several times: "mach den Textcursor rot und größer", then
+  // later "mach den Cursor in Orange". CSS has no standard, broadly-
+  // supported way to set the caret's *width* (there's an experimental
+  // caret-shape property but it isn't reliably supported, Firefox
+  // included, so it's added here as a harmless progressive enhancement,
+  // not relied on); color is the one lever that reliably works everywhere.
+  caret-color: #f97316;
   caret-shape: block;
 }
 
@@ -306,7 +305,7 @@
   font-size: 0;
   line-height: 1.5;
   outline: none;
-  caret-color: #dc2626;
+  caret-color: #f97316;
   caret-shape: block;
   min-height: 1.4em;
 }
@@ -376,7 +375,13 @@
   // though the selection itself is correctly positioned there.
   font-size: 16px;
   height: 18px;
-  min-width: 4px;
+  // No min-width: the leading gap of a paragraph (right after its title,
+  // which already carries the paragraph's own indent via margin-left) is
+  // deliberately 0 -- found live: "am Anfang des Paragraphen soll es
+  // genau am Clip-Anfang sein, hier gibt es keinen Abstand links", i.e.
+  // the indent alone positions the paragraph, no extra gap-spacing should
+  // stack on top of it. Every other gap still gets its real width from
+  // spacingForTile/the inline style binding.
   vertical-align: middle;
   cursor: text;
   background: transparent;

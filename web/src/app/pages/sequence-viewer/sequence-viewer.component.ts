@@ -115,7 +115,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-18 20:46 -- ArrowDown/Up jumps to gap on next/prev row';
+  protected readonly buildMarker = 'build 2026-11-18 20:55 -- orange caret, clip-height gap, no leading gap width';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;

@@ -98,11 +98,12 @@
                   (click)="onTitleClick($event, tag)"
                 >{{ renderedTitle(tag) }}</span>
               }
-              @for (item of para.items; track trackFlowItem(item)) {
+              @for (item of para.items; track trackFlowItem(item); let i = $index) {
                 <span
                   class="flow-gap"
                   [class.selected]="isGapSelected(item)"
-                  [style.width.px]="item.kind === 'clip' ? spacingForTile(item.tile) : 5"
+                  [style.width.px]="i === 0 ? 0 : (item.kind === 'clip' ? spacingForTile(item.tile) : 5)"
+                  [style.height.px]="item.kind === 'clip' ? sizeForTile(item.tile) : 18"
                   (click)="onGapMarkerClick($event)"
                 >&#8203;</span>
                 @switch (item.kind) {
