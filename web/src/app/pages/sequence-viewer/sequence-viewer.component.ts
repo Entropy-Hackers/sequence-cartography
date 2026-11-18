@@ -437,7 +437,15 @@ export class SequenceViewerComponent {
   // of truth for whatever's currently being typed -- see displayTitle and
   // the "persisting title text edits" block below for why. ----
 
-  private readonly liveTitleEdits = new Map<string, string>();
+  // Keyed by `at` (ms position), NOT tag id -- found live, a seemingly
+  // unrelated bug (Return/promote silently not updating the side panel
+  // afterward) turned out to share one root cause with this map: *every*
+  // StructureTag mutation forks the revision, which regenerates the ids of
+  // ALL tags in it, not just the one being edited (confirmed directly:
+  // PATCHing one tag's level changed a completely different tag's id too).
+  // A tag's `id` is therefore not a safe key to hold onto across an await;
+  // `at` is the one property that's actually stable across a fork.
+  private readonly liveTitleEdits = new Map<number, string>();
   private titleSyncTimer: ReturnType<typeof setTimeout> | null = null;
 
   /** Whatever's currently in the DOM for this title (the live, possibly
@@ -449,7 +457,7 @@ export class SequenceViewerComponent {
    * contenteditable-vs-reactive-framework trap (stomping the caret
    * mid-keystroke) this is specifically here to avoid. */
   protected displayTitle(tag: StructureTag): string {
-    return this.liveTitleEdits.get(tag.id) ?? tag.title;
+    return this.liveTitleEdits.get(tag.at) ?? tag.title;
   }
 
   /** What actually goes in the span's text node. A truly empty element (no
@@ -476,12 +484,12 @@ export class SequenceViewerComponent {
   protected onFlowInput(event: Event): void {
     const target = event.target as HTMLElement;
     const tagEl = target.closest<HTMLElement>('[data-tag-id]');
-    const tagId = tagEl?.dataset['tagId'];
-    if (!tagId || !tagEl.isContentEditable) {
+    const ms = tagEl ? Number(tagEl.dataset['ms']) : NaN;
+    if (!tagEl || !Number.isFinite(ms) || !tagEl.isContentEditable) {
       return;
     }
     const text = (tagEl.textContent ?? '').replaceAll(SequenceViewerComponent.EMPTY_PLACEHOLDER, '');
-    this.liveTitleEdits.set(tagId, text);
+    this.liveTitleEdits.set(ms, text);
     if (this.titleSyncTimer) {
       clearTimeout(this.titleSyncTimer);
     }
@@ -497,31 +505,40 @@ export class SequenceViewerComponent {
   }
 
   private async syncTitleEdits(): Promise<void> {
-    const sequence = this.sequence();
-    if (!sequence?.current_revision_id || this.liveTitleEdits.size === 0) {
+    if (this.liveTitleEdits.size === 0) {
       return;
     }
-    for (const [tagId, text] of [...this.liveTitleEdits]) {
-      const tag = this.sortedTags().find((t) => t.id === tagId);
+    for (const [at, text] of [...this.liveTitleEdits]) {
+      // Re-read the sequence and re-look-up the tag fresh every iteration,
+      // both by the stable `at` -- an earlier iteration in this same loop
+      // may already have forked the revision (regenerating every tag's id,
+      // this one included, *and* current_revision_id) by the time we get
+      // here; a captured-once revision id would fail the next PATCH's
+      // optimistic-concurrency check.
+      const sequence = this.sequence();
+      if (!sequence?.current_revision_id) {
+        return;
+      }
+      const tag = this.sortedTags().find((t) => t.at === at);
       const title = text.trim();
       if (!tag || tag.title === title) {
-        if (this.liveTitleEdits.get(tagId) === text) {
-          this.liveTitleEdits.delete(tagId);
+        if (this.liveTitleEdits.get(at) === text) {
+          this.liveTitleEdits.delete(at);
         }
         continue;
       }
       this.error.set(null);
       try {
-        const updated = await this.sequencesService.updateTag(sequence.id, sequence.current_revision_id, tagId, { title });
+        const updated = await this.sequencesService.updateTag(sequence.id, sequence.current_revision_id, tag.id, { title });
         this.sequence.set(updated);
         // Only clear the buffer if nothing newer was typed while this
         // PATCH was in flight -- otherwise the next sync picks it up.
-        if (this.liveTitleEdits.get(tagId) === text) {
-          this.liveTitleEdits.delete(tagId);
+        if (this.liveTitleEdits.get(at) === text) {
+          this.liveTitleEdits.delete(at);
         }
         const ctx = this.caretContext();
-        if (ctx?.kind === 'title' && ctx.tag.id === tagId) {
-          const newTag = updated.current_revision?.tags.find((t) => t.id === tagId);
+        if (ctx?.kind === 'title' && ctx.tag.at === at) {
+          const newTag = updated.current_revision?.tags.find((t) => t.at === at);
           if (newTag) {
             this.caretContext.set({ kind: 'title', tag: newTag });
           }
@@ -987,7 +1004,7 @@ export class SequenceViewerComponent {
         level: HEADING_LEVEL,
       });
       this.sequence.set(updated);
-      const newTag = updated.current_revision?.tags.find((t) => t.id === tag.id);
+      const newTag = updated.current_revision?.tags.find((t) => t.at === tag.at);
       if (newTag) {
         this.caretContext.set({ kind: 'title', tag: newTag });
         queueMicrotask(() => this.placeCaretAtEndOfTitle(newTag.id));
@@ -1044,7 +1061,7 @@ export class SequenceViewerComponent {
         const buffered = this.gapTypeBuffer;
         this.gapTypeBuffer = '';
         if (buffered) {
-          this.liveTitleEdits.set(newTag.id, initialText + buffered);
+          this.liveTitleEdits.set(newTag.at, initialText + buffered);
           if (this.titleSyncTimer) {
             clearTimeout(this.titleSyncTimer);
           }
@@ -1262,7 +1279,7 @@ export class SequenceViewerComponent {
           level: newLevel,
         });
         this.sequence.set(updated);
-        const newTag = updated.current_revision?.tags.find((t) => t.id === ctx.tag.id);
+        const newTag = updated.current_revision?.tags.find((t) => t.at === ctx.tag.at);
         if (newTag) {
           this.caretContext.set(newLevel === HEADING_LEVEL ? { kind: 'title', tag: newTag } : { kind: 'cut', tag: newTag });
         }
@@ -1330,7 +1347,7 @@ export class SequenceViewerComponent {
         style: patch,
       });
       this.sequence.set(updated);
-      const newTag = updated.current_revision?.tags.find((t) => t.id === tag.id);
+      const newTag = updated.current_revision?.tags.find((t) => t.at === tag.at);
       if (newTag) {
         this.caretContext.set({ kind: 'title', tag: newTag });
       }
@@ -1431,7 +1448,7 @@ export class SequenceViewerComponent {
         style_id: styleId,
       });
       this.sequence.set(updated);
-      const newTag = updated.current_revision?.tags.find((t) => t.id === tag.id);
+      const newTag = updated.current_revision?.tags.find((t) => t.at === tag.at);
       if (newTag) {
         this.caretContext.set({ kind: 'title', tag: newTag });
       }
@@ -1459,7 +1476,7 @@ export class SequenceViewerComponent {
         style: clearOverride,
       });
       this.sequence.set(updated);
-      const newTag = updated.current_revision?.tags.find((t) => t.id === tag.id);
+      const newTag = updated.current_revision?.tags.find((t) => t.at === tag.at);
       if (newTag) {
         this.caretContext.set({ kind: 'title', tag: newTag });
       }
@@ -1492,7 +1509,7 @@ export class SequenceViewerComponent {
         style: clearOverride,
       });
       this.sequence.set(updated);
-      const newTag = updated.current_revision?.tags.find((t) => t.id === tag.id);
+      const newTag = updated.current_revision?.tags.find((t) => t.at === tag.at);
       if (newTag) {
         this.caretContext.set({ kind: 'title', tag: newTag });
       }
