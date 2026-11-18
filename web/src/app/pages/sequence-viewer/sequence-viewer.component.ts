@@ -115,7 +115,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-18 20:55 -- orange caret, clip-height gap, no leading gap width';
+  protected readonly buildMarker = 'build 2026-11-18 21:00 -- caret defaults to document start on load';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -240,6 +240,30 @@ export class SequenceViewerComponent {
     const sourceId = sequence.current_revision?.placements[0]?.source_id;
     if (sourceId) {
       this.source.set(await this.sourcesService.get(sourceId));
+    }
+    // Found live: "beim Neuladen soll er auf der ersten Position sein" --
+    // setTimeout(0) to let Angular actually render the flow (the DOM
+    // elements this queries don't exist yet in the same tick the source
+    // signal is set), same pattern as every other post-render caret
+    // placement in this file.
+    setTimeout(() => this.placeCaretAtDocumentStart(), 0);
+  }
+
+  private placeCaretAtDocumentStart(): void {
+    const tiles = this.omTiles();
+    if (tiles.length === 0) {
+      return;
+    }
+    const ms = tiles[0].startMs;
+    const existing = this.tagAt(ms);
+    if (existing) {
+      this.caretContext.set(existing.level === HEADING_LEVEL ? { kind: 'title', tag: existing } : { kind: 'cut', tag: existing });
+      this.placeCaretAtStartOfTitle(existing.id);
+      return;
+    }
+    const marker = this.gapMarkerBeforeMs(ms);
+    if (marker) {
+      this.placeCaretAtGapMarker(marker);
     }
   }
 
