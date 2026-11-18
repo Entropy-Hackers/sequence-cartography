@@ -105,6 +105,14 @@ type ViewerMode = 'navigate' | 'edit';
   styleUrl: './sequence-viewer.component.scss',
 })
 export class SequenceViewerComponent {
+  /** Visible at the very top of the page, bumped by hand on every change
+   * to this component -- found live: after a burst of rapid rebuilds, a
+   * browser tab can end up showing a stale bundle with no visible sign of
+   * it (a hard reload sometimes isn't enough if the tab never actually
+   * re-fetched). This is the one unambiguous way to confirm which build a
+   * given screenshot/live-test is actually looking at. */
+  protected readonly buildMarker = 'build 2026-11-18 11:03 -- Satzzeichen + gap[0] fix';
+
   protected readonly projectId: string;
   protected readonly sequenceId: string;
   protected readonly sequence = signal<Sequence | null>(null);

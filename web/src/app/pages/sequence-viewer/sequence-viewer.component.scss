@@ -4,6 +4,21 @@
   padding: 24px 16px 64px;
 }
 
+// Temporary debug aid -- confirms at a glance which build a given browser
+// tab is actually running, since a hard reload doesn't always guarantee a
+// fresh fetch. Remove once this round of live-testing is done.
+.build-marker {
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+  background: #dc2626;
+  padding: 3px 8px;
+  margin-bottom: 8px;
+  display: inline-block;
+  border-radius: 4px;
+}
+
 .doc-topbar {
   display: flex;
   align-items: center;
