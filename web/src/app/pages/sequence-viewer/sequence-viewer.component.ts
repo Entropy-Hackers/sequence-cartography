@@ -622,15 +622,25 @@ export class SequenceViewerComponent {
         return tag.level === HEADING_LEVEL ? { kind: 'title', tag } : { kind: 'cut', tag };
       }
     }
-    // A bare gap: the caret sits directly in a container between two
-    // non-text children (contenteditable always allows this even with no
-    // text node there) -- either the flow root itself (between paragraph
-    // blocks) or, far more commonly, inside one paragraph block (between
-    // its title and the first clip, or between two clips/cuts).
+    // The caret sits directly in a container, positioned just before
+    // whichever item (clip/cut/title) comes next -- contenteditable always
+    // allows this even with no text node there. Either the flow root
+    // (between paragraph blocks) or, far more commonly, inside one
+    // paragraph block (between its title and the first clip, or between
+    // two clips/cuts). If that next item already has a tag (landing right
+    // before an existing cut, not literally "inside" it via [data-tag-id])
+    // resolve to that tag, not a bare gap -- found live: not handling this
+    // case meant the native selectionchange that follows a programmatic
+    // arrow-key step onto an existing cut silently overwrote the correct
+    // caretContext this method's caller had just set, with null.
     if (node instanceof HTMLElement && (node === root || (node.classList.contains('flow-paragraph') && root.contains(node)))) {
       const after = this.elementAtChildOffset(node, sel.anchorOffset);
       const ms = after ? Number(after.dataset['ms']) : NaN;
-      if (Number.isFinite(ms) && !this.tagAt(ms)) {
+      if (Number.isFinite(ms)) {
+        const existing = this.tagAt(ms);
+        if (existing) {
+          return existing.level === HEADING_LEVEL ? { kind: 'title', tag: existing } : { kind: 'cut', tag: existing };
+        }
         return { kind: 'gap', at: ms };
       }
     }
@@ -876,6 +886,12 @@ export class SequenceViewerComponent {
 
   protected onFlowKeydown(event: KeyboardEvent): void {
     const ctx = this.caretContext();
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      if (this.handleArrowStep(event.key === 'ArrowRight' ? 1 : -1)) {
+        event.preventDefault();
+      }
+      return;
+    }
     if (event.key === 'Backspace') {
       if (ctx?.kind === 'title') {
         const sel = document.getSelection();
@@ -1048,6 +1064,14 @@ export class SequenceViewerComponent {
    * after creating a brand-new paragraph (via Enter or by typing directly
    * into a gap) so continued typing appends naturally. */
   private placeCaretAtEndOfTitle(tagId: string): void {
+    this.placeCaretInTitle(tagId, false);
+  }
+
+  private placeCaretAtStartOfTitle(tagId: string): void {
+    this.placeCaretInTitle(tagId, true);
+  }
+
+  private placeCaretInTitle(tagId: string, atStart: boolean): void {
     const root = this.flowRoot()?.nativeElement;
     const el = root?.querySelector<HTMLElement>(`[data-tag-id="${tagId}"]`);
     if (!el) {
@@ -1056,10 +1080,77 @@ export class SequenceViewerComponent {
     el.focus();
     const range = document.createRange();
     range.selectNodeContents(el);
-    range.collapse(false);
+    range.collapse(atStart);
     const sel = document.getSelection();
     sel?.removeAllRanges();
     sel?.addRange(range);
+  }
+
+  /** Arrow-key stepping across the flow -- found live: a long run of
+   * contenteditable=false clips (atomic islands so Backspace can never
+   * delete one by accident) gets skipped entirely in a single keypress by
+   * native browser caret movement, which treats a whole contiguous
+   * non-editable run as one stop. Not "von Zwischenraum zu Zwischenraum"
+   * (one gap at a time) the clip=word model calls for -- confirmed live,
+   * ArrowRight jumped clean across ~230 seconds and a dozen+ clips in one
+   * press. Within a title's own text this is left completely alone
+   * (native letter-by-letter movement already works correctly, verified
+   * live); only the edge cases where a native step would otherwise cross
+   * the clip run are intercepted. Returns false (let native handle it)
+   * when nothing needs overriding. */
+  private handleArrowStep(direction: 1 | -1): boolean {
+    const ctx = this.caretContext();
+    if (!ctx) {
+      return false;
+    }
+    if (ctx.kind === 'title') {
+      const sel = document.getSelection();
+      if (!sel?.isCollapsed) {
+        return false;
+      }
+      const textLength = (sel.anchorNode?.textContent ?? '').length;
+      const atEnd = direction === 1 && sel.anchorOffset >= textLength;
+      const atStart = direction === -1 && sel.anchorOffset === 0;
+      if (!atEnd && !atStart) {
+        return false;
+      }
+    }
+    const currentMs = ctx.kind === 'gap' ? ctx.at : ctx.tag.at;
+    const tiles = this.omTiles();
+    const idx = tiles.findIndex((t) => t.startMs === currentMs);
+    const targetIdx = idx + direction;
+    if (idx === -1 || targetIdx < 0 || targetIdx >= tiles.length) {
+      return false;
+    }
+    return this.placeCaretAtStepTarget(tiles[targetIdx].startMs, direction);
+  }
+
+  private placeCaretAtStepTarget(ms: number, direction: 1 | -1): boolean {
+    const root = this.flowRoot()?.nativeElement;
+    const el = root?.querySelector<HTMLElement>(`[data-ms="${ms}"]`);
+    const parent = el?.parentElement;
+    if (!root || !el || !parent) {
+      return false;
+    }
+    const existing = this.tagAt(ms);
+    this.clipSelection.set([]);
+    if (existing?.level === HEADING_LEVEL) {
+      this.caretContext.set({ kind: 'title', tag: existing });
+      queueMicrotask(() =>
+        direction === 1 ? this.placeCaretAtStartOfTitle(existing.id) : this.placeCaretAtEndOfTitle(existing.id),
+      );
+      return true;
+    }
+    const idx = Array.prototype.indexOf.call(parent.childNodes, el);
+    const range = document.createRange();
+    range.setStart(parent, idx);
+    range.collapse(true);
+    root.focus();
+    const sel = document.getSelection();
+    sel?.removeAllRanges();
+    sel?.addRange(range);
+    this.caretContext.set(existing ? { kind: 'cut', tag: existing } : { kind: 'gap', at: ms });
+    return true;
   }
 
   @HostListener('document:keydown', ['$event'])
