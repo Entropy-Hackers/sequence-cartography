@@ -115,7 +115,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-18 20:40 -- 70/15/15 clip edge click redirects to gap';
+  protected readonly buildMarker = 'build 2026-11-18 20:46 -- ArrowDown/Up jumps to gap on next/prev row';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -969,6 +969,12 @@ export class SequenceViewerComponent {
       }
       return;
     }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      if (this.handleArrowLineStep(event.key === 'ArrowDown' ? 1 : -1)) {
+        event.preventDefault();
+      }
+      return;
+    }
     if (event.key === 'Backspace') {
       // A sentence mark (ctx.kind==='cut') is genuinely editable text now,
       // same as a title (Phase 3bis -- level=2 is formatting/markup, a
@@ -1256,6 +1262,75 @@ export class SequenceViewerComponent {
       return false;
     }
     return this.placeCaretAtStepTarget(tiles[targetIdx].startMs, direction);
+  }
+
+  /** ArrowDown/ArrowUp while the caret sits in a bare gap -- found live:
+   * "es soll möglich sein, mit dem Cursor nach unten in die untere Zeile zu
+   * springen und dort zwischen zwei Clips zu sein". Native vertical caret
+   * movement has no real notion of "the next row of atomic islands" here,
+   * so this resolves it geometrically: every gap marker's own
+   * getBoundingClientRect() already tells us exactly which visual row it's
+   * on (clips can wrap at different widths/heights, so a fixed
+   * line-height guess would be unreliable) -- find the nearest row
+   * strictly above/below the current one, then the gap on that row whose
+   * horizontal center is closest to the current one, and place the caret
+   * there via the same logic a direct click on that marker already uses.
+   * Left alone whenever the caret is inside a title/cut's own running
+   * text (native up/down movement there is unaffected by this). */
+  private handleArrowLineStep(direction: 1 | -1): boolean {
+    const ctx = this.caretContext();
+    if (!ctx || ctx.kind !== 'gap') {
+      return false;
+    }
+    const root = this.flowRoot()?.nativeElement;
+    const currentGap = this.gapMarkerBeforeMs(ctx.at);
+    if (!root || !currentGap) {
+      return false;
+    }
+    const currentRect = currentGap.getBoundingClientRect();
+    const currentX = currentRect.left + currentRect.width / 2;
+    const currentTop = Math.round(currentRect.top);
+    const allGaps = Array.from(root.querySelectorAll<HTMLElement>('.flow-gap'));
+    const EPS = 2;
+    let targetTop: number | null = null;
+    for (const gap of allGaps) {
+      const top = Math.round(gap.getBoundingClientRect().top);
+      if (direction === 1 && top > currentTop + EPS) {
+        targetTop = targetTop === null ? top : Math.min(targetTop, top);
+      } else if (direction === -1 && top < currentTop - EPS) {
+        targetTop = targetTop === null ? top : Math.max(targetTop, top);
+      }
+    }
+    if (targetTop === null) {
+      return false;
+    }
+    let best: HTMLElement | null = null;
+    let bestDist = Infinity;
+    for (const gap of allGaps) {
+      const rect = gap.getBoundingClientRect();
+      if (Math.abs(Math.round(rect.top) - targetTop) > EPS) {
+        continue;
+      }
+      const dist = Math.abs(rect.left + rect.width / 2 - currentX);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = gap;
+      }
+    }
+    if (!best) {
+      return false;
+    }
+    this.placeCaretAtGapMarker(best);
+    return true;
+  }
+
+  /** The `.flow-gap` marker immediately before the item at this ms -- the
+   * same marker a direct click on it would hit. */
+  private gapMarkerBeforeMs(ms: number): HTMLElement | null {
+    const root = this.flowRoot()?.nativeElement;
+    const itemEl = root?.querySelector<HTMLElement>(`[data-ms="${ms}"]`);
+    const prev = itemEl?.previousElementSibling as HTMLElement | null;
+    return prev?.classList.contains('flow-gap') ? prev : null;
   }
 
   private placeCaretAtStepTarget(ms: number, direction: 1 | -1): boolean {
