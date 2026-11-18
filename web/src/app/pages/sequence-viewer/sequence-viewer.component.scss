@@ -607,12 +607,14 @@
 }
 
 // A right-pointing play-triangle instead of a circle, sitting at the
-// very bottom of the line.
+// very bottom of the line. Left-aligned to the line itself -- found
+// live: "das Play auch nicht zentriert sondern linksbündig zur Linie"
+// -- so no translateX centering; the triangle's flat left edge sits
+// exactly on the line, pointing right from there.
 .cursor-handle {
   position: absolute;
   bottom: -8px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
   width: 0;
   height: 0;
   border-top: 6px solid transparent;

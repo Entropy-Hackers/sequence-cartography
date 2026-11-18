@@ -122,7 +122,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-18 22:05 -- unified pt-based line spacing for text+clips';
+  protected readonly buildMarker = 'build 2026-11-18 22:15 -- play-triangle left-aligned to the line';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
