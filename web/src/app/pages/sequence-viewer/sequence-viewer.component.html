@@ -81,7 +81,6 @@
               @if (para.headingTag; as tag) {
                 <span
                   class="flow-title"
-                  [class.untitled]="!displayTitle(tag)"
                   [attr.data-tag-id]="tag.id"
                   [attr.data-ms]="tag.at"
                   [style.font-weight]="effectiveStyle(tag).bold ? 700 : 400"

@@ -320,21 +320,19 @@
 // title's own text wrap normally and its paragraph's clips flow right
 // after it on the same line, instead of forcing clips onto a new line the
 // way the old <h2> did.
+//
+// An empty/untitled paragraph has no placeholder text of any kind --
+// found live: "es gibt keinen Platzhalter, das ist konzeptuell falsch".
+// A real document editor's empty paragraph is just empty space, not a
+// form-input-style hint; it renders exactly like a titled one, just with
+// nothing in it (the non-breaking space in renderedTitle is purely a
+// caret-anchoring mechanism, never meant to be visible as text).
 .flow-title {
   display: inline;
   font-size: 16px;
   font-weight: 400;
   line-height: 1.5;
   cursor: text;
-
-  &.untitled {
-    color: #a39a8c;
-
-    &::before {
-      content: 'Normaler Text …';
-      font-style: italic;
-    }
-  }
 }
 
 // The reliable way to place a text caret in a bare gap between two clips
