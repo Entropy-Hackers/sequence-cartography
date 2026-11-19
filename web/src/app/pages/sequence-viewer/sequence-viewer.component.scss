@@ -508,16 +508,22 @@
 // mechanism as a title, just smaller and unstyled by default so it reads
 // as a mark, not a heading.
 .flow-cut {
-  display: inline;
+  // Text between two clips (between two "words") -- found live: "setze
+  // diese bitte auf die untere Linie der Clips (nicht zentriert in die
+  // Mitte)". A box exactly as tall as the clip next to it, middle-aligned
+  // like the clips themselves, with its one text line pushed down to the
+  // box's bottom so the text sits on the clips' bottom line.
+  display: inline-block;
+  vertical-align: middle;
+  box-sizing: border-box;
+  height: var(--clip-h, 42px);
+  padding-top: calc(var(--clip-h, 42px) - 1.05em);
   font-size: 16px;
   font-weight: 400;
-  color: var(--mat-sys-on-surface-variant, #6b6358);
+  line-height: 1.25;
+  white-space: pre;
+  color: inherit;
   cursor: text;
-  border-radius: 2px;
-
-  &.selected {
-    background: rgba(15, 118, 110, 0.16);
-  }
 }
 
 .flow-clip {

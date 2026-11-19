@@ -130,7 +130,7 @@
                   @case ('cut') {
                     <span
                       class="flow-cut"
-                      [class.selected]="isCutSelected(item.tag)"
+                      [style.--clip-h.px]="sizeAtMs(item.tag.at)"
                       [attr.data-tag-id]="item.tag.id"
                       [attr.data-ms]="item.tag.at"
                       (click)="onTitleClick($event, item.tag)"

@@ -124,7 +124,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-19 start caret above clip, boundary menu removed';
+  protected readonly buildMarker = 'build 2026-11-19 text between clips (typing in a gap), on the clips bottom line';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -614,10 +614,10 @@ export class SequenceViewerComponent {
           this.liveTitleEdits.delete(at);
         }
         const ctx = this.caretContext();
-        if (ctx?.kind === 'title' && ctx.tag.at === at) {
+        if ((ctx?.kind === 'title' || ctx?.kind === 'cut') && ctx.tag.at === at) {
           const newTag = updated.current_revision?.tags.find((t) => t.at === at);
           if (newTag) {
-            this.caretContext.set({ kind: 'title', tag: newTag });
+            this.caretContext.set(newTag.level === HEADING_LEVEL ? { kind: 'title', tag: newTag } : { kind: 'cut', tag: newTag });
           }
         }
       } catch {
@@ -857,11 +857,6 @@ export class SequenceViewerComponent {
     return this.clipSelection().some((t) => t.derivativeId === tile.derivativeId);
   }
 
-  protected isCutSelected(tag: StructureTag): boolean {
-    const ctx = this.caretContext();
-    return !!ctx && ctx.kind === 'cut' && ctx.tag.id === tag.id;
-  }
-
   /** Navigate: this click only seeks, nothing is "selected". Edit: a plain
    * click selects the clip itself for clip formatting (Clips und Text sind
    * gleichwertig); shift-click lets the browser's own native selection
@@ -965,6 +960,13 @@ export class SequenceViewerComponent {
    * box's height -- found live: "mach den Cursor so hoch wie der Clip, in
    * dem er ist". Every marker a caret can rest in gets a font size
    * matching its clip (~1.2em of glyph height = the clip's own height). */
+  /** Height of the clip a tag sits in front of -- text between clips is
+   * laid out in a box that tall, so it can sit on the clips' bottom line. */
+  protected sizeAtMs(ms: number): number {
+    const tile = this.omTiles().find((t) => t.startMs === ms);
+    return tile ? this.sizeForTile(tile) : 42;
+  }
+
   protected caretFontPx(tile: OmTile | null): number {
     return Math.round((tile ? this.sizeForTile(tile) : 42) * 0.82);
   }
@@ -1166,7 +1168,7 @@ export class SequenceViewerComponent {
       if (ctx?.kind === 'gap') {
         if (this.pendingGapCreation !== ctx.at && this.canCreateTagAt(ctx.at)) {
           this.pendingGapCreation = ctx.at;
-          void this.createParagraphAt(ctx.at, '');
+          void this.createTagAt(ctx.at, '', HEADING_LEVEL);
         }
       } else if (ctx?.kind === 'cut') {
         // The caret sits right on an existing fine cut (not a bare gap) --
@@ -1182,7 +1184,7 @@ export class SequenceViewerComponent {
           if (existing) {
             void this.promoteToParagraph(existing);
           } else {
-            void this.createParagraphAt(next.startMs, '');
+            void this.createTagAt(next.startMs, '', HEADING_LEVEL);
           }
         }
       } else if (ctx?.kind === 'end' && ctx.next) {
@@ -1325,7 +1327,7 @@ export class SequenceViewerComponent {
   }
 
   /** The ms position a paragraph is currently being created at, if any --
-   * createParagraphAt is async (one API round trip), and caretContext only
+   * createTagAt is async (one API round trip), and caretContext only
    * flips from 'gap' to 'title' once it resolves. Found live by actually
    * typing several characters fast into a gap: every keystroke that landed
    * before the first one's round trip completed still saw caretContext as
@@ -1336,9 +1338,12 @@ export class SequenceViewerComponent {
   private pendingGapCreation: number | null = null;
   private gapTypeBuffer = '';
 
-  /** Typing the very first character into a bare gap both creates the
-   * paragraph tag *and* inserts that character in one motion -- "just
-   * start typing" rather than requiring an explicit Enter first. */
+  /** Typing into a gap writes text between the two clips there, like
+   * text between two words -- found live: "zwischen den Wörtern (Clips)
+   * soll man auch einfach Text schreiben können [...] ein Absatz entsteht
+   * erst durch ein RETURN". The text is a level-2 tag (a mark) at that
+   * position; only Enter creates a paragraph. The first character creates
+   * the tag and goes into it in one motion. */
   protected onFlowBeforeInput(event: InputEvent): void {
     if (this.effectiveMode() !== 'edit') {
       return;
@@ -1384,7 +1389,7 @@ export class SequenceViewerComponent {
       }
       this.pendingGapCreation = ctx.at;
       this.gapTypeBuffer = '';
-      void this.createParagraphAt(ctx.at, event.data);
+      void this.createTagAt(ctx.at, event.data, 2);
     }
   }
 
@@ -1395,7 +1400,7 @@ export class SequenceViewerComponent {
     return length === undefined || length === null || ms < length;
   }
 
-  private async createParagraphAt(at: number, initialText: string): Promise<void> {
+  private async createTagAt(at: number, initialText: string, level: number): Promise<void> {
     const sequence = this.sequence();
     if (!sequence?.current_revision_id) {
       this.pendingGapCreation = null;
@@ -1403,9 +1408,9 @@ export class SequenceViewerComponent {
     }
     this.error.set(null);
     try {
-      const updated = await this.sequencesService.addTag(sequence.id, sequence.current_revision_id, at, initialText, HEADING_LEVEL);
+      const updated = await this.sequencesService.addTag(sequence.id, sequence.current_revision_id, at, initialText, level);
       this.sequence.set(updated);
-      const newTag = updated.current_revision?.tags.find((t) => t.at === at && t.level === HEADING_LEVEL);
+      const newTag = updated.current_revision?.tags.find((t) => t.at === at && t.level === level);
       if (newTag) {
         const buffered = this.gapTypeBuffer;
         this.gapTypeBuffer = '';
@@ -1416,7 +1421,7 @@ export class SequenceViewerComponent {
           }
           this.titleSyncTimer = setTimeout(() => void this.syncTitleEdits(), 600);
         }
-        this.caretContext.set({ kind: 'title', tag: newTag });
+        this.caretContext.set(level === HEADING_LEVEL ? { kind: 'title', tag: newTag } : { kind: 'cut', tag: newTag });
         setTimeout(() => this.placeCaretAtEndOfTitle(newTag.id), 0);
       }
     } catch {
@@ -1633,8 +1638,15 @@ export class SequenceViewerComponent {
 
   protected async setLevel(newLevel: number): Promise<void> {
     const raw = this.caretContext();
+    if (!raw) {
+      return;
+    }
+    // Found live: deleting a just-typed text with Backspace raced its own
+    // pending title save -- both used the same revision id, one lost.
+    // Save typed text first, then work on the fresh revision.
+    await this.flushPendingTitleSync();
     const sequence = this.sequence();
-    if (!raw || !sequence?.current_revision_id) {
+    if (!sequence?.current_revision_id) {
       return;
     }
     // At a paragraph's end marker the boundary is the one that starts the
@@ -1649,7 +1661,9 @@ export class SequenceViewerComponent {
       setTimeout(() => this.placeCaretAtBoundary(raw.at), 0);
       return;
     }
-    const ctx = raw;
+    // tag ids change with every revision -- re-resolve by position
+    const ctx =
+      raw.kind === 'gap' ? raw : { ...raw, tag: this.sortedTags().find((t) => t.at === raw.tag.at) ?? raw.tag };
     this.error.set(null);
     try {
       if (ctx.kind === 'gap') {
