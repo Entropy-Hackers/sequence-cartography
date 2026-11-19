@@ -127,7 +127,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-19 long clips divide across line breaks (per keyframe column)';
+  protected readonly buildMarker = 'build 2026-11-19 paragraph alignment (Satz) incl. justified clips, palette always visible';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -244,6 +244,40 @@ export class SequenceViewerComponent {
    * cut (no text of its own) or a bare gap. */
   protected readonly canFormatText = computed<boolean>(() => this.caretContext()?.kind === 'title');
 
+  /** The paragraph the caret is in (wherever in it), or the one holding
+   * the first selected clip: the last paragraph start before that point
+   * in sequence order. */
+  protected readonly paragraphTag = computed<StructureTag | null>(() => {
+    const ctx = this.caretContext();
+    if (ctx?.kind === 'title') {
+      return ctx.tag;
+    }
+    let at: number;
+    let ordinal: number;
+    if (ctx?.kind === 'cut') {
+      ({ at, ordinal } = ctx.tag);
+    } else if (ctx?.kind === 'gap' || ctx?.kind === 'end') {
+      ({ at, ordinal } = ctx);
+    } else {
+      const tile = this.clipSelection()[0];
+      if (!tile) {
+        return null;
+      }
+      at = tile.startMs;
+      ordinal = Number.POSITIVE_INFINITY;
+    }
+    let found: StructureTag | null = null;
+    for (const t of this.sortedTags()) {
+      if (t.at > at || (t.at === at && t.ordinal >= ordinal)) {
+        break;
+      }
+      if (t.level === HEADING_LEVEL) {
+        found = t;
+      }
+    }
+    return found;
+  });
+
   protected readonly canFormatClip = computed<boolean>(() => this.clipSelection().length > 0);
 
   protected readonly newStyleName = signal('');
@@ -252,6 +286,12 @@ export class SequenceViewerComponent {
   protected readonly fontChoices = ['Georgia, serif', '"Helvetica Neue", Arial, sans-serif', '"Courier New", monospace'];
   protected readonly clipStyleChoices = ['default', 'framed', 'muted', 'highlight'];
   protected readonly alignChoices: Array<'left' | 'center' | 'right' | 'justify'> = ['left', 'center', 'right', 'justify'];
+  protected readonly alignLabel: Record<'left' | 'center' | 'right' | 'justify', string> = {
+    left: 'Linksbündig',
+    center: 'Zentriert',
+    right: 'Rechtsbündig',
+    justify: 'Blocksatz',
+  };
 
 
   constructor(
@@ -262,12 +302,71 @@ export class SequenceViewerComponent {
     this.projectId = route.snapshot.paramMap.get('id')!;
     this.sequenceId = route.snapshot.paramMap.get('sequenceId')!;
     void this.load();
-    afterEveryRender(() => this.markClipBreaks());
+    afterEveryRender(() => this.layoutPass());
   }
 
   @HostListener('window:resize')
   protected onWindowResize(): void {
+    this.layoutPass();
+  }
+
+  private layoutPass(): void {
+    this.justifyParagraphs();
     this.markClipBreaks();
+  }
+
+  /** Blocksatz. CSS justify only stretches spaces inside text; between
+   * clips there are no spaces, only gap markers -- so every full line of a
+   * justified paragraph (all but its last, as in typesetting) gets its
+   * leftover width spread over the gaps between its clips, the clips'
+   * word spaces. Runs after every render, from scratch each time. */
+  private justifyParagraphs(): void {
+    const root = this.flowRoot()?.nativeElement;
+    if (!root) {
+      return;
+    }
+    for (const gap of Array.from(root.querySelectorAll<HTMLElement>('.flow-gap.justified'))) {
+      gap.style.marginRight = '';
+      gap.classList.remove('justified');
+    }
+    for (const para of Array.from(root.querySelectorAll<HTMLElement>('.flow-paragraph'))) {
+      if (para.style.textAlign !== 'justify') {
+        continue;
+      }
+      const box = para.getBoundingClientRect();
+      const scale = para.offsetWidth > 0 ? box.width / para.offsetWidth : 1;
+      const items: HTMLElement[] = [];
+      for (const child of Array.from(para.children) as HTMLElement[]) {
+        if (child.classList.contains('splittable')) {
+          items.push(...Array.from(child.querySelectorAll<HTMLElement>('.clip-part')));
+        } else {
+          items.push(child);
+        }
+      }
+      const lines: { el: HTMLElement; rect: DOMRect }[][] = [];
+      let prevLeft = Number.NEGATIVE_INFINITY;
+      for (const el of items) {
+        const rect = el.getBoundingClientRect();
+        if (!lines.length || rect.left < prevLeft - 0.5) {
+          lines.push([]);
+        }
+        lines[lines.length - 1].push({ el, rect });
+        prevLeft = rect.left;
+      }
+      for (const line of lines.slice(0, -1)) {
+        const free = box.right - Math.max(...line.map((i) => i.rect.right)) - 1;
+        const gaps = line
+          .slice(1, -1)
+          .map((i) => i.el)
+          .filter((el) => el.classList.contains('flow-gap') && !el.classList.contains('lead') && !el.classList.contains('flow-end'));
+        if (free > 0.5 && gaps.length) {
+          for (const gap of gaps) {
+            gap.style.marginRight = `${free / gaps.length / scale}px`;
+            gap.classList.add('justified');
+          }
+        }
+      }
+    }
   }
 
   private async load(): Promise<void> {
@@ -1690,9 +1789,38 @@ export class SequenceViewerComponent {
   // top of it (see effectiveTextStyle) -- every control below writes just
   // one of the two, never replaces the whole style object. ----
 
+  /** Every paragraph-format control targets the paragraph the caret is
+   * in -- in its text, a gap, text between clips, its end -- or the one
+   * holding the selected clips. */
   private activeTextTag(): StructureTag | null {
+    return this.paragraphTag();
+  }
+
+  /** Re-points the caret context at the current revision's tags after a
+   * formatting edit forked it (ids change; position+ordinal+level don't). */
+  private refreshContext(updated: Sequence): void {
     const ctx = this.caretContext();
-    return ctx && ctx.kind === 'title' ? ctx.tag : null;
+    const tags = updated.current_revision?.tags ?? [];
+    const match = (t: StructureTag) => tags.find((x) => this.tagKey(x) === this.tagKey(t));
+    if (ctx?.kind === 'title' || ctx?.kind === 'cut') {
+      const tag = match(ctx.tag);
+      if (tag) {
+        this.caretContext.set({ ...ctx, tag });
+      }
+    } else if (ctx?.kind === 'end' && ctx.next) {
+      this.caretContext.set({ ...ctx, next: match(ctx.next) ?? null });
+    }
+  }
+
+  protected activeAlign(): 'left' | 'center' | 'right' | 'justify' {
+    const tag = this.activeTextTag();
+    return (tag && this.effectiveStyle(tag).align) || 'left';
+  }
+
+  /** "Satz": left, centred, right, justified -- a property of the whole
+   * paragraph block, whatever it holds (clips, text, both). */
+  protected paraAlign(para: FlowParagraph): string {
+    return (para.headingTag && this.effectiveStyle(para.headingTag).align) || 'left';
   }
 
   protected activeStyleId(): string | null {
@@ -1735,9 +1863,14 @@ export class SequenceViewerComponent {
   }
 
   private async setLocalStyle(patch: TextStyleAttributes): Promise<void> {
-    const tag = this.activeTextTag();
+    const target = this.activeTextTag();
+    if (!target) {
+      return;
+    }
+    await this.flushPendingTitleSync();
+    const tag = this.fresh(target);
     const sequence = this.sequence();
-    if (!tag || !sequence?.current_revision_id) {
+    if (!sequence?.current_revision_id) {
       return;
     }
     this.error.set(null);
@@ -1746,10 +1879,7 @@ export class SequenceViewerComponent {
         style: patch,
       });
       this.sequence.set(updated);
-      const newTag = updated.current_revision?.tags.find((t) => t.at === tag.at);
-      if (newTag) {
-        this.caretContext.set({ kind: 'title', tag: newTag });
-      }
+      this.refreshContext(updated);
     } catch {
       this.error.set('Formatieren fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
     }
@@ -1869,10 +1999,7 @@ export class SequenceViewerComponent {
         style_id: styleId,
       });
       this.sequence.set(updated);
-      const newTag = updated.current_revision?.tags.find((t) => t.at === tag.at);
-      if (newTag) {
-        this.caretContext.set({ kind: 'title', tag: newTag });
-      }
+      this.refreshContext(updated);
     } catch {
       this.error.set('Style zuweisen fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
     }
@@ -1897,10 +2024,7 @@ export class SequenceViewerComponent {
         style: clearOverride,
       });
       this.sequence.set(updated);
-      const newTag = updated.current_revision?.tags.find((t) => t.at === tag.at);
-      if (newTag) {
-        this.caretContext.set({ kind: 'title', tag: newTag });
-      }
+      this.refreshContext(updated);
     } catch {
       this.error.set('Style aktualisieren fehlgeschlagen.');
     }
@@ -1930,10 +2054,7 @@ export class SequenceViewerComponent {
         style: clearOverride,
       });
       this.sequence.set(updated);
-      const newTag = updated.current_revision?.tags.find((t) => t.at === tag.at);
-      if (newTag) {
-        this.caretContext.set({ kind: 'title', tag: newTag });
-      }
+      this.refreshContext(updated);
       this.newStyleName.set('');
     } catch {
       this.error.set('Style speichern fehlgeschlagen.');

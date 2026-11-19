@@ -95,6 +95,7 @@
               class="flow-paragraph"
               [style.margin-top.pt]="paraSpaceBefore(para)"
               [style.margin-bottom.pt]="paraSpaceAfter(para)"
+              [style.text-align]="paraAlign(para)"
             >
               @if (para.headingTag; as tag) {
                 <span
@@ -246,8 +247,8 @@
 
         @if (effectiveMode() === 'edit') {
           <div class="fmt-panel">
-            @if (canFormatText()) {
-              <div class="style-section">
+            <fieldset class="style-section" [disabled]="!paragraphTag()">
+                <legend class="section-title">Absatz</legend>
                 <label class="field-label">Style</label>
                 <select class="style-select" [value]="activeStyleId() ?? ''" (change)="onStyleSelectChange($event)">
                   <option value="">Normal Text</option>
@@ -281,11 +282,19 @@
                   <button type="button" class="fmt-btn" title="Hervorhebung entfernen" (click)="clearHighlightColor()">×</button>
                 </div>
 
+                <span class="field-label">Satz</span>
                 <div class="fmt-row">
-                  <button type="button" class="fmt-btn" (click)="setAlign('left')">⟸</button>
-                  <button type="button" class="fmt-btn" (click)="setAlign('center')">↔</button>
-                  <button type="button" class="fmt-btn" (click)="setAlign('right')">⟹</button>
-                  <button type="button" class="fmt-btn" (click)="setAlign('justify')">≡</button>
+                  @for (a of alignChoices; track a) {
+                    <button
+                      type="button"
+                      class="fmt-btn"
+                      [class.active]="paragraphTag() && activeAlign() === a"
+                      [title]="alignLabel[a]"
+                      (click)="setAlign(a)"
+                    >
+                      <mat-icon>{{ 'format_align_' + a }}</mat-icon>
+                    </button>
+                  }
                 </div>
 
                 <div class="stepper-row">
@@ -353,11 +362,10 @@
                     Als Style speichern
                   </button>
                 </div>
-              </div>
-            }
+            </fieldset>
 
-            @if (canFormatClip()) {
-              <div class="style-section">
+            <fieldset class="style-section" [disabled]="!canFormatClip()">
+                <legend class="section-title">Clips</legend>
                 <p class="selection-readout">Auswahl: <b>{{ clipSelection().length }} Clip(s)</b></p>
                 <label class="field-label">Style</label>
                 <select class="style-select" [value]="activeClipStyleId() ?? ''" (change)="onClipStyleSelectChange($event)">
@@ -422,11 +430,10 @@
                     Als Style speichern
                   </button>
                 </div>
-              </div>
-            }
+            </fieldset>
 
-            @if (!canFormatText() && !canFormatClip() && caretContext() === null) {
-              <p class="outline-empty">Klicke auf einen Clip oder eine Absatz-Überschrift, um zu formatieren.</p>
+            @if (!paragraphTag() && !canFormatClip()) {
+              <p class="outline-empty">Cursor in einen Absatz setzen oder Clips auswählen, um zu formatieren.</p>
             }
           </div>
         }
@@ -509,10 +516,10 @@
                 <section class="attr-group">
                   <h5 class="attr-group-title">Absatz</h5>
                   <label class="style-attr-label full">
-                    Ausrichtung
+                    Satz
                     <select class="style-attr-select" [value]="editorAttr('align') ?? 'left'" (change)="onEditorTextInput('align', $event)">
                       @for (a of alignChoices; track a) {
-                        <option [value]="a">{{ a }}</option>
+                        <option [value]="a">{{ alignLabel[a] }}</option>
                       }
                     </select>
                   </label>
