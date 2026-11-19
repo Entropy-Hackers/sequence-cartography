@@ -35,6 +35,7 @@ export class SequencesService {
     title: string,
     level = 1,
     styleId: string | null = null,
+    ordinal: number | null = null,
   ): Promise<Sequence> {
     return firstValueFrom(
       this.http.post<Sequence>(`${API_BASE}/sequences/${sequenceId}/tags`, {
@@ -43,6 +44,7 @@ export class SequencesService {
         level,
         title,
         style_id: styleId,
+        ...(ordinal === null ? {} : { ordinal }),
       }),
     );
   }

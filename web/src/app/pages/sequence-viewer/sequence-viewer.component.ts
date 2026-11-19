@@ -35,6 +35,8 @@ const CLIP_EDGE_GAP_FRACTION = 0.15;
  * points, for both effectiveStyle(tag).lineSpacing (text) and
  * effectiveClipStyle(...).lineSpacing (clips). */
 const DEFAULT_LINE_SPACING_PT = 6;
+/** Space after a paragraph by default (the former fixed 20px). */
+const DEFAULT_SPACE_AFTER_PT = 15;
 /** 1pt = 1/72in, CSS px = 1/96in. */
 const PT_TO_PX = 96 / 72;
 
@@ -95,10 +97,11 @@ interface FlowParagraph {
 type CaretContext =
   | { kind: 'title'; tag: StructureTag }
   | { kind: 'cut'; tag: StructureTag }
-  | { kind: 'gap'; at: number }
-  // After a paragraph's last clip (its own .flow-end marker). The boundary
-  // there is the same one that starts `next` -- null at the document end.
-  | { kind: 'end'; at: number; next: StructureTag | null }
+  // `ordinal`: where a tag created here goes in the order at `at`.
+  | { kind: 'gap'; at: number; ordinal: number }
+  // After a paragraph's last clip (its own .flow-end marker); `next` is
+  // the following paragraph's tag, null at the document end.
+  | { kind: 'end'; at: number; ordinal: number; next: StructureTag | null }
   | null;
 
 /** There's no persistent mode toggle any more -- the document is always
@@ -124,7 +127,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-19 text between clips (typing in a gap), on the clips bottom line';
+  protected readonly buildMarker = 'build 2026-11-19 empty/text-only paragraphs (ordinal), Return splits, space before/after';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -167,7 +170,9 @@ export class SequenceViewerComponent {
   protected readonly omTiles = () => (this.source() ? omTilesFromDerivatives(this.source()!.derivatives) : []);
   protected readonly videoUrl = () => (this.source() ? this.sourcesService.fileUrl(this.source()!.id) : '');
   protected readonly sortedTags = computed<StructureTag[]>(() =>
-    [...(this.sequence()?.current_revision?.tags ?? [])].sort((a, b) => a.at - b.at),
+    [...(this.sequence()?.current_revision?.tags ?? [])].sort(
+      (a, b) => a.at - b.at || a.ordinal - b.ordinal || a.level - b.level,
+    ),
   );
 
   protected readonly textStyles = computed<ParagraphStyle[]>(
@@ -177,31 +182,35 @@ export class SequenceViewerComponent {
     () => this.sequence()?.styles.filter((s) => s.target === 'clip') ?? [],
   );
 
-  /** The flow grouped into paragraph blocks -- every level-1 tag starts a
-   * new block; a level-2 (fine cut) tag never does, it's just an atomic
-   * marker item inside whichever paragraph it falls in. */
+  /** The flow grouped into paragraph blocks, read in sequence order: at
+   * each position first its tags (by ordinal), then the clip starting
+   * there. A level-1 tag starts a new block, a level-2 tag is text inside
+   * the current one. Several level-1 tags at one position give empty or
+   * text-only paragraphs in a row ("3x Return = 3 leere Absätze"); tags
+   * at the sequence end come after the last clip. */
   protected readonly flowParagraphs = computed<FlowParagraph[]>(() => {
-    const byAt = new Map(this.sortedTags().map((t) => [t.at, t]));
+    const tiles = this.omTiles();
     const groups: FlowParagraph[] = [];
-    let current: FlowParagraph = { headingTag: null, items: [] };
-    let started = false;
-    for (const tile of this.omTiles()) {
-      const tag = byAt.get(tile.startMs);
-      if (tag?.level === HEADING_LEVEL) {
-        if (started) {
+    let current: FlowParagraph | null = null;
+    const block = (): FlowParagraph => (current ??= { headingTag: null, items: [] });
+    let ti = 0;
+    for (const tag of this.sortedTags()) {
+      while (ti < tiles.length && tiles[ti].startMs < tag.at) {
+        block().items.push({ kind: 'clip', tile: tiles[ti++] });
+      }
+      if (tag.level === HEADING_LEVEL) {
+        if (current) {
           groups.push(current);
         }
         current = { headingTag: tag, items: [] };
-        started = true;
       } else {
-        started = true;
-        if (tag) {
-          current.items.push({ kind: 'cut', tag });
-        }
+        block().items.push({ kind: 'cut', tag });
       }
-      current.items.push({ kind: 'clip', tile });
     }
-    if (started) {
+    while (ti < tiles.length) {
+      block().items.push({ kind: 'clip', tile: tiles[ti++] });
+    }
+    if (current) {
       groups.push(current);
     }
     return groups;
@@ -213,11 +222,21 @@ export class SequenceViewerComponent {
   // paragraph's DOM mid-typing, throwing the caret back to the title's
   // start ("Hallo" got saved as "ollHa").
   protected trackParagraph(para: FlowParagraph): string {
-    return para.headingTag ? `p:${para.headingTag.at}` : 'leading';
+    return para.headingTag ? `p:${this.tagKey(para.headingTag)}` : 'leading';
   }
 
   protected trackFlowItem(item: FlowItem): string {
-    return item.kind === 'clip' ? `clip:${item.tile.derivativeId}` : `cut:${item.tag.at}`;
+    return item.kind === 'clip' ? `clip:${item.tile.derivativeId}` : `cut:${this.tagKey(item.tag)}`;
+  }
+
+  /** Identifies a tag across revision forks (ids are regenerated on every
+   * fork; position + ordinal + level is unique and survives). */
+  protected tagKey(tag: StructureTag): string {
+    return `${tag.at}:${tag.ordinal}:${tag.level}`;
+  }
+
+  private tagByKey(key: string): StructureTag | undefined {
+    return this.sortedTags().find((t) => this.tagKey(t) === key);
   }
 
   /** Formatting (style assignment, bold/size/indent/...) only makes sense
@@ -491,7 +510,7 @@ export class SequenceViewerComponent {
   // PATCHing one tag's level changed a completely different tag's id too).
   // A tag's `id` is therefore not a safe key to hold onto across an await;
   // `at` is the one property that's actually stable across a fork.
-  private readonly liveTitleEdits = new Map<number, string>();
+  private readonly liveTitleEdits = new Map<string, string>();
   private titleSyncTimer: ReturnType<typeof setTimeout> | null = null;
 
   /** Whatever's currently in the DOM for this title (the live, possibly
@@ -503,7 +522,7 @@ export class SequenceViewerComponent {
    * contenteditable-vs-reactive-framework trap (stomping the caret
    * mid-keystroke) this is specifically here to avoid. */
   protected displayTitle(tag: StructureTag): string {
-    return this.liveTitleEdits.get(tag.at) ?? tag.title;
+    return this.liveTitleEdits.get(this.tagKey(tag)) ?? tag.title;
   }
 
   /** What actually goes in the span's text node. A truly empty element (no
@@ -534,12 +553,12 @@ export class SequenceViewerComponent {
     const anchor = document.getSelection()?.anchorNode;
     const anchorEl = anchor instanceof Element ? anchor : anchor?.parentElement;
     const tagEl = anchorEl?.closest<HTMLElement>('[data-tag-id]');
-    const ms = tagEl ? Number(tagEl.dataset['ms']) : NaN;
-    if (!tagEl || !Number.isFinite(ms) || !tagEl.isContentEditable) {
+    const key = tagEl?.dataset['key'];
+    if (!tagEl || !key || !tagEl.isContentEditable) {
       return;
     }
     const text = (tagEl.textContent ?? '').replaceAll(SequenceViewerComponent.EMPTY_PLACEHOLDER, '');
-    this.liveTitleEdits.set(ms, text);
+    this.liveTitleEdits.set(key, text);
     // Found live: "Hallo" got saved as "ollHa". Angular then writes the
     // new title into the span's text node, and replacing a text node's
     // data moves a caret inside it back to offset 0 (DOM spec) -- every
@@ -547,7 +566,7 @@ export class SequenceViewerComponent {
     const sel = document.getSelection();
     if (sel?.anchorNode?.nodeType === Node.TEXT_NODE && tagEl.contains(sel.anchorNode)) {
       const offset = sel.anchorOffset;
-      afterNextRender(() => this.restoreTagCaret(ms, offset), { injector: this.injector });
+      afterNextRender(() => this.restoreTagCaret(key, offset), { injector: this.injector });
     }
     if (this.titleSyncTimer) {
       clearTimeout(this.titleSyncTimer);
@@ -555,8 +574,8 @@ export class SequenceViewerComponent {
     this.titleSyncTimer = setTimeout(() => void this.syncTitleEdits(), 600);
   }
 
-  private restoreTagCaret(ms: number, offset: number): void {
-    const el = this.flowRoot()?.nativeElement.querySelector<HTMLElement>(`.flow-title[data-ms="${ms}"], .flow-cut[data-ms="${ms}"]`);
+  private restoreTagCaret(key: string, offset: number): void {
+    const el = this.flowRoot()?.nativeElement.querySelector<HTMLElement>(`[data-key="${key}"]`);
     const text = el?.firstChild;
     const sel = document.getSelection();
     if (!el || !text || text.nodeType !== Node.TEXT_NODE || !sel || !el.contains(sel.anchorNode)) {
@@ -585,7 +604,7 @@ export class SequenceViewerComponent {
     if (this.liveTitleEdits.size === 0) {
       return;
     }
-    for (const [at, text] of [...this.liveTitleEdits]) {
+    for (const [key, text] of [...this.liveTitleEdits]) {
       // Re-read the sequence and re-look-up the tag fresh every iteration,
       // both by the stable `at` -- an earlier iteration in this same loop
       // may already have forked the revision (regenerating every tag's id,
@@ -596,11 +615,11 @@ export class SequenceViewerComponent {
       if (!sequence?.current_revision_id) {
         return;
       }
-      const tag = this.sortedTags().find((t) => t.at === at);
+      const tag = this.tagByKey(key);
       const title = text.trim();
       if (!tag || tag.title === title) {
-        if (this.liveTitleEdits.get(at) === text) {
-          this.liveTitleEdits.delete(at);
+        if (this.liveTitleEdits.get(key) === text) {
+          this.liveTitleEdits.delete(key);
         }
         continue;
       }
@@ -610,12 +629,12 @@ export class SequenceViewerComponent {
         this.sequence.set(updated);
         // Only clear the buffer if nothing newer was typed while this
         // PATCH was in flight -- otherwise the next sync picks it up.
-        if (this.liveTitleEdits.get(at) === text) {
-          this.liveTitleEdits.delete(at);
+        if (this.liveTitleEdits.get(key) === text) {
+          this.liveTitleEdits.delete(key);
         }
         const ctx = this.caretContext();
-        if ((ctx?.kind === 'title' || ctx?.kind === 'cut') && ctx.tag.at === at) {
-          const newTag = updated.current_revision?.tags.find((t) => t.at === at);
+        if ((ctx?.kind === 'title' || ctx?.kind === 'cut') && this.tagKey(ctx.tag) === key) {
+          const newTag = updated.current_revision?.tags.find((t) => this.tagKey(t) === key);
           if (newTag) {
             this.caretContext.set(newTag.level === HEADING_LEVEL ? { kind: 'title', tag: newTag } : { kind: 'cut', tag: newTag });
           }
@@ -793,11 +812,29 @@ export class SequenceViewerComponent {
     }
     if (stop.classList.contains('flow-end')) {
       const at = Number(stop.dataset['endMs']);
-      return { kind: 'end', at, next: this.tagAt(at) ?? null };
+      const nextTitle = stop.closest('.flow-paragraph')?.nextElementSibling?.querySelector<HTMLElement>(':scope > .flow-title');
+      return { kind: 'end', at, ordinal: this.ordinalAfter(stop, at), next: nextTitle ? (this.tagOfElement(nextTitle) ?? null) : null };
     }
     const after = stop.nextElementSibling as HTMLElement | null;
     const ms = after ? Number(after.dataset['ms']) : NaN;
-    return Number.isFinite(ms) ? this.resolveTagOrGapAt(ms) : null;
+    return Number.isFinite(ms) ? { kind: 'gap', at: ms, ordinal: this.ordinalAfter(stop, ms) } : null;
+  }
+
+  /** The ordinal a tag created at this marker gets: right after every tag
+   * at the same position that comes before the marker in the flow. */
+  private ordinalAfter(marker: HTMLElement, at: number): number {
+    const root = this.flowRoot()?.nativeElement;
+    let ordinal = 0;
+    for (const el of Array.from(root?.querySelectorAll<HTMLElement>(`[data-tag-id][data-ms="${at}"]`) ?? [])) {
+      if (el.compareDocumentPosition(marker) & Node.DOCUMENT_POSITION_FOLLOWING) {
+        ordinal = Math.max(ordinal, Number(el.dataset['ordinal']) + 1);
+      }
+    }
+    return ordinal;
+  }
+
+  private tagOfElement(el: HTMLElement): StructureTag | undefined {
+    return this.sortedTags().find((t) => t.id === el.dataset['tagId']);
   }
 
   /** Puts the caret on a stop -- into a title/mark's text (at its start
@@ -825,17 +862,6 @@ export class SequenceViewerComponent {
     sel?.addRange(range);
     this.clipSelection.set([]);
     this.caretContext.set(this.contextForStop(stop));
-  }
-
-  /** Shared by both resolveCaretContext branches above: a position that
-   * already has a tag resolves to that tag (title/cut), otherwise it's a
-   * bare gap. */
-  private resolveTagOrGapAt(ms: number): CaretContext {
-    const existing = this.tagAt(ms);
-    if (existing) {
-      return existing.level === HEADING_LEVEL ? { kind: 'title', tag: existing } : { kind: 'cut', tag: existing };
-    }
-    return { kind: 'gap', at: ms };
   }
 
   private clipsInSelection(sel: Selection, root: HTMLDivElement): OmTile[] {
@@ -976,7 +1002,9 @@ export class SequenceViewerComponent {
   // text it's ordinary text in its own style.
 
   protected titleFontPx(para: FlowParagraph, tag: StructureTag): number {
-    return this.displayTitle(tag) ? this.effectiveStyle(tag).size || 16 : this.caretFontPx(this.firstTile(para));
+    const first = this.firstTile(para);
+    // an empty line without clips is just an empty text line
+    return this.displayTitle(tag) || !first ? this.effectiveStyle(tag).size || 16 : this.caretFontPx(first);
   }
 
   protected titleHeightPx(para: FlowParagraph, tag: StructureTag): number | null {
@@ -1090,135 +1118,178 @@ export class SequenceViewerComponent {
       }
       return;
     }
-    if (event.key === 'Backspace') {
-      // A sentence mark (ctx.kind==='cut') is genuinely editable text now,
-      // same as a title (Phase 3bis -- level=2 is formatting/markup, a
-      // literal punctuation character, not an atomic structural boundary)
-      // -- treated identically here.
-      if (ctx?.kind === 'title' || ctx?.kind === 'cut') {
-        const sel = document.getSelection();
-        // An empty tag's only text is the placeholder -- found live: with
-        // the caret after it, Backspace natively deleted the placeholder
-        // instead of removing the paragraph break.
-        if (sel?.isCollapsed && (sel.anchorOffset === 0 || !this.displayTitle(ctx.tag))) {
-          event.preventDefault();
-          if (this.effectiveMode() === 'edit') {
-            void this.setLevel(0);
-          }
-        }
-        return;
-      }
-      // Never let the browser delete an atomic clip node directly,
-      // navigate peek or not -- a clip is a real video scene, not
-      // arbitrary deletable content.
-      event.preventDefault();
-      return;
-    }
-    if (event.key === 'Delete') {
-      // The forward-delete mirror of Backspace above -- found live: "auf
-      // der letzten Position [eines Paragraphen] ein Delete machen, dass
-      // dann der Paragraphenumbruch verschwindet und es wieder ein
-      // Paragraph wird". At a paragraph's end marker the boundary right
-      // after it IS the next paragraph's start: remove that break.
-      if (ctx?.kind === 'end') {
+    if (event.key === 'Backspace' || event.key === 'Delete' || event.key === 'Enter') {
+      // Text editing inside a title/mark stays native; only the edges,
+      // markers and line breaks are handled here -- like a text editor
+      // with one rule on top: a clip is a word that can't be deleted.
+      const action = this.structuralKeyAction(event.key, ctx);
+      if (action) {
         event.preventDefault();
-        if (this.effectiveMode() === 'edit' && ctx.next) {
-          void this.setLevel(0);
+        if (this.effectiveMode() === 'edit') {
+          void action();
         }
-        return;
       }
-      // Within a title/mark: only at the very END of its own text (not
-      // offset 0 -- Delete conventionally deletes forward, it shouldn't
-      // hijack "delete this tag's first character").
-      if (ctx?.kind === 'title' || ctx?.kind === 'cut') {
-        const sel = document.getSelection();
-        if (!this.displayTitle(ctx.tag)) {
-          // nothing to delete forward in an empty tag but its placeholder
-          event.preventDefault();
-          return;
+    }
+  }
+
+  private caretOffsetIn(tag: StructureTag): number {
+    const sel = document.getSelection();
+    return this.displayTitle(tag) && sel?.anchorNode?.nodeType === Node.TEXT_NODE ? sel.anchorOffset : 0;
+  }
+
+  /** What Backspace/Delete/Enter do at the caret -- null leaves it to the
+   * browser (ordinary text editing inside a title/mark). */
+  private structuralKeyAction(key: string, ctx: CaretContext): (() => Promise<void>) | null {
+    const none = () => Promise.resolve();
+    const root = this.flowRoot()?.nativeElement;
+    const sel = document.getSelection();
+    if (!ctx || !root || !sel?.isCollapsed) {
+      return key === 'Enter' ? none : null;
+    }
+    const stops = this.caretStops(root);
+    const current = this.currentStop(sel, root);
+    const index = current ? stops.indexOf(current) : -1;
+
+    if (key === 'Enter') {
+      if (ctx.kind === 'gap' || ctx.kind === 'end') {
+        // a new paragraph starts right here; the caret goes into it
+        if (!this.canCreateTagAt(ctx.at)) {
+          return none;
         }
-        const textLength = (sel?.anchorNode?.textContent ?? '').length;
-        if (sel?.isCollapsed && sel.anchorOffset >= textLength) {
-          event.preventDefault();
-          if (this.effectiveMode() === 'edit') {
-            void this.mergeNextParagraphIfAny(ctx.tag);
-          }
-        }
-        return;
+        return () => this.structuralEdit({ index: index + 1 }, (id, rev) =>
+          this.sequencesService.addTag(id, rev, ctx.at, '', HEADING_LEVEL, null, ctx.ordinal),
+        );
       }
-      event.preventDefault();
+      return () => this.splitAtCaret(ctx.tag, this.caretOffsetIn(ctx.tag), index);
+    }
+
+    if (ctx.kind === 'gap' || ctx.kind === 'end') {
+      // Delete at a paragraph's end joins the next paragraph onto it; at
+      // a marker nothing else is deletable (the clip next to it is a word)
+      if (key === 'Delete' && ctx.kind === 'end' && ctx.next) {
+        const next = ctx.next;
+        return () => this.removeParagraphBreak(next, index);
+      }
+      return none;
+    }
+
+    const tag = ctx.tag;
+    const empty = !this.displayTitle(tag);
+    const offset = this.caretOffsetIn(tag);
+    const textLength = this.displayTitle(tag).length;
+    const tagEl = root.querySelector<HTMLElement>(`[data-key="${this.tagKey(tag)}"]`);
+    const paraEl = tagEl?.closest('.flow-paragraph');
+    const hasItems = !!paraEl?.querySelector('.flow-clip, .flow-cut');
+
+    if (key === 'Backspace') {
+      if (!empty && offset > 0) {
+        return null;
+      }
+      if (ctx.kind === 'cut') {
+        // at the start of text between clips: the space before it belongs
+        // to the clip and stays; an emptied text disappears
+        return empty ? () => this.structuralEdit({ index: index - 1, end: true }, (id, rev) =>
+          this.sequencesService.deleteTag(id, rev, this.fresh(tag).id)) : none;
+      }
+      if (index <= 0) {
+        return none;
+      }
+      return () => this.removeParagraphBreak(tag, index - 1);
+    }
+
+    // Delete
+    if (!empty && offset < textLength) {
+      return null;
+    }
+    if (ctx.kind === 'cut' || hasItems) {
+      return none;
+    }
+    if (empty) {
+      // an empty line on its own: Delete removes it
+      return () => this.structuralEdit({ index }, (id, rev) => this.sequencesService.deleteTag(id, rev, this.fresh(tag).id));
+    }
+    const nextTitle = paraEl?.nextElementSibling?.querySelector<HTMLElement>(':scope > .flow-title');
+    const next = nextTitle ? this.tagOfElement(nextTitle) : undefined;
+    return next ? () => this.removeParagraphBreak(next, index, { key: this.tagKey(tag), end: true }) : none;
+  }
+
+  /** The current version of a tag captured before an await (ids change
+   * with every revision fork). */
+  private fresh(tag: StructureTag): StructureTag {
+    return this.tagByKey(this.tagKey(tag)) ?? tag;
+  }
+
+  /** Removes the paragraph break `tag` stands for. An empty paragraph
+   * just disappears; one with text keeps it, as text between clips at the
+   * same place in the previous paragraph -- nothing typed is ever lost. */
+  private removeParagraphBreak(tag: StructureTag, index: number, caret?: { key: string; end: boolean }): Promise<void> {
+    const empty = !this.displayTitle(tag);
+    const target = caret ?? (empty ? { index, end: true } : { key: `${tag.at}:${tag.ordinal}:2`, end: false });
+    return this.structuralEdit(target, (id, rev) => {
+      const current = this.fresh(tag);
+      return empty
+        ? this.sequencesService.deleteTag(id, rev, current.id)
+        : this.sequencesService.updateTag(id, rev, current.id, { level: 2 });
+    });
+  }
+
+  /** Return inside a title or a text between clips: the text after the
+   * caret starts a new paragraph right after it (with whatever follows),
+   * like splitting a line in a text editor. */
+  private async splitAtCaret(tag: StructureTag, offset: number, index: number): Promise<void> {
+    const text = this.displayTitle(tag);
+    const left = text.slice(0, offset);
+    const right = text.slice(offset);
+    const dropMark = tag.level !== HEADING_LEVEL && !left;
+    await this.structuralEdit({ index: dropMark ? index : index + 1 }, async (id, rev) => {
+      const current = this.fresh(tag);
+      let updated = await this.sequencesService.addTag(id, rev, current.at, right, HEADING_LEVEL, null, current.ordinal + 1);
+      const kept = updated.current_revision?.tags.find((t) => this.tagKey(t) === this.tagKey(current));
+      if (kept && updated.current_revision_id && kept.title !== left) {
+        updated = dropMark
+          ? await this.sequencesService.deleteTag(id, updated.current_revision_id, kept.id)
+          : await this.sequencesService.updateTag(id, updated.current_revision_id, kept.id, { title: left });
+      }
+      return updated;
+    });
+  }
+
+  /** One structural edit on the latest revision -- pending title typing
+   * is saved first (found live: Backspace on just-typed text raced its
+   * own pending save on the same revision id) -- then the caret goes to a
+   * stop of the re-rendered flow: by its index in the stop order, or a
+   * tag by key; at its start, or its end. */
+  private async structuralEdit(
+    caret: { index?: number; key?: string; end?: boolean },
+    edit: (sequenceId: string, revisionId: string) => Promise<Sequence>,
+  ): Promise<void> {
+    await this.flushPendingTitleSync();
+    const sequence = this.sequence();
+    if (!sequence?.current_revision_id) {
       return;
     }
-    if (event.key === 'Enter') {
-      // A title never gets a literal newline inside its own text -- it
-      // stays one line, same as today; a title's text has no sub-position
-      // timestamp, so splitting it into two tags mid-string isn't
-      // well-defined. But Return has to do *something* while typing, same
-      // as any real editor -- found live: "ich kann jetzt schon editieren
-      // aber ein RETURN macht noch keine Linebreak". The well-defined
-      // equivalent here: start a new paragraph right after this one, at
-      // the position of its own next clip (promoting an existing fine cut
-      // there to a paragraph, or creating a fresh tag if that position is
-      // still bare) -- not a true mid-sentence split, but it gives the
-      // expected "press Return, get a new line to type into".
-      event.preventDefault();
-      if (this.effectiveMode() !== 'edit') {
+    this.error.set(null);
+    try {
+      this.sequence.set(await edit(sequence.id, sequence.current_revision_id));
+    } catch {
+      this.error.set('Ändern fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
+      return;
+    }
+    setTimeout(() => {
+      const root = this.flowRoot()?.nativeElement;
+      if (!root) {
         return;
       }
-      if (ctx?.kind === 'gap') {
-        if (this.pendingGapCreation !== ctx.at && this.canCreateTagAt(ctx.at)) {
-          this.pendingGapCreation = ctx.at;
-          void this.createTagAt(ctx.at, '', HEADING_LEVEL);
-        }
-      } else if (ctx?.kind === 'cut') {
-        // The caret sits right on an existing fine cut (not a bare gap) --
-        // found live: "das Return geht immer noch nicht, wenn der Cursor
-        // zwischen zwei Clips steht" turned out to be this exact case,
-        // completely unhandled before. Promote it to a paragraph, same as
-        // landing on one via nextTileAfter below.
-        void this.promoteToParagraph(ctx.tag);
-      } else if (ctx?.kind === 'title') {
-        const next = this.nextTileAfter(ctx.tag);
-        const existing = next ? this.tagAt(next.startMs) : undefined;
-        if (next) {
-          if (existing) {
-            void this.promoteToParagraph(existing);
-          } else {
-            void this.createTagAt(next.startMs, '', HEADING_LEVEL);
-          }
-        }
-      } else if (ctx?.kind === 'end' && ctx.next) {
-        // The paragraph already breaks right here -- Return just moves on
-        // to the start of the next one.
-        const root = this.flowRoot()?.nativeElement;
-        const title = root?.querySelector<HTMLElement>(`[data-tag-id="${ctx.next.id}"]`);
-        if (title) {
-          this.placeCaretAtStop(title, 1);
-        }
+      const stops = this.caretStops(root);
+      const target = caret.key
+        ? root.querySelector<HTMLElement>(`[data-key="${caret.key}"]`)
+        : stops[Math.max(0, Math.min(caret.index ?? 0, stops.length - 1))];
+      if (target) {
+        this.placeCaretAtStop(target, caret.end ? -1 : 1);
       }
-    }
+    }, 0);
   }
 
-  /** The clip immediately following this tag's own position -- the only
-   * well-defined "right after this paragraph" position, since a new
-   * StructureTag can only land exactly on an existing clip's start.
-   * Briefly tried walking to the paragraph's true *last* clip instead
-   * (reasoning a long paragraph's "end" was more intuitive), but verified
-   * live with a headless Firefox that this makes Return jump across
-   * however many clips the paragraph happens to span -- confusing and
-   * unpredictable for anything but a single-clip paragraph. Splitting
-   * right after the title's own clip, the way a real editor splits a
-   * paragraph at the cursor, is the version that actually reads as "press
-   * Return, get a line break right here". */
-  private nextTileAfter(tag: StructureTag): OmTile | null {
-    const tiles = this.omTiles();
-    const idx = tiles.findIndex((t) => t.startMs === tag.at);
-    return idx >= 0 && idx + 1 < tiles.length ? tiles[idx + 1] : null;
-  }
-
-  /** Return hit right after a paragraph that already has a fine cut at its
-   * very next clip: promote that cut to a full paragraph instead of trying
-   * to add a second tag at the same position. */
   /** Clears any pending debounced title/mark edit (see liveTitleEdits)
    * *before* a structural mutation (level change, new tag) touches the
    * same revision -- found live: typing/arrow/backspace right before
@@ -1235,97 +1306,6 @@ export class SequenceViewerComponent {
     await this.syncTitleEdits();
   }
 
-  private async promoteToParagraph(tag: StructureTag): Promise<void> {
-    await this.flushPendingTitleSync();
-    // Re-resolve by `at` now that the flush above may have forked the
-    // revision (and so regenerated this tag's id) -- never trust the
-    // `tag` reference passed in past this point.
-    const current = this.sortedTags().find((t) => t.at === tag.at) ?? tag;
-    // Already a paragraph (Return landed right next to an existing one,
-    // not a fine cut) -- found live, via the full gap-type-Enter-type
-    // chain: an unnecessary no-op PATCH round trip here left the caret
-    // stuck nowhere typeable afterward. Just move into it directly.
-    if (current.level === HEADING_LEVEL) {
-      this.caretContext.set({ kind: 'title', tag: current });
-      setTimeout(() => this.placeCaretAtEndOfTitle(current.id), 0);
-      return;
-    }
-    const sequence = this.sequence();
-    if (!sequence?.current_revision_id) {
-      return;
-    }
-    this.error.set(null);
-    try {
-      const updated = await this.sequencesService.updateTag(sequence.id, sequence.current_revision_id, current.id, {
-        level: HEADING_LEVEL,
-      });
-      this.sequence.set(updated);
-      const newTag = updated.current_revision?.tags.find((t) => t.at === current.at);
-      if (newTag) {
-        this.caretContext.set({ kind: 'title', tag: newTag });
-        // A plain queueMicrotask (used everywhere else this pattern
-        // appears) isn't late enough here specifically: promoting a mark
-        // mid-paragraph *splits* that paragraph into two separate
-        // .flow-paragraph blocks, a bigger DOM restructuring than the
-        // simpler "add one item" cases elsewhere. Verified live: the
-        // microtask ran before Angular had actually finished re-rendering,
-        // so placeCaretAtEndOfTitle's querySelector found nothing (or a
-        // stale node), and the browser silently fell back the caret to an
-        // unrelated position -- a plain setTimeout(0) yields to the
-        // browser's render pipeline first.
-        setTimeout(() => this.placeCaretAtEndOfTitle(newTag.id), 0);
-      }
-    } catch {
-      this.error.set('Ändern fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
-    }
-  }
-
-  /** Delete at the end of a title/mark's own text -- see onFlowKeydown's
-   * 'Delete' branch. Only acts when the very next *tagged* position
-   * (skipping any untagged clips still part of this same paragraph) is
-   * another paragraph start -- a following mark, or no tag at all (plain
-   * clips), means there's no paragraph boundary here to remove, so this
-   * is a no-op (same conservative fallback as the atomic-clip protection
-   * right above it). */
-  private async mergeNextParagraphIfAny(currentTag: StructureTag): Promise<void> {
-    await this.flushPendingTitleSync();
-    const current = this.sortedTags().find((t) => t.at === currentTag.at) ?? currentTag;
-    const tiles = this.omTiles();
-    const idx = tiles.findIndex((t) => t.startMs === current.at);
-    if (idx === -1) {
-      return;
-    }
-    let nextTag: StructureTag | undefined;
-    for (let i = idx + 1; i < tiles.length; i++) {
-      const found = this.tagAt(tiles[i].startMs);
-      if (found) {
-        nextTag = found;
-        break;
-      }
-    }
-    if (!nextTag || nextTag.level !== HEADING_LEVEL) {
-      return;
-    }
-    const sequence = this.sequence();
-    if (!sequence?.current_revision_id) {
-      return;
-    }
-    this.error.set(null);
-    try {
-      const updated = await this.sequencesService.deleteTag(sequence.id, sequence.current_revision_id, nextTag.id);
-      this.sequence.set(updated);
-      const refreshed = updated.current_revision?.tags.find((t) => t.at === current.at);
-      if (refreshed) {
-        this.caretContext.set(
-          refreshed.level === HEADING_LEVEL ? { kind: 'title', tag: refreshed } : { kind: 'cut', tag: refreshed },
-        );
-        setTimeout(() => this.placeCaretAtEndOfTitle(refreshed.id), 0);
-      }
-    } catch {
-      this.error.set('Ändern fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
-    }
-  }
-
   /** The ms position a paragraph is currently being created at, if any --
    * createTagAt is async (one API round trip), and caretContext only
    * flips from 'gap' to 'title' once it resolves. Found live by actually
@@ -1335,7 +1315,7 @@ export class SequenceViewerComponent {
    * same position -- only one survived, with the wrong character. This
    * guard (plus gapTypeBuffer below) makes every keystroke after the first
    * queue up instead of racing a duplicate creation. */
-  private pendingGapCreation: number | null = null;
+  private pendingGapCreation: string | null = null;
   private gapTypeBuffer = '';
 
   /** Typing into a gap writes text between the two clips there, like
@@ -1367,40 +1347,36 @@ export class SequenceViewerComponent {
       }
       return;
     }
-    if (ctx?.kind === 'end' || (ctx?.kind === 'gap' && !event.inputType.startsWith('insertText'))) {
-      event.preventDefault();
+    if (ctx?.kind !== 'gap' && ctx?.kind !== 'end') {
       return;
     }
-    if (ctx?.kind === 'gap' && event.inputType === 'insertText' && event.data) {
-      event.preventDefault();
-      // The absolute end of the document (no tile after it at all) has
-      // no valid position to anchor a new tag to -- the backend's own
-      // hierarchy invariant requires every tag strictly *before* the
-      // sequence end, found live the hard way: typing there created a
-      // tag exactly at the sequence's own length, breaking every
-      // subsequent GET of this sequence (HierarchyError, 500) until
-      // fixed by hand via the API.
-      if (!this.canCreateTagAt(ctx.at)) {
-        return;
-      }
-      if (this.pendingGapCreation === ctx.at) {
-        this.gapTypeBuffer += event.data;
-        return;
-      }
-      this.pendingGapCreation = ctx.at;
-      this.gapTypeBuffer = '';
-      void this.createTagAt(ctx.at, event.data, 2);
+    event.preventDefault();
+    if (event.inputType !== 'insertText' || !event.data || !this.canCreateTagAt(ctx.at)) {
+      return;
     }
+    // text right here: at a gap between two clips, or after a paragraph's
+    // last clip (the end marker)
+    const pending = `${ctx.at}:${ctx.ordinal}`;
+    if (this.pendingGapCreation === pending) {
+      this.gapTypeBuffer += event.data;
+      return;
+    }
+    this.pendingGapCreation = pending;
+    this.gapTypeBuffer = '';
+    void this.createTagAt(ctx.at, event.data, 2, ctx.ordinal);
   }
 
-  /** See onFlowBeforeInput's guard above -- shared with setLevel's gap
-   * branch (Enter on a bare gap creates a paragraph the same way). */
+  /** A tag may sit anywhere up to and including the sequence end (an
+   * empty paragraph after the last clip) -- never past it. Found live the
+   * hard way: a tag stored past the end made every later GET fail (the
+   * API now rejects it too). */
   private canCreateTagAt(ms: number): boolean {
     const length = this.sequence()?.current_revision?.length;
-    return length === undefined || length === null || ms < length;
+    return length === undefined || length === null || ms <= length;
   }
 
-  private async createTagAt(at: number, initialText: string, level: number): Promise<void> {
+  private async createTagAt(at: number, initialText: string, level: number, ordinal: number): Promise<void> {
+    await this.flushPendingTitleSync();
     const sequence = this.sequence();
     if (!sequence?.current_revision_id) {
       this.pendingGapCreation = null;
@@ -1408,14 +1384,14 @@ export class SequenceViewerComponent {
     }
     this.error.set(null);
     try {
-      const updated = await this.sequencesService.addTag(sequence.id, sequence.current_revision_id, at, initialText, level);
+      const updated = await this.sequencesService.addTag(sequence.id, sequence.current_revision_id, at, initialText, level, null, ordinal);
       this.sequence.set(updated);
-      const newTag = updated.current_revision?.tags.find((t) => t.at === at && t.level === level);
+      const newTag = updated.current_revision?.tags.find((t) => t.at === at && t.level === level && t.ordinal === ordinal);
       if (newTag) {
         const buffered = this.gapTypeBuffer;
         this.gapTypeBuffer = '';
         if (buffered) {
-          this.liveTitleEdits.set(newTag.at, initialText + buffered);
+          this.liveTitleEdits.set(this.tagKey(newTag), initialText + buffered);
           if (this.titleSyncTimer) {
             clearTimeout(this.titleSyncTimer);
           }
@@ -1636,92 +1612,6 @@ export class SequenceViewerComponent {
     this.zoom.set(this.clampZoom(Math.min(widthRatio, heightRatio)));
   }
 
-  protected async setLevel(newLevel: number): Promise<void> {
-    const raw = this.caretContext();
-    if (!raw) {
-      return;
-    }
-    // Found live: deleting a just-typed text with Backspace raced its own
-    // pending title save -- both used the same revision id, one lost.
-    // Save typed text first, then work on the fresh revision.
-    await this.flushPendingTitleSync();
-    const sequence = this.sequence();
-    if (!sequence?.current_revision_id) {
-      return;
-    }
-    // At a paragraph's end marker the boundary is the one that starts the
-    // next paragraph -- change that tag, then put the caret back on this
-    // same boundary (wherever it renders now).
-    if (raw.kind === 'end') {
-      if (!raw.next) {
-        return;
-      }
-      this.caretContext.set(raw.next.level === HEADING_LEVEL ? { kind: 'title', tag: raw.next } : { kind: 'cut', tag: raw.next });
-      await this.setLevel(newLevel);
-      setTimeout(() => this.placeCaretAtBoundary(raw.at), 0);
-      return;
-    }
-    // tag ids change with every revision -- re-resolve by position
-    const ctx =
-      raw.kind === 'gap' ? raw : { ...raw, tag: this.sortedTags().find((t) => t.at === raw.tag.at) ?? raw.tag };
-    this.error.set(null);
-    try {
-      if (ctx.kind === 'gap') {
-        if (newLevel === 0 || !this.canCreateTagAt(ctx.at)) {
-          return;
-        }
-        // Blank and un-styled on purpose: a new paragraph starts as plain
-        // "Normal Text", not a heading -- the caller types into it right
-        // away and can apply a heading-looking style afterwards, same as
-        // any real editor's "change paragraph style".
-        const updated = await this.sequencesService.addTag(sequence.id, sequence.current_revision_id, ctx.at, '', newLevel);
-        this.sequence.set(updated);
-        const newTag = updated.current_revision?.tags.find((t) => t.at === ctx.at && t.level === newLevel);
-        if (newTag) {
-          this.caretContext.set(newLevel === HEADING_LEVEL ? { kind: 'title', tag: newTag } : { kind: 'cut', tag: newTag });
-          if (newLevel === HEADING_LEVEL) {
-            setTimeout(() => this.placeCaretAtEndOfTitle(newTag.id), 0);
-          }
-        }
-      } else if (newLevel === 0) {
-        const updated = await this.sequencesService.deleteTag(sequence.id, sequence.current_revision_id, ctx.tag.id);
-        this.sequence.set(updated);
-        this.caretContext.set(null);
-        setTimeout(() => this.placeCaretAtBoundary(ctx.tag.at), 0);
-      } else {
-        const updated = await this.sequencesService.updateTag(sequence.id, sequence.current_revision_id, ctx.tag.id, {
-          level: newLevel,
-        });
-        this.sequence.set(updated);
-        const newTag = updated.current_revision?.tags.find((t) => t.at === ctx.tag.at);
-        if (newTag) {
-          this.caretContext.set(newLevel === HEADING_LEVEL ? { kind: 'title', tag: newTag } : { kind: 'cut', tag: newTag });
-        }
-      }
-    } catch {
-      this.error.set('Ändern fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
-    }
-  }
-
-  /** The caret stop for the boundary right before the clip at `at`: a
-   * paragraph's end marker if a paragraph still breaks there, otherwise
-   * the gap (or the mark) in front of that clip. */
-  private placeCaretAtBoundary(at: number): void {
-    const root = this.flowRoot()?.nativeElement;
-    if (!root) {
-      return;
-    }
-    const end = root.querySelector<HTMLElement>(`.flow-end[data-end-ms="${at}"]`);
-    if (end) {
-      this.placeCaretAtStop(end, 1);
-      return;
-    }
-    const gap = root.querySelector<HTMLElement>(`.flow-clip[data-ms="${at}"]`)?.previousElementSibling as HTMLElement | null;
-    if (gap?.classList.contains('flow-gap')) {
-      this.placeCaretAtStop(this.redirectOf(gap) ?? gap, 1);
-    }
-  }
-
   // ---- formatting: a style assignment plus a local override merged on
   // top of it (see effectiveTextStyle) -- every control below writes just
   // one of the two, never replaces the whole style object. ----
@@ -1838,6 +1728,28 @@ export class SequenceViewerComponent {
 
   protected adjustIndent(delta: number): void {
     void this.setLocalStyle({ indent: Math.min(160, Math.max(0, this.activeIndent() + delta)) });
+  }
+
+  /** Every paragraph implies its layout -- found live: "jeder Absatz
+   * impliziert eine bestimmte Formatierung im Layout (Zeilenumbruch,
+   * Platz davor, Platz danach, Einrückung)". Space before/after in pt,
+   * from the paragraph's own style (an empty line keeps it too). */
+  protected paraSpaceBefore(para: FlowParagraph): number {
+    return para.headingTag ? (this.effectiveStyle(para.headingTag).spaceBefore ?? 0) : 0;
+  }
+
+  protected paraSpaceAfter(para: FlowParagraph): number {
+    return para.headingTag ? (this.effectiveStyle(para.headingTag).spaceAfter ?? DEFAULT_SPACE_AFTER_PT) : DEFAULT_SPACE_AFTER_PT;
+  }
+
+  protected activeSpace(key: 'spaceBefore' | 'spaceAfter'): number {
+    const tag = this.activeTextTag();
+    const fallback = key === 'spaceAfter' ? DEFAULT_SPACE_AFTER_PT : 0;
+    return tag ? (this.effectiveStyle(tag)[key] ?? fallback) : fallback;
+  }
+
+  protected adjustSpace(key: 'spaceBefore' | 'spaceAfter', delta: number): void {
+    void this.setLocalStyle({ [key]: Math.min(72, Math.max(0, this.activeSpace(key) + delta)) });
   }
 
   protected adjustLineSpacing(delta: number): void {

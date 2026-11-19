@@ -1,17 +1,24 @@
 """Builds the section hierarchy from a sequence's StructureTags, per
 Bauprompt_Sequenzrolle_und_Leseseite.md section 4:
 
-1. Sort tags by position, then by level ascending (coarsest first) at
-   the same position.
+1. Sort tags by position, then by ordinal, then by level ascending
+   (coarsest first).
 2. A level-k tag closes every open section at level k or deeper, at
    that position. It opens its own section under the nearest still-open
    coarser (lower-level) section, or at the root.
 3. A finer tag lets its coarser parent keep running.
 4. The last open sections end at the sequence's end. Skipped levels
    and an unlabelled lead-in before the first tag are both allowed.
-5. At most one start mark per level per position; duplicate ids,
-   conflicting/invalid values and out-of-range positions are reported,
-   not silently dropped.
+5. At most one start mark per level per (position, ordinal); duplicate
+   ids, conflicting/invalid values and out-of-range positions are
+   reported, not silently dropped.
+
+Deviation from Bauprompt section 4/5 (agreed 2026-11-19): several start
+marks may share a position, ordered by `ordinal` -- several paragraphs
+in a row with no sequence content between them (empty or text-only
+paragraphs), like empty lines in a text. A tag may also sit exactly at
+the sequence end (empty paragraphs after the last content); such
+sections, like any between same-position tags, have zero length.
 """
 
 from __future__ import annotations
@@ -20,8 +27,8 @@ from .model import Section, StructureTag
 
 
 class HierarchyError(ValueError):
-    """Raised for duplicate ids, a duplicate level at one position, or
-    a tag outside [0, sequence_length) -- the import-report-worthy
+    """Raised for duplicate ids, a duplicate level at one (position,
+    ordinal), or a tag outside [0, sequence_length] -- the import-report-worthy
     conditions section 4/5 asks to surface, not swallow."""
 
 
@@ -34,18 +41,18 @@ def build_hierarchy(tags: list[StructureTag], sequence_length: int) -> list[Sect
         if tag.id in seen_ids:
             raise HierarchyError(f"duplicate tag id {tag.id!r}")
         seen_ids.add(tag.id)
-        if tag.at >= sequence_length:
+        if tag.at > sequence_length:
             raise HierarchyError(
-                f"tag {tag.id!r} at position {tag.at} is not before the sequence end ({sequence_length})"
+                f"tag {tag.id!r} at position {tag.at} is after the sequence end ({sequence_length})"
             )
 
-    ordered = sorted(tags, key=lambda t: (t.at, t.level))
-    seen_level_at_position: dict[tuple[int, int], str] = {}
+    ordered = sorted(tags, key=lambda t: (t.at, t.ordinal, t.level))
+    seen_level_at_position: dict[tuple[int, int, int], str] = {}
     for tag in ordered:
-        key = (tag.at, tag.level)
+        key = (tag.at, tag.ordinal, tag.level)
         if key in seen_level_at_position:
             raise HierarchyError(
-                f"two start marks at position {tag.at}, level {tag.level}: "
+                f"two start marks at position {tag.at}, ordinal {tag.ordinal}, level {tag.level}: "
                 f"{seen_level_at_position[key]!r} and {tag.id!r}"
             )
         seen_level_at_position[key] = tag.id

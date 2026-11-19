@@ -96,6 +96,7 @@ def _revision_dict(revision: SequenceRevision) -> dict:
             {
                 "id": str(t.id),
                 "at": t.at,
+                "ordinal": t.ordinal,
                 "level": t.level,
                 "title": t.title,
                 "origin": t.origin,
@@ -116,6 +117,17 @@ def _revision_dict(revision: SequenceRevision) -> dict:
             for section in hierarchy
         ],
     }
+
+
+def _tag_copy(t: StructureTag) -> dict:
+    return {
+        "at": t.at, "ordinal": t.ordinal, "level": t.level, "title": t.title, "origin": t.origin,
+        "style_id": t.style_id, "style": t.style,
+    }
+
+
+def _revision_length(revision: SequenceRevision) -> int:
+    return sequence_length([p.to_core() for p in revision.placements])
 
 
 def _fork_revision(session, sequence: Sequence, base: SequenceRevision, tags: list[dict]) -> SequenceRevision:
@@ -144,6 +156,7 @@ def _fork_revision(session, sequence: Sequence, base: SequenceRevision, tags: li
             StructureTag(
                 revision_id=new_revision.id,
                 at=tag["at"],
+                ordinal=tag.get("ordinal", 0),
                 level=tag["level"],
                 title=tag["title"],
                 origin=tag["origin"],
@@ -312,8 +325,14 @@ def add_tag(sequence_id: str):
     try:
         at = int(body.get("at"))
         level = int(body.get("level", 1))
+        ordinal = int(body["ordinal"]) if body.get("ordinal") is not None else None
     except (TypeError, ValueError):
-        return jsonify(error="at and level must be integers"), 400
+        return jsonify(error="at, level and ordinal must be integers"), 400
+    # Checked here, not only by build_hierarchy when the revision is next
+    # read -- found live: a tag past the end got stored and every later
+    # GET of the sequence failed with a 500.
+    if not 0 <= at <= _revision_length(revision):
+        return jsonify(error="at must be within the sequence"), 400
     # Empty is a real, intended value here, not an omission: a new
     # paragraph boundary from Return starts out as blank, un-styled
     # "Normal Text" that the caller types into afterwards -- it isn't
@@ -326,13 +345,22 @@ def add_tag(sequence_id: str):
         return error
 
     tags = [
-        {
-            "at": t.at, "level": t.level, "title": t.title, "origin": t.origin,
-            "style_id": t.style_id, "style": t.style,
-        }
+        _tag_copy(t)
         for t in revision.tags
     ]
-    tags.append({"at": at, "level": level, "title": title, "origin": "manual", "style_id": style_id, "style": {}})
+    # `ordinal` inserts before whatever sits at that place in the order at
+    # this position (shifting it back); without one, the new tag goes last.
+    same_position = [t for t in tags if t["at"] == at]
+    if ordinal is None:
+        ordinal = max((t["ordinal"] for t in same_position), default=-1) + 1
+    else:
+        for t in same_position:
+            if t["ordinal"] >= ordinal:
+                t["ordinal"] += 1
+    tags.append({
+        "at": at, "ordinal": ordinal, "level": level, "title": title, "origin": "manual",
+        "style_id": style_id, "style": {},
+    })
 
     new_revision = _fork_revision(session, sequence, revision, tags)
     session.commit()
@@ -352,10 +380,7 @@ def delete_tag(sequence_id: str, tag_id: str):
         return error
 
     remaining = [
-        {
-            "at": t.at, "level": t.level, "title": t.title, "origin": t.origin,
-            "style_id": t.style_id, "style": t.style,
-        }
+        _tag_copy(t)
         for t in revision.tags
         if str(t.id) != tag_id
     ]
@@ -401,6 +426,8 @@ def move_tag(sequence_id: str, tag_id: str):
             at = int(body["at"])
         except (TypeError, ValueError):
             return jsonify(error="at must be an integer"), 400
+        if not 0 <= at <= _revision_length(revision):
+            return jsonify(error="at must be within the sequence"), 400
 
     level = None
     if has_level:
@@ -441,6 +468,7 @@ def move_tag(sequence_id: str, tag_id: str):
             merged_style = {k: v for k, v in merged_style.items() if v is not None}
             tags.append({
                 "at": at if has_at else t.at,
+                "ordinal": t.ordinal,
                 "level": level if has_level else t.level,
                 "title": title if has_title else t.title,
                 "origin": t.origin,
@@ -448,10 +476,7 @@ def move_tag(sequence_id: str, tag_id: str):
                 "style": merged_style,
             })
         else:
-            tags.append({
-                "at": t.at, "level": t.level, "title": t.title, "origin": t.origin,
-                "style_id": t.style_id, "style": t.style,
-            })
+            tags.append(_tag_copy(t))
     if not found:
         return jsonify(error="tag not found on the current revision"), 404
 
@@ -507,10 +532,7 @@ def adopt_suggestions(sequence_id: str):
         return None
 
     tags = [
-        {
-            "at": t.at, "level": t.level, "title": t.title, "origin": t.origin,
-            "style_id": t.style_id, "style": t.style,
-        }
+        _tag_copy(t)
         for t in revision.tags
     ]
     taken_positions = {t["at"] for t in tags}

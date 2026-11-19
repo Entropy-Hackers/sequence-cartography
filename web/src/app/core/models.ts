@@ -67,6 +67,9 @@ export interface Placement {
 export type ParagraphStyleTarget = 'text' | 'clip';
 
 export interface TextStyleAttributes {
+  /** Space before/after the paragraph, in points. */
+  spaceBefore?: number;
+  spaceAfter?: number;
   font?: string;
   size?: number;
   color?: string;
@@ -117,6 +120,9 @@ export interface ParagraphStyle {
 export interface StructureTag {
   id: string;
   at: number;
+  /** Order among tags at the same position -- several paragraphs (empty
+   * or text-only lines) can start at one position. */
+  ordinal: number;
   level: number;
   title: string;
   origin: string;

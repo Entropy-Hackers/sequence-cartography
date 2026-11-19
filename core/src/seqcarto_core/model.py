@@ -50,6 +50,11 @@ class StructureTag:
     `origin` is "manual" (user-set) or "suggestion" (from an
     AnalysisRun, not yet confirmed) -- confirmation is a separate,
     explicit action, not modelled here.
+
+    `ordinal` orders several tags at the same position: several
+    paragraphs can start at one position (all but the last are empty
+    or text-only -- no sequence content between them), the way a text
+    can hold several empty lines in a row.
     """
 
     id: str
@@ -57,6 +62,7 @@ class StructureTag:
     level: int
     title: str
     origin: str = "manual"
+    ordinal: int = 0
 
     def __post_init__(self) -> None:
         if self.level < 1:

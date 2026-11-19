@@ -813,3 +813,69 @@ def test_delete_feature(client, app, tmp_path, monkeypatch):
 
     listed = client.get(f"/api/sequences/{sequence['id']}/features", headers=auth_headers(token)).get_json()
     assert listed == []
+
+
+def _post_tag(client, token, sequence_id, revision_id, **fields):
+    return client.post(
+        f"/api/sequences/{sequence_id}/tags",
+        json={"expected_revision_id": revision_id, **fields},
+        headers=auth_headers(token),
+    )
+
+
+def test_several_empty_paragraphs_at_one_position(client, app, tmp_path, monkeypatch):
+    """Return three times in a row: three paragraphs at one position,
+    kept apart by ordinal -- inserting at an ordinal shifts the rest."""
+    monkeypatch.setenv("SEQCARTO_STORAGE_ROOT", str(tmp_path))
+    token, _ = register_and_login(client)
+    project_id = _create_project(client, token)
+    sequence, _ = _create_ready_sequence(client, app, token, project_id)
+
+    rev = sequence["current_revision_id"]
+    for title in ("c", "b"):
+        resp = _post_tag(client, token, sequence["id"], rev, at=12000, level=1, title=title, ordinal=0)
+        assert resp.status_code == 201
+        rev = resp.get_json()["current_revision_id"]
+    resp = _post_tag(client, token, sequence["id"], rev, at=12000, level=1, title="a", ordinal=0)
+    revision = resp.get_json()["current_revision"]
+
+    at_12000 = sorted((t["ordinal"], t["title"]) for t in revision["tags"] if t["at"] == 12000)
+    assert at_12000 == [(0, "a"), (1, "b"), (2, "c")]
+    sections = [(h["title"], h["start"], h["end"]) for h in revision["hierarchy"]]
+    assert sections == [("", 0, 12000), ("a", 12000, 12000), ("b", 12000, 12000), ("c", 12000, 24000)]
+
+
+def test_tag_without_ordinal_goes_last_at_its_position(client, app, tmp_path, monkeypatch):
+    monkeypatch.setenv("SEQCARTO_STORAGE_ROOT", str(tmp_path))
+    token, _ = register_and_login(client)
+    project_id = _create_project(client, token)
+    sequence, _ = _create_ready_sequence(client, app, token, project_id)
+
+    resp = _post_tag(client, token, sequence["id"], sequence["current_revision_id"], at=0, level=1, title="second")
+    revision = resp.get_json()["current_revision"]
+    assert sorted((t["ordinal"], t["title"]) for t in revision["tags"]) == [(0, ""), (1, "second")]
+
+
+def test_empty_paragraph_at_the_sequence_end(client, app, tmp_path, monkeypatch):
+    monkeypatch.setenv("SEQCARTO_STORAGE_ROOT", str(tmp_path))
+    token, _ = register_and_login(client)
+    project_id = _create_project(client, token)
+    sequence, _ = _create_ready_sequence(client, app, token, project_id)
+
+    resp = _post_tag(client, token, sequence["id"], sequence["current_revision_id"], at=24000, level=1, title="")
+    assert resp.status_code == 201
+    revision = resp.get_json()["current_revision"]
+    assert revision["hierarchy"][-1]["start"] == revision["hierarchy"][-1]["end"] == 24000
+    # and the sequence stays readable
+    assert client.get(f"/api/sequences/{sequence['id']}", headers=auth_headers(token)).status_code == 200
+
+
+def test_tag_past_the_sequence_end_is_rejected_not_stored(client, app, tmp_path, monkeypatch):
+    monkeypatch.setenv("SEQCARTO_STORAGE_ROOT", str(tmp_path))
+    token, _ = register_and_login(client)
+    project_id = _create_project(client, token)
+    sequence, _ = _create_ready_sequence(client, app, token, project_id)
+
+    resp = _post_tag(client, token, sequence["id"], sequence["current_revision_id"], at=24001, level=1, title="")
+    assert resp.status_code == 400
+    assert client.get(f"/api/sequences/{sequence['id']}", headers=auth_headers(token)).status_code == 200

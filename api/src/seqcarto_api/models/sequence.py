@@ -87,6 +87,9 @@ class StructureTag(IdMixin, TimestampMixin, Base):
 
     revision_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("sequence_revisions.id"))
     at: Mapped[int] = mapped_column()
+    ordinal: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    """Order among tags at the same `at` (several paragraphs in a row --
+    empty or text-only lines -- share one position)."""
     level: Mapped[int] = mapped_column(Integer)
     title: Mapped[str] = mapped_column(String(255))
     origin: Mapped[str] = mapped_column(String(32), default="manual")
@@ -106,7 +109,9 @@ class StructureTag(IdMixin, TimestampMixin, Base):
     def to_core(self) -> "seqcarto_core.StructureTag":  # noqa: F821
         from seqcarto_core import StructureTag as CoreStructureTag
 
-        return CoreStructureTag(id=str(self.id), at=self.at, level=self.level, title=self.title, origin=self.origin)
+        return CoreStructureTag(
+            id=str(self.id), at=self.at, level=self.level, title=self.title, origin=self.origin, ordinal=self.ordinal
+        )
 
 
 class Feature(IdMixin, TimestampMixin, Base):

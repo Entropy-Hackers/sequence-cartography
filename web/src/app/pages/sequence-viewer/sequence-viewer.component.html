@@ -91,12 +91,18 @@
           (focusout)="onFlowFocusOut()"
         >
           @for (para of flowParagraphs(); track trackParagraph(para)) {
-            <div class="flow-paragraph">
+            <div
+              class="flow-paragraph"
+              [style.margin-top.pt]="paraSpaceBefore(para)"
+              [style.margin-bottom.pt]="paraSpaceAfter(para)"
+            >
               @if (para.headingTag; as tag) {
                 <span
                   class="flow-title"
                   [class.collapsed]="!displayTitle(tag)"
                   [attr.data-tag-id]="tag.id"
+                  [attr.data-key]="tagKey(tag)"
+                  [attr.data-ordinal]="tag.ordinal"
                   [attr.data-ms]="tag.at"
                   [style.font-weight]="effectiveStyle(tag).bold ? 700 : 400"
                   [style.font-style]="effectiveStyle(tag).italic ? 'italic' : 'normal'"
@@ -132,6 +138,8 @@
                       class="flow-cut"
                       [style.--clip-h.px]="sizeAtMs(item.tag.at)"
                       [attr.data-tag-id]="item.tag.id"
+                      [attr.data-key]="tagKey(item.tag)"
+                      [attr.data-ordinal]="item.tag.ordinal"
                       [attr.data-ms]="item.tag.at"
                       (click)="onTitleClick($event, item.tag)"
                     >{{ renderedTitle(item.tag) }}</span>
@@ -267,6 +275,20 @@
                   <button type="button" class="step-btn" (click)="adjustLineSpacing(-1)">–</button>
                   <span class="step-value">{{ activeLineSpacing() }}</span>
                   <button type="button" class="step-btn" (click)="adjustLineSpacing(1)">+</button>
+                </div>
+
+                <div class="stepper-row">
+                  <span class="field-label">Abstand davor (pt)</span>
+                  <button type="button" class="step-btn" (click)="adjustSpace('spaceBefore', -3)">–</button>
+                  <span class="step-value">{{ activeSpace('spaceBefore') }}</span>
+                  <button type="button" class="step-btn" (click)="adjustSpace('spaceBefore', 3)">+</button>
+                </div>
+
+                <div class="stepper-row">
+                  <span class="field-label">Abstand danach (pt)</span>
+                  <button type="button" class="step-btn" (click)="adjustSpace('spaceAfter', -3)">–</button>
+                  <span class="step-value">{{ activeSpace('spaceAfter') }}</span>
+                  <button type="button" class="step-btn" (click)="adjustSpace('spaceAfter', 3)">+</button>
                 </div>
 
                 <div class="stepper-row">
@@ -470,6 +492,16 @@
                     <label class="style-attr-label">
                       Zeilenabstand (pt)
                       <input type="number" step="1" class="style-attr-input" [value]="editorAttr('lineSpacing') ?? 6" (change)="onEditorNumberInput('lineSpacing', $event)" />
+                    </label>
+                  </div>
+                  <div class="style-row-attrs">
+                    <label class="style-attr-label">
+                      Abstand davor (pt)
+                      <input type="number" step="1" class="style-attr-input" [value]="editorAttr('spaceBefore') ?? 0" (change)="onEditorNumberInput('spaceBefore', $event)" />
+                    </label>
+                    <label class="style-attr-label">
+                      Abstand danach (pt)
+                      <input type="number" step="1" class="style-attr-input" [value]="editorAttr('spaceAfter') ?? 15" (change)="onEditorNumberInput('spaceAfter', $event)" />
                     </label>
                   </div>
                   <div class="style-row-attrs">

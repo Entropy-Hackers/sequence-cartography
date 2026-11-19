@@ -109,9 +109,42 @@ def test_duplicate_level_at_same_position_rejected():
         build_hierarchy(tags, sequence_length=20)
 
 
-def test_tag_at_or_past_sequence_end_rejected():
-    tags = [StructureTag(id="t1", at=20, level=1, title="A")]
-    with pytest.raises(HierarchyError, match="not before the sequence end"):
+def test_tag_past_sequence_end_rejected():
+    tags = [StructureTag(id="t1", at=21, level=1, title="A")]
+    with pytest.raises(HierarchyError, match="after the sequence end"):
+        build_hierarchy(tags, sequence_length=20)
+
+
+def test_tag_exactly_at_sequence_end_is_an_empty_trailing_section():
+    tags = [
+        StructureTag(id="t0", at=0, level=1, title="A"),
+        StructureTag(id="t1", at=20, level=1, title=""),
+    ]
+    sections = build_hierarchy(tags, sequence_length=20)
+    assert [(s.tag_id, s.start, s.end) for s in sections] == [("t0", 0, 20), ("t1", 20, 20)]
+
+
+def test_several_paragraphs_at_one_position_ordered_by_ordinal():
+    """Empty lines in a row: same position, same level, told apart by
+    ordinal -- all but the last are zero-length."""
+    tags = [
+        StructureTag(id="c", at=5, level=1, title="", ordinal=2),
+        StructureTag(id="a", at=5, level=1, title="", ordinal=0),
+        StructureTag(id="b", at=5, level=1, title="text only", ordinal=1),
+        StructureTag(id="s", at=0, level=1, title="start"),
+    ]
+    sections = build_hierarchy(tags, sequence_length=20)
+    assert [(s.tag_id, s.start, s.end) for s in sections] == [
+        ("s", 0, 5), ("a", 5, 5), ("b", 5, 5), ("c", 5, 20),
+    ]
+
+
+def test_same_level_same_position_same_ordinal_still_rejected():
+    tags = [
+        StructureTag(id="t1", at=5, level=1, title="A", ordinal=1),
+        StructureTag(id="t2", at=5, level=1, title="B", ordinal=1),
+    ]
+    with pytest.raises(HierarchyError, match="two start marks"):
         build_hierarchy(tags, sequence_length=20)
 
 
