@@ -127,7 +127,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-19 paragraph alignment (Satz) incl. justified clips, palette always visible';
+  protected readonly buildMarker = 'build 2026-11-19 start-of-document fixes: text box only next to clips, title spacing + bottom line';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -1160,11 +1160,29 @@ export class SequenceViewerComponent {
    * box's height -- found live: "mach den Cursor so hoch wie der Clip, in
    * dem er ist". Every marker a caret can rest in gets a font size
    * matching its clip (~1.2em of glyph height = the clip's own height). */
-  /** Height of the clip a tag sits in front of -- text between clips is
-   * laid out in a box that tall, so it can sit on the clips' bottom line. */
-  protected sizeAtMs(ms: number): number {
-    const tile = this.omTiles().find((t) => t.startMs === ms);
-    return tile ? this.sizeForTile(tile) : 42;
+  /** Height of the clip next to the text at items[index] in its own
+   * paragraph (the one after it, else the one before) -- the box the
+   * text sits in, so it rests on that clip's bottom line. Null in a
+   * paragraph without clips: then it's just a line of text (found live:
+   * a clip-tall empty box above text at the very start of the document). */
+  protected neighbourClipHeight(para: FlowParagraph, index: number): number | null {
+    const after = para.items.slice(index + 1).find((i) => i.kind === 'clip');
+    const before = [...para.items.slice(0, index)].reverse().find((i) => i.kind === 'clip');
+    const clip = after ?? before;
+    return clip?.kind === 'clip' ? this.sizeForTile(clip.tile) : null;
+  }
+
+  protected titleHasText(para: FlowParagraph): boolean {
+    return !!para.headingTag && !!this.displayTitle(para.headingTag);
+  }
+
+  /** A paragraph's own text before its first clip sits on the clips'
+   * bottom line, like any text between clips -- clips are middle-aligned
+   * (their centre ~4px above the text baseline), so the baseline moves
+   * down by half a clip. */
+  protected titleBaselineShift(para: FlowParagraph, tag: StructureTag): number | null {
+    const first = this.firstTile(para);
+    return this.displayTitle(tag) && first ? Math.round(4 - this.sizeForTile(first) / 2) : null;
   }
 
   protected caretFontPx(tile: OmTile | null): number {

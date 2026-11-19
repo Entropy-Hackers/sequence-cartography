@@ -114,6 +114,7 @@
                   [style.background-color]="effectiveStyle(tag).highlightColor || null"
                   [style.margin-left.px]="displayIndent(tag)"
                   [style.line-height]="titleLineHeight(para, tag)"
+                  [style.vertical-align.px]="titleBaselineShift(para, tag)"
                   [style.font-family]="effectiveStyle(tag).font || null"
                   [style.letter-spacing.px]="effectiveStyle(tag).letterSpacing || null"
                   [style.word-spacing.px]="effectiveStyle(tag).wordSpacing || null"
@@ -125,7 +126,7 @@
                   class="flow-gap"
                   [class.lead]="i === 0"
                   [class.selected]="isGapSelected(item)"
-                  [style.width.px]="i === 0 ? 0 : (item.kind === 'clip' ? spacingForTile(item.tile) : 5)"
+                  [style.width.px]="i === 0 && !titleHasText(para) ? 0 : (item.kind === 'clip' ? spacingForTile(item.tile) : 5)"
                   [style.height.px]="item.kind === 'clip' ? sizeForTile(item.tile) : 18"
                   [style.line-height.px]="item.kind === 'clip' ? sizeForTile(item.tile) : 18"
                   [style.font-size.px]="item.kind === 'clip' ? caretFontPx(item.tile) : 16"
@@ -137,7 +138,8 @@
                   @case ('cut') {
                     <span
                       class="flow-cut"
-                      [style.--clip-h.px]="sizeAtMs(item.tag.at)"
+                      [class.free]="neighbourClipHeight(para, i) === null"
+                      [style.--clip-h.px]="neighbourClipHeight(para, i)"
                       [attr.data-tag-id]="item.tag.id"
                       [attr.data-key]="tagKey(item.tag)"
                       [attr.data-ordinal]="item.tag.ordinal"
