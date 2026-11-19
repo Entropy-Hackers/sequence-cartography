@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, HostListener, inject, Injector, signal, viewChild } from '@angular/core';
+import { afterEveryRender, afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, HostListener, inject, Injector, signal, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
@@ -127,7 +127,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-19 empty/text-only paragraphs (ordinal), Return splits, space before/after';
+  protected readonly buildMarker = 'build 2026-11-19 long clips divide across line breaks (per keyframe column)';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -262,6 +262,12 @@ export class SequenceViewerComponent {
     this.projectId = route.snapshot.paramMap.get('id')!;
     this.sequenceId = route.snapshot.paramMap.get('sequenceId')!;
     void this.load();
+    afterEveryRender(() => this.markClipBreaks());
+  }
+
+  @HostListener('window:resize')
+  protected onWindowResize(): void {
+    this.markClipBreaks();
   }
 
   private async load(): Promise<void> {
@@ -403,10 +409,80 @@ export class SequenceViewerComponent {
   // flow to edit structure never does. ----
 
   protected seekWithinTile(tile: OmTile, event: MouseEvent): void {
-    const img = (event.currentTarget as HTMLElement).querySelector('img');
-    const rect = (img ?? (event.currentTarget as HTMLElement)).getBoundingClientRect();
-    const fraction = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+    const fraction = this.clipFraction(event.currentTarget as HTMLElement, event.clientX, event.target as Element | null);
     this.seekTo(Math.round(tile.startMs + fraction * (tile.endMs - tile.startMs)));
+  }
+
+  /** Where along a whole clip (0..1) a point lies -- also when the clip
+   * is divided over two lines: by the piece the point is in. */
+  private clipFraction(clipEl: HTMLElement, clientX: number, target: Element | null): number {
+    const clamp = (v: number) => Math.min(1, Math.max(0, v));
+    const parts = clipEl.querySelectorAll<HTMLElement>('.clip-part');
+    const part = target?.closest<HTMLElement>('.clip-part');
+    if (parts.length && part && clipEl.contains(part)) {
+      const r = part.getBoundingClientRect();
+      return (Number(part.dataset['part']) + clamp((clientX - r.left) / r.width)) / parts.length;
+    }
+    const r = (clipEl.querySelector('img') ?? clipEl).getBoundingClientRect();
+    return r.width > 0 ? clamp((clientX - r.left) / r.width) : 0.5;
+  }
+
+  // ---- a clip of several keyframe columns can be divided across a line
+  // break, like a word between syllables -- found live: "ein Clip, der
+  // aus vielen OM-Images besteht, kann auch umbrechen ... wenn er über
+  // die Zeile hinausgeht, dann abteilen". It's drawn as one piece per
+  // column of the same image; the browser breaks between pieces where the
+  // line is full. Needs the image's aspect ratio, known once it loaded
+  // whole once. ----
+
+  /** Width/height of one keyframe column. Every column of every OM image
+   * of a source has the same size (500px wide, see workers/video
+   * omimage.py), so the first image that loads gives it for all clips --
+   * no waiting for each lazily loaded image (which would shift the line
+   * breaks while scrolling). */
+  private readonly columnAspect = signal<number | null>(null);
+
+  protected onClipImageLoad(tile: OmTile, event: Event): void {
+    const img = event.target as HTMLImageElement;
+    if (this.columnAspect() === null && img.naturalHeight > 0) {
+      this.columnAspect.set(img.naturalWidth / tile.columns / img.naturalHeight);
+    }
+  }
+
+  protected columnWidthPx(tile: OmTile): number {
+    return this.sizeForTile(tile) * (this.columnAspect() ?? 0);
+  }
+
+  protected clipParts(tile: OmTile): number[] {
+    return tile.columns > 1 && this.columnAspect() !== null ? Array.from({ length: tile.columns }, (_, k) => k) : [];
+  }
+
+  private positionFraction(tile: OmTile): number {
+    const span = tile.endMs - tile.startMs;
+    return span > 0 ? Math.min(1, Math.max(0, (this.positionMs() - tile.startMs) / span)) : 0;
+  }
+
+  protected activePart(tile: OmTile): number {
+    return Math.min(tile.columns - 1, Math.floor(this.positionFraction(tile) * tile.columns));
+  }
+
+  protected partCursorPercent(tile: OmTile): number {
+    return (this.positionFraction(tile) * tile.columns - this.activePart(tile)) * 100;
+  }
+
+  /** Marks where a divided clip actually breaks (the browser decides
+   * that during layout), so the break reads like a hyphen. */
+  private markClipBreaks(): void {
+    const root = this.flowRoot()?.nativeElement;
+    for (const clip of Array.from(root?.querySelectorAll<HTMLElement>('.flow-clip.splittable') ?? [])) {
+      const parts = Array.from(clip.querySelectorAll<HTMLElement>('.clip-part'));
+      parts.forEach((part, i) => {
+        const next = parts[i + 1];
+        const breaks = !!next && next.offsetTop > part.offsetTop + part.offsetHeight / 2;
+        part.classList.toggle('break-after', breaks);
+        next?.classList.toggle('break-before', breaks);
+      });
+    }
   }
 
   protected cursorFraction(tile: OmTile): number {
@@ -912,8 +988,7 @@ export class SequenceViewerComponent {
     // Clicking near the clip's own edge acts like clicking the adjacent
     // gap marker instead of selecting the clip.
     const el = event.currentTarget as HTMLElement;
-    const rect = el.getBoundingClientRect();
-    const fraction = rect.width > 0 ? (event.clientX - rect.left) / rect.width : 0.5;
+    const fraction = this.clipFraction(el, event.clientX, event.target as Element | null);
     let gap: HTMLElement | null = null;
     if (fraction < CLIP_EDGE_GAP_FRACTION) {
       gap = el.previousElementSibling as HTMLElement | null;
@@ -1095,8 +1170,7 @@ export class SequenceViewerComponent {
     if (!tile || !tileEl) {
       return;
     }
-    const rect = tileEl.getBoundingClientRect();
-    const fraction = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    const fraction = this.clipFraction(tileEl, clientX, el);
     this.seekTo(Math.round(tile.startMs + fraction * (tile.endMs - tile.startMs)));
   }
 

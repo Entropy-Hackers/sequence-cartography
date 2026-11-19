@@ -549,6 +549,68 @@
     -webkit-user-drag: none;
   }
 
+  // Divided into one piece per keyframe column (see clipParts): the clip
+  // itself becomes an inline run the line can break inside; each piece
+  // shows its slice of the one image.
+  &.splittable {
+    display: inline;
+    position: static;
+
+    &.clip-selected {
+      box-shadow: none;
+
+      &::after {
+        content: none;
+      }
+
+      .clip-part {
+        box-shadow: 0 0 0 3px #eab308;
+
+        &::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: rgba(234, 179, 8, 0.32);
+          pointer-events: none;
+        }
+      }
+    }
+  }
+
+  .clip-part {
+    display: inline-block;
+    position: relative;
+    overflow: hidden;
+    vertical-align: middle;
+
+    img {
+      max-width: none;
+      border-radius: 0;
+    }
+
+    // where the line actually breaks inside the clip: a thin dashed edge,
+    // the clip's own "hyphen"
+    &.break-after::before,
+    &.break-before::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      z-index: 1;
+      border-left: 2px dashed rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+    }
+
+    &.break-after::before {
+      right: 0;
+    }
+
+    &.break-before::before {
+      left: 0;
+    }
+  }
+
   // Clicking the clip's own body selects it for clip formatting (Clips
   // und Text sind gleichwertig). Found live: a thin inset border read as
   // too subtle against a busy thumbnail -- "wenn ein Clip oder mehrere

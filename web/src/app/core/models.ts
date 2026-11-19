@@ -207,6 +207,9 @@ export interface OmTile {
   sceneIndex: number;
   startMs: number;
   endMs: number;
+  /** Keyframe columns side by side in the OM image -- the points where a
+   * clip can be divided across a line break, like syllables of a word. */
+  columns: number;
 }
 
 export function omTilesFromDerivatives(derivatives: SourceDerivative[]): OmTile[] {
@@ -217,6 +220,7 @@ export function omTilesFromDerivatives(derivatives: SourceDerivative[]): OmTile[
       sceneIndex: d.extra['scene_index'] as number,
       startMs: d.extra['start_ms'] as number,
       endMs: d.extra['end_ms'] as number,
+      columns: Math.max(1, ((d.extra['keyframes_ms'] as number[] | undefined) ?? []).length),
     }))
     .sort((a, b) => a.startMs - b.startMs);
 }
