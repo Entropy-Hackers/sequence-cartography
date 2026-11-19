@@ -373,6 +373,12 @@
     width: 0;
     overflow: visible;
     white-space: nowrap;
+    // sized like the paragraph's first clip (titleHeightPx/titleFontPx)
+    vertical-align: middle;
+    // Found live: the caret here sits exactly on the first clip's left
+    // edge, and the clip's image was painted over it -- invisible ("Ende
+    // des Absatzes geht, Anfang nicht"). Above the clip, it shows.
+    z-index: 2;
 
     // Found live: width:0 alone makes this un-clickable for a real mouse
     // too, not just WebDriver -- a zero-width box has no area to click.
@@ -413,7 +419,8 @@
     user-select: none;
   }
 
-  .flow-gap::after {
+  // the end marker already carries the ¶; the leading gap is 0 wide
+  .flow-gap:not(.flow-end):not(.lead)::after {
     content: '·';
     position: absolute;
     inset: 0;
@@ -421,6 +428,7 @@
     align-items: center;
     justify-content: center;
     color: #ea580c;
+    font-size: 16px;
     font-weight: 700;
     pointer-events: none;
     user-select: none;
@@ -681,41 +689,6 @@
 
   b {
     color: var(--mat-sys-on-surface);
-  }
-}
-
-.pill-col {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  margin-bottom: 14px;
-}
-
-.lvl-pill {
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  text-align: left;
-  color: var(--mat-sys-on-surface);
-  background: var(--mat-sys-surface-container-high);
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: 7px;
-  padding: 8px 10px;
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    border-color: var(--mat-sys-primary);
-  }
-
-  &.active {
-    color: #fff;
-    background: var(--mat-sys-primary);
-    border-color: var(--mat-sys-primary);
-  }
-
-  &:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
   }
 }
 

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, ElementRef, HostListener, signal, viewChild } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, HostListener, inject, Injector, signal, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
@@ -30,7 +30,6 @@ const HEADING_LEVEL = 1;
  * clicking the adjacent gap instead of selecting the clip -- found live:
  * "ein Clip zu selektieren genügt, wenn man in den inneren 70% klickt". */
 const CLIP_EDGE_GAP_FRACTION = 0.15;
-const LEVEL_LABEL: Record<number, string> = { 0: 'Entfernen', 1: 'Absatz', 2: 'Satzzeichen' };
 /** Found live: "Zeilenabstand ist das gleiche für Clips und Text-
  * Paragraphen, wir geben das in Punkten an" -- one shared default, in
  * points, for both effectiveStyle(tag).lineSpacing (text) and
@@ -97,6 +96,9 @@ type CaretContext =
   | { kind: 'title'; tag: StructureTag }
   | { kind: 'cut'; tag: StructureTag }
   | { kind: 'gap'; at: number }
+  // After a paragraph's last clip (its own .flow-end marker). The boundary
+  // there is the same one that starts `next` -- null at the document end.
+  | { kind: 'end'; at: number; next: StructureTag | null }
   | null;
 
 /** There's no persistent mode toggle any more -- the document is always
@@ -122,7 +124,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-18 23:30 -- guard against creating a tag at sequence end';
+  protected readonly buildMarker = 'build 2026-11-19 start caret above clip, boundary menu removed';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -159,6 +161,7 @@ export class SequenceViewerComponent {
   private readonly video = viewChild<ElementRef<HTMLVideoElement>>('video');
   private readonly pageScroll = viewChild<ElementRef<HTMLDivElement>>('pageScroll');
   private readonly flowRoot = viewChild<ElementRef<HTMLDivElement>>('flowRoot');
+  private readonly injector = inject(Injector);
   private dragging = false;
 
   protected readonly omTiles = () => (this.source() ? omTilesFromDerivatives(this.source()!.derivatives) : []);
@@ -204,12 +207,17 @@ export class SequenceViewerComponent {
     return groups;
   });
 
+  // Tracked by position, never tag id -- every structural edit (a title
+  // sync included) forks the revision and regenerates every tag's id.
+  // Found live: tracking by id made each title save rebuild the whole
+  // paragraph's DOM mid-typing, throwing the caret back to the title's
+  // start ("Hallo" got saved as "ollHa").
   protected trackParagraph(para: FlowParagraph): string {
-    return para.headingTag?.id ?? 'leading';
+    return para.headingTag ? `p:${para.headingTag.at}` : 'leading';
   }
 
   protected trackFlowItem(item: FlowItem): string {
-    return item.kind === 'clip' ? `clip:${item.tile.derivativeId}` : `cut:${item.tag.id}`;
+    return item.kind === 'clip' ? `clip:${item.tile.derivativeId}` : `cut:${item.tag.at}`;
   }
 
   /** Formatting (style assignment, bold/size/indent/...) only makes sense
@@ -226,17 +234,6 @@ export class SequenceViewerComponent {
   protected readonly clipStyleChoices = ['default', 'framed', 'muted', 'highlight'];
   protected readonly alignChoices: Array<'left' | 'center' | 'right' | 'justify'> = ['left', 'center', 'right', 'justify'];
 
-  protected readonly currentLevel = computed<number | null>(() => {
-    const ctx = this.caretContext();
-    if (!ctx) {
-      return null;
-    }
-    return ctx.kind === 'gap' ? 0 : ctx.tag.level;
-  });
-  protected readonly levelLabel = computed(() => {
-    const level = this.currentLevel();
-    return level === null ? '–' : LEVEL_LABEL[level];
-  });
 
   constructor(
     route: ActivatedRoute,
@@ -264,20 +261,10 @@ export class SequenceViewerComponent {
   }
 
   private placeCaretAtDocumentStart(): void {
-    const tiles = this.omTiles();
-    if (tiles.length === 0) {
-      return;
-    }
-    const ms = tiles[0].startMs;
-    const existing = this.tagAt(ms);
-    if (existing) {
-      this.caretContext.set(existing.level === HEADING_LEVEL ? { kind: 'title', tag: existing } : { kind: 'cut', tag: existing });
-      this.placeCaretAtStartOfTitle(existing.id);
-      return;
-    }
-    const marker = this.gapMarkerBeforeMs(ms);
-    if (marker) {
-      this.placeCaretAtGapMarker(marker);
+    const root = this.flowRoot()?.nativeElement;
+    const first = root ? this.caretStops(root)[0] : undefined;
+    if (first) {
+      this.placeCaretAtStop(first, 1);
     }
   }
 
@@ -540,19 +527,50 @@ export class SequenceViewerComponent {
     return this.displayTitle(tag) || SequenceViewerComponent.EMPTY_PLACEHOLDER;
   }
 
-  protected onFlowInput(event: Event): void {
-    const target = event.target as HTMLElement;
-    const tagEl = target.closest<HTMLElement>('[data-tag-id]');
+  protected onFlowInput(): void {
+    // Not event.target -- found live: for one contenteditable flow that's
+    // always the editing host (.doc-flow) itself, so typing into an
+    // existing title was never saved. The caret says which tag was edited.
+    const anchor = document.getSelection()?.anchorNode;
+    const anchorEl = anchor instanceof Element ? anchor : anchor?.parentElement;
+    const tagEl = anchorEl?.closest<HTMLElement>('[data-tag-id]');
     const ms = tagEl ? Number(tagEl.dataset['ms']) : NaN;
     if (!tagEl || !Number.isFinite(ms) || !tagEl.isContentEditable) {
       return;
     }
     const text = (tagEl.textContent ?? '').replaceAll(SequenceViewerComponent.EMPTY_PLACEHOLDER, '');
     this.liveTitleEdits.set(ms, text);
+    // Found live: "Hallo" got saved as "ollHa". Angular then writes the
+    // new title into the span's text node, and replacing a text node's
+    // data moves a caret inside it back to offset 0 (DOM spec) -- every
+    // next keystroke landed at the title's start. Put it back afterwards.
+    const sel = document.getSelection();
+    if (sel?.anchorNode?.nodeType === Node.TEXT_NODE && tagEl.contains(sel.anchorNode)) {
+      const offset = sel.anchorOffset;
+      afterNextRender(() => this.restoreTagCaret(ms, offset), { injector: this.injector });
+    }
     if (this.titleSyncTimer) {
       clearTimeout(this.titleSyncTimer);
     }
     this.titleSyncTimer = setTimeout(() => void this.syncTitleEdits(), 600);
+  }
+
+  private restoreTagCaret(ms: number, offset: number): void {
+    const el = this.flowRoot()?.nativeElement.querySelector<HTMLElement>(`.flow-title[data-ms="${ms}"], .flow-cut[data-ms="${ms}"]`);
+    const text = el?.firstChild;
+    const sel = document.getSelection();
+    if (!el || !text || text.nodeType !== Node.TEXT_NODE || !sel || !el.contains(sel.anchorNode)) {
+      return;
+    }
+    const target = Math.min(offset, (text as Text).length);
+    if (sel.anchorNode === text && sel.anchorOffset === target) {
+      return;
+    }
+    const range = document.createRange();
+    range.setStart(text, target);
+    range.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(range);
   }
 
   protected onFlowFocusOut(): void {
@@ -681,72 +699,132 @@ export class SequenceViewerComponent {
     }
     if (sel.isCollapsed) {
       this.clipSelection.set([]);
-      this.caretContext.set(this.resolveCaretContext(sel, root));
+      const stop = this.currentStop(sel, root);
+      // Every caret position is one of a fixed set of "stops" -- a title
+      // or mark's own text, a real gap marker, or a paragraph's end
+      // marker. A caret resting anywhere else (native click resolution
+      // between two atomic clips, a paragraph container index, a gap that
+      // only redirects to a tag) is moved onto its stop, so it's always
+      // somewhere it's actually rendered and somewhere typing is handled.
+      if (stop && !this.selectionIsInside(sel, stop)) {
+        this.placeCaretAtStop(stop, 1);
+        return;
+      }
+      this.caretContext.set(stop ? this.contextForStop(stop) : null);
     } else {
       this.caretContext.set(null);
       this.clipSelection.set(this.clipsInSelection(sel, root));
     }
   }
 
-  private resolveCaretContext(sel: Selection, root: HTMLDivElement): CaretContext {
-    const node = sel.anchorNode!;
-    const parentEl = node instanceof HTMLElement ? node : node.parentElement;
-    const tagEl = parentEl?.closest<HTMLElement>('[data-tag-id]');
-    if (tagEl && root.contains(tagEl)) {
-      const tag = this.sortedTags().find((t) => t.id === tagEl.dataset['tagId']);
-      if (tag) {
-        return tag.level === HEADING_LEVEL ? { kind: 'title', tag } : { kind: 'cut', tag };
-      }
+  // ---- caret stops. Found live, after many rounds of patching ms math:
+  // "ich kann den Textcursor immer noch nicht an Anfang oder Ende des
+  // Paragraphen setzen". Verified with real mouse clicks: a caret placed
+  // as a container index after the last clip had a 0x0 rect -- not
+  // rendered at all. Every position is now a real element with its own
+  // text node, in DOM order:
+  //   paragraph: title (start) · gap · clip · gap · clip · … · end marker
+  // The leading gap and a gap right before a mark aren't stops of their
+  // own (same boundary as the title / mark next to them). ----
+
+  private caretStops(root: HTMLElement): HTMLElement[] {
+    return Array.from(root.querySelectorAll<HTMLElement>('.flow-title, .flow-cut, .flow-gap')).filter(
+      (el) => !this.redirectOf(el),
+    );
+  }
+
+  /** A marker that isn't a stop itself, but stands for the tag next to it. */
+  private redirectOf(el: HTMLElement): HTMLElement | null {
+    if (!el.classList.contains('flow-gap') || el.classList.contains('flow-end')) {
+      return null;
     }
-    // The caret landed directly inside a gap marker itself, not its
-    // parent -- found live: clicking the very first gap in a paragraph
-    // (right after a title's own real text) resolves this way, unlike a
-    // gap sitting between two atomic clip/cut islands with no adjacent
-    // text, which resolves to the parent container instead (next branch
-    // below). The item right after THIS specific marker is simply its
-    // next sibling.
-    if (node instanceof HTMLElement && node.classList.contains('flow-gap') && root.contains(node)) {
-      const after = node.nextElementSibling as HTMLElement | null;
-      const ms = after ? Number(after.dataset['ms']) : NaN;
-      if (Number.isFinite(ms)) {
-        return this.resolveTagOrGapAt(ms);
-      }
+    if (el.classList.contains('lead')) {
+      return el.parentElement?.querySelector<HTMLElement>(':scope > .flow-title') ?? null;
     }
-    // The caret sits directly in a container, positioned just before
-    // whichever item (clip/cut/title) comes next -- contenteditable always
-    // allows this even with no text node there. Either the flow root
-    // (between paragraph blocks) or, far more commonly, inside one
-    // paragraph block (between its title and the first clip, or between
-    // two clips/cuts). If that next item already has a tag (landing right
-    // before an existing cut, not literally "inside" it via [data-tag-id])
-    // resolve to that tag, not a bare gap -- found live: not handling this
-    // case meant the native selectionchange that follows a programmatic
-    // arrow-key step onto an existing cut silently overwrote the correct
-    // caretContext this method's caller had just set, with null.
-    if (node instanceof HTMLElement && (node === root || (node.classList.contains('flow-paragraph') && root.contains(node)))) {
-      const after = this.elementAtChildOffset(node, sel.anchorOffset);
-      const ms = after ? Number(after.dataset['ms']) : NaN;
-      if (Number.isFinite(ms)) {
-        return this.resolveTagOrGapAt(ms);
-      }
-      // Nothing comes after this position at all -- the very end of a
-      // paragraph or the whole document (no next item to anchor on).
-      // Found live: placing the caret past the last clip resolved to
-      // null here, which onFlowBeforeInput's "typing in a bare gap
-      // creates a paragraph" check silently ignored -- the Selection
-      // itself landed correctly, but typing there did nothing ("Anfang
-      // und Ende lassen sich immer noch nicht selektieren"). Fall back
-      // to the nearest *preceding* content element's end position.
-      const before = this.elementBeforeChildOffset(node, sel.anchorOffset);
-      if (before?.classList.contains('flow-clip')) {
-        const startMs = Number(before.dataset['ms']);
-        const tile = this.omTiles().find((t) => t.startMs === startMs);
-        if (tile) {
-          return this.resolveTagOrGapAt(tile.endMs);
+    const next = el.nextElementSibling as HTMLElement | null;
+    return next?.classList.contains('flow-cut') ? next : null;
+  }
+
+  private currentStop(sel: Selection, root: HTMLElement): HTMLElement | null {
+    const node = sel.anchorNode;
+    const el = node instanceof Element ? node : node?.parentElement;
+    if (!el || !root.contains(el)) {
+      return null;
+    }
+    const direct = el.closest<HTMLElement>('.flow-title, .flow-cut, .flow-gap');
+    if (direct && root.contains(direct)) {
+      return this.redirectOf(direct) ?? direct;
+    }
+    // A container index (a paragraph or the flow root): the stop right
+    // before the next element, or the paragraph's end marker.
+    if (el === root || el.classList.contains('flow-paragraph')) {
+      const nodes = el.childNodes;
+      for (let i = sel.anchorOffset; i < nodes.length; i++) {
+        const n = nodes[i];
+        if (!(n instanceof HTMLElement)) {
+          continue;
+        }
+        if (n.matches('.flow-title, .flow-cut, .flow-gap')) {
+          return this.redirectOf(n) ?? n;
+        }
+        if (n.classList.contains('flow-paragraph')) {
+          return n.querySelector<HTMLElement>(':scope > .flow-title');
+        }
+        const prev = n.previousElementSibling as HTMLElement | null;
+        if (prev?.classList.contains('flow-gap')) {
+          return this.redirectOf(prev) ?? prev;
         }
       }
+      const ends = el.querySelectorAll<HTMLElement>('.flow-end');
+      return ends.length ? ends[ends.length - 1] : null;
     }
     return null;
+  }
+
+  private selectionIsInside(sel: Selection, stop: HTMLElement): boolean {
+    return !!sel.anchorNode && stop.contains(sel.anchorNode) && sel.anchorNode !== stop.parentNode;
+  }
+
+  private contextForStop(stop: HTMLElement): CaretContext {
+    const tagId = stop.dataset['tagId'];
+    if (tagId) {
+      const tag = this.sortedTags().find((t) => t.id === tagId);
+      return tag ? (tag.level === HEADING_LEVEL ? { kind: 'title', tag } : { kind: 'cut', tag }) : null;
+    }
+    if (stop.classList.contains('flow-end')) {
+      const at = Number(stop.dataset['endMs']);
+      return { kind: 'end', at, next: this.tagAt(at) ?? null };
+    }
+    const after = stop.nextElementSibling as HTMLElement | null;
+    const ms = after ? Number(after.dataset['ms']) : NaN;
+    return Number.isFinite(ms) ? this.resolveTagOrGapAt(ms) : null;
+  }
+
+  /** Puts the caret on a stop -- into a title/mark's text (at its start
+   * when moving forward, its end when moving back), or into a marker's
+   * own zero-width text node, where it renders at the marker's font size
+   * (clip-tall, see caretFontPx). */
+  private placeCaretAtStop(stop: HTMLElement, direction: 1 | -1): void {
+    const root = this.flowRoot()?.nativeElement;
+    if (!root) {
+      return;
+    }
+    const text = Array.from(stop.childNodes).find((n): n is Text => n.nodeType === Node.TEXT_NODE) ?? null;
+    const isText = !stop.classList.contains('flow-gap');
+    const empty = text?.data === SequenceViewerComponent.EMPTY_PLACEHOLDER;
+    const range = document.createRange();
+    if (text) {
+      range.setStart(text, isText && direction === -1 && !empty ? text.length : 0);
+    } else {
+      range.setStart(stop, 0);
+    }
+    range.collapse(true);
+    root.focus();
+    const sel = document.getSelection();
+    sel?.removeAllRanges();
+    sel?.addRange(range);
+    this.clipSelection.set([]);
+    this.caretContext.set(this.contextForStop(stop));
   }
 
   /** Shared by both resolveCaretContext branches above: a position that
@@ -758,45 +836,6 @@ export class SequenceViewerComponent {
       return existing.level === HEADING_LEVEL ? { kind: 'title', tag: existing } : { kind: 'cut', tag: existing };
     }
     return { kind: 'gap', at: ms };
-  }
-
-  /** `Selection.anchorOffset` (like `Range.setStart`'s offset) indexes
-   * into `childNodes` -- ALL nodes, comments included -- not `.children`.
-   * Angular's `@if`/`@for`/`@switch` control-flow blocks insert comment
-   * nodes as view anchors, so indexing `.children` with that offset (or
-   * vice versa) silently lands on the wrong element, or no element at
-   * all. Also skips `.flow-gap` markers themselves: a Range set to a gap
-   * marker's own position (see onGapMarkerClick) lands exactly ON that
-   * marker, which has no data-ms of its own -- verified live with a
-   * headless Firefox instance driven directly: the click handler set
-   * caretContext correctly, but the very next selectionchange re-resolved
-   * the same position, found the marker itself (not the real clip after
-   * it), got NaN, and silently overwrote the correct value with null.
-   * Walks forward from the raw offset to the next actual *content*
-   * element. */
-  private elementAtChildOffset(parent: Element, offset: number): HTMLElement | undefined {
-    const nodes = parent.childNodes;
-    for (let i = offset; i < nodes.length; i++) {
-      const n = nodes[i];
-      if (n.nodeType === Node.ELEMENT_NODE && !(n as Element).classList.contains('flow-gap')) {
-        return nodes[i] as HTMLElement;
-      }
-    }
-    return undefined;
-  }
-
-  /** Mirror of elementAtChildOffset, searching backward -- used when
-   * nothing comes after the caret's position at all (the very end of a
-   * paragraph or the whole document). */
-  private elementBeforeChildOffset(parent: Element, offset: number): HTMLElement | undefined {
-    const nodes = parent.childNodes;
-    for (let i = Math.min(offset, nodes.length) - 1; i >= 0; i--) {
-      const n = nodes[i];
-      if (n.nodeType === Node.ELEMENT_NODE && !(n as Element).classList.contains('flow-gap')) {
-        return n as HTMLElement;
-      }
-    }
-    return undefined;
   }
 
   private clipsInSelection(sel: Selection, root: HTMLDivElement): OmTile[] {
@@ -860,52 +899,15 @@ export class SequenceViewerComponent {
     } else if (fraction > 1 - CLIP_EDGE_GAP_FRACTION) {
       gap = el.nextElementSibling as HTMLElement | null;
     }
+    // The first clip's left neighbour is its paragraph's leading gap
+    // (redirects to the title = paragraph start), the last clip's right
+    // neighbour is the paragraph's end marker.
     if (gap?.classList.contains('flow-gap')) {
-      this.placeCaretAtGapMarker(gap);
-      return;
-    }
-    // Found live: "Anfang und Ende lassen sich immer noch nicht
-    // selektieren" -- the very first/last clip in the whole document has
-    // no adjacent .flow-gap to redirect an edge click to (nothing comes
-    // before the first item of a paragraph besides its title, nothing
-    // comes after the last item of the last paragraph at all). Leaving
-    // native click resolution in charge there silently falls back to the
-    // very start of the whole editable region (same class of bug fixed
-    // earlier for gap markers) -- place the caret explicitly instead.
-    if (fraction > 1 - CLIP_EDGE_GAP_FRACTION && !gap) {
-      this.clipSelection.set([]);
-      this.placeCaretAdjacentToElement(el, 'after');
-      this.caretContext.set({ kind: 'gap', at: tile.endMs });
-      return;
-    }
-    if (fraction < CLIP_EDGE_GAP_FRACTION && !gap) {
-      this.clipSelection.set([]);
-      this.placeCaretAdjacentToElement(el, 'before');
-      this.caretContext.set({ kind: 'gap', at: tile.startMs });
+      this.placeCaretAtStop(this.redirectOf(gap) ?? gap, 1);
       return;
     }
     this.clipSelection.set([tile]);
     this.caretContext.set(null);
-  }
-
-  /** Places the caret directly before/after `el` within its own parent --
-   * the same Range-construction placeCaretAtGapMarker already uses, just
-   * anchored on an arbitrary element instead of a .flow-gap marker (for
-   * document/paragraph edges where no gap marker exists at all). */
-  private placeCaretAdjacentToElement(el: HTMLElement, side: 'before' | 'after'): void {
-    const parent = el.parentElement;
-    const root = this.flowRoot()?.nativeElement;
-    if (!parent || !root) {
-      return;
-    }
-    const idx = Array.prototype.indexOf.call(parent.childNodes, el) + (side === 'after' ? 1 : 0);
-    const range = document.createRange();
-    range.setStart(parent, idx);
-    range.collapse(true);
-    root.focus();
-    const sel = document.getSelection();
-    sel?.removeAllRanges();
-    sel?.addRange(range);
   }
 
   /** Native click-to-caret is precise and reliable for a title or sentence
@@ -925,16 +927,7 @@ export class SequenceViewerComponent {
     if (this.effectiveMode() !== 'edit' || this.displayTitle(tag)) {
       return;
     }
-    const el = event.currentTarget as HTMLElement;
-    el.focus();
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    range.collapse(false);
-    const sel = document.getSelection();
-    sel?.removeAllRanges();
-    sel?.addRange(range);
-    this.clipSelection.set([]);
-    this.caretContext.set(tag.level === HEADING_LEVEL ? { kind: 'title', tag } : { kind: 'cut', tag });
+    this.placeCaretAtStop(event.currentTarget as HTMLElement, 1);
   }
 
   /** The item (clip or cut) this gap marker sits right before -- its own
@@ -946,6 +939,58 @@ export class SequenceViewerComponent {
   protected isGapSelected(item: FlowItem): boolean {
     const ctx = this.caretContext();
     return !!ctx && ctx.kind === 'gap' && ctx.at === this.gapMs(item);
+  }
+
+  protected lastTile(para: FlowParagraph): OmTile | null {
+    for (let i = para.items.length - 1; i >= 0; i--) {
+      const item = para.items[i];
+      if (item.kind === 'clip') {
+        return item.tile;
+      }
+    }
+    return null;
+  }
+
+  protected firstTile(para: FlowParagraph): OmTile | null {
+    const item = para.items.find((i) => i.kind === 'clip');
+    return item?.kind === 'clip' ? item.tile : null;
+  }
+
+  protected isEndSelected(tile: OmTile): boolean {
+    const ctx = this.caretContext();
+    return ctx?.kind === 'end' && ctx.at === tile.endMs;
+  }
+
+  /** A caret's height comes from the font size where it sits, not the
+   * box's height -- found live: "mach den Cursor so hoch wie der Clip, in
+   * dem er ist". Every marker a caret can rest in gets a font size
+   * matching its clip (~1.2em of glyph height = the clip's own height). */
+  protected caretFontPx(tile: OmTile | null): number {
+    return Math.round((tile ? this.sizeForTile(tile) : 42) * 0.82);
+  }
+
+  // An empty title is the paragraph's start position and nothing else:
+  // sized like its first clip, so the caret there is clip-tall too. With
+  // text it's ordinary text in its own style.
+
+  protected titleFontPx(para: FlowParagraph, tag: StructureTag): number {
+    return this.displayTitle(tag) ? this.effectiveStyle(tag).size || 16 : this.caretFontPx(this.firstTile(para));
+  }
+
+  protected titleHeightPx(para: FlowParagraph, tag: StructureTag): number | null {
+    const first = this.firstTile(para);
+    return this.displayTitle(tag) || !first ? null : this.sizeForTile(first);
+  }
+
+  /** Found live, a regression from the pt-based line spacing: line-height
+   * set to the bare spacing value (6pt) squashed a title's own line to
+   * 8px. Spacing is extra leading on top of the text's own height. */
+  protected titleLineHeight(para: FlowParagraph, tag: StructureTag): string {
+    const height = this.titleHeightPx(para, tag);
+    if (height !== null) {
+      return `${height}px`;
+    }
+    return `calc(1.25em + ${this.effectiveStyle(tag).lineSpacing ?? DEFAULT_LINE_SPACING_PT}pt)`;
   }
 
   /** The actual, reliable way to place a caret in a bare gap -- letting
@@ -962,52 +1007,8 @@ export class SequenceViewerComponent {
     if (this.effectiveMode() !== 'edit') {
       return;
     }
-    this.placeCaretAtGapMarker(event.currentTarget as HTMLElement);
-  }
-
-  /** Shared by onGapMarkerClick (a real click on the marker itself) and
-   * onTileClick's edge redirect (clicking near a clip's own left/right
-   * edge -- found live: "ein Clip zu selektieren genügt, wenn man in den
-   * inneren 70% klickt", i.e. the outer 15% on each side should act like
-   * clicking the adjacent gap instead of selecting the clip). */
-  private placeCaretAtGapMarker(marker: HTMLElement | null): void {
-    const parent = marker?.parentElement;
-    const after = marker?.nextElementSibling as HTMLElement | null;
-    const root = this.flowRoot()?.nativeElement;
-    if (!marker || !parent || !after || !root) {
-      return;
-    }
-    const ms = Number(after.dataset['ms']);
-    if (!Number.isFinite(ms)) {
-      return;
-    }
-    const existing = this.tagAt(ms);
-    this.clipSelection.set([]);
-    if (existing) {
-      // Already occupied -- found live: leaving the native Selection
-      // wherever the browser's own click resolution put it (inside this
-      // very marker span, a contenteditable=false childless element with
-      // no line box) meant caretContext correctly tracked "at the title"
-      // while the real caret rendered at ~0px height, invisible. Place it
-      // explicitly at the start of the existing tag's own text instead,
-      // same mechanism arrow-key stepping already relies on.
-      this.caretContext.set(existing.level === HEADING_LEVEL ? { kind: 'title', tag: existing } : { kind: 'cut', tag: existing });
-      this.placeCaretAtStartOfTitle(existing.id);
-      return;
-    }
-    // Range.setStart's offset indexes into childNodes (comments included,
-    // Angular's @for/@switch anchors among them), not .children -- found
-    // live: indexing .children here was the actual reason the caret never
-    // landed where this marker was clicked.
-    const idx = Array.prototype.indexOf.call(parent.childNodes, marker);
-    const range = document.createRange();
-    range.setStart(parent, idx);
-    range.collapse(true);
-    root.focus();
-    const sel = document.getSelection();
-    sel?.removeAllRanges();
-    sel?.addRange(range);
-    this.caretContext.set({ kind: 'gap', at: ms });
+    const marker = event.currentTarget as HTMLElement;
+    this.placeCaretAtStop(this.redirectOf(marker) ?? marker, 1);
   }
 
   // ---- navigate mode: the cursor handle itself is a draggable scrubber.
@@ -1094,7 +1095,10 @@ export class SequenceViewerComponent {
       // -- treated identically here.
       if (ctx?.kind === 'title' || ctx?.kind === 'cut') {
         const sel = document.getSelection();
-        if (sel?.isCollapsed && sel.anchorOffset === 0) {
+        // An empty tag's only text is the placeholder -- found live: with
+        // the caret after it, Backspace natively deleted the placeholder
+        // instead of removing the paragraph break.
+        if (sel?.isCollapsed && (sel.anchorOffset === 0 || !this.displayTitle(ctx.tag))) {
           event.preventDefault();
           if (this.effectiveMode() === 'edit') {
             void this.setLevel(0);
@@ -1112,12 +1116,25 @@ export class SequenceViewerComponent {
       // The forward-delete mirror of Backspace above -- found live: "auf
       // der letzten Position [eines Paragraphen] ein Delete machen, dass
       // dann der Paragraphenumbruch verschwindet und es wieder ein
-      // Paragraph wird". Only triggers at the very END of the current
-      // title/mark's own text (not offset 0 -- Delete conventionally
-      // deletes forward, it shouldn't hijack "delete this tag's first
-      // character" the way Backspace legitimately owns offset 0).
+      // Paragraph wird". At a paragraph's end marker the boundary right
+      // after it IS the next paragraph's start: remove that break.
+      if (ctx?.kind === 'end') {
+        event.preventDefault();
+        if (this.effectiveMode() === 'edit' && ctx.next) {
+          void this.setLevel(0);
+        }
+        return;
+      }
+      // Within a title/mark: only at the very END of its own text (not
+      // offset 0 -- Delete conventionally deletes forward, it shouldn't
+      // hijack "delete this tag's first character").
       if (ctx?.kind === 'title' || ctx?.kind === 'cut') {
         const sel = document.getSelection();
+        if (!this.displayTitle(ctx.tag)) {
+          // nothing to delete forward in an empty tag but its placeholder
+          event.preventDefault();
+          return;
+        }
         const textLength = (sel?.anchorNode?.textContent ?? '').length;
         if (sel?.isCollapsed && sel.anchorOffset >= textLength) {
           event.preventDefault();
@@ -1167,6 +1184,14 @@ export class SequenceViewerComponent {
           } else {
             void this.createParagraphAt(next.startMs, '');
           }
+        }
+      } else if (ctx?.kind === 'end' && ctx.next) {
+        // The paragraph already breaks right here -- Return just moves on
+        // to the start of the next one.
+        const root = this.flowRoot()?.nativeElement;
+        const title = root?.querySelector<HTMLElement>(`[data-tag-id="${ctx.next.id}"]`);
+        if (title) {
+          this.placeCaretAtStop(title, 1);
         }
       }
     }
@@ -1319,6 +1344,28 @@ export class SequenceViewerComponent {
       return;
     }
     const ctx = this.caretContext();
+    // A marker's zero-width text node only anchors the caret -- nothing
+    // the browser would write into it natively is ever wanted there.
+    // Found live: with the caret stuck in a paragraph's leading gap (its
+    // context already "title"), typed text landed in the gap itself --
+    // never saved, and the DOM out of sync with Angular.
+    const sel = document.getSelection();
+    const root = this.flowRoot()?.nativeElement;
+    const anchor = sel?.anchorNode;
+    const anchorEl = anchor instanceof Element ? anchor : anchor?.parentElement;
+    if (sel && root && anchorEl?.closest('.flow-gap') && (ctx?.kind === 'title' || ctx?.kind === 'cut')) {
+      event.preventDefault();
+      const stop = this.currentStop(sel, root);
+      if (stop && !stop.classList.contains('flow-gap') && event.inputType === 'insertText' && event.data) {
+        this.placeCaretAtStop(stop, 1);
+        document.execCommand('insertText', false, event.data);
+      }
+      return;
+    }
+    if (ctx?.kind === 'end' || (ctx?.kind === 'gap' && !event.inputType.startsWith('insertText'))) {
+      event.preventDefault();
+      return;
+    }
     if (ctx?.kind === 'gap' && event.inputType === 'insertText' && event.data) {
       event.preventDefault();
       // The absolute end of the document (no tile after it at all) has
@@ -1370,7 +1417,7 @@ export class SequenceViewerComponent {
           this.titleSyncTimer = setTimeout(() => void this.syncTitleEdits(), 600);
         }
         this.caretContext.set({ kind: 'title', tag: newTag });
-        queueMicrotask(() => this.placeCaretAtEndOfTitle(newTag.id));
+        setTimeout(() => this.placeCaretAtEndOfTitle(newTag.id), 0);
       }
     } catch {
       this.error.set('Anlegen fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
@@ -1409,7 +1456,9 @@ export class SequenceViewerComponent {
     // Target the real text node directly when there is one.
     const textNode = el.firstChild && el.firstChild.nodeType === Node.TEXT_NODE ? (el.firstChild as Text) : null;
     if (textNode) {
-      range.setStart(textNode, atStart ? 0 : textNode.length);
+      // before an empty tag's placeholder, never after it
+      const empty = textNode.data === SequenceViewerComponent.EMPTY_PLACEHOLDER;
+      range.setStart(textNode, atStart || empty ? 0 : textNode.length);
     } else {
       range.setStart(el, 0);
     }
@@ -1419,31 +1468,23 @@ export class SequenceViewerComponent {
     sel?.addRange(range);
   }
 
-  /** Arrow-key stepping across the flow -- found live: a long run of
-   * contenteditable=false clips (atomic islands so Backspace can never
-   * delete one by accident) gets skipped entirely in a single keypress by
-   * native browser caret movement, which treats a whole contiguous
-   * non-editable run as one stop. Not "von Zwischenraum zu Zwischenraum"
-   * (one gap at a time) the clip=word model calls for -- confirmed live,
-   * ArrowRight jumped clean across ~230 seconds and a dozen+ clips in one
-   * press. Within a title's own text this is left completely alone
-   * (native letter-by-letter movement already works correctly, verified
-   * live); only the edge cases where a native step would otherwise cross
-   * the clip run are intercepted. Returns false (let native handle it)
-   * when nothing needs overriding. */
+  /** Arrow-key stepping, one caret stop at a time -- found live: native
+   * caret movement skips a whole run of contenteditable=false clips in one
+   * press, not "von Zwischenraum zu Zwischenraum" (one gap at a time).
+   * Within a title/mark's own text native letter-by-letter movement is
+   * left alone; only stepping out of it at its edge is intercepted. */
   private handleArrowStep(direction: 1 | -1): boolean {
-    const ctx = this.caretContext();
-    if (!ctx) {
+    const sel = document.getSelection();
+    const root = this.flowRoot()?.nativeElement;
+    if (!sel || !root || !sel.isCollapsed) {
       return false;
     }
-    // A sentence mark (ctx.kind==='cut') is genuinely editable text now,
-    // same as a title (Phase 3bis) -- native character-level movement
-    // within its own text is left alone the same way.
-    if (ctx.kind === 'title' || ctx.kind === 'cut') {
-      const sel = document.getSelection();
-      if (!sel?.isCollapsed) {
-        return false;
-      }
+    const current = this.currentStop(sel, root);
+    if (!current) {
+      return false;
+    }
+    const isText = !current.classList.contains('flow-gap') && !current.classList.contains('collapsed');
+    if (isText) {
       const textLength = (sel.anchorNode?.textContent ?? '').length;
       const atEnd = direction === 1 && sel.anchorOffset >= textLength;
       const atStart = direction === -1 && sel.anchorOffset === 0;
@@ -1451,110 +1492,67 @@ export class SequenceViewerComponent {
         return false;
       }
     }
-    const currentMs = ctx.kind === 'gap' ? ctx.at : ctx.tag.at;
-    const tiles = this.omTiles();
-    const idx = tiles.findIndex((t) => t.startMs === currentMs);
-    const targetIdx = idx + direction;
-    if (idx === -1 || targetIdx < 0 || targetIdx >= tiles.length) {
-      return false;
+    const stops = this.caretStops(root);
+    const target = stops[stops.indexOf(current) + direction];
+    if (target) {
+      this.placeCaretAtStop(target, direction);
     }
-    return this.placeCaretAtStepTarget(tiles[targetIdx].startMs, direction);
-  }
-
-  /** ArrowDown/ArrowUp while the caret sits in a bare gap -- found live:
-   * "es soll möglich sein, mit dem Cursor nach unten in die untere Zeile zu
-   * springen und dort zwischen zwei Clips zu sein". Native vertical caret
-   * movement has no real notion of "the next row of atomic islands" here,
-   * so this resolves it geometrically: every gap marker's own
-   * getBoundingClientRect() already tells us exactly which visual row it's
-   * on (clips can wrap at different widths/heights, so a fixed
-   * line-height guess would be unreliable) -- find the nearest row
-   * strictly above/below the current one, then the gap on that row whose
-   * horizontal center is closest to the current one, and place the caret
-   * there via the same logic a direct click on that marker already uses.
-   * Left alone whenever the caret is inside a title/cut's own running
-   * text (native up/down movement there is unaffected by this). */
-  private handleArrowLineStep(direction: 1 | -1): boolean {
-    const ctx = this.caretContext();
-    if (!ctx || ctx.kind !== 'gap') {
-      return false;
-    }
-    const root = this.flowRoot()?.nativeElement;
-    const currentGap = this.gapMarkerBeforeMs(ctx.at);
-    if (!root || !currentGap) {
-      return false;
-    }
-    const currentRect = currentGap.getBoundingClientRect();
-    const currentX = currentRect.left + currentRect.width / 2;
-    const currentTop = Math.round(currentRect.top);
-    const allGaps = Array.from(root.querySelectorAll<HTMLElement>('.flow-gap'));
-    const EPS = 2;
-    let targetTop: number | null = null;
-    for (const gap of allGaps) {
-      const top = Math.round(gap.getBoundingClientRect().top);
-      if (direction === 1 && top > currentTop + EPS) {
-        targetTop = targetTop === null ? top : Math.min(targetTop, top);
-      } else if (direction === -1 && top < currentTop - EPS) {
-        targetTop = targetTop === null ? top : Math.max(targetTop, top);
-      }
-    }
-    if (targetTop === null) {
-      return false;
-    }
-    let best: HTMLElement | null = null;
-    let bestDist = Infinity;
-    for (const gap of allGaps) {
-      const rect = gap.getBoundingClientRect();
-      if (Math.abs(Math.round(rect.top) - targetTop) > EPS) {
-        continue;
-      }
-      const dist = Math.abs(rect.left + rect.width / 2 - currentX);
-      if (dist < bestDist) {
-        bestDist = dist;
-        best = gap;
-      }
-    }
-    if (!best) {
-      return false;
-    }
-    this.placeCaretAtGapMarker(best);
     return true;
   }
 
-  /** The `.flow-gap` marker immediately before the item at this ms -- the
-   * same marker a direct click on it would hit. */
-  private gapMarkerBeforeMs(ms: number): HTMLElement | null {
+  /** ArrowDown/ArrowUp -- found live: "es soll möglich sein, mit dem
+   * Cursor nach unten in die untere Zeile zu springen und dort zwischen
+   * zwei Clips zu sein". Resolved geometrically: every stop's own rect
+   * says which visual row it's on (clips wrap at different widths and
+   * heights, so no fixed line-height guess); the nearest row above/below,
+   * then the stop on it horizontally closest to the caret. Rows are
+   * compared by vertical centre, since text and clips on one line have
+   * different tops. */
+  private handleArrowLineStep(direction: 1 | -1): boolean {
+    const sel = document.getSelection();
     const root = this.flowRoot()?.nativeElement;
-    const itemEl = root?.querySelector<HTMLElement>(`[data-ms="${ms}"]`);
-    const prev = itemEl?.previousElementSibling as HTMLElement | null;
-    return prev?.classList.contains('flow-gap') ? prev : null;
-  }
-
-  private placeCaretAtStepTarget(ms: number, direction: 1 | -1): boolean {
-    const root = this.flowRoot()?.nativeElement;
-    const el = root?.querySelector<HTMLElement>(`[data-ms="${ms}"]`);
-    const parent = el?.parentElement;
-    if (!root || !el || !parent) {
+    if (!sel || !root || !sel.isCollapsed) {
       return false;
     }
-    const existing = this.tagAt(ms);
-    this.clipSelection.set([]);
-    if (existing?.level === HEADING_LEVEL) {
-      this.caretContext.set({ kind: 'title', tag: existing });
-      queueMicrotask(() =>
-        direction === 1 ? this.placeCaretAtStartOfTitle(existing.id) : this.placeCaretAtEndOfTitle(existing.id),
-      );
+    const current = this.currentStop(sel, root);
+    if (!current) {
+      return false;
+    }
+    const caretRect = sel.getRangeAt(0).getClientRects()[0];
+    const currentRect = current.getBoundingClientRect();
+    const currentX = caretRect && caretRect.height > 0 ? caretRect.left : currentRect.left + currentRect.width / 2;
+    const centre = (r: DOMRect) => r.top + r.height / 2;
+    const currentY = centre(currentRect);
+    const EPS = 12;
+    const stops = this.caretStops(root).map((el) => ({ el, rect: el.getBoundingClientRect() }));
+    let targetY: number | null = null;
+    for (const { rect } of stops) {
+      const y = centre(rect);
+      if (direction === 1 && y > currentY + EPS) {
+        targetY = targetY === null ? y : Math.min(targetY, y);
+      } else if (direction === -1 && y < currentY - EPS) {
+        targetY = targetY === null ? y : Math.max(targetY, y);
+      }
+    }
+    if (targetY === null) {
       return true;
     }
-    const idx = Array.prototype.indexOf.call(parent.childNodes, el);
-    const range = document.createRange();
-    range.setStart(parent, idx);
-    range.collapse(true);
-    root.focus();
-    const sel = document.getSelection();
-    sel?.removeAllRanges();
-    sel?.addRange(range);
-    this.caretContext.set(existing ? { kind: 'cut', tag: existing } : { kind: 'gap', at: ms });
+    let best: HTMLElement | null = null;
+    let bestDist = Infinity;
+    for (const { el, rect } of stops) {
+      if (Math.abs(centre(rect) - targetY) > EPS) {
+        continue;
+      }
+      const x = el.classList.contains('flow-gap') ? rect.left + rect.width / 2 : rect.left;
+      const dist = Math.abs(x - currentX);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = el;
+      }
+    }
+    if (best) {
+      this.placeCaretAtStop(best, 1);
+    }
     return true;
   }
 
@@ -1634,11 +1632,24 @@ export class SequenceViewerComponent {
   }
 
   protected async setLevel(newLevel: number): Promise<void> {
-    const ctx = this.caretContext();
+    const raw = this.caretContext();
     const sequence = this.sequence();
-    if (!ctx || !sequence?.current_revision_id) {
+    if (!raw || !sequence?.current_revision_id) {
       return;
     }
+    // At a paragraph's end marker the boundary is the one that starts the
+    // next paragraph -- change that tag, then put the caret back on this
+    // same boundary (wherever it renders now).
+    if (raw.kind === 'end') {
+      if (!raw.next) {
+        return;
+      }
+      this.caretContext.set(raw.next.level === HEADING_LEVEL ? { kind: 'title', tag: raw.next } : { kind: 'cut', tag: raw.next });
+      await this.setLevel(newLevel);
+      setTimeout(() => this.placeCaretAtBoundary(raw.at), 0);
+      return;
+    }
+    const ctx = raw;
     this.error.set(null);
     try {
       if (ctx.kind === 'gap') {
@@ -1655,13 +1666,14 @@ export class SequenceViewerComponent {
         if (newTag) {
           this.caretContext.set(newLevel === HEADING_LEVEL ? { kind: 'title', tag: newTag } : { kind: 'cut', tag: newTag });
           if (newLevel === HEADING_LEVEL) {
-            queueMicrotask(() => this.placeCaretAtEndOfTitle(newTag.id));
+            setTimeout(() => this.placeCaretAtEndOfTitle(newTag.id), 0);
           }
         }
       } else if (newLevel === 0) {
         const updated = await this.sequencesService.deleteTag(sequence.id, sequence.current_revision_id, ctx.tag.id);
         this.sequence.set(updated);
         this.caretContext.set(null);
+        setTimeout(() => this.placeCaretAtBoundary(ctx.tag.at), 0);
       } else {
         const updated = await this.sequencesService.updateTag(sequence.id, sequence.current_revision_id, ctx.tag.id, {
           level: newLevel,
@@ -1674,6 +1686,25 @@ export class SequenceViewerComponent {
       }
     } catch {
       this.error.set('Ändern fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
+    }
+  }
+
+  /** The caret stop for the boundary right before the clip at `at`: a
+   * paragraph's end marker if a paragraph still breaks there, otherwise
+   * the gap (or the mark) in front of that clip. */
+  private placeCaretAtBoundary(at: number): void {
+    const root = this.flowRoot()?.nativeElement;
+    if (!root) {
+      return;
+    }
+    const end = root.querySelector<HTMLElement>(`.flow-end[data-end-ms="${at}"]`);
+    if (end) {
+      this.placeCaretAtStop(end, 1);
+      return;
+    }
+    const gap = root.querySelector<HTMLElement>(`.flow-clip[data-ms="${at}"]`)?.previousElementSibling as HTMLElement | null;
+    if (gap?.classList.contains('flow-gap')) {
+      this.placeCaretAtStop(this.redirectOf(gap) ?? gap, 1);
     }
   }
 

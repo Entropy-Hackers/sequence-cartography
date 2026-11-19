@@ -87,7 +87,7 @@
           #flowRoot
           (keydown)="onFlowKeydown($event)"
           (beforeinput)="onFlowBeforeInput($event)"
-          (input)="onFlowInput($event)"
+          (input)="onFlowInput()"
           (focusout)="onFlowFocusOut()"
         >
           @for (para of flowParagraphs(); track trackParagraph(para)) {
@@ -101,11 +101,12 @@
                   [style.font-weight]="effectiveStyle(tag).bold ? 700 : 400"
                   [style.font-style]="effectiveStyle(tag).italic ? 'italic' : 'normal'"
                   [style.text-decoration]="textDecorationFor(tag)"
-                  [style.font-size.px]="effectiveStyle(tag).size || 16"
+                  [style.font-size.px]="titleFontPx(para, tag)"
+                  [style.height.px]="titleHeightPx(para, tag)"
                   [style.color]="effectiveStyle(tag).color || null"
                   [style.background-color]="effectiveStyle(tag).highlightColor || null"
                   [style.margin-left.px]="displayIndent(tag)"
-                  [style.line-height.pt]="effectiveStyle(tag).lineSpacing ?? 6"
+                  [style.line-height]="titleLineHeight(para, tag)"
                   [style.font-family]="effectiveStyle(tag).font || null"
                   [style.letter-spacing.px]="effectiveStyle(tag).letterSpacing || null"
                   [style.word-spacing.px]="effectiveStyle(tag).wordSpacing || null"
@@ -115,9 +116,12 @@
               @for (item of para.items; track trackFlowItem(item); let i = $index) {
                 <span
                   class="flow-gap"
+                  [class.lead]="i === 0"
                   [class.selected]="isGapSelected(item)"
                   [style.width.px]="i === 0 ? 0 : (item.kind === 'clip' ? spacingForTile(item.tile) : 5)"
                   [style.height.px]="item.kind === 'clip' ? sizeForTile(item.tile) : 18"
+                  [style.line-height.px]="item.kind === 'clip' ? sizeForTile(item.tile) : 18"
+                  [style.font-size.px]="item.kind === 'clip' ? caretFontPx(item.tile) : 16"
                   [style.margin-top.px]="item.kind === 'clip' ? lineSpacingPxForTile(item.tile) : 0"
                   [style.margin-bottom.px]="item.kind === 'clip' ? lineSpacingPxForTile(item.tile) : 0"
                   (click)="onGapMarkerClick($event)"
@@ -163,6 +167,20 @@
                   }
                 }
               }
+              @if (lastTile(para); as last) {
+                <span
+                  class="flow-gap flow-end"
+                  [class.selected]="isEndSelected(last)"
+                  [attr.data-end-ms]="last.endMs"
+                  [style.width.px]="4"
+                  [style.height.px]="sizeForTile(last)"
+                  [style.line-height.px]="sizeForTile(last)"
+                  [style.font-size.px]="caretFontPx(last)"
+                  [style.margin-top.px]="lineSpacingPxForTile(last)"
+                  [style.margin-bottom.px]="lineSpacingPxForTile(last)"
+                  (click)="onGapMarkerClick($event)"
+                >&#8203;</span>
+              }
             </div>
           } @empty {
             <p class="empty">Noch keine Analyse für diese Quelle -- das Video enthält noch keine Szenen.</p>
@@ -188,21 +206,6 @@
 
         @if (effectiveMode() === 'edit') {
           <div class="fmt-panel">
-            @if (caretContext() !== null) {
-              <p class="selection-readout">Grenze: <b>{{ levelLabel() }}</b></p>
-              <div class="pill-col">
-                <button type="button" class="lvl-pill" [class.active]="currentLevel() === 0" (click)="setLevel(0)">
-                  Entfernen
-                </button>
-                <button type="button" class="lvl-pill" [class.active]="currentLevel() === 1" (click)="setLevel(1)">
-                  Absatz
-                </button>
-                <button type="button" class="lvl-pill" [class.active]="currentLevel() === 2" (click)="setLevel(2)">
-                  Satzzeichen
-                </button>
-              </div>
-            }
-
             @if (canFormatText()) {
               <div class="style-section">
                 <label class="field-label">Style</label>
