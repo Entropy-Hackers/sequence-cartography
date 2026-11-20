@@ -5,7 +5,10 @@ import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   AnalysisRun,
+  charStyleIdOf,
+  CLIP_CHARACTER_KEYS,
   ClipStyleAttributes,
+  ClipView,
   effectiveClipStyle,
   effectiveTextStyle,
   Feature,
@@ -15,10 +18,14 @@ import {
   PAGE_FORMAT_MM,
   PageFormat,
   PageSetup,
+  PARAGRAPH_KEYS,
   ParagraphStyle,
+  ParagraphStyleTarget,
+  pickAttributes,
   Sequence,
   SourceAsset,
   StructureTag,
+  TEXT_CHARACTER_KEYS,
   TextStyleAttributes,
 } from '../../core/models';
 import { SequencesService } from '../../core/sequences.service';
@@ -36,6 +43,13 @@ const HEADING_LEVEL = 1;
  * clicking the adjacent gap instead of selecting the clip -- found live:
  * "ein Clip zu selektieren genügt, wenn man in den inneren 70% klickt". */
 const CLIP_EDGE_GAP_FRACTION = 0.15;
+/** Default clip height in pt-like px, and the gap between two clips at
+ * 100 % word spacing. */
+const DEFAULT_CLIP_SIZE = 42;
+const CLIP_BASE_GAP_PX = 4;
+/** Letter/word spacing are percentages (100 = normal); each 100 points
+ * away from normal adds/removes this many em. */
+const SPACING_EM_PER_100_PERCENT = 0.25;
 /** Shortest clip a split may leave on either side (same as the API). */
 const MIN_CLIP_MS = 200;
 /** Found live: "Zeilenabstand ist das gleiche für Clips und Text-
@@ -180,10 +194,10 @@ export class SequenceViewerComponent {
 
   protected readonly pageFormats: PageFormat[] = ['A4', 'A5', 'A3', 'Letter', 'Legal'];
   protected readonly marginControls = [
-    { key: 'marginTop', label: 'Rand oben' },
-    { key: 'marginBottom', label: 'Rand unten' },
-    { key: 'marginLeft', label: 'Rand links' },
-    { key: 'marginRight', label: 'Rand rechts' },
+    { key: 'marginTop', label: 'Rand oben', short: '↑' },
+    { key: 'marginBottom', label: 'Rand unten', short: '↓' },
+    { key: 'marginLeft', label: 'Rand links', short: '←' },
+    { key: 'marginRight', label: 'Rand rechts', short: '→' },
   ] as const;
 
   protected readonly pageSetup = computed<PageSetup>(() => ({ ...PAGE_DEFAULTS, ...(this.sequence()?.page ?? {}) }));
@@ -253,11 +267,28 @@ export class SequenceViewerComponent {
     ),
   );
 
-  protected readonly textStyles = computed<ParagraphStyle[]>(
-    () => this.sequence()?.styles.filter((s) => s.target === 'text') ?? [],
+  protected readonly allStyles = computed<ParagraphStyle[]>(() => this.sequence()?.styles ?? []);
+
+  /** The paragraph (its tag) each clip sits in -- a clip row's line
+   * spacing is the paragraph's. */
+  protected readonly tileParagraphTag = computed(() => {
+    const map = new Map<string, StructureTag>();
+    for (const para of this.flowParagraphs()) {
+      for (const item of para.items) {
+        if (item.kind === 'clip' && para.headingTag) {
+          map.set(item.tile.derivativeId, para.headingTag);
+        }
+      }
+    }
+    return map;
+  });
+  /** Absatz-Styles: alignment, indent, line spacing, space before/after. */
+  protected readonly paragraphStyles = computed<ParagraphStyle[]>(() =>
+    this.allStyles().filter((s) => s.target === 'paragraph'),
   );
-  protected readonly clipStyles = computed<ParagraphStyle[]>(
-    () => this.sequence()?.styles.filter((s) => s.target === 'clip') ?? [],
+  /** Zeichen-Styles: how text and clips (the words) look. */
+  protected readonly characterStyles = computed<ParagraphStyle[]>(() =>
+    this.allStyles().filter((s) => s.target === 'character'),
   );
 
   /** The flow grouped into paragraph blocks, read in sequence order: at
@@ -359,10 +390,19 @@ export class SequenceViewerComponent {
   protected readonly canFormatClip = computed<boolean>(() => this.clipSelection().length > 0);
 
   protected readonly newStyleName = signal('');
-  protected readonly newClipStyleName = signal('');
+  protected readonly newCharStyleName = signal('');
   protected readonly colorPalette = ['#211c1a', '#0f766e', '#b45309', '#b91c1c', '#1d4ed8', '#6d28d9'];
   protected readonly fontChoices = ['Georgia, serif', '"Helvetica Neue", Arial, sans-serif', '"Courier New", monospace'];
-  protected readonly clipStyleChoices = ['default', 'framed', 'muted', 'highlight'];
+  protected readonly clipViews: { id: ClipView; label: string; available: boolean }[] = [
+    { id: 'om', label: 'OM-Image', available: true },
+    { id: 'motion', label: 'Motion', available: false },
+    { id: 'sonogram', label: 'Sonogramm', available: false },
+  ];
+  protected readonly fontLabels: Record<string, string> = {
+    'Georgia, serif': 'Georgia',
+    '"Helvetica Neue", Arial, sans-serif': 'Helvetica',
+    '"Courier New", monospace': 'Courier',
+  };
   protected readonly alignChoices: Array<'left' | 'center' | 'right' | 'justify'> = ['left', 'center', 'right', 'justify'];
   protected readonly alignLabel: Record<'left' | 'center' | 'right' | 'justify', string> = {
     left: 'Linksbündig',
@@ -901,7 +941,7 @@ export class SequenceViewerComponent {
   /** What a title should actually render as right now: its named style's
    * attributes (if any) with its own local override on top. */
   protected effectiveStyle(tag: StructureTag): TextStyleAttributes {
-    return effectiveTextStyle(tag, this.textStyles());
+    return effectiveTextStyle(tag, this.allStyles());
   }
 
   /** underline and strikethrough are independent toggles but CSS only
@@ -920,7 +960,7 @@ export class SequenceViewerComponent {
   }
 
   private isHeadingStyled(tag: StructureTag): boolean {
-    const name = tag.style_id ? this.textStyles().find((s) => s.id === tag.style_id)?.name : undefined;
+    const name = tag.style_id ? this.paragraphStyles().find((s) => s.id === tag.style_id)?.name : undefined;
     return !!name && HEADING_STYLE_NAMES.has(name);
   }
 
@@ -2158,12 +2198,35 @@ export class SequenceViewerComponent {
       : DEFAULT_LINE_SPACING_PT;
   }
 
+  /** Letter spacing of the paragraph's text, in percent (100 = normal). */
   protected activeLetterSpacing(): number {
-    return this.activeTextTag() ? (this.effectiveStyle(this.activeTextTag()!).letterSpacing ?? 0) : 0;
+    const tag = this.activeTextTag();
+    return (tag && this.effectiveStyle(tag).letterSpacing) ?? 100;
   }
 
+  /** Word spacing in percent -- of the selected clips (the gap before each
+   * clip) or of the paragraph's text. */
   protected activeWordSpacing(): number {
-    return this.activeTextTag() ? (this.effectiveStyle(this.activeTextTag()!).wordSpacing ?? 0) : 0;
+    if (this.charTarget() === 'clips') {
+      return this.clipEffectiveStyle().wordSpacing ?? 100;
+    }
+    const tag = this.activeTextTag();
+    return (tag && this.effectiveStyle(tag).wordSpacing) ?? 100;
+  }
+
+  /** CSS letter-/word-spacing for a percentage (null = normal). */
+  protected spacingEm(percent: number | undefined): number | null {
+    return percent === undefined || percent === 100 ? null : ((percent - 100) / 100) * SPACING_EM_PER_100_PERCENT;
+  }
+
+  protected activeFont(): string {
+    const tag = this.activeTextTag();
+    return (tag && this.effectiveStyle(tag).font) || '';
+  }
+
+  protected onFontChange(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    void this.setLocalStyle({ font: value || null } as unknown as TextStyleAttributes);
   }
 
   protected activeColor(): string {
@@ -2274,24 +2337,20 @@ export class SequenceViewerComponent {
   }
 
   protected adjustLetterSpacing(delta: number): void {
-    const next = Math.round(Math.min(10, Math.max(-2, this.activeLetterSpacing() + delta)) * 10) / 10;
-    void this.setLocalStyle({ letterSpacing: next });
+    void this.setLocalStyle({ letterSpacing: Math.min(300, Math.max(50, this.activeLetterSpacing() + delta)) });
   }
 
   protected adjustWordSpacing(delta: number): void {
-    const next = Math.round(Math.min(20, Math.max(-4, this.activeWordSpacing() + delta)) * 10) / 10;
-    void this.setLocalStyle({ wordSpacing: next });
+    const next = Math.min(400, Math.max(0, this.activeWordSpacing() + delta));
+    if (this.charTarget() === 'clips') {
+      void this.setLocalClipProperty({ wordSpacing: next });
+    } else {
+      void this.setLocalStyle({ wordSpacing: next });
+    }
   }
 
   protected onColorInput(event: Event): void {
     void this.setLocalStyle({ color: (event.target as HTMLInputElement).value });
-  }
-
-  protected cycleFont(): void {
-    const tag = this.activeTextTag();
-    const current = tag ? this.effectiveStyle(tag).font ?? this.fontChoices[0] : this.fontChoices[0];
-    const idx = this.fontChoices.indexOf(current);
-    void this.setLocalStyle({ font: this.fontChoices[(idx + 1) % this.fontChoices.length] });
   }
 
   protected onStyleSelectChange(event: Event): void {
@@ -2330,8 +2389,10 @@ export class SequenceViewerComponent {
     }
     this.error.set(null);
     try {
-      await this.sequencesService.updateStyle(sequence.id, tag.style_id, { attributes: this.effectiveStyle(tag) });
-      const clearOverride = Object.fromEntries(Object.keys(tag.style).map((k) => [k, null])) as TextStyleAttributes;
+      await this.sequencesService.updateStyle(sequence.id, tag.style_id, {
+        attributes: pickAttributes(this.effectiveStyle(tag), PARAGRAPH_KEYS),
+      });
+      const clearOverride = this.clearKeys(tag.style, PARAGRAPH_KEYS);
       const updated = await this.sequencesService.updateTag(sequence.id, sequence.current_revision_id, tag.id, {
         style: clearOverride,
       });
@@ -2359,8 +2420,12 @@ export class SequenceViewerComponent {
     }
     this.error.set(null);
     try {
-      const style = await this.sequencesService.createStyle(sequence.id, 'text', name, this.effectiveStyle(tag));
-      const clearOverride = Object.fromEntries(Object.keys(tag.style).map((k) => [k, null])) as TextStyleAttributes;
+      const charStyleId = charStyleIdOf(tag, this.allStyles());
+      const style = await this.sequencesService.createStyle(sequence.id, 'paragraph', name, {
+        ...pickAttributes(this.effectiveStyle(tag), PARAGRAPH_KEYS),
+        ...(charStyleId ? { charStyleId } : {}),
+      });
+      const clearOverride = this.clearKeys(tag.style, PARAGRAPH_KEYS);
       const updated = await this.sequencesService.updateTag(sequence.id, sequence.current_revision_id, tag.id, {
         style_id: style.id,
         style: clearOverride,
@@ -2406,32 +2471,20 @@ export class SequenceViewerComponent {
     return sequence.features.find((f) => f.start === range.start && f.end === range.end) ?? null;
   }
 
+  /** What the selected clips look like now: their own feature, else the
+   * formatting they inherit from a broader one (as rendered). */
   protected clipEffectiveStyle(): ClipStyleAttributes {
-    return effectiveClipStyle(this.activeFeature() ?? undefined, this.clipStyles());
-  }
-
-  protected activeClipStyleId(): string | null {
-    return this.activeFeature()?.style_id ?? null;
+    const first = this.clipSelection()[0];
+    const feature = this.activeFeature() ?? (first ? this.featureForTile(first) : undefined);
+    return effectiveClipStyle(feature, this.allStyles());
   }
 
   protected activeClipSize(): number {
-    return this.clipEffectiveStyle().size ?? 42;
+    return this.clipEffectiveStyle().clipSize ?? DEFAULT_CLIP_SIZE;
   }
 
-  protected activeClipIndent(): number {
-    return this.clipEffectiveStyle().indent ?? 0;
-  }
-
-  protected activeClipLineSpacing(): number {
-    return this.clipEffectiveStyle().lineSpacing ?? DEFAULT_LINE_SPACING_PT;
-  }
-
-  protected activeClipStyleName(): string {
-    return this.clipEffectiveStyle().clipStyle ?? this.clipStyleChoices[0];
-  }
-
-  protected activeClipSpacing(): number {
-    return this.clipEffectiveStyle().clipSpacing ?? 4;
+  protected activeClipView(): ClipView {
+    return this.clipEffectiveStyle().clipView ?? 'om';
   }
 
   private async setLocalClipProperty(patch: ClipStyleAttributes): Promise<void> {
@@ -2446,7 +2499,13 @@ export class SequenceViewerComponent {
       if (existing) {
         await this.sequencesService.updateFeature(sequence.id, existing.id, { properties: patch });
       } else {
-        await this.sequencesService.createFeature(sequence.id, 'clip_style', range.start, range.end, patch);
+        // starts from what the clips inherit, so only `patch` changes
+        const first = this.clipSelection()[0];
+        const inherited = first ? this.featureForTile(first) : undefined;
+        await this.sequencesService.createFeature(
+          sequence.id, 'clip_style', range.start, range.end,
+          { ...(inherited?.properties ?? {}), ...patch }, inherited?.style_id ?? null,
+        );
       }
       await this.refreshSequence();
     } catch {
@@ -2455,30 +2514,11 @@ export class SequenceViewerComponent {
   }
 
   protected adjustClipSize(delta: number): void {
-    void this.setLocalClipProperty({ size: Math.round(Math.min(144, Math.max(12, this.activeClipSize() + delta))) });
+    void this.setLocalClipProperty({ clipSize: Math.round(Math.min(144, Math.max(12, this.activeClipSize() + delta))) });
   }
 
-  protected adjustClipSpacing(delta: number): void {
-    void this.setLocalClipProperty({ clipSpacing: Math.round(Math.min(40, Math.max(0, this.activeClipSpacing() + delta))) });
-  }
-
-  protected adjustClipIndent(delta: number): void {
-    void this.setLocalClipProperty({ indent: Math.min(160, Math.max(0, this.activeClipIndent() + delta)) });
-  }
-
-  protected adjustClipLineSpacing(delta: number): void {
-    const next = Math.round(Math.min(40, Math.max(0, this.activeClipLineSpacing() + delta)));
-    void this.setLocalClipProperty({ lineSpacing: next });
-  }
-
-  protected cycleClipStyleName(): void {
-    const idx = this.clipStyleChoices.indexOf(this.activeClipStyleName());
-    void this.setLocalClipProperty({ clipStyle: this.clipStyleChoices[(idx + 1) % this.clipStyleChoices.length] });
-  }
-
-  protected onClipStyleSelectChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
-    void this.setClipStyleId(value === '' ? null : value);
+  protected onClipViewChange(event: Event): void {
+    void this.setLocalClipProperty({ clipView: (event.target as HTMLSelectElement).value as ClipView });
   }
 
   private async setClipStyleId(styleId: string | null): Promise<void> {
@@ -2501,44 +2541,202 @@ export class SequenceViewerComponent {
     }
   }
 
-  protected async applyClipFormattingToStyle(): Promise<void> {
-    const feature = this.activeFeature();
+  // ---- Zeichen-Style: the character style of the selected clips, or of
+  // the text of the paragraph the caret is in. ----
+
+  /** What the character controls format: the selected clips, else the
+   * text of the paragraph the caret is in. */
+  protected readonly charTarget = computed<'clips' | 'text' | null>(() =>
+    this.clipSelection().length ? 'clips' : this.paragraphTag() ? 'text' : null,
+  );
+
+  /** The character style chosen explicitly ('' in the select = none). */
+  protected activeCharStyleId(): string | null {
+    if (this.charTarget() === 'clips') {
+      return this.activeFeature()?.style_id ?? null;
+    }
+    return this.activeTextTag()?.char_style_id ?? null;
+  }
+
+  /** The character style actually in effect (for text: possibly the one
+   * linked from the paragraph style). */
+  private effectiveCharStyleId(): string | null {
+    if (this.charTarget() === 'clips') {
+      return this.activeFeature()?.style_id ?? null;
+    }
+    const tag = this.activeTextTag();
+    return tag ? charStyleIdOf(tag, this.allStyles()) : null;
+  }
+
+  /** Label of the select's empty choice: for text, the character style it
+   * inherits from its paragraph style. */
+  protected inheritedCharStyleLabel(): string {
+    if (this.charTarget() !== 'text') {
+      return 'Standard';
+    }
+    const tag = this.activeTextTag();
+    const para = tag?.style_id ? this.paragraphStyles().find((s) => s.id === tag.style_id) : undefined;
+    const linked = para?.attributes.charStyleId ? this.characterStyles().find((s) => s.id === para.attributes.charStyleId) : undefined;
+    return linked ? `wie Absatz (${linked.name})` : 'Standard';
+  }
+
+  protected onCharStyleSelectChange(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value || null;
+    if (this.charTarget() === 'clips') {
+      void this.setClipStyleId(value);
+    } else {
+      void this.setCharStyleId(value);
+    }
+  }
+
+  private async setCharStyleId(styleId: string | null): Promise<void> {
+    const tag = this.activeTextTag();
     const sequence = this.sequence();
-    if (!feature?.style_id || !sequence) {
+    if (!tag || !sequence?.current_revision_id) {
       return;
     }
     this.error.set(null);
     try {
-      await this.sequencesService.updateStyle(sequence.id, feature.style_id, { attributes: this.clipEffectiveStyle() });
-      const clearOverride = Object.fromEntries(Object.keys(feature.properties).map((k) => [k, null]));
-      await this.sequencesService.updateFeature(sequence.id, feature.id, { properties: clearOverride });
-      await this.refreshSequence();
+      const updated = await this.sequencesService.updateTag(sequence.id, sequence.current_revision_id, this.fresh(tag).id, {
+        char_style_id: styleId,
+      });
+      this.sequence.set(updated);
+      this.refreshContext(updated);
+    } catch {
+      this.error.set('Style zuweisen fehlgeschlagen.');
+    }
+  }
+
+  protected canUpdateCharStyle(): boolean {
+    return !!this.effectiveCharStyleId();
+  }
+
+  /** "In Style übernehmen": the current character formatting (text or
+   * clips) goes into the character style in effect; the local override
+   * of those attributes is dropped. */
+  protected async applyCharFormattingToStyle(): Promise<void> {
+    const sequence = this.sequence();
+    const styleId = this.effectiveCharStyleId();
+    if (!sequence || !styleId) {
+      return;
+    }
+    this.error.set(null);
+    try {
+      if (this.charTarget() === 'clips') {
+        const feature = this.activeFeature();
+        await this.sequencesService.updateStyle(sequence.id, styleId, {
+          attributes: pickAttributes(this.clipEffectiveStyle(), CLIP_CHARACTER_KEYS),
+        });
+        if (feature) {
+          await this.sequencesService.updateFeature(sequence.id, feature.id, {
+            properties: this.clearKeys(feature.properties, CLIP_CHARACTER_KEYS),
+          });
+        }
+        await this.refreshSequence();
+        return;
+      }
+      const tag = this.activeTextTag();
+      if (!tag || !sequence.current_revision_id) {
+        return;
+      }
+      await this.sequencesService.updateStyle(sequence.id, styleId, {
+        attributes: pickAttributes(this.effectiveStyle(tag), TEXT_CHARACTER_KEYS),
+      });
+      const updated = await this.sequencesService.updateTag(sequence.id, sequence.current_revision_id, this.fresh(tag).id, {
+        style: this.clearKeys(tag.style, TEXT_CHARACTER_KEYS),
+      });
+      this.sequence.set(updated);
+      this.refreshContext(updated);
     } catch {
       this.error.set('Style aktualisieren fehlgeschlagen.');
     }
   }
 
-  protected onNewClipStyleNameInput(event: Event): void {
-    this.newClipStyleName.set((event.target as HTMLInputElement).value);
+  protected onNewCharStyleNameInput(event: Event): void {
+    this.newCharStyleName.set((event.target as HTMLInputElement).value);
   }
 
-  private featureForTile(tile: OmTile): Feature | undefined {
+  /** The current character formatting as a new named character style,
+   * assigned right away. */
+  protected async saveCharAsNewStyle(): Promise<void> {
     const sequence = this.sequence();
-    return sequence?.features.find((f) => f.start <= tile.startMs && (f.end === null || tile.startMs < f.end));
+    const name = this.newCharStyleName().trim();
+    if (!sequence || !name) {
+      return;
+    }
+    this.error.set(null);
+    try {
+      if (this.charTarget() === 'clips') {
+        const range = this.clipRange();
+        if (!range) {
+          return;
+        }
+        const style = await this.sequencesService.createStyle(
+          sequence.id, 'character', name, pickAttributes(this.clipEffectiveStyle(), CLIP_CHARACTER_KEYS),
+        );
+        const existing = this.activeFeature();
+        if (existing) {
+          await this.sequencesService.updateFeature(sequence.id, existing.id, {
+            style_id: style.id,
+            properties: this.clearKeys(existing.properties, CLIP_CHARACTER_KEYS),
+          });
+        } else {
+          await this.sequencesService.createFeature(sequence.id, 'clip_style', range.start, range.end, {}, style.id);
+        }
+        await this.refreshSequence();
+      } else {
+        const tag = this.activeTextTag();
+        if (!tag || !sequence.current_revision_id) {
+          return;
+        }
+        const style = await this.sequencesService.createStyle(
+          sequence.id, 'character', name, pickAttributes(this.effectiveStyle(tag), TEXT_CHARACTER_KEYS),
+        );
+        const updated = await this.sequencesService.updateTag(sequence.id, sequence.current_revision_id, this.fresh(tag).id, {
+          char_style_id: style.id,
+          style: this.clearKeys(tag.style, TEXT_CHARACTER_KEYS),
+        });
+        this.sequence.set(updated);
+        this.refreshContext(updated);
+      }
+      this.newCharStyleName.set('');
+    } catch {
+      this.error.set('Style speichern fehlgeschlagen.');
+    }
+  }
+
+  /** An override patch that clears the given keys (only those present). */
+  private clearKeys<T extends object>(override: T, keys: string[]): T {
+    return Object.fromEntries(Object.keys(override).filter((k) => keys.includes(k)).map((k) => [k, null])) as T;
+  }
+
+  /** The clip formatting that applies to a clip: of all features covering
+   * it, the most specific (shortest range; the newest on a tie) -- so
+   * formatting one clip inside an already formatted run works. */
+  private featureForTile(tile: OmTile): Feature | undefined {
+    const span = (f: Feature) => (f.end ?? Number.MAX_SAFE_INTEGER) - f.start;
+    let best: Feature | undefined;
+    for (const f of this.sequence()?.features ?? []) {
+      if (f.start <= tile.startMs && (f.end === null || tile.startMs < f.end) && (!best || span(f) <= span(best))) {
+        best = f;
+      }
+    }
+    return best;
   }
 
   /** The clip's rendered height in px -- a direct, pt-like size (see
    * ClipStyleAttributes.size), not a multiplier of some base height, so
    * it binds straight to [style.height.px] rather than a CSS transform. */
   protected sizeForTile(tile: OmTile): number {
-    return effectiveClipStyle(this.featureForTile(tile), this.clipStyles()).size ?? 42;
+    return effectiveClipStyle(this.featureForTile(tile), this.allStyles()).clipSize ?? DEFAULT_CLIP_SIZE;
   }
 
   /** The clip-to-clip spacing, rendered as this clip's own margin-left --
    * found live to default far too wide (a fixed 14px); 4px is just enough
    * for a text cursor to visibly land in. */
   protected spacingForTile(tile: OmTile): number {
-    return effectiveClipStyle(this.featureForTile(tile), this.clipStyles()).clipSpacing ?? 4;
+    const percent = effectiveClipStyle(this.featureForTile(tile), this.allStyles()).wordSpacing ?? 100;
+    return (CLIP_BASE_GAP_PX * percent) / 100;
   }
 
   /** Found live: "hier ist kein Zeilenabstand bei den Clips" -- wrapped
@@ -2552,32 +2750,9 @@ export class SequenceViewerComponent {
    * lineSpacing -- "Zeilenabstand ist das gleiche für Clips und Text-
    * Paragraphen, wir geben das in Punkten an". */
   protected lineSpacingPxForTile(tile: OmTile): number {
-    const pt = effectiveClipStyle(this.featureForTile(tile), this.clipStyles()).lineSpacing ?? DEFAULT_LINE_SPACING_PT;
+    const tag = this.tileParagraphTag().get(tile.derivativeId);
+    const pt = (tag ? this.effectiveStyle(tag).lineSpacing : undefined) ?? DEFAULT_LINE_SPACING_PT;
     return (pt * PT_TO_PX) / 2;
-  }
-
-  protected async saveClipSelectionAsNewStyle(): Promise<void> {
-    const range = this.clipRange();
-    const sequence = this.sequence();
-    const name = this.newClipStyleName().trim();
-    if (!range || !sequence || !name) {
-      return;
-    }
-    this.error.set(null);
-    try {
-      const style = await this.sequencesService.createStyle(sequence.id, 'clip', name, this.clipEffectiveStyle());
-      const existing = this.activeFeature();
-      if (existing) {
-        const clearOverride = Object.fromEntries(Object.keys(existing.properties).map((k) => [k, null]));
-        await this.sequencesService.updateFeature(sequence.id, existing.id, { style_id: style.id, properties: clearOverride });
-      } else {
-        await this.sequencesService.createFeature(sequence.id, 'clip_style', range.start, range.end, {}, style.id);
-      }
-      await this.refreshSequence();
-      this.newClipStyleName.set('');
-    } catch {
-      this.error.set('Style speichern fehlgeschlagen.');
-    }
   }
 
   // ---- Format-Editor: a standalone style manager, independent of any
@@ -2587,11 +2762,11 @@ export class SequenceViewerComponent {
   // paragraph-level), plus New and Duplicate, not just a flat list of
   // every style's name and a couple of fields at once. ----
 
-  protected readonly editorTarget = signal<'text' | 'clip'>('text');
+  protected readonly editorTarget = signal<ParagraphStyleTarget>('paragraph');
   protected readonly editorStyleId = signal<string | null>(null);
 
   protected readonly editorStyles = computed<ParagraphStyle[]>(() =>
-    this.editorTarget() === 'text' ? this.textStyles() : this.clipStyles(),
+    this.editorTarget() === 'paragraph' ? this.paragraphStyles() : this.characterStyles(),
   );
 
   protected readonly editorSelectedStyle = computed<ParagraphStyle | null>(
@@ -2606,7 +2781,7 @@ export class SequenceViewerComponent {
     }
   }
 
-  protected onEditorTargetChange(target: 'text' | 'clip'): void {
+  protected onEditorTargetChange(target: ParagraphStyleTarget): void {
     this.editorTarget.set(target);
     const styles = this.editorStyles();
     this.editorStyleId.set(styles[0]?.id ?? null);
@@ -2622,7 +2797,7 @@ export class SequenceViewerComponent {
     if (!sequence) {
       return;
     }
-    const name = target === 'text' ? 'Neuer Textstil' : 'Neuer Clipstil';
+    const name = target === 'paragraph' ? 'Neuer Absatz-Style' : 'Neuer Zeichen-Style';
     this.error.set(null);
     try {
       const style = await this.sequencesService.createStyle(sequence.id, target, name, {});

@@ -61,7 +61,14 @@ export class SequencesService {
     sequenceId: string,
     expectedRevisionId: string,
     tagId: string,
-    changes: { at?: number; title?: string; level?: number; style?: TextStyleAttributes; style_id?: string | null },
+    changes: {
+      at?: number;
+      title?: string;
+      level?: number;
+      style?: TextStyleAttributes;
+      style_id?: string | null;
+      char_style_id?: string | null;
+    },
   ): Promise<Sequence> {
     return firstValueFrom(
       this.http.patch<Sequence>(`${API_BASE}/sequences/${sequenceId}/tags/${tagId}`, {

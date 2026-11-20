@@ -22,27 +22,44 @@ from ..rbac import NotFound, require_project_role
 
 bp = Blueprint("sequences", __name__)
 
-STYLE_TARGETS = ("text", "clip")
+STYLE_TARGETS = ("paragraph", "character")
 
 # Seeded onto every new sequence (create_sequence) so the format editor
-# never starts empty -- Heimo's own named set, not invented defaults:
-# a text heading scale (Title down to H4), an explicit "Text" style for
-# plain body paragraphs, and three clip-paragraph presets.
-DEFAULT_TEXT_STYLES = (
+# never starts empty: character styles for the heading scale, body text
+# and three clip sizes, and paragraph styles of the same names, each
+# linked to its character style (so "H1" as a paragraph brings its bold
+# 26 pt text along, like a word processor's heading).
+DEFAULT_CHARACTER_STYLES = (
     ("Title", {"size": 32, "bold": True}),
     ("H1", {"size": 26, "bold": True}),
     ("H2", {"size": 22, "bold": True}),
     ("H3", {"size": 19, "bold": True}),
     ("H4", {"size": 16, "bold": True}),
-    ("Text", {"size": 16, "bold": False}),
+    ("Text", {"size": 16}),
+    ("Clip", {"clipView": "om", "clipSize": 42}),
+    ("Clip klein", {"clipView": "om", "clipSize": 24}),
+    ("Clip groß", {"clipView": "om", "clipSize": 78}),
 )
-DEFAULT_CLIP_STYLES = (
-    # "size" is a direct, pt-like height (not a multiplier of some base
-    # height) -- the actual clip equivalent of a font's pt size.
-    ("ClipOMImage", {"size": 42}),
-    ("ClipTiny", {"size": 24}),
-    ("Motion", {"size": 78, "clipStyle": "highlight"}),
+DEFAULT_PARAGRAPH_STYLES = (
+    ("Title", {"spaceBefore": 0, "spaceAfter": 18}),
+    ("H1", {"spaceBefore": 18, "spaceAfter": 9}),
+    ("H2", {"spaceBefore": 15, "spaceAfter": 6}),
+    ("H3", {"spaceBefore": 12, "spaceAfter": 6}),
+    ("H4", {"spaceBefore": 9, "spaceAfter": 3}),
+    ("Text", {"spaceAfter": 15}),
 )
+
+
+def seed_default_styles(session, sequence: Sequence) -> None:
+    by_name = {}
+    for name, attributes in DEFAULT_CHARACTER_STYLES:
+        style = ParagraphStyle(sequence_id=sequence.id, target="character", name=name, attributes=dict(attributes))
+        session.add(style)
+        by_name[name] = style
+    session.flush()
+    for name, attributes in DEFAULT_PARAGRAPH_STYLES:
+        linked = {**attributes, "charStyleId": str(by_name[name].id)} if name in by_name else dict(attributes)
+        session.add(ParagraphStyle(sequence_id=sequence.id, target="paragraph", name=name, attributes=linked))
 
 
 def _style_dict(style: ParagraphStyle) -> dict:
@@ -132,6 +149,7 @@ def _revision_dict(revision: SequenceRevision) -> dict:
                 "title": t.title,
                 "origin": t.origin,
                 "style_id": str(t.style_id) if t.style_id else None,
+                "char_style_id": str(t.char_style_id) if t.char_style_id else None,
                 "style": t.style,
             }
             for t in revision.tags
@@ -153,7 +171,7 @@ def _revision_dict(revision: SequenceRevision) -> dict:
 def _tag_copy(t: StructureTag) -> dict:
     return {
         "at": t.at, "ordinal": t.ordinal, "level": t.level, "title": t.title, "origin": t.origin,
-        "style_id": t.style_id, "style": t.style,
+        "style_id": t.style_id, "char_style_id": t.char_style_id, "style": t.style,
     }
 
 
@@ -192,6 +210,7 @@ def _fork_revision(session, sequence: Sequence, base: SequenceRevision, tags: li
                 title=tag["title"],
                 origin=tag["origin"],
                 style_id=tag.get("style_id"),
+                char_style_id=tag.get("char_style_id"),
                 style=tag.get("style") or {},
             )
         )
@@ -227,6 +246,18 @@ def _resolve_style_id(session, sequence: Sequence, raw, target: str):
     if style is None or style.sequence_id != sequence.id or style.target != target:
         return None, (jsonify(error="style not found on this sequence"), 404)
     return style_uuid, None
+
+
+def _check_char_style_link(session, sequence: Sequence, target: str, attributes: dict):
+    """A paragraph style's "charStyleId" must name a character style of
+    the same sequence (or be null to unlink)."""
+
+    if "charStyleId" not in attributes or attributes["charStyleId"] is None:
+        return None
+    if target != "paragraph":
+        return jsonify(error="only paragraph styles link a character style"), 400
+    _, error = _resolve_style_id(session, sequence, attributes["charStyleId"], "character")
+    return error
 
 
 def _resolve_project_for_sequence(session, **kwargs) -> uuid.UUID:
@@ -287,10 +318,7 @@ def create_sequence(project_id: str):
     # paragraph -- the caller types into it and assigns a style (e.g. a
     # "Title" style) themselves, no special-casing elsewhere needed.
     session.add(StructureTag(revision_id=revision.id, at=0, level=1, title="", origin="manual"))
-    for name, attributes in DEFAULT_TEXT_STYLES:
-        session.add(ParagraphStyle(sequence_id=sequence.id, target="text", name=name, attributes=dict(attributes)))
-    for name, attributes in DEFAULT_CLIP_STYLES:
-        session.add(ParagraphStyle(sequence_id=sequence.id, target="clip", name=name, attributes=dict(attributes)))
+    seed_default_styles(session, sequence)
     sequence.current_revision_id = revision.id
     session.commit()
 
@@ -376,7 +404,10 @@ def add_tag(sequence_id: str):
     title = (body.get("title") or "").strip()
 
     session = get_session()
-    style_id, error = _resolve_style_id(session, sequence, body.get("style_id"), "text")
+    style_id, error = _resolve_style_id(session, sequence, body.get("style_id"), "paragraph")
+    if error:
+        return error
+    char_style_id, error = _resolve_style_id(session, sequence, body.get("char_style_id"), "character")
     if error:
         return error
 
@@ -395,7 +426,7 @@ def add_tag(sequence_id: str):
                 t["ordinal"] += 1
     tags.append({
         "at": at, "ordinal": ordinal, "level": level, "title": title, "origin": "manual",
-        "style_id": style_id, "style": {},
+        "style_id": style_id, "char_style_id": char_style_id, "style": {},
     })
 
     new_revision = _fork_revision(session, sequence, revision, tags)
@@ -453,8 +484,9 @@ def move_tag(sequence_id: str, tag_id: str):
     has_level = "level" in body
     has_style = "style" in body
     has_style_id = "style_id" in body
-    if not (has_at or has_title or has_level or has_style or has_style_id):
-        return jsonify(error="at least one of at, title, level, style, style_id must be given"), 400
+    has_char_style_id = "char_style_id" in body
+    if not (has_at or has_title or has_level or has_style or has_style_id or has_char_style_id):
+        return jsonify(error="at least one of at, title, level, style, style_id, char_style_id must be given"), 400
 
     at = None
     if has_at:
@@ -489,7 +521,12 @@ def move_tag(sequence_id: str, tag_id: str):
     session = get_session()
     new_style_id = None
     if has_style_id:
-        new_style_id, error = _resolve_style_id(session, sequence, body.get("style_id"), "text")
+        new_style_id, error = _resolve_style_id(session, sequence, body.get("style_id"), "paragraph")
+        if error:
+            return error
+    new_char_style_id = None
+    if has_char_style_id:
+        new_char_style_id, error = _resolve_style_id(session, sequence, body.get("char_style_id"), "character")
         if error:
             return error
 
@@ -509,6 +546,7 @@ def move_tag(sequence_id: str, tag_id: str):
                 "title": title if has_title else t.title,
                 "origin": t.origin,
                 "style_id": new_style_id if has_style_id else t.style_id,
+                "char_style_id": new_char_style_id if has_char_style_id else t.char_style_id,
                 "style": merged_style,
             })
         else:
@@ -626,9 +664,12 @@ def create_style(sequence_id: str):
     attributes = body.get("attributes") or {}
     if not isinstance(attributes, dict):
         return jsonify(error="attributes must be an object"), 400
+    session = get_session()
+    error = _check_char_style_link(session, sequence, target, attributes)
+    if error:
+        return error
 
     style = ParagraphStyle(sequence_id=sequence.id, target=target, name=name, attributes=attributes)
-    session = get_session()
     session.add(style)
     session.commit()
     return jsonify(_style_dict(style)), 201
@@ -662,6 +703,9 @@ def update_style(sequence_id: str, style_id: str):
         patch = body["attributes"]
         if not isinstance(patch, dict):
             return jsonify(error="attributes must be an object"), 400
+        error = _check_char_style_link(session, sequence, style.target, patch)
+        if error:
+            return error
         merged = {**style.attributes, **patch}
         style.attributes = {k: v for k, v in merged.items() if v is not None}
     session.commit()
@@ -685,7 +729,11 @@ def delete_style(sequence_id: str, style_id: str):
     # app doesn't set -- clear references explicitly so both backends
     # behave the same, across every revision, not just the current one.
     session.query(StructureTag).filter(StructureTag.style_id == style.id).update({"style_id": None})
+    session.query(StructureTag).filter(StructureTag.char_style_id == style.id).update({"char_style_id": None})
     session.query(Feature).filter(Feature.style_id == style.id).update({"style_id": None})
+    for other in sequence.styles:
+        if other.attributes.get("charStyleId") == str(style.id):
+            other.attributes = {k: v for k, v in other.attributes.items() if k != "charStyleId"}
     session.delete(style)
     session.commit()
     return "", 204
@@ -730,7 +778,7 @@ def create_feature(sequence_id: str):
         return jsonify(error="properties must be an object"), 400
 
     session = get_session()
-    style_id, error = _resolve_style_id(session, sequence, body.get("style_id"), "clip")
+    style_id, error = _resolve_style_id(session, sequence, body.get("style_id"), "character")
     if error:
         return error
 
@@ -777,7 +825,7 @@ def update_feature(sequence_id: str, feature_id: str):
         merged = {**feature.properties, **patch}
         feature.properties = {k: v for k, v in merged.items() if v is not None}
     if "style_id" in body:
-        style_id, error = _resolve_style_id(session, sequence, body.get("style_id"), "clip")
+        style_id, error = _resolve_style_id(session, sequence, body.get("style_id"), "character")
         if error:
             return error
         feature.style_id = style_id

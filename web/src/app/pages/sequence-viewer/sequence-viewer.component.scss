@@ -774,17 +774,6 @@
   padding: 14px;
 }
 
-.selection-readout {
-  font-size: 11px;
-  color: var(--mat-sys-on-surface-variant);
-  margin: 0 0 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--mat-sys-outline-variant);
-
-  b {
-    color: var(--mat-sys-on-surface);
-  }
-}
 
 // ---------- real formatting: style assignment + direct controls ----------
 .style-section {
@@ -829,13 +818,6 @@ fieldset.style-section {
   color: var(--mat-sys-on-surface-variant);
 }
 
-.field-label {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--mat-sys-on-surface-variant);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
 
 .style-select {
   font: inherit;
@@ -891,31 +873,7 @@ fieldset.style-section {
   }
 }
 
-.stepper-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 
-  .field-label {
-    flex: 1;
-  }
-}
-
-.step-btn {
-  font: inherit;
-  width: 22px;
-  height: 22px;
-  line-height: 1;
-  color: var(--mat-sys-on-surface);
-  background: var(--mat-sys-surface-container-high);
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: 6px;
-  cursor: pointer;
-
-  &:hover {
-    border-color: var(--mat-sys-primary);
-  }
-}
 
 .step-value {
   min-width: 2.4em;
@@ -944,11 +902,6 @@ fieldset.style-section {
   }
 }
 
-.new-style-row {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
 
 .new-style-input {
   font: inherit;
@@ -960,3 +913,199 @@ fieldset.style-section {
   color: var(--mat-sys-on-surface);
 }
 
+
+// ---- compact formatting palette (Zeichen / Absatz / Seite): toolbar-
+// style icon buttons and small steppers, like a text editor's ribbon. ----
+
+.section-target {
+  margin-left: 6px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--mat-sys-primary);
+}
+
+fieldset.sub-section {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &:disabled {
+    opacity: 0.45;
+  }
+}
+
+fieldset.style-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.style-pick {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+
+  .style-select,
+  .new-style-input {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 6px;
+  }
+}
+
+.tool-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+
+  &.icons {
+    gap: 2px;
+  }
+}
+
+.tool-sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 3px;
+  background: var(--mat-sys-outline-variant);
+}
+
+.font-select {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface);
+}
+
+.icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--mat-sys-on-surface);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--mat-sys-surface-container-high);
+    border-color: var(--mat-sys-outline-variant);
+  }
+
+  &.active {
+    color: var(--mat-sys-on-primary);
+    background: var(--mat-sys-primary);
+    border-color: var(--mat-sys-primary);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+// Color pickers: the icon with a color bar under it; the native input
+// covers the button invisibly so a click opens the picker.
+.color-btn {
+  flex-direction: column;
+  gap: 0;
+
+  mat-icon {
+    height: 15px;
+    font-size: 16px;
+  }
+
+  .swatch {
+    width: 16px;
+    height: 4px;
+    border-radius: 1px;
+    border: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  input[type='color'] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+}
+
+.stepper-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 8px;
+}
+
+.mini-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+
+  mat-icon,
+  .glyph {
+    flex: 0 0 auto;
+    width: 20px;
+    font-size: 17px;
+    height: 18px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  .glyph {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 18px;
+    text-align: center;
+    white-space: nowrap;
+    width: auto;
+    min-width: 20px;
+  }
+
+  button {
+    font: inherit;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    line-height: 1;
+    color: var(--mat-sys-on-surface);
+    background: var(--mat-sys-surface-container-high);
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: 5px;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      border-color: var(--mat-sys-primary);
+    }
+  }
+
+  .step-value {
+    min-width: 34px;
+    font-size: 12px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+}

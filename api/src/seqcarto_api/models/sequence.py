@@ -101,8 +101,14 @@ class StructureTag(IdMixin, TimestampMixin, Base):
     style_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("paragraph_styles.id", ondelete="SET NULL"), nullable=True
     )
-    """Which named ParagraphStyle (target="text") this paragraph uses, if
-    any -- None means the built-in, un-named "Normal Text" look."""
+    """The paragraph style (target="paragraph": alignment, indent, line
+    spacing, space before/after) -- None means the built-in default."""
+    char_style_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("paragraph_styles.id", ondelete="SET NULL"), nullable=True
+    )
+    """The character style (target="character": font, size, bold, ...) of
+    the paragraph's text -- None falls back to the paragraph style's own
+    linked character style (its "charStyleId" attribute)."""
     style: Mapped[dict] = mapped_column(JSON, default=dict)
     """Local override on top of style_id's attributes (font/size/color/
     bold/italic/underline/align/indent/line_height) -- purely cosmetic,
@@ -132,9 +138,10 @@ class Feature(IdMixin, TimestampMixin, Base):
     style_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("paragraph_styles.id", ondelete="SET NULL"), nullable=True
     )
-    """Which named ParagraphStyle (target="clip") a clip_style Feature
-    uses, if any -- same local-override-over-named-style pattern as
-    StructureTag.style_id/style, mirrored for clip paragraphs."""
+    """The character style (target="character") a clip_style Feature uses
+    -- a clip is a word, so it takes character formatting (clip view,
+    clip size, word spacing); its paragraph's layout comes from the
+    paragraph style."""
 
     sequence: Mapped["Sequence | None"] = relationship(back_populates="clip_features")
 
@@ -150,10 +157,12 @@ class ParagraphStyle(IdMixin, TimestampMixin, Base):
 
     sequence_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("sequences.id"))
     target: Mapped[str] = mapped_column(String(16))
-    """"text" or "clip" -- which kind of paragraph this style is for."""
+    """"paragraph" (Absatz: align/indent/lineSpacing/spaceBefore/spaceAfter,
+    plus charStyleId linking a default character style) or "character"
+    (Zeichen: font/size/bold/italic/... for text, clipView/clipSize for
+    clips, letterSpacing/wordSpacing in percent)."""
     name: Mapped[str] = mapped_column(String(255))
     attributes: Mapped[dict] = mapped_column(JSON, default=dict)
-    """Text: font/size/color/bold/italic/underline/align/indent/
-    line_height. Clip: scale/indent/line_spacing/clip_style."""
+    """See `target`."""
 
     sequence: Mapped[Sequence] = relationship(back_populates="styles")

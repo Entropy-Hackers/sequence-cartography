@@ -597,7 +597,7 @@ def test_update_tag_invalid_level_returns_400(client, app, tmp_path, monkeypatch
     assert resp.status_code == 400
 
 
-def _create_style(client, token, sequence, target="text", name="Heading 1", attributes=None):
+def _create_style(client, token, sequence, target="paragraph", name="Heading 1", attributes=None):
     resp = client.post(
         f"/api/sequences/{sequence['id']}/styles",
         json={"target": target, "name": name, "attributes": attributes or {"bold": True, "size": 24}},
@@ -612,15 +612,15 @@ def test_create_and_list_styles(client, app, tmp_path, monkeypatch):
     project_id = _create_project(client, token)
     sequence, _ = _create_ready_sequence(client, app, token, project_id)
 
-    created = _create_style(client, token, sequence, target="text", name="Heading 1")
-    assert created["target"] == "text"
+    created = _create_style(client, token, sequence, target="paragraph", name="Heading 1")
+    assert created["target"] == "paragraph"
     assert created["name"] == "Heading 1"
     assert created["attributes"] == {"bold": True, "size": 24}
 
     clip_style = _create_style(
-        client, token, sequence, target="clip", name="Betont", attributes={"scale": 1.5}
+        client, token, sequence, target="character", name="Betont", attributes={"clipSize": 60}
     )
-    assert clip_style["target"] == "clip"
+    assert clip_style["target"] == "character"
 
     # every sequence already starts with its own seeded default styles
     # (see create_sequence) -- check the two just created are *among*
@@ -629,9 +629,9 @@ def test_create_and_list_styles(client, app, tmp_path, monkeypatch):
     assert {created["id"], clip_style["id"]} <= {s["id"] for s in listed}
 
     text_only = client.get(
-        f"/api/sequences/{sequence['id']}/styles?target=text", headers=auth_headers(token)
+        f"/api/sequences/{sequence['id']}/styles?target=paragraph", headers=auth_headers(token)
     ).get_json()
-    assert all(s["target"] == "text" for s in text_only)
+    assert all(s["target"] == "paragraph" for s in text_only)
     assert created["id"] in {s["id"] for s in text_only}
     assert clip_style["id"] not in {s["id"] for s in text_only}
 
@@ -648,7 +648,7 @@ def test_create_style_requires_valid_target(client, app, tmp_path, monkeypatch):
 
     resp = client.post(
         f"/api/sequences/{sequence['id']}/styles",
-        json={"target": "paragraph", "name": "Bad"},
+        json={"target": "text", "name": "Bad"},
         headers=auth_headers(token),
     )
     assert resp.status_code == 400
@@ -790,7 +790,7 @@ def test_update_feature_merges_properties_and_sets_style(client, app, tmp_path, 
     token, _ = register_and_login(client)
     project_id = _create_project(client, token)
     sequence, _ = _create_ready_sequence(client, app, token, project_id)
-    style = _create_style(client, token, sequence, target="clip", name="Tiny Clip", attributes={"scale": 0.75})
+    style = _create_style(client, token, sequence, target="character", name="Tiny Clip", attributes={"clipSize": 24})
 
     created = client.post(
         f"/api/sequences/{sequence['id']}/features",
@@ -814,7 +814,7 @@ def test_create_feature_rejects_style_id_with_wrong_target(client, app, tmp_path
     token, _ = register_and_login(client)
     project_id = _create_project(client, token)
     sequence, _ = _create_ready_sequence(client, app, token, project_id)
-    text_style = _create_style(client, token, sequence, target="text")
+    text_style = _create_style(client, token, sequence, target="paragraph")
 
     resp = client.post(
         f"/api/sequences/{sequence['id']}/features",
@@ -917,3 +917,78 @@ def test_paragraph_text_has_no_length_limit():
 
     assert isinstance(StructureTag.__table__.c.title.type, Text)
     assert getattr(StructureTag.__table__.c.title.type, "length", None) is None
+
+
+def test_new_sequence_seeds_linked_character_and_paragraph_styles(client, app, tmp_path, monkeypatch):
+    monkeypatch.setenv("SEQCARTO_STORAGE_ROOT", str(tmp_path))
+    token, _ = register_and_login(client)
+    project_id = _create_project(client, token)
+    sequence, _ = _create_ready_sequence(client, app, token, project_id)
+    styles = sequence["styles"]
+    chars = {s["name"]: s for s in styles if s["target"] == "character"}
+    paras = {s["name"]: s for s in styles if s["target"] == "paragraph"}
+    assert {"Title", "H1", "H2", "H3", "H4", "Text", "Clip", "Clip klein", "Clip groß"} == set(chars)
+    assert {"Title", "H1", "H2", "H3", "H4", "Text"} == set(paras)
+    assert paras["H1"]["attributes"]["charStyleId"] == chars["H1"]["id"]
+    assert chars["Clip"]["attributes"] == {"clipView": "om", "clipSize": 42}
+
+
+def test_tag_takes_paragraph_and_character_style(client, app, tmp_path, monkeypatch):
+    monkeypatch.setenv("SEQCARTO_STORAGE_ROOT", str(tmp_path))
+    token, _ = register_and_login(client)
+    project_id = _create_project(client, token)
+    sequence, _ = _create_ready_sequence(client, app, token, project_id)
+    para = _create_style(client, token, sequence, target="paragraph", name="Zitat", attributes={"indent": 32})
+    char = _create_style(client, token, sequence, target="character", name="Kursiv", attributes={"italic": True})
+    tag = sequence["current_revision"]["tags"][0]
+
+    resp = client.patch(
+        f"/api/sequences/{sequence['id']}/tags/{tag['id']}",
+        json={"expected_revision_id": sequence["current_revision_id"], "style_id": para["id"], "char_style_id": char["id"]},
+        headers=auth_headers(token),
+    )
+    assert resp.status_code == 200
+    body = resp.get_json()
+    new_tag = body["current_revision"]["tags"][0]
+    assert (new_tag["style_id"], new_tag["char_style_id"]) == (para["id"], char["id"])
+
+    # kinds are not interchangeable
+    resp = client.patch(
+        f"/api/sequences/{sequence['id']}/tags/{new_tag['id']}",
+        json={"expected_revision_id": body["current_revision_id"], "char_style_id": para["id"]},
+        headers=auth_headers(token),
+    )
+    assert resp.status_code == 404
+
+    # a structure edit (fork) keeps both
+    resp = client.patch(
+        f"/api/sequences/{sequence['id']}/tags/{new_tag['id']}",
+        json={"expected_revision_id": body["current_revision_id"], "title": "Hallo"},
+        headers=auth_headers(token),
+    )
+    forked = resp.get_json()["current_revision"]["tags"][0]
+    assert (forked["style_id"], forked["char_style_id"]) == (para["id"], char["id"])
+
+    # deleting the character style unlinks it everywhere
+    client.delete(f"/api/sequences/{sequence['id']}/styles/{char['id']}", headers=auth_headers(token))
+    seq_body = client.get(f"/api/sequences/{sequence['id']}", headers=auth_headers(token)).get_json()
+    assert seq_body["current_revision"]["tags"][0]["char_style_id"] is None
+
+
+def test_paragraph_style_links_only_a_character_style(client, app, tmp_path, monkeypatch):
+    monkeypatch.setenv("SEQCARTO_STORAGE_ROOT", str(tmp_path))
+    token, _ = register_and_login(client)
+    project_id = _create_project(client, token)
+    sequence, _ = _create_ready_sequence(client, app, token, project_id)
+    char = _create_style(client, token, sequence, target="character", name="Fett", attributes={"bold": True})
+    para = _create_style(client, token, sequence, target="paragraph", name="Absatz", attributes={})
+    url = f"/api/sequences/{sequence['id']}/styles/{para['id']}"
+
+    resp = client.patch(url, json={"attributes": {"charStyleId": char["id"]}}, headers=auth_headers(token))
+    assert resp.status_code == 200
+    assert resp.get_json()["attributes"]["charStyleId"] == char["id"]
+    assert client.patch(url, json={"attributes": {"charStyleId": para["id"]}}, headers=auth_headers(token)).status_code == 404
+
+    client.delete(f"/api/sequences/{sequence['id']}/styles/{char['id']}", headers=auth_headers(token))
+    styles = client.get(f"/api/sequences/{sequence['id']}/styles", headers=auth_headers(token)).get_json()
+    assert "charStyleId" not in next(s for s in styles if s["id"] == para["id"])["attributes"]

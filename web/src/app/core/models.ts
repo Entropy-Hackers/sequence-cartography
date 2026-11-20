@@ -60,17 +60,20 @@ export interface Placement {
   source_end: number;
 }
 
-/** Named, reusable formatting preset for a paragraph of text or of
- * clips -- a tag's/feature's own `style` is a local override merged on
- * top of whichever named style it references (merge is shallow; a null
- * value in an override clears that key back to the style's own value). */
-export type ParagraphStyleTarget = 'text' | 'clip';
+/** Two kinds of named styles, as in a word processor/layout program:
+ * a character style ("Zeichen": how text and clips -- the words -- look)
+ * and a paragraph style ("Absatz": how the paragraph is set). A
+ * paragraph references one of each; a clip references a character
+ * style. A local override (tag.style / feature.properties) is merged on
+ * top; a null value in an override clears that key. */
+export type ParagraphStyleTarget = 'paragraph' | 'character';
 
-export interface TextStyleAttributes {
-  /** Space before/after the paragraph, in points. */
-  spaceBefore?: number;
-  spaceAfter?: number;
+/** How a clip is drawn. Only the OM image exists so far. */
+export type ClipView = 'om' | 'motion' | 'sonogram';
+
+export interface CharacterAttributes {
   font?: string;
+  /** Text size in pt. */
   size?: number;
   color?: string;
   /** Background color behind the text -- Google Docs' "highlight color". */
@@ -79,42 +82,53 @@ export interface TextStyleAttributes {
   italic?: boolean;
   underline?: boolean;
   strikethrough?: boolean;
-  align?: 'left' | 'center' | 'right' | 'justify';
-  indent?: number;
-  /** Extra leading between wrapped lines, in points -- same field name
-   * and unit as ClipStyleAttributes.lineSpacing below: "Zeilenabstand
-   * ist das gleiche für Clips und Text-Paragraphen, wir geben das in
-   * Punkten an" (found live). An absolute pt value, not a multiplier of
-   * font size -- for text this sets line-height directly; a clip line's
-   * spacing comes from margin instead (line-height has no effect once a
-   * clip's own fixed px height already exceeds it), see sizeForTile's
-   * sibling lineSpacingPxForTile. */
-  lineSpacing?: number;
+  /** Percent, 100 = the font's normal spacing. */
   letterSpacing?: number;
+  /** Percent, 100 = a normal word space (for clips: the normal gap). */
   wordSpacing?: number;
+  clipView?: ClipView;
+  /** A clip's height in pt -- the clip equivalent of the text size. */
+  clipSize?: number;
 }
 
-export interface ClipStyleAttributes {
-  /** The clip tile's rendered height, in the same kind of unit as a
-   * font's pt size (not a multiplier of some base height) -- the actual
-   * equivalent-to-pt dial the clip-formatting spec called for. Default
-   * tiles render at 42. */
-  size?: number;
+export interface ParagraphAttributes {
+  align?: 'left' | 'center' | 'right' | 'justify';
   indent?: number;
+  /** Extra leading between lines, in pt (text lines and clip rows). */
   lineSpacing?: number;
-  clipStyle?: string;
-  /** The gap strip's width in px between this clip and the next --
-   * found live to default far too wide (14px fixed); a paragraph's own
-   * clip-spacing attribute, same idea as letterSpacing/wordSpacing for
-   * text. */
-  clipSpacing?: number;
+  /** Space before/after the paragraph, in pt. */
+  spaceBefore?: number;
+  spaceAfter?: number;
+  /** Paragraph styles only: the character style its text uses unless the
+   * paragraph names its own. */
+  charStyleId?: string;
+}
+
+/** A paragraph's effective look: character and paragraph attributes. */
+export type TextStyleAttributes = CharacterAttributes & ParagraphAttributes;
+export type ClipStyleAttributes = CharacterAttributes;
+
+export const CHARACTER_KEYS: (keyof CharacterAttributes)[] = [
+  'font', 'size', 'color', 'highlightColor', 'bold', 'italic', 'underline', 'strikethrough',
+  'letterSpacing', 'wordSpacing', 'clipView', 'clipSize',
+];
+export const TEXT_CHARACTER_KEYS: (keyof CharacterAttributes)[] = [
+  'font', 'size', 'color', 'highlightColor', 'bold', 'italic', 'underline', 'strikethrough', 'letterSpacing', 'wordSpacing',
+];
+export const CLIP_CHARACTER_KEYS: (keyof CharacterAttributes)[] = ['clipView', 'clipSize', 'wordSpacing'];
+export const PARAGRAPH_KEYS: (keyof ParagraphAttributes)[] = ['align', 'indent', 'lineSpacing', 'spaceBefore', 'spaceAfter'];
+
+export function pickAttributes<T extends object>(attributes: T, keys: string[]): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(attributes).filter(([k, v]) => keys.includes(k) && v !== undefined && v !== null),
+  ) as Partial<T>;
 }
 
 export interface ParagraphStyle {
   id: string;
   target: ParagraphStyleTarget;
   name: string;
-  attributes: TextStyleAttributes & ClipStyleAttributes;
+  attributes: TextStyleAttributes;
 }
 
 export interface StructureTag {
@@ -126,18 +140,30 @@ export interface StructureTag {
   level: number;
   title: string;
   origin: string;
+  /** Paragraph style. */
   style_id: string | null;
+  /** Character style of the paragraph's text (else the paragraph style's). */
+  char_style_id: string | null;
   style: TextStyleAttributes;
 }
 
-/** Merges a tag's referenced named style (if any) with its own local
+/** The character style a paragraph's text actually uses. */
+export function charStyleIdOf(tag: StructureTag, styles: ParagraphStyle[]): string | null {
+  if (tag.char_style_id) {
+    return tag.char_style_id;
+  }
+  const para = tag.style_id ? styles.find((s) => s.id === tag.style_id) : undefined;
+  return para?.attributes.charStyleId ?? null;
+}
+
+/** Character style, then paragraph style, then the paragraph's own
  * override -- what the paragraph should actually look like right now. */
-export function effectiveTextStyle(
-  tag: StructureTag,
-  styles: ParagraphStyle[],
-): TextStyleAttributes {
-  const named = tag.style_id ? styles.find((s) => s.id === tag.style_id)?.attributes : undefined;
-  return { ...(named ?? {}), ...tag.style };
+export function effectiveTextStyle(tag: StructureTag, styles: ParagraphStyle[]): TextStyleAttributes {
+  const para = tag.style_id ? styles.find((s) => s.id === tag.style_id)?.attributes : undefined;
+  const charId = charStyleIdOf(tag, styles);
+  const char = charId ? styles.find((s) => s.id === charId)?.attributes : undefined;
+  const { charStyleId: _link, ...paraAttrs } = para ?? {};
+  return { ...pickAttributes(char ?? {}, CHARACTER_KEYS), ...paraAttrs, ...tag.style };
 }
 
 export interface Feature {
@@ -150,7 +176,7 @@ export interface Feature {
   origin: string;
 }
 
-/** Same merge as effectiveTextStyle, for a clip_style Feature. */
+/** A clip_style Feature's look: its character style plus its override. */
 export function effectiveClipStyle(
   feature: Feature | undefined,
   styles: ParagraphStyle[],
@@ -159,7 +185,7 @@ export function effectiveClipStyle(
     return {};
   }
   const named = feature.style_id ? styles.find((s) => s.id === feature.style_id)?.attributes : undefined;
-  return { ...(named ?? {}), ...feature.properties };
+  return { ...pickAttributes(named ?? {}, CHARACTER_KEYS), ...feature.properties };
 }
 
 export interface HierarchySection {

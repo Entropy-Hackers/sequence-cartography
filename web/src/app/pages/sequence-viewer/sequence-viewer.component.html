@@ -133,8 +133,8 @@
                   [style.line-height]="titleLineHeight(para, tag)"
                   [style.vertical-align.px]="titleBaselineShift(para, tag)"
                   [style.font-family]="effectiveStyle(tag).font || null"
-                  [style.letter-spacing.px]="effectiveStyle(tag).letterSpacing || null"
-                  [style.word-spacing.px]="effectiveStyle(tag).wordSpacing || null"
+                  [style.letter-spacing.em]="spacingEm(effectiveStyle(tag).letterSpacing)"
+                  [style.word-spacing.em]="spacingEm(effectiveStyle(tag).wordSpacing)"
                   (click)="onTitleClick($event, tag)"
                 >{{ renderedTitle(tag) }}</span>
               }
@@ -266,218 +266,185 @@
 
         @if (effectiveMode() === 'edit') {
           <div class="fmt-panel">
+            <!-- Zeichen: how text and clips (the words) look. Targets the
+                 selected clips, else the text of the paragraph with the caret. -->
+            <fieldset class="style-section" [disabled]="!charTarget()">
+                <legend class="section-title">
+                  Zeichen
+                  @if (charTarget(); as target) {
+                    <span class="section-target">{{ target === 'clips' ? clipSelection().length + ' Clip(s)' : 'Text' }}</span>
+                  }
+                </legend>
+                <div class="style-pick">
+                  <select class="style-select" title="Zeichen-Style" [value]="activeCharStyleId() ?? ''" (change)="onCharStyleSelectChange($event)">
+                    <option value="">{{ inheritedCharStyleLabel() }}</option>
+                    @for (st of characterStyles(); track st.id) {
+                      <option [value]="st.id">{{ st.name }}</option>
+                    }
+                  </select>
+                  <button type="button" class="icon-btn" title="Aktuelle Formatierung in den Style übernehmen" [disabled]="!canUpdateCharStyle()" (click)="applyCharFormattingToStyle()">
+                    <mat-icon>publish</mat-icon>
+                  </button>
+                </div>
+                <div class="style-pick">
+                  <input class="new-style-input" placeholder="Neuer Zeichen-Style …" [value]="newCharStyleName()" (input)="onNewCharStyleNameInput($event)" (keydown.enter)="saveCharAsNewStyle()" />
+                  <button type="button" class="icon-btn" title="Als neuen Zeichen-Style speichern" [disabled]="!newCharStyleName().trim()" (click)="saveCharAsNewStyle()">
+                    <mat-icon>bookmark_add</mat-icon>
+                  </button>
+                </div>
+
+                <fieldset class="sub-section" [disabled]="charTarget() !== 'text'">
+                  <div class="tool-row">
+                    <select class="font-select" title="Schriftart" [value]="activeFont()" (change)="onFontChange($event)">
+                      <option value="">Standard</option>
+                      @for (f of fontChoices; track f) {
+                        <option [value]="f">{{ fontLabels[f] }}</option>
+                      }
+                    </select>
+                    <div class="mini-stepper" title="Schriftgröße (pt)">
+                    <mat-icon>format_size</mat-icon>
+                    <button type="button" (click)="adjustSize(-1)">–</button>
+                    <span class="step-value">{{ activeSize() }}</span>
+                    <button type="button" (click)="adjustSize(1)">+</button>
+                  </div>
+                  </div>
+                  <div class="tool-row icons">
+                    <button type="button" class="icon-btn" title="Fett" [class.active]="activeAttr('bold')" (click)="toggleBold()"><mat-icon>format_bold</mat-icon></button>
+                    <button type="button" class="icon-btn" title="Kursiv" [class.active]="activeAttr('italic')" (click)="toggleItalic()"><mat-icon>format_italic</mat-icon></button>
+                    <button type="button" class="icon-btn" title="Unterstrichen" [class.active]="activeAttr('underline')" (click)="toggleUnderline()"><mat-icon>format_underlined</mat-icon></button>
+                    <button type="button" class="icon-btn" title="Durchgestrichen" [class.active]="activeAttr('strikethrough')" (click)="toggleStrikethrough()"><mat-icon>format_strikethrough</mat-icon></button>
+                    <span class="tool-sep"></span>
+                    <label class="icon-btn color-btn" title="Textfarbe">
+                      <mat-icon>format_color_text</mat-icon>
+                      <span class="swatch" [style.background]="activeColor()"></span>
+                      <input type="color" [value]="activeColor()" (change)="onColorInput($event)" />
+                    </label>
+                    <label class="icon-btn color-btn" title="Hervorhebung">
+                      <mat-icon>border_color</mat-icon>
+                      <span class="swatch" [style.background]="activeHighlightColor() || 'transparent'"></span>
+                      <input type="color" [value]="activeHighlightColor() || '#ffffff'" (change)="onHighlightColorInput($event)" />
+                    </label>
+                    <button type="button" class="icon-btn" title="Hervorhebung entfernen" (click)="clearHighlightColor()"><mat-icon>format_color_reset</mat-icon></button>
+                  </div>
+                  <div class="tool-row">
+                    <div class="mini-stepper" title="Buchstabenabstand (%, 100 = normal)">
+                    <span class="glyph">A↔A</span>
+                    <button type="button" (click)="adjustLetterSpacing(-10)">–</button>
+                    <span class="step-value">{{ activeLetterSpacing() }}%</span>
+                    <button type="button" (click)="adjustLetterSpacing(10)">+</button>
+                  </div>
+                  </div>
+                </fieldset>
+
+                <div class="tool-row">
+                  <div class="mini-stepper" title="Wortabstand (%, 100 = normal) -- bei Clips der Abstand zwischen den Clips">
+                    <mat-icon>space_bar</mat-icon>
+                    <button type="button" (click)="adjustWordSpacing(-10)">–</button>
+                    <span class="step-value">{{ activeWordSpacing() }}%</span>
+                    <button type="button" (click)="adjustWordSpacing(10)">+</button>
+                  </div>
+                </div>
+
+                <fieldset class="sub-section" [disabled]="charTarget() !== 'clips'">
+                  <div class="tool-row">
+                    <select class="font-select" title="Clip-Darstellung" [value]="activeClipView()" (change)="onClipViewChange($event)">
+                      @for (v of clipViews; track v.id) {
+                        <option [value]="v.id" [disabled]="!v.available">{{ v.label }}{{ v.available ? '' : ' (noch nicht berechnet)' }}</option>
+                      }
+                    </select>
+                    <div class="mini-stepper" title="Clip-Größe (pt)">
+                    <mat-icon>photo_size_select_large</mat-icon>
+                    <button type="button" (click)="adjustClipSize(-6)">–</button>
+                    <span class="step-value">{{ activeClipSize() }}</span>
+                    <button type="button" (click)="adjustClipSize(6)">+</button>
+                  </div>
+                  </div>
+                </fieldset>
+            </fieldset>
+
+            <!-- Absatz: how the paragraph is set. -->
             <fieldset class="style-section" [disabled]="!paragraphTag()">
                 <legend class="section-title">Absatz</legend>
-                <label class="field-label">Style</label>
-                <select class="style-select" [value]="activeStyleId() ?? ''" (change)="onStyleSelectChange($event)">
-                  <option value="">Normal Text</option>
-                  @for (s of textStyles(); track s.id) {
-                    <option [value]="s.id">{{ s.name }}</option>
-                  }
-                </select>
-
-                <div class="fmt-row">
-                  <button type="button" class="fmt-btn" [class.active]="activeAttr('bold')" (click)="toggleBold()"><b>B</b></button>
-                  <button type="button" class="fmt-btn" [class.active]="activeAttr('italic')" (click)="toggleItalic()"><i>I</i></button>
-                  <button type="button" class="fmt-btn" [class.active]="activeAttr('underline')" (click)="toggleUnderline()"><u>U</u></button>
-                  <button type="button" class="fmt-btn" [class.active]="activeAttr('strikethrough')" (click)="toggleStrikethrough()"><s>S</s></button>
-                  <button type="button" class="fmt-btn" title="Schrift wechseln" (click)="cycleFont()">Aa</button>
+                <div class="style-pick">
+                  <select class="style-select" title="Absatz-Style" [value]="activeStyleId() ?? ''" (change)="onStyleSelectChange($event)">
+                    <option value="">Standard</option>
+                    @for (st of paragraphStyles(); track st.id) {
+                      <option [value]="st.id">{{ st.name }}</option>
+                    }
+                  </select>
+                  <button type="button" class="icon-btn" title="Aktuelle Formatierung in den Style übernehmen" [disabled]="!activeStyleId()" (click)="applyFormattingToStyle()">
+                    <mat-icon>publish</mat-icon>
+                  </button>
                 </div>
-
-                <div class="fmt-row">
-                  <label class="style-attr-label" title="Textfarbe">
-                    Farbe
-                    <input type="color" class="style-attr-color" [value]="activeColor()" (change)="onColorInput($event)" />
-                  </label>
-                  <label class="style-attr-label" title="Hervorhebung (Hintergrundfarbe)">
-                    Hervorhebung
-                    <input
-                      type="color"
-                      class="style-attr-color"
-                      [value]="activeHighlightColor() || '#ffffff'"
-                      (change)="onHighlightColorInput($event)"
-                    />
-                  </label>
-                  <button type="button" class="fmt-btn" title="Hervorhebung entfernen" (click)="clearHighlightColor()">×</button>
+                <div class="style-pick">
+                  <input class="new-style-input" placeholder="Neuer Absatz-Style …" [value]="newStyleName()" (input)="onNewStyleNameInput($event)" (keydown.enter)="saveAsNewStyle()" />
+                  <button type="button" class="icon-btn" title="Als neuen Absatz-Style speichern" [disabled]="!newStyleName().trim()" (click)="saveAsNewStyle()">
+                    <mat-icon>bookmark_add</mat-icon>
+                  </button>
                 </div>
-
-                <span class="field-label">Satz</span>
-                <div class="fmt-row">
+                <div class="tool-row icons">
                   @for (a of alignChoices; track a) {
-                    <button
-                      type="button"
-                      class="fmt-btn"
-                      [class.active]="paragraphTag() && activeAlign() === a"
-                      [title]="alignLabel[a]"
-                      (click)="setAlign(a)"
-                    >
+                    <button type="button" class="icon-btn" [class.active]="paragraphTag() && activeAlign() === a" [title]="alignLabel[a]" (click)="setAlign(a)">
                       <mat-icon>{{ 'format_align_' + a }}</mat-icon>
                     </button>
                   }
                 </div>
-
-                <div class="stepper-row">
-                  <span class="field-label">Größe (pt)</span>
-                  <button type="button" class="step-btn" (click)="adjustSize(-2)">–</button>
-                  <span class="step-value">{{ activeSize() }}</span>
-                  <button type="button" class="step-btn" (click)="adjustSize(2)">+</button>
-                </div>
-
-                <div class="stepper-row">
-                  <span class="field-label">Einzug</span>
-                  <button type="button" class="step-btn" (click)="adjustIndent(-16)">–</button>
-                  <span class="step-value">{{ activeIndent() }}</span>
-                  <button type="button" class="step-btn" (click)="adjustIndent(16)">+</button>
-                </div>
-
-                <div class="stepper-row">
-                  <span class="field-label">Zeilenabstand (pt)</span>
-                  <button type="button" class="step-btn" (click)="adjustLineSpacing(-1)">–</button>
-                  <span class="step-value">{{ activeLineSpacing() }}</span>
-                  <button type="button" class="step-btn" (click)="adjustLineSpacing(1)">+</button>
-                </div>
-
-                <div class="stepper-row">
-                  <span class="field-label">Abstand davor (pt)</span>
-                  <button type="button" class="step-btn" (click)="adjustSpace('spaceBefore', -3)">–</button>
-                  <span class="step-value">{{ activeSpace('spaceBefore') }}</span>
-                  <button type="button" class="step-btn" (click)="adjustSpace('spaceBefore', 3)">+</button>
-                </div>
-
-                <div class="stepper-row">
-                  <span class="field-label">Abstand danach (pt)</span>
-                  <button type="button" class="step-btn" (click)="adjustSpace('spaceAfter', -3)">–</button>
-                  <span class="step-value">{{ activeSpace('spaceAfter') }}</span>
-                  <button type="button" class="step-btn" (click)="adjustSpace('spaceAfter', 3)">+</button>
-                </div>
-
-                <div class="stepper-row">
-                  <span class="field-label">Buchstabenabstand</span>
-                  <button type="button" class="step-btn" (click)="adjustLetterSpacing(-0.5)">–</button>
-                  <span class="step-value">{{ activeLetterSpacing() }}</span>
-                  <button type="button" class="step-btn" (click)="adjustLetterSpacing(0.5)">+</button>
-                </div>
-
-                <div class="stepper-row">
-                  <span class="field-label">Wortabstand</span>
-                  <button type="button" class="step-btn" (click)="adjustWordSpacing(-1)">–</button>
-                  <span class="step-value">{{ activeWordSpacing() }}</span>
-                  <button type="button" class="step-btn" (click)="adjustWordSpacing(1)">+</button>
-                </div>
-
-                @if (activeStyleId()) {
-                  <button type="button" class="fmt-action" (click)="applyFormattingToStyle()">
-                    Aktuelle Formatierung in den Style übernehmen
-                  </button>
-                }
-                <div class="new-style-row">
-                  <input
-                    class="new-style-input"
-                    placeholder="Neuer Stilname"
-                    [value]="newStyleName()"
-                    (input)="onNewStyleNameInput($event)"
-                  />
-                  <button type="button" class="fmt-action" [disabled]="!newStyleName().trim()" (click)="saveAsNewStyle()">
-                    Als Style speichern
-                  </button>
-                </div>
-            </fieldset>
-
-            <fieldset class="style-section" [disabled]="!canFormatClip()">
-                <legend class="section-title">Clips</legend>
-                <p class="selection-readout">Auswahl: <b>{{ clipSelection().length }} Clip(s)</b></p>
-                <label class="field-label">Style</label>
-                <select class="style-select" [value]="activeClipStyleId() ?? ''" (change)="onClipStyleSelectChange($event)">
-                  <option value="">Normaler Clip</option>
-                  @for (s of clipStyles(); track s.id) {
-                    <option [value]="s.id">{{ s.name }}</option>
-                  }
-                </select>
-
-                <div class="stepper-row">
-                  <span class="field-label">Größe (pt)</span>
-                  <button type="button" class="step-btn" (click)="adjustClipSize(-6)">–</button>
-                  <span class="step-value">{{ activeClipSize() }}</span>
-                  <button type="button" class="step-btn" (click)="adjustClipSize(6)">+</button>
-                </div>
-
-                <div class="stepper-row">
-                  <span class="field-label">Einzug</span>
-                  <button type="button" class="step-btn" (click)="adjustClipIndent(-16)">–</button>
-                  <span class="step-value">{{ activeClipIndent() }}</span>
-                  <button type="button" class="step-btn" (click)="adjustClipIndent(16)">+</button>
-                </div>
-
-                <div class="stepper-row">
-                  <span class="field-label">Zeilenabstand (pt)</span>
-                  <button type="button" class="step-btn" (click)="adjustClipLineSpacing(-1)">–</button>
-                  <span class="step-value">{{ activeClipLineSpacing() }}</span>
-                  <button type="button" class="step-btn" (click)="adjustClipLineSpacing(1)">+</button>
-                </div>
-
-                <div class="stepper-row">
-                  <span class="field-label">Clip-Abstand</span>
-                  <button type="button" class="step-btn" (click)="adjustClipSpacing(-2)">–</button>
-                  <span class="step-value">{{ activeClipSpacing() }}</span>
-                  <button type="button" class="step-btn" (click)="adjustClipSpacing(2)">+</button>
-                </div>
-
-                <div class="fmt-row">
-                  <button type="button" class="fmt-btn" title="Clip-Stil wechseln" (click)="cycleClipStyleName()">
-                    {{ activeClipStyleName() }}
-                  </button>
-                </div>
-
-                @if (activeClipStyleId()) {
-                  <button type="button" class="fmt-action" (click)="applyClipFormattingToStyle()">
-                    Aktuelle Formatierung in den Style übernehmen
-                  </button>
-                }
-                <div class="new-style-row">
-                  <input
-                    class="new-style-input"
-                    placeholder="Neuer Stilname"
-                    [value]="newClipStyleName()"
-                    (input)="onNewClipStyleNameInput($event)"
-                  />
-                  <button
-                    type="button"
-                    class="fmt-action"
-                    [disabled]="!newClipStyleName().trim()"
-                    (click)="saveClipSelectionAsNewStyle()"
-                  >
-                    Als Style speichern
-                  </button>
+                <div class="stepper-grid">
+                  <div class="mini-stepper" title="Einzug (px)">
+                    <mat-icon>format_indent_increase</mat-icon>
+                    <button type="button" (click)="adjustIndent(-16)">–</button>
+                    <span class="step-value">{{ activeIndent() }}</span>
+                    <button type="button" (click)="adjustIndent(16)">+</button>
+                  </div>
+                  <div class="mini-stepper" title="Zeilenabstand (pt)">
+                    <mat-icon>format_line_spacing</mat-icon>
+                    <button type="button" (click)="adjustLineSpacing(-1)">–</button>
+                    <span class="step-value">{{ activeLineSpacing() }}</span>
+                    <button type="button" (click)="adjustLineSpacing(1)">+</button>
+                  </div>
+                  <div class="mini-stepper" title="Abstand davor (pt)">
+                    <mat-icon>vertical_align_top</mat-icon>
+                    <button type="button" (click)="adjustSpace('spaceBefore', -3)">–</button>
+                    <span class="step-value">{{ activeSpace('spaceBefore') }}</span>
+                    <button type="button" (click)="adjustSpace('spaceBefore', 3)">+</button>
+                  </div>
+                  <div class="mini-stepper" title="Abstand danach (pt)">
+                    <mat-icon>vertical_align_bottom</mat-icon>
+                    <button type="button" (click)="adjustSpace('spaceAfter', -3)">–</button>
+                    <span class="step-value">{{ activeSpace('spaceAfter') }}</span>
+                    <button type="button" (click)="adjustSpace('spaceAfter', 3)">+</button>
+                  </div>
                 </div>
             </fieldset>
 
             <fieldset class="style-section">
                 <legend class="section-title">Seite</legend>
-                <label class="field-label">Format</label>
-                <select class="style-select" [value]="pageSetup().format" (change)="onPageFormatChange($event)">
+                <select class="style-select" title="Papierformat" [value]="pageSetup().format" (change)="onPageFormatChange($event)">
                   @for (f of pageFormats; track f) {
                     <option [value]="f">{{ f }}</option>
                   }
                 </select>
-                <div class="fmt-row">
-                  <button type="button" class="fmt-btn" [class.active]="pageSetup().orientation === 'portrait'" title="Hochformat" (click)="updatePage({ orientation: 'portrait' })">
+                <div class="tool-row icons">
+                  <button type="button" class="icon-btn" [class.active]="pageSetup().orientation === 'portrait'" title="Hochformat" (click)="updatePage({ orientation: 'portrait' })">
                     <mat-icon>crop_portrait</mat-icon>
                   </button>
-                  <button type="button" class="fmt-btn" [class.active]="pageSetup().orientation === 'landscape'" title="Querformat" (click)="updatePage({ orientation: 'landscape' })">
+                  <button type="button" class="icon-btn" [class.active]="pageSetup().orientation === 'landscape'" title="Querformat" (click)="updatePage({ orientation: 'landscape' })">
                     <mat-icon>crop_landscape</mat-icon>
                   </button>
                 </div>
-                @for (m of marginControls; track m.key) {
-                  <div class="stepper-row">
-                    <span class="field-label">{{ m.label }} (mm)</span>
-                    <button type="button" class="step-btn" (click)="adjustMargin(m.key, -5)">–</button>
-                    <span class="step-value">{{ pageSetup()[m.key] }}</span>
-                    <button type="button" class="step-btn" (click)="adjustMargin(m.key, 5)">+</button>
-                  </div>
-                }
+                <div class="stepper-grid">
+                  @for (m of marginControls; track m.key) {
+                    <div class="mini-stepper" [title]="m.label + ' (mm)'">
+                      <span class="glyph">{{ m.short }}</span>
+                      <button type="button" (click)="adjustMargin(m.key, -5)">–</button>
+                      <span class="step-value">{{ pageSetup()[m.key] }}</span>
+                      <button type="button" (click)="adjustMargin(m.key, 5)">+</button>
+                    </div>
+                  }
+                </div>
             </fieldset>
 
-            @if (!paragraphTag() && !canFormatClip()) {
+            @if (!charTarget()) {
               <p class="outline-empty">Cursor in einen Absatz setzen oder Clips auswählen, um zu formatieren.</p>
             }
           </div>
@@ -495,8 +462,8 @@
               [value]="editorTarget()"
               (change)="onEditorTargetChange($event.value)"
             >
-              <mat-button-toggle value="text">Text-Styles</mat-button-toggle>
-              <mat-button-toggle value="clip">Clip-Styles</mat-button-toggle>
+              <mat-button-toggle value="paragraph">Absatz-Styles</mat-button-toggle>
+              <mat-button-toggle value="character">Zeichen-Styles</mat-button-toggle>
             </mat-button-toggle-group>
 
             <select class="style-select" [value]="editorStyleId() ?? ''" (change)="onEditorStyleSelect($event)">
@@ -520,44 +487,7 @@
             @if (editorSelectedStyle(); as style) {
               <input class="style-name-input" [value]="style.name" (blur)="onEditorStyleRename($event)" />
 
-              @if (editorTarget() === 'text') {
-                <section class="attr-group">
-                  <h5 class="attr-group-title">Zeichen</h5>
-                  <label class="style-attr-label full">
-                    Schriftart
-                    <select class="style-attr-select" [value]="editorAttr('font') ?? ''" (change)="onEditorTextInput('font', $event)">
-                      <option value="">Standard</option>
-                      @for (f of fontChoices; track f) {
-                        <option [value]="f">{{ f }}</option>
-                      }
-                    </select>
-                  </label>
-                  <div class="style-row-attrs">
-                    <label class="style-attr-label">
-                      Größe (pt)
-                      <input type="number" class="style-attr-input" [value]="editorAttr('size') ?? 16" (change)="onEditorNumberInput('size', $event)" />
-                    </label>
-                    <label class="style-attr-label">
-                      Farbe
-                      <input type="color" class="style-attr-color" [value]="editorAttr('color') ?? '#211c1a'" (change)="onEditorTextInput('color', $event)" />
-                    </label>
-                  </div>
-                  <div class="style-row-attrs">
-                    <label class="style-attr-label">
-                      <input type="checkbox" [checked]="!!editorAttr('bold')" (change)="onEditorBoolToggle('bold', $event)" />
-                      Fett
-                    </label>
-                    <label class="style-attr-label">
-                      <input type="checkbox" [checked]="!!editorAttr('italic')" (change)="onEditorBoolToggle('italic', $event)" />
-                      Kursiv
-                    </label>
-                    <label class="style-attr-label">
-                      <input type="checkbox" [checked]="!!editorAttr('underline')" (change)="onEditorBoolToggle('underline', $event)" />
-                      Unterstrichen
-                    </label>
-                  </div>
-                </section>
-
+              @if (editorTarget() === 'paragraph') {
                 <section class="attr-group">
                   <h5 class="attr-group-title">Absatz</h5>
                   <label class="style-attr-label full">
@@ -570,7 +500,7 @@
                   </label>
                   <div class="style-row-attrs">
                     <label class="style-attr-label">
-                      Einzug
+                      Einzug (px)
                       <input type="number" class="style-attr-input" [value]="editorAttr('indent') ?? 0" (change)="onEditorNumberInput('indent', $event)" />
                     </label>
                     <label class="style-attr-label">
@@ -588,51 +518,71 @@
                       <input type="number" step="1" class="style-attr-input" [value]="editorAttr('spaceAfter') ?? 15" (change)="onEditorNumberInput('spaceAfter', $event)" />
                     </label>
                   </div>
-                  <div class="style-row-attrs">
-                    <label class="style-attr-label">
-                      Buchstabenabstand
-                      <input type="number" step="0.5" class="style-attr-input" [value]="editorAttr('letterSpacing') ?? 0" (change)="onEditorNumberInput('letterSpacing', $event)" />
-                    </label>
-                    <label class="style-attr-label">
-                      Wortabstand
-                      <input type="number" class="style-attr-input" [value]="editorAttr('wordSpacing') ?? 0" (change)="onEditorNumberInput('wordSpacing', $event)" />
-                    </label>
-                  </div>
-                </section>
-              } @else {
-                <section class="attr-group">
-                  <h5 class="attr-group-title">Clip</h5>
-                  <div class="style-row-attrs">
-                    <label class="style-attr-label">
-                      Größe (pt)
-                      <input type="number" step="6" class="style-attr-input" [value]="editorAttr('size') ?? 42" (change)="onEditorNumberInput('size', $event)" />
-                    </label>
-                  </div>
                   <label class="style-attr-label full">
-                    Clip-Stil
-                    <select class="style-attr-select" [value]="editorAttr('clipStyle') ?? 'default'" (change)="onEditorTextInput('clipStyle', $event)">
-                      @for (c of clipStyleChoices; track c) {
-                        <option [value]="c">{{ c }}</option>
+                    Zeichen-Style des Textes
+                    <select class="style-attr-select" [value]="editorAttr('charStyleId') ?? ''" (change)="onEditorTextInput('charStyleId', $event)">
+                      <option value="">Standard</option>
+                      @for (st of characterStyles(); track st.id) {
+                        <option [value]="st.id">{{ st.name }}</option>
                       }
                     </select>
                   </label>
                 </section>
-
+              } @else {
                 <section class="attr-group">
-                  <h5 class="attr-group-title">Absatz</h5>
+                  <h5 class="attr-group-title">Text</h5>
+                  <label class="style-attr-label full">
+                    Schriftart
+                    <select class="style-attr-select" [value]="editorAttr('font') ?? ''" (change)="onEditorTextInput('font', $event)">
+                      <option value="">Standard</option>
+                      @for (f of fontChoices; track f) {
+                        <option [value]="f">{{ fontLabels[f] }}</option>
+                      }
+                    </select>
+                  </label>
                   <div class="style-row-attrs">
                     <label class="style-attr-label">
-                      Einzug
-                      <input type="number" class="style-attr-input" [value]="editorAttr('indent') ?? 0" (change)="onEditorNumberInput('indent', $event)" />
+                      Größe (pt)
+                      <input type="number" class="style-attr-input" [value]="editorAttr('size') ?? 16" (change)="onEditorNumberInput('size', $event)" />
                     </label>
                     <label class="style-attr-label">
-                      Zeilenabstand (pt)
-                      <input type="number" step="1" class="style-attr-input" [value]="editorAttr('lineSpacing') ?? 6" (change)="onEditorNumberInput('lineSpacing', $event)" />
+                      Farbe
+                      <input type="color" class="style-attr-color" [value]="editorAttr('color') ?? '#211c1a'" (change)="onEditorTextInput('color', $event)" />
                     </label>
                   </div>
+                  <div class="style-row-attrs">
+                    <label class="style-attr-label"><input type="checkbox" [checked]="!!editorAttr('bold')" (change)="onEditorBoolToggle('bold', $event)" /> Fett</label>
+                    <label class="style-attr-label"><input type="checkbox" [checked]="!!editorAttr('italic')" (change)="onEditorBoolToggle('italic', $event)" /> Kursiv</label>
+                  </div>
+                  <div class="style-row-attrs">
+                    <label class="style-attr-label"><input type="checkbox" [checked]="!!editorAttr('underline')" (change)="onEditorBoolToggle('underline', $event)" /> Unterstrichen</label>
+                    <label class="style-attr-label"><input type="checkbox" [checked]="!!editorAttr('strikethrough')" (change)="onEditorBoolToggle('strikethrough', $event)" /> Durchgestrichen</label>
+                  </div>
+                  <div class="style-row-attrs">
+                    <label class="style-attr-label">
+                      Buchstabenabstand (%)
+                      <input type="number" step="10" class="style-attr-input" [value]="editorAttr('letterSpacing') ?? 100" (change)="onEditorNumberInput('letterSpacing', $event)" />
+                    </label>
+                    <label class="style-attr-label">
+                      Wortabstand (%)
+                      <input type="number" step="10" class="style-attr-input" [value]="editorAttr('wordSpacing') ?? 100" (change)="onEditorNumberInput('wordSpacing', $event)" />
+                    </label>
+                  </div>
+                </section>
+
+                <section class="attr-group">
+                  <h5 class="attr-group-title">Clip</h5>
+                  <label class="style-attr-label full">
+                    Darstellung
+                    <select class="style-attr-select" [value]="editorAttr('clipView') ?? 'om'" (change)="onEditorTextInput('clipView', $event)">
+                      @for (v of clipViews; track v.id) {
+                        <option [value]="v.id" [disabled]="!v.available">{{ v.label }}{{ v.available ? '' : ' (noch nicht berechnet)' }}</option>
+                      }
+                    </select>
+                  </label>
                   <label class="style-attr-label">
-                    Clip-Abstand
-                    <input type="number" class="style-attr-input" [value]="editorAttr('clipSpacing') ?? 4" (change)="onEditorNumberInput('clipSpacing', $event)" />
+                    Clip-Größe (pt)
+                    <input type="number" step="6" class="style-attr-input" [value]="editorAttr('clipSize') ?? 42" (change)="onEditorNumberInput('clipSize', $event)" />
                   </label>
                 </section>
               }
