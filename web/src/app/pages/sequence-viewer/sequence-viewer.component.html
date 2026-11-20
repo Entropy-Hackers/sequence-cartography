@@ -100,13 +100,6 @@
             <span class="page-number" [style.bottom.px]="pageGeometry().bottom / 2">{{ i + 1 }} / {{ pageCount() }}</span>
           </div>
         }
-        <h2
-          class="page-title"
-          contenteditable="true"
-          (input)="onPageTitleInput($event)"
-          (focusout)="onPageTitleFocusOut()"
-          (keydown.enter)="$event.preventDefault()"
-        >{{ displayPageTitle() }}</h2>
         <div
           class="doc-flow"
           [class.navigate-mode]="effectiveMode() === 'navigate'"

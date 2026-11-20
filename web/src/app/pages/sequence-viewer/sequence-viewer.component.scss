@@ -313,27 +313,6 @@
 }
 
 
-// "Auch ein ganz normaler Text der editiert werden kann" -- the sequence's
-// own leading title is now directly editable in place (see
-// onPageTitleInput/syncPageTitle), not a one-time-only field.
-.page-title {
-  font-size: 24px;
-  font-weight: 700;
-  margin: 0 0 20px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid #e7e0d5;
-  outline: none;
-  cursor: text;
-  // Found live, several times: "mach den Textcursor rot und größer", then
-  // later "mach den Cursor in Orange". CSS has no standard, broadly-
-  // supported way to set the caret's *width* (there's an experimental
-  // caret-shape property but it isn't reliably supported, Firefox
-  // included, so it's added here as a harmless progressive enhancement,
-  // not relied on); color is the one lever that reliably works everywhere.
-  caret-color: #f97316;
-  caret-shape: block;
-}
-
 // One real contenteditable flow -- titles and clips sit as direct,
 // time-ordered siblings, the same idea as an inline image mixed into
 // running text in Google Docs. font-size:0 on the container plus an
@@ -716,8 +695,7 @@
 // live: "das Selektieren soll sehr intuitiv gehen, wie man auch Text
 // selektiert", i.e. clips and text should read as one and the same kind
 // of selection, not two different things that happen to coexist.
-.doc-flow ::selection,
-.page-title::selection {
+.doc-flow ::selection {
   background: rgba(234, 179, 8, 0.45);
   color: inherit;
 }

@@ -171,7 +171,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-20 ohne Titel in der Leiste';
+  protected readonly buildMarker = 'build 2026-11-20 Dokument ohne Kopftitel';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -1659,60 +1659,6 @@ export class SequenceViewerComponent {
       } catch {
         this.error.set('Text konnte nicht gespeichert werden -- bitte erneut versuchen.');
       }
-    }
-  }
-
-  // ---- the sequence's own leading title: "ein ganz normaler Text der
-  // editiert werden kann" -- editable in place exactly like any paragraph
-  // title, just backed by Sequence.title (via updateSequence) instead of a
-  // StructureTag. Same live-buffer idea as displayTitle/liveTitleEdits
-  // above, just for the one field instead of a per-tag Map. ----
-
-  private pageTitleBuffer: string | null = null;
-  private pageTitleSyncTimer: ReturnType<typeof setTimeout> | null = null;
-
-  protected displayPageTitle(): string {
-    return this.pageTitleBuffer ?? this.sequence()?.title ?? '';
-  }
-
-  protected onPageTitleInput(event: Event): void {
-    this.pageTitleBuffer = (event.target as HTMLElement).textContent ?? '';
-    if (this.pageTitleSyncTimer) {
-      clearTimeout(this.pageTitleSyncTimer);
-    }
-    this.pageTitleSyncTimer = setTimeout(() => void this.syncPageTitle(), 600);
-  }
-
-  protected onPageTitleFocusOut(): void {
-    if (this.pageTitleSyncTimer) {
-      clearTimeout(this.pageTitleSyncTimer);
-      this.pageTitleSyncTimer = null;
-    }
-    void this.syncPageTitle();
-  }
-
-  private async syncPageTitle(): Promise<void> {
-    const sequence = this.sequence();
-    const text = this.pageTitleBuffer;
-    if (!sequence || text === null) {
-      return;
-    }
-    const title = text.trim();
-    if (!title || title === sequence.title) {
-      if (this.pageTitleBuffer === text) {
-        this.pageTitleBuffer = null;
-      }
-      return;
-    }
-    this.error.set(null);
-    try {
-      const updated = await this.sequencesService.updateSequence(sequence.id, { title });
-      this.sequence.set(updated);
-      if (this.pageTitleBuffer === text) {
-        this.pageTitleBuffer = null;
-      }
-    } catch {
-      this.error.set('Titel ändern fehlgeschlagen.');
     }
   }
 
