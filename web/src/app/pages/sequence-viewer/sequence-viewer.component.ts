@@ -162,7 +162,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-20 Textgröße eintippen';
+  protected readonly buildMarker = 'build 2026-11-20 Blocksatz';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -738,53 +738,86 @@ export class SequenceViewerComponent {
     return lines;
   }
 
-  /** Blocksatz. CSS justify only stretches spaces inside text; between
-   * clips there are no spaces, only gap markers -- so every full line of a
-   * justified paragraph (all but its last, as in typesetting) gets its
-   * leftover width spread over the gaps between its clips, the clips'
-   * word spaces. Runs after every render, from scratch each time. */
+  /** A paragraph's items (title, gaps, marks, clip pieces) grouped into
+   * visual lines. */
+  private itemLines(para: HTMLElement): { el: HTMLElement; rect: DOMRect }[][] {
+    const items: HTMLElement[] = [];
+    for (const child of Array.from(para.children) as HTMLElement[]) {
+      if (child.classList.contains('page-spacer')) {
+        continue;
+      }
+      if (child.classList.contains('splittable')) {
+        items.push(...Array.from(child.querySelectorAll<HTMLElement>('.clip-part')));
+      } else {
+        items.push(child);
+      }
+    }
+    const lines: { el: HTMLElement; rect: DOMRect }[][] = [];
+    let prevLeft = Number.NEGATIVE_INFINITY;
+    for (const el of items) {
+      const rect = el.getBoundingClientRect();
+      if (!lines.length || rect.left < prevLeft - 0.5) {
+        lines.push([]);
+      }
+      lines[lines.length - 1].push({ el, rect });
+      prevLeft = rect.left;
+    }
+    return lines;
+  }
+
+  /** Line edges and Blocksatz. A gap between two clips is the clips' word
+   * space; where a line breaks at one, it takes no room -- found live: a
+   * line starting with a gap was indented by it, and a line ending with
+   * one stopped short of the right edge, so neither edge was straight.
+   * Then, in a justified paragraph, every full line (all but its last, as
+   * in typesetting) gets its leftover width spread over the gaps inside
+   * it -- as padding, so a selected gap's highlight covers the whole
+   * space. Runs after every render, from scratch each time. */
   private justifyParagraphs(): void {
     const root = this.flowRoot()?.nativeElement;
     if (!root) {
       return;
     }
-    for (const gap of Array.from(root.querySelectorAll<HTMLElement>('.flow-gap.justified'))) {
+    for (const gap of Array.from(root.querySelectorAll<HTMLElement>('.flow-gap.justified, .flow-gap.line-edge'))) {
+      gap.style.marginLeft = '';
       gap.style.marginRight = '';
-      gap.classList.remove('justified');
+      gap.style.paddingRight = '';
+      gap.classList.remove('justified', 'line-edge');
     }
+    const isGap = (el: HTMLElement) => el.classList.contains('flow-gap');
     for (const para of Array.from(root.querySelectorAll<HTMLElement>('.flow-paragraph'))) {
+      const lines = this.itemLines(para);
+      lines.forEach((line, n) => {
+        const first = line[0].el;
+        const last = line[line.length - 1].el;
+        if (n > 0 && isGap(first) && !first.classList.contains('lead') && first.offsetWidth > 0) {
+          first.style.marginLeft = `${-first.offsetWidth}px`;
+          first.classList.add('line-edge');
+        }
+        if (n < lines.length - 1 && line.length > 1 && isGap(last) && !last.classList.contains('flow-end') && last.offsetWidth > 0) {
+          last.style.marginRight = `${-last.offsetWidth}px`;
+          last.classList.add('line-edge');
+        }
+      });
       if (para.style.textAlign !== 'justify') {
         continue;
       }
       const box = para.getBoundingClientRect();
       const scale = para.offsetWidth > 0 ? box.width / para.offsetWidth : 1;
-      const items: HTMLElement[] = [];
-      for (const child of Array.from(para.children) as HTMLElement[]) {
-        if (child.classList.contains('splittable')) {
-          items.push(...Array.from(child.querySelectorAll<HTMLElement>('.clip-part')));
-        } else {
-          items.push(child);
+      const measured = this.itemLines(para);
+      for (const line of measured.slice(0, -1)) {
+        const words = line.filter((i) => !isGap(i.el));
+        if (!words.length) {
+          continue;
         }
-      }
-      const lines: { el: HTMLElement; rect: DOMRect }[][] = [];
-      let prevLeft = Number.NEGATIVE_INFINITY;
-      for (const el of items) {
-        const rect = el.getBoundingClientRect();
-        if (!lines.length || rect.left < prevLeft - 0.5) {
-          lines.push([]);
-        }
-        lines[lines.length - 1].push({ el, rect });
-        prevLeft = rect.left;
-      }
-      for (const line of lines.slice(0, -1)) {
-        const free = box.right - Math.max(...line.map((i) => i.rect.right)) - 1;
+        const free = box.right - Math.max(...words.map((i) => i.rect.right)) - 1;
         const gaps = line
           .slice(1, -1)
           .map((i) => i.el)
-          .filter((el) => el.classList.contains('flow-gap') && !el.classList.contains('lead') && !el.classList.contains('flow-end'));
+          .filter((el) => isGap(el) && !el.classList.contains('lead') && !el.classList.contains('flow-end') && !el.classList.contains('line-edge'));
         if (free > 0.5 && gaps.length) {
           for (const gap of gaps) {
-            gap.style.marginRight = `${free / gaps.length / scale}px`;
+            gap.style.paddingRight = `${free / gaps.length / scale}px`;
             gap.classList.add('justified');
           }
         }

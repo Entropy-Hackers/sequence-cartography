@@ -471,6 +471,8 @@
 .flow-gap {
   display: inline-block;
   position: relative;
+  // justification widens a gap by padding on top of its own width
+  box-sizing: content-box;
   z-index: 1;
   // .doc-flow sets font-size:0 (the inline-block-whitespace-gap fix) --
   // found live: "Cursor zwischen Clip ist nicht sichtbar". A caret's
