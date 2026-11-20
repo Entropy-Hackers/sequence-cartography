@@ -165,8 +165,11 @@
                       [attr.data-key]="tagKey(item.tag)"
                       [attr.data-ordinal]="item.tag.ordinal"
                       [attr.data-ms]="item.tag.at"
+                      [style.font-size.px]="textLook(item.tag).size || null"
+                      [style.font-family]="textLook(item.tag).font || null"
+                      [innerHTML]="titleHtml(item.tag)"
                       (click)="onTitleClick($event, item.tag)"
-                    >{{ renderedTitle(item.tag) }}</span>
+                    ></span>
                   }
                   @case ('clip') {
                     <span

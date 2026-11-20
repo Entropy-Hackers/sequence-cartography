@@ -162,7 +162,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-20 Zeichenformatierung';
+  protected readonly buildMarker = 'build 2026-11-20 Text zwischen Clips formatiert';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -1215,10 +1215,31 @@ export class SequenceViewerComponent {
   private readonly liveRunEdits = new Map<string, TextRun[]>();
 
   protected displayRuns(tag: StructureTag): TextRun[] {
-    if (tag.level !== HEADING_LEVEL) {
-      return [];
-    }
     return this.liveRunEdits.get(this.tagKey(tag)) ?? tag.runs ?? [];
+  }
+
+  /** The paragraph (its tag) each text between clips sits in. */
+  private readonly markParagraphTag = computed(() => {
+    const map = new Map<string, StructureTag>();
+    for (const para of this.flowParagraphs()) {
+      for (const item of para.items) {
+        if (item.kind === 'cut' && para.headingTag) {
+          map.set(this.tagKey(item.tag), para.headingTag);
+        }
+      }
+    }
+    return map;
+  });
+
+  /** How a text looks: a paragraph's text its own formatting; a text
+   * between clips its paragraph's text formatting plus its own (found
+   * live: an "A" between clips stayed unchanged when formatted). */
+  protected textLook(tag: StructureTag): TextStyleAttributes {
+    if (tag.level === HEADING_LEVEL) {
+      return this.effectiveStyle(tag);
+    }
+    const para = this.markParagraphTag().get(this.tagKey(tag));
+    return { ...(para ? pickAttributes(this.effectiveStyle(para), TEXT_CHARACTER_KEYS) : {}), ...tag.style };
   }
 
   protected hasRuns(tag: StructureTag): boolean {
@@ -1235,7 +1256,9 @@ export class SequenceViewerComponent {
   protected titleHtml(tag: StructureTag): SafeHtml {
     const raw = this.renderedTitle(tag);
     const runs = this.displayRuns(tag);
-    const html = runs.length ? this.runsHtml(tag, raw, runs) : escapeHtml(raw);
+    // a text between clips always in a span: its look (highlight above
+    // all) belongs on the letters, not on its clip-high box
+    const html = runs.length || tag.level !== HEADING_LEVEL ? this.runsHtml(tag, raw, runs) : escapeHtml(raw);
     const key = this.tagKey(tag);
     const cached = this.titleHtmlCache.get(key);
     if (cached && cached.html === html) {
@@ -1247,7 +1270,7 @@ export class SequenceViewerComponent {
   }
 
   private runsHtml(tag: StructureTag, raw: string, runs: TextRun[]): string {
-    const base = this.effectiveStyle(tag);
+    const base = this.textLook(tag);
     const cuts = new Set<number>([0, raw.length]);
     for (const r of runs) {
       cuts.add(Math.min(r.start, raw.length));
@@ -1386,7 +1409,7 @@ export class SequenceViewerComponent {
       this.liveTitleDom.delete(key);
     }
     this.liveTitleEdits.set(key, text);
-    if (tag?.level === HEADING_LEVEL) {
+    if (tag) {
       let runs = this.runsFromDom(tagEl);
       if (placeholderAt >= 0) {
         runs = removeRange(runs, placeholderAt, placeholderAt + 1, text.length);
@@ -3013,7 +3036,7 @@ export class SequenceViewerComponent {
     }
     const range = sel.getRangeAt(0);
     const point = (node: Node, offset: number) => {
-      const el = (node instanceof Element ? node : node.parentElement)?.closest<HTMLElement>('.flow-title[data-key]');
+      const el = (node instanceof Element ? node : node.parentElement)?.closest<HTMLElement>('.flow-title[data-key], .flow-cut[data-key]');
       return el ? { key: el.dataset['key']!, offset: this.textOffset(el, node, offset) } : { node, offset };
     };
     const a = point(range.startContainer, range.startOffset);
@@ -3070,7 +3093,7 @@ export class SequenceViewerComponent {
           const text = tag.title;
           const runs = tag.runs ?? [];
           const part = ranges.get(key);
-          if (tag.level === HEADING_LEVEL && part && part.end > part.start && (part.start > 0 || part.end < text.length)) {
+          if (part && part.end > part.start && (part.start > 0 || part.end < text.length)) {
             return this.sequencesService.updateTag(id, rev, tag.id, {
               runs: applyRunPatch(runs, part.start, part.end, runPatch as TextStyleAttributes, text.length),
             });
@@ -3100,7 +3123,7 @@ export class SequenceViewerComponent {
     if (!tag) {
       return {};
     }
-    const base = this.effectiveStyle(tag);
+    const base = this.textLook(tag);
     const start = this.textSelectionStart();
     if (start && start.key === this.tagKey(tag)) {
       return { ...base, ...styleAt(this.displayRuns(tag), start.offset, this.displayTitle(tag).length) };
