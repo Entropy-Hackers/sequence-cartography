@@ -89,6 +89,15 @@ const MM_TO_PX = 96 / 25.4;
 
 /** Space between two page sheets on screen, in page px (zoomed along). */
 const PAGE_GAP_PX = 24;
+const SPREAD_STORAGE_KEY = 'seqcarto.spreadView';
+
+function readSpreadPreference(): boolean {
+  try {
+    return localStorage.getItem(SPREAD_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 /** The whole document -- titles and clips alike -- is one flat, time-ordered
  * list rendered inside a single real `contenteditable` region ("einen
@@ -162,7 +171,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-20 Blocksatz';
+  protected readonly buildMarker = 'build 2026-11-20 Doppelseiten';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -236,8 +245,35 @@ export class SequenceViewerComponent {
   protected readonly pageCount = signal(1);
   protected readonly pageIndexes = computed(() => Array.from({ length: this.pageCount() }, (_, i) => i));
 
+  /** Doppelseiten: the pages side by side in a row (scrolling sideways),
+   * two of them fitting the view -- like "Seite an Seite" in a word
+   * processor. The flow is then laid out in CSS columns, one per page;
+   * the browser itself breaks it onto the next page. */
+  protected readonly spread = signal(readSpreadPreference());
+  protected readonly pageGap = PAGE_GAP_PX;
+
+  protected toggleSpread(): void {
+    const next = !this.spread();
+    this.spread.set(next);
+    try {
+      localStorage.setItem(SPREAD_STORAGE_KEY, next ? '1' : '0');
+    } catch {
+      // private window etc.: just not remembered
+    }
+    setTimeout(() => this.fitPage(), 0);
+  }
+
   protected pageSheetTop(index: number): number {
-    return index * (this.pageGeometry().height + PAGE_GAP_PX);
+    return this.spread() ? 0 : index * (this.pageGeometry().height + PAGE_GAP_PX);
+  }
+
+  protected pageSheetLeft(index: number): number | null {
+    return this.spread() ? index * (this.pageGeometry().width + PAGE_GAP_PX) : null;
+  }
+
+  protected spreadWidth(): number {
+    const geo = this.pageGeometry();
+    return this.pageCount() * (geo.width + PAGE_GAP_PX) - PAGE_GAP_PX;
   }
 
   protected pagesHeight(): number {
@@ -439,6 +475,17 @@ export class SequenceViewerComponent {
     afterEveryRender(() => this.layoutPass());
   }
 
+  /** Doppelseiten: the mouse wheel turns the pages (scrolls sideways). */
+  protected onPageWheel(event: WheelEvent): void {
+    const el = this.pageScroll()?.nativeElement;
+    if (!this.spread() || !el || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+      return;
+    }
+    const step = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+    el.scrollLeft += step;
+    event.preventDefault();
+  }
+
   @HostListener('window:resize')
   protected onWindowResize(): void {
     this.layoutPass();
@@ -448,7 +495,55 @@ export class SequenceViewerComponent {
     this.resetPageBreaks();
     this.justifyParagraphs();
     this.markClipBreaks();
-    this.paginate();
+    if (this.spread()) {
+      this.removePageSpacers();
+      this.countSpreadPages();
+    } else {
+      this.paginate();
+    }
+  }
+
+  private removePageSpacers(): void {
+    const root = this.flowRoot()?.nativeElement;
+    for (const spacer of Array.from(root?.querySelectorAll<HTMLElement>('.page-spacer') ?? [])) {
+      const parent = spacer.parentElement;
+      spacer.remove();
+      parent?.closest('.flow-title')?.normalize();
+    }
+  }
+
+  /** Doppelseiten: as many pages as columns the flow fills. */
+  private countSpreadPages(): void {
+    const page = this.pageEl()?.nativeElement;
+    const root = this.flowRoot()?.nativeElement;
+    if (!page || !root) {
+      return;
+    }
+    const box = page.getBoundingClientRect();
+    const scale = page.offsetWidth > 0 ? box.width / page.offsetWidth : 1;
+    const stride = this.pageGeometry().width + PAGE_GAP_PX;
+    let right = 0;
+    for (const el of [root, ...Array.from(root.querySelectorAll<HTMLElement>('.flow-paragraph'))]) {
+      for (const r of Array.from(el.getClientRects())) {
+        if (r.width > 0 || r.height > 0) {
+          right = Math.max(right, (r.right - box.left) / scale);
+        }
+      }
+    }
+    const count = Math.max(1, Math.ceil(right / stride));
+    if (this.pageCount() !== count) {
+      this.pageCount.set(count);
+    }
+  }
+
+  /** Which page (column) a point lies on in the Doppelseiten view; 0 in
+   * the single-page view (one column). */
+  private columnOf(rect: DOMRect, box: DOMRect, scale: number): number {
+    if (!this.spread()) {
+      return 0;
+    }
+    const stride = (this.pageGeometry().width + PAGE_GAP_PX) * scale;
+    return Math.floor((rect.left - box.left) / stride);
   }
 
   /** Page-break spacers stay in the DOM between passes (only their height
@@ -753,14 +848,21 @@ export class SequenceViewerComponent {
       }
     }
     const lines: { el: HTMLElement; rect: DOMRect }[][] = [];
+    const page = this.pageEl()?.nativeElement;
+    const box = page?.getBoundingClientRect();
+    const scale = page && page.offsetWidth > 0 ? page.getBoundingClientRect().width / page.offsetWidth : 1;
     let prevLeft = Number.NEGATIVE_INFINITY;
+    let prevColumn = -1;
     for (const el of items) {
       const rect = el.getBoundingClientRect();
-      if (!lines.length || rect.left < prevLeft - 0.5) {
+      // a further page (column) in the Doppelseiten view starts a new line too
+      const column = box ? this.columnOf(rect, box, scale) : 0;
+      if (!lines.length || rect.left < prevLeft - 0.5 || column !== prevColumn) {
         lines.push([]);
       }
       lines[lines.length - 1].push({ el, rect });
       prevLeft = rect.left;
+      prevColumn = column;
     }
     return lines;
   }
@@ -804,13 +906,21 @@ export class SequenceViewerComponent {
       }
       const box = para.getBoundingClientRect();
       const scale = para.offsetWidth > 0 ? box.width / para.offsetWidth : 1;
+      const page = this.pageEl()?.nativeElement;
+      const pageBox = page?.getBoundingClientRect();
+      const geo = this.pageGeometry();
       const measured = this.itemLines(para);
       for (const line of measured.slice(0, -1)) {
         const words = line.filter((i) => !isGap(i.el));
         if (!words.length) {
           continue;
         }
-        const free = box.right - Math.max(...words.map((i) => i.rect.right)) - 1;
+        // in the Doppelseiten view a paragraph's box spans its pages: the
+        // line ends at its own page's right margin
+        const lineRight = this.spread() && pageBox
+          ? pageBox.left + (this.columnOf(words[0].rect, pageBox, scale) * (geo.width + PAGE_GAP_PX) + geo.width - geo.right) * scale
+          : box.right;
+        const free = lineRight - Math.max(...words.map((i) => i.rect.right)) - 1;
         const gaps = line
           .slice(1, -1)
           .map((i) => i.el)
@@ -1099,7 +1209,8 @@ export class SequenceViewerComponent {
       const parts = Array.from(clip.querySelectorAll<HTMLElement>('.clip-part'));
       parts.forEach((part, i) => {
         const next = parts[i + 1];
-        const breaks = !!next && next.offsetTop > part.offsetTop + part.offsetHeight / 2;
+        const breaks = !!next && (next.offsetTop > part.offsetTop + part.offsetHeight / 2 || next.offsetLeft < part.offsetLeft
+          || next.offsetTop < part.offsetTop - part.offsetHeight / 2);
         part.classList.toggle('break-after', breaks);
         next?.classList.toggle('break-before', breaks);
       });
@@ -2905,7 +3016,8 @@ export class SequenceViewerComponent {
       return;
     }
     const available = scrollEl.clientWidth - 32;
-    this.zoom.set(this.clampZoom(available / this.pageGeometry().width));
+    const pages = this.spread() ? 2 : 1;
+    this.zoom.set(this.clampZoom(available / (pages * this.pageGeometry().width + (pages - 1) * PAGE_GAP_PX)));
   }
 
   protected fitPage(): void {
@@ -2913,7 +3025,8 @@ export class SequenceViewerComponent {
     if (!scrollEl) {
       return;
     }
-    const widthRatio = (scrollEl.clientWidth - 32) / this.pageGeometry().width;
+    const pages = this.spread() ? 2 : 1;
+    const widthRatio = (scrollEl.clientWidth - 32) / (pages * this.pageGeometry().width + (pages - 1) * PAGE_GAP_PX);
     const heightRatio = (scrollEl.clientHeight - 32) / this.pageGeometry().height;
     this.zoom.set(this.clampZoom(Math.min(widthRatio, heightRatio)));
   }

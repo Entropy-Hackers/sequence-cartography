@@ -30,6 +30,11 @@
   margin-left: auto;
 }
 
+.zoom-control button.active {
+  background: var(--mat-sys-secondary-container, rgba(234, 179, 8, 0.22));
+  color: var(--mat-sys-on-secondary-container, inherit);
+}
+
 .toolbar-group {
   display: flex;
   align-items: center;
@@ -269,6 +274,23 @@
   margin: 0 auto 24px;
   color: #211c1a;
   box-sizing: border-box;
+}
+
+// Doppelseiten: the flow in columns, one per page, side by side; the
+// browser breaks it onto the next page (column-fill: auto, fixed height).
+.page.spread {
+  margin: 0 16px 24px;
+  column-fill: auto;
+  overflow: visible;
+
+  .page-sheet {
+    right: auto;
+  }
+}
+
+.page-scroll.spread {
+  overflow-y: hidden;
+  overflow-x: auto;
 }
 
 .page-sheet {

@@ -24,6 +24,9 @@
       <button type="button" mat-icon-button aria-label="Gesamte Seite" title="Gesamte Seite" (click)="fitPage()">
         <mat-icon>fit_screen</mat-icon>
       </button>
+      <button type="button" mat-icon-button [class.active]="spread()" aria-label="Doppelseiten" title="Doppelseiten: zwei Seiten nebeneinander" (click)="toggleSpread()">
+        <mat-icon>auto_stories</mat-icon>
+      </button>
     </div>
     <button type="button" mat-icon-button class="play-toggle" [attr.aria-label]="playing() ? 'Pause' : 'Abspielen'" (click)="togglePlayback()">
       <mat-icon>{{ playing() ? 'pause' : 'play_arrow' }}</mat-icon>
@@ -72,19 +75,31 @@
 
   @if (sequence(); as seq) {
     <div class="doc-workspace">
-      <div class="page-scroll" #pageScroll>
+      <div class="page-scroll" #pageScroll [class.spread]="spread()" (wheel)="onPageWheel($event)">
         <div
           class="page"
           #pageEl
+          [class.spread]="spread()"
           [style.zoom]="zoom()"
-          [style.width.px]="pageGeometry().width"
-          [style.min-height.px]="pagesHeight()"
+          [style.width.px]="spread() ? spreadWidth() : pageGeometry().width"
+          [style.min-height.px]="spread() ? null : pagesHeight()"
+          [style.height.px]="spread() ? pageGeometry().height : null"
           [style.padding-top.px]="pageGeometry().top"
+          [style.padding-bottom.px]="spread() ? pageGeometry().bottom : null"
           [style.padding-left.px]="pageGeometry().left"
           [style.padding-right.px]="pageGeometry().right"
+          [style.column-width.px]="spread() ? pageGeometry().width - pageGeometry().left - pageGeometry().right : null"
+          [style.column-gap.px]="spread() ? pageGeometry().right + pageGap + pageGeometry().left : null"
         >
         @for (i of pageIndexes(); track i) {
-          <div class="page-sheet" aria-hidden="true" [style.top.px]="pageSheetTop(i)" [style.height.px]="pageGeometry().height">
+          <div
+            class="page-sheet"
+            aria-hidden="true"
+            [style.top.px]="pageSheetTop(i)"
+            [style.left.px]="pageSheetLeft(i)"
+            [style.width.px]="spread() ? pageGeometry().width : null"
+            [style.height.px]="pageGeometry().height"
+          >
             <span class="page-number" [style.bottom.px]="pageGeometry().bottom / 2">{{ i + 1 }} / {{ pageCount() }}</span>
           </div>
         }
