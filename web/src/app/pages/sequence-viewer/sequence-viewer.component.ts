@@ -4,6 +4,7 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
+  AnalysisRun,
   ClipStyleAttributes,
   effectiveClipStyle,
   effectiveTextStyle,
@@ -18,6 +19,7 @@ import {
 } from '../../core/models';
 import { SequencesService } from '../../core/sequences.service';
 import { SourcesService } from '../../core/sources.service';
+import { AnalysisService } from '../../core/analysis.service';
 
 /** One leveled hierarchy: a paragraph-start and a fine cut are the same
  * StructureTag concept at different depth, purely structural. Level 0
@@ -30,6 +32,8 @@ const HEADING_LEVEL = 1;
  * clicking the adjacent gap instead of selecting the clip -- found live:
  * "ein Clip zu selektieren genügt, wenn man in den inneren 70% klickt". */
 const CLIP_EDGE_GAP_FRACTION = 0.15;
+/** Shortest clip a split may leave on either side (same as the API). */
+const MIN_CLIP_MS = 200;
 /** Found live: "Zeilenabstand ist das gleiche für Clips und Text-
  * Paragraphen, wir geben das in Punkten an" -- one shared default, in
  * points, for both effectiveStyle(tag).lineSpacing (text) and
@@ -127,7 +131,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-19 start-of-document fixes: text box only next to clips, title spacing + bottom line';
+  protected readonly buildMarker = 'build 2026-11-20 Clip teilen / Clips verbinden as menu commands';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -298,6 +302,7 @@ export class SequenceViewerComponent {
     route: ActivatedRoute,
     private readonly sequencesService: SequencesService,
     private readonly sourcesService: SourcesService,
+    private readonly analysisService: AnalysisService,
   ) {
     this.projectId = route.snapshot.paramMap.get('id')!;
     this.sequenceId = route.snapshot.paramMap.get('sequenceId')!;
@@ -436,64 +441,84 @@ export class SequenceViewerComponent {
     }
   }
 
-  // ---- Cut/Join: structural editing driven straight by the playhead,
-  // the topbar equivalent of Backspace/Enter but without needing a
-  // boundary already selected first. Cut splits whichever clip the
-  // playhead currently sits inside, exactly at that position, into two;
-  // Join removes the boundary the playhead (or the currently selected
-  // boundary) sits on, merging its neighbors. ----
+  // ---- Clip teilen / Clips verbinden: own menu commands, never a side
+  // effect of deleting the space between two clips. Splitting cuts the
+  // clip under the playhead exactly there (frame-snapped by the worker,
+  // which re-renders both halves' OM images); joining merges the two
+  // clips meeting at the caret's gap. Both run as an AnalysisRun on the
+  // video worker -- poll it, then reload the source's clips. ----
 
-  protected canCut(): boolean {
+  protected readonly clipEditBusy = signal<string | null>(null);
+
+  /** The clip the playhead sits strictly inside, with room on both sides
+   * for a sensible split (same margin the API enforces). */
+  protected readonly splitTarget = computed(() => {
     const pos = this.positionMs();
-    if (this.tagAt(pos)) {
-      return false;
-    }
-    return this.omTiles().some((t) => pos > t.startMs && pos < t.endMs);
-  }
+    return this.omTiles().find((t) => pos >= t.startMs + MIN_CLIP_MS && pos <= t.endMs - MIN_CLIP_MS) ?? null;
+  });
 
-  protected canJoin(): boolean {
+  /** The clip boundary at the caret's gap, if it really is one between two
+   * clips and no paragraph/mark sits there (a paragraph boundary is
+   * structure, not a clip-internal space -- remove it first). */
+  protected readonly joinBoundary = computed<number | null>(() => {
     const ctx = this.caretContext();
-    return !!this.tagAt(this.positionMs()) || ctx?.kind === 'title' || ctx?.kind === 'cut';
+    if (ctx?.kind !== 'gap') {
+      return null;
+    }
+    const at = ctx.at;
+    const tiles = this.omTiles();
+    const meets = tiles.some((t) => t.endMs === at) && tiles.some((t) => t.startMs === at);
+    const tagged = this.sequence()?.current_revision?.tags.some((t) => t.at === at) ?? false;
+    return meets && !tagged ? at : null;
+  });
+
+  protected canSplitClip(): boolean {
+    return !this.clipEditBusy() && !!this.source() && !!this.splitTarget();
   }
 
-  protected async cutAtPlayhead(): Promise<void> {
-    const sequence = this.sequence();
+  protected canJoinClips(): boolean {
+    return !this.clipEditBusy() && !!this.source() && this.joinBoundary() !== null;
+  }
+
+  protected splitClipAtPlayhead(): Promise<void> {
     const at = this.positionMs();
-    if (!sequence?.current_revision_id || !this.canCut()) {
-      return;
-    }
-    this.error.set(null);
-    try {
-      // A level-2 tag is a sentence mark (a literal punctuation character
-      // placed after a clip, see the Phase 3bis plan) -- defaults to "."
-      // so a freshly-cut mark reads as a real character immediately,
-      // rather than an empty editable span the user has to type into
-      // first.
-      const updated = await this.sequencesService.addTag(sequence.id, sequence.current_revision_id, at, '.', 2);
-      this.sequence.set(updated);
-      const newTag = updated.current_revision?.tags.find((t) => t.at === at && t.level === 2);
-      if (newTag) {
-        this.caretContext.set({ kind: 'cut', tag: newTag });
-      }
-    } catch {
-      this.error.set('Schneiden fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
-    }
+    return this.canSplitClip()
+      ? this.runClipEdit('Clip wird geteilt …', (id) => this.sourcesService.splitClip(id, at), at)
+      : Promise.resolve();
   }
 
-  protected async joinAtPlayhead(): Promise<void> {
-    const sequence = this.sequence();
-    const ctx = this.caretContext();
-    const tag = this.tagAt(this.positionMs()) ?? (ctx?.kind === 'title' || ctx?.kind === 'cut' ? ctx.tag : null);
-    if (!sequence?.current_revision_id || !tag) {
-      return;
-    }
+  protected joinClipsAtCaret(): Promise<void> {
+    const at = this.joinBoundary();
+    return at !== null && this.canJoinClips()
+      ? this.runClipEdit('Clips werden verbunden …', (id) => this.sourcesService.joinClips(id, at), at)
+      : Promise.resolve();
+  }
+
+  private async runClipEdit(busy: string, start: (sourceId: string) => Promise<AnalysisRun>, at: number): Promise<void> {
+    const sourceId = this.source()!.id;
     this.error.set(null);
+    this.clipEditBusy.set(busy);
     try {
-      const updated = await this.sequencesService.deleteTag(sequence.id, sequence.current_revision_id, tag.id);
-      this.sequence.set(updated);
-      this.caretContext.set(null);
-    } catch {
-      this.error.set('Verbinden fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
+      let run = await start(sourceId);
+      const deadline = Date.now() + 120_000;
+      while (run.status === 'waiting' || run.status === 'running') {
+        if (Date.now() > deadline) {
+          throw new Error('Zeitüberschreitung');
+        }
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        run = await this.analysisService.get(run.id);
+      }
+      if (run.status === 'failed' || run.status === 'cancelled') {
+        throw new Error(run.error ?? 'fehlgeschlagen');
+      }
+      this.clipSelection.set([]);
+      this.source.set(await this.sourcesService.get(sourceId));
+      this.seekTo(at);
+    } catch (e) {
+      const apiError = (e as { error?: { error?: string } })?.error?.error;
+      this.error.set(`${busy.replace(' …', '')} fehlgeschlagen: ${apiError ?? (e as Error)?.message ?? e}`);
+    } finally {
+      this.clipEditBusy.set(null);
     }
   }
 

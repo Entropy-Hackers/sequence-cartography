@@ -13,3 +13,7 @@ _celery = Celery("seqcarto_api_client", broker=os.environ.get("CELERY_BROKER_URL
 
 def enqueue_video_analysis(source_id: str, analysis_run_id: str) -> None:
     _celery.send_task("seqcarto_video.analyze_source", args=[source_id, analysis_run_id])
+
+
+def enqueue_clip_edit(analysis_run_id: str) -> None:
+    _celery.send_task("seqcarto_video.edit_clips", args=[analysis_run_id])

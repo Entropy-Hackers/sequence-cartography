@@ -215,3 +215,55 @@ def render(
         cap.release()
 
     return RenderResult(done_plans, omimages, tiles, frame_no)
+
+
+def render_ranges(
+    video_path: Path,
+    ranges: list[tuple[int, int]],
+    fps: float,
+    out_paths: list[Path],
+) -> list[ScenePlan]:
+    """OM images for a few consecutive frame ranges [start, end) -- a clip
+    being split in two or several clips joined into one. Seeks to the
+    first range's start and reads only up to the last range's end, instead
+    of the whole video like render(). Same layout as render()."""
+    if not ranges or len(ranges) != len(out_paths):
+        raise ValueError("need one output path per range")
+    cap = cv2.VideoCapture(str(video_path))
+    if not cap.isOpened():
+        raise OSError(f"cannot open video: {video_path}")
+    geo = Geometry.for_video(int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)))
+    plans = [plan_scene(i, s, e, fps) for i, (s, e) in enumerate(ranges)]
+    canvases = [_SceneCanvas(p, geo) for p in plans]
+    first, last = plans[0].start, plans[-1].end
+    try:
+        cap.set(cv2.CAP_PROP_POS_FRAMES, first)
+        frame_no = first
+        while frame_no < last:
+            ok, frame = cap.read()
+            if not ok or frame is None:
+                log.warning("video ended at frame %d, expected %d", frame_no, last)
+                break
+            mid = frame.shape[1] // 2
+            column = cv2.resize(frame[:, mid : mid + 1], (1, geo.stripe_h), interpolation=cv2.INTER_AREA)
+            for canvas in canvases:
+                if canvas.plan.start <= frame_no < canvas.plan.end:
+                    canvas.add_frame(frame_no, frame, column)
+            frame_no += 1
+    finally:
+        cap.release()
+    for canvas, path in zip(canvases, out_paths, strict=True):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        cv2.imwrite(str(path), canvas.finish())
+    return plans
+
+
+def video_fps(video_path: Path) -> float:
+    cap = cv2.VideoCapture(str(video_path))
+    try:
+        fps = float(cap.get(cv2.CAP_PROP_FPS))
+    finally:
+        cap.release()
+    if fps <= 0:
+        raise ValueError(f"cannot determine frame rate of {video_path}")
+    return fps

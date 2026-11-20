@@ -35,7 +35,7 @@ from seqcarto_api.storage import storage_root
 from .celery_app import celery_app
 from .detect import DEFAULT_MIN_SCENE_LEN, DEFAULT_THRESHOLD, detect_scenes
 from .icon import write_icon
-from .omimage import STRIPE_TILE_WIDTH, render
+from .omimage import STRIPE_TILE_WIDTH, render, render_ranges, video_fps
 
 log = logging.getLogger(__name__)
 
@@ -176,6 +176,109 @@ def analyze_source(self, source_id: str, analysis_run_id: str) -> None:
             session.commit()
             _publish_run(run)
         log.exception("analysis run %s failed", analysis_run_id)
+        raise
+    finally:
+        session.close()
+
+
+def _ms_to_frame(ms: int, fps: float) -> int:
+    return round(ms * fps / 1000)
+
+
+def _om_tile_extra(index: int, start_ms: int, end_ms: int, plan, fps: float) -> dict:
+    return {
+        "scene_index": index,
+        "start_ms": start_ms,
+        "end_ms": end_ms,
+        "keyframes_ms": [_frame_to_ms(f, fps) for f in plan.keyframes],
+        "thumbnails_ms": [_frame_to_ms(f, fps) for f in plan.thumbnails],
+    }
+
+
+@celery_app.task(name="seqcarto_video.edit_clips", bind=True)
+def edit_clips(self, analysis_run_id: str) -> None:
+    """Splits one clip in two at a position, or joins the two clips meeting
+    at a boundary into one -- the clip boundaries come from scene detection
+    but are editable ("Clip teilen" / "Clips verbinden" in the editor). The
+    affected clips get freshly rendered OM images; their outer boundaries
+    keep their exact stored positions so neighbours and structure tags
+    stay aligned."""
+    session = _make_session()
+    run_uuid = uuid.UUID(analysis_run_id)
+    try:
+        run = session.get(AnalysisRun, run_uuid)
+        if run is None:
+            log.warning("clip edit run %s vanished", analysis_run_id)
+            return
+        source = run.source
+        run.status = AnalysisStatus.RUNNING
+        session.commit()
+        _publish_run(run)
+
+        at_ms = int(run.params["at_ms"])
+        video_path = resolve_storage_key(source.storage_key)
+        fps = video_fps(video_path)
+        tiles = sorted(
+            (d for d in source.derivatives if d.kind == DerivativeKind.OM_TILE), key=lambda d: d.extra["start_ms"]
+        )
+        out_dir = storage_root() / "sources" / str(source.project_id) / str(source.id) / "clips" / str(run.id)
+
+        if run.kind == "clip_split":
+            tile = next(t for t in tiles if t.extra["start_ms"] < at_ms < t.extra["end_ms"])
+            start_ms, end_ms = tile.extra["start_ms"], tile.extra["end_ms"]
+            cut = _ms_to_frame(at_ms, fps)
+            start_f, end_f = _ms_to_frame(start_ms, fps), _ms_to_frame(end_ms, fps)
+            if not start_f < cut < end_f:
+                raise ValueError("split position does not fall inside the clip")
+            cut_ms = _frame_to_ms(cut, fps)
+            paths = [out_dir / "a.jpg", out_dir / "b.jpg"]
+            plans = render_ranges(video_path, [(start_f, cut), (cut, end_f)], fps, paths)
+            replaced = [tile]
+            new_spans = [(start_ms, cut_ms), (cut_ms, end_ms)]
+        elif run.kind == "clip_join":
+            left = next(t for t in tiles if t.extra["end_ms"] == at_ms)
+            right = next(t for t in tiles if t.extra["start_ms"] == at_ms)
+            start_ms, end_ms = left.extra["start_ms"], right.extra["end_ms"]
+            paths = [out_dir / "joined.jpg"]
+            plans = render_ranges(video_path, [(_ms_to_frame(start_ms, fps), _ms_to_frame(end_ms, fps))], fps, paths)
+            replaced = [left, right]
+            new_spans = [(start_ms, end_ms)]
+        else:
+            raise ValueError(f"unknown clip edit {run.kind!r}")
+
+        for old in replaced:
+            session.delete(old)
+        for (span_start, span_end), plan, path in zip(new_spans, plans, paths, strict=True):
+            session.add(
+                SourceDerivative(
+                    source_id=source.id,
+                    kind=DerivativeKind.OM_TILE,
+                    storage_key=path.relative_to(storage_root()).as_posix(),
+                    extra=_om_tile_extra(0, span_start, span_end, plan, fps),
+                )
+            )
+        session.flush()
+        session.refresh(source)
+        ordered = sorted(
+            (d for d in source.derivatives if d.kind == DerivativeKind.OM_TILE), key=lambda d: d.extra["start_ms"]
+        )
+        for index, derivative in enumerate(ordered):
+            if derivative.extra.get("scene_index") != index:
+                derivative.extra = {**derivative.extra, "scene_index": index}
+
+        run.status = AnalysisStatus.READY
+        run.progress = 1.0
+        session.commit()
+        _publish_run(run)
+    except Exception as exc:
+        session.rollback()
+        run = session.get(AnalysisRun, run_uuid)
+        if run is not None:
+            run.status = AnalysisStatus.FAILED
+            run.error = str(exc)[:2000]
+            session.commit()
+            _publish_run(run)
+        log.exception("clip edit run %s failed", analysis_run_id)
         raise
     finally:
         session.close()
