@@ -171,7 +171,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-20 Ansicht wählen';
+  protected readonly buildMarker = 'build 2026-11-20 Absatzformat mit Markierung';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -188,6 +188,8 @@ export class SequenceViewerComponent {
   /** Keys of the texts (paragraph texts, texts between clips) a selection
    * covers at least one character of. */
   protected readonly textSelection = signal<string[]>([]);
+  /** Keys of the paragraphs a selection touches (their paragraph tags). */
+  protected readonly paragraphSelection = signal<string[]>([]);
   /** Where in its first text the selection starts. */
   private readonly textSelectionStart = signal<{ key: string; offset: number } | null>(null);
   protected readonly formatEditorOpen = signal(false);
@@ -467,7 +469,10 @@ export class SequenceViewerComponent {
     } else {
       const tile = this.clipSelection()[0];
       if (!tile) {
-        return null;
+        // a selection without clips: the first paragraph it touches --
+        // found live: with text selected, Blocksatz couldn't be set
+        const key = this.paragraphSelection()[0];
+        return key ? (this.tagByKey(key) ?? null) : null;
       }
       at = tile.startMs;
       ordinal = Number.POSITIVE_INFINITY;
@@ -1728,6 +1733,7 @@ export class SequenceViewerComponent {
     if (sel.isCollapsed) {
       this.clipSelection.set([]);
       this.textSelection.set([]);
+      this.paragraphSelection.set([]);
       this.textSelectionStart.set(null);
       const stop = this.currentStop(sel, root);
       // Every caret position is one of a fixed set of "stops" -- a title
@@ -1747,6 +1753,7 @@ export class SequenceViewerComponent {
       this.lastFlowRange = sel.getRangeAt(0).cloneRange();
       const texts = this.textsInSelection(sel, root);
       this.textSelection.set(texts);
+      this.paragraphSelection.set(this.paragraphsInSelection(sel, root));
       const first = texts[0] ? root.querySelector<HTMLElement>(`[data-key="${texts[0]}"]`) : null;
       const range = sel.getRangeAt(0);
       this.textSelectionStart.set(
@@ -1905,6 +1912,7 @@ export class SequenceViewerComponent {
     sel?.addRange(range);
     this.clipSelection.set([]);
     this.textSelection.set([]);
+    this.paragraphSelection.set([]);
     this.textSelectionStart.set(null);
     this.caretContext.set(this.contextForStop(stop));
   }
@@ -1922,6 +1930,19 @@ export class SequenceViewerComponent {
       }
     }
     return tiles;
+  }
+
+  /** The paragraphs a selection touches, by their paragraph tag's key. */
+  private paragraphsInSelection(sel: Selection, root: HTMLDivElement): string[] {
+    const range = sel.getRangeAt(0);
+    const keys: string[] = [];
+    for (const para of root.querySelectorAll<HTMLElement>('.flow-paragraph')) {
+      const key = para.querySelector<HTMLElement>(':scope > .flow-title')?.dataset['key'];
+      if (key && range.intersectsNode(para)) {
+        keys.push(key);
+      }
+    }
+    return keys;
   }
 
   /** The texts a selection covers at least one real character of (not
@@ -2000,6 +2021,7 @@ export class SequenceViewerComponent {
     }
     this.clipSelection.set([tile]);
     this.textSelection.set([]);
+    this.paragraphSelection.set([]);
     this.textSelectionStart.set(null);
     this.caretContext.set(null);
   }
@@ -3290,26 +3312,38 @@ export class SequenceViewerComponent {
     return base;
   }
 
+  /** Paragraph values (alignment, indent, spacing): for every paragraph
+   * a selection touches, as in a word processor; else the one with the
+   * caret. */
   private async setLocalStyle(patch: TextStyleAttributes): Promise<void> {
-    const target = this.activeTextTag();
-    if (!target) {
+    const selected = this.paragraphSelection();
+    const active = this.activeTextTag();
+    const keys = selected.length ? selected : active ? [this.tagKey(active)] : [];
+    if (!keys.length) {
       return;
     }
+    const restore = this.saveSelection();
     await this.flushPendingTitleSync();
-    const tag = this.fresh(target);
     const sequence = this.sequence();
     if (!sequence?.current_revision_id) {
       return;
     }
     this.error.set(null);
     try {
-      const updated = await this.withLatestRevision((id, rev) =>
-        this.sequencesService.updateTag(id, rev, this.fresh(tag).id, {
-        style: patch,
-      }),
-      );
-      this.sequence.set(updated);
-      this.refreshContext(updated);
+      for (const key of keys) {
+        const updated = await this.withLatestRevision((id, rev) => {
+          const tag = this.tagByKey(key);
+          if (!tag) {
+            throw new Error('gone');
+          }
+          return this.sequencesService.updateTag(id, rev, tag.id, { style: patch });
+        });
+        this.sequence.set(updated);
+        this.refreshContext(updated);
+      }
+      if (restore) {
+        afterNextRender(() => restore(), { injector: this.injector });
+      }
     } catch {
       this.error.set('Formatieren fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
     }
