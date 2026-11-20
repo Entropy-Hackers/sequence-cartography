@@ -15,13 +15,13 @@
       <button type="button" mat-icon-button [disabled]="zoom() >= 3" (click)="adjustZoom(0.1)">
         <mat-icon>add</mat-icon>
       </button>
-      <button type="button" mat-icon-button aria-label="Seitenbreite" title="Seitenbreite" (click)="showPageWidth()">
+      <button type="button" mat-icon-button aria-label="Seitenbreite" title="Seitenbreite" [class.active]="viewMode() === 'width' && !spread()" (click)="showPageWidth()">
         <mat-icon>swap_horiz</mat-icon>
       </button>
-      <button type="button" mat-icon-button aria-label="Gesamte Seite" title="Gesamte Seite" (click)="showWholePage()">
+      <button type="button" mat-icon-button aria-label="Gesamte Seite" title="Gesamte Seite" [class.active]="viewMode() === 'page' && !spread()" (click)="showWholePage()">
         <mat-icon>fit_screen</mat-icon>
       </button>
-      <button type="button" mat-icon-button [class.active]="spread()" aria-label="Doppelseiten" title="Doppelseiten: zwei Seiten nebeneinander" (click)="toggleSpread()">
+      <button type="button" mat-icon-button [class.active]="spread()" aria-label="Doppelseiten" title="Doppelseiten: zwei Seiten nebeneinander" (click)="showSpread()">
         <mat-icon>auto_stories</mat-icon>
       </button>
     </div>

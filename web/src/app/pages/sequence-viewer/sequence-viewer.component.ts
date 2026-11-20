@@ -171,7 +171,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-20 Ansichten';
+  protected readonly buildMarker = 'build 2026-11-20 Ansicht wählen';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -252,9 +252,29 @@ export class SequenceViewerComponent {
   protected readonly spread = signal(readSpreadPreference());
   protected readonly pageGap = PAGE_GAP_PX;
 
-  protected toggleSpread(): void {
-    this.setSpread(!this.spread());
-    setTimeout(() => this.fitPage(), 0);
+  /** The chosen view: Seitenbreite, Gesamte Seite or Doppelseiten --
+   * three choices, not toggles (found live: a second click on
+   * Doppelseiten jumped back and forth). Null after zooming by hand in
+   * the single-page view. Kept fitted when the window is resized. */
+  protected readonly viewMode = signal<'width' | 'page' | 'spread' | null>(readSpreadPreference() ? 'spread' : null);
+
+  protected showSpread(): void {
+    this.viewMode.set('spread');
+    if (!this.spread()) {
+      this.setSpread(true);
+      setTimeout(() => this.fitPage(), 0);
+    } else {
+      this.fitPage();
+    }
+  }
+
+  private refitView(): void {
+    const mode = this.viewMode();
+    if (mode === 'width') {
+      this.fitWidth();
+    } else if (mode === 'page' || mode === 'spread') {
+      this.fitPage();
+    }
   }
 
   private setSpread(on: boolean): void {
@@ -270,10 +290,12 @@ export class SequenceViewerComponent {
    * live: from the Doppelseiten view there was no way back to them. They
    * leave it first, then fit once it is laid out. */
   protected showPageWidth(): void {
+    this.viewMode.set('width');
     this.leaveSpreadThen(() => this.fitWidth());
   }
 
   protected showWholePage(): void {
+    this.viewMode.set('page');
     this.leaveSpreadThen(() => this.fitPage());
   }
 
@@ -511,6 +533,7 @@ export class SequenceViewerComponent {
 
   @HostListener('window:resize')
   protected onWindowResize(): void {
+    this.refitView();
     this.layoutPass();
   }
 
@@ -2964,6 +2987,7 @@ export class SequenceViewerComponent {
 
   protected adjustZoom(delta: number): void {
     this.zoom.set(this.clampZoom(this.zoom() + delta));
+    this.viewMode.set(this.spread() ? 'spread' : null);
   }
 
   protected zoomPercent(): number {
