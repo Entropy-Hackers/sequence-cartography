@@ -83,14 +83,16 @@
           [style.height.px]="spread() ? pageGeometry().height : null"
           [style.padding-top.px]="pageGeometry().top"
           [style.padding-bottom.px]="spread() ? pageGeometry().bottom : null"
-          [style.padding-left.px]="pageGeometry().left"
+          [style.padding-left.px]="spread() ? spreadPaddingLeft() : pageGeometry().left"
           [style.padding-right.px]="pageGeometry().right"
           [style.column-width.px]="spread() ? pageGeometry().width - pageGeometry().left - pageGeometry().right : null"
-          [style.column-gap.px]="spread() ? pageGeometry().right + pageGap + pageGeometry().left : null"
+          [style.column-gap.px]="spread() ? pageGeometry().right + spreadGap + pageGeometry().left : null"
         >
         @for (i of pageIndexes(); track i) {
           <div
             class="page-sheet"
+            [class.left-page]="spread() && isLeftPage(i)"
+            [class.right-page]="spread() && !isLeftPage(i)"
             aria-hidden="true"
             [style.top.px]="pageSheetTop(i)"
             [style.left.px]="pageSheetLeft(i)"

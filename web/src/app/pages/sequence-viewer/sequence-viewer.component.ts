@@ -171,7 +171,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-20 Absatzformat mit Markierung';
+  protected readonly buildMarker = 'build 2026-11-20 Buchansicht';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -252,7 +252,8 @@ export class SequenceViewerComponent {
    * processor. The flow is then laid out in CSS columns, one per page;
    * the browser itself breaks it onto the next page. */
   protected readonly spread = signal(readSpreadPreference());
-  protected readonly pageGap = PAGE_GAP_PX;
+  /** In the book view the pages touch, like an open book. */
+  protected readonly spreadGap = 0;
 
   /** The chosen view: Seitenbreite, Gesamte Seite or Doppelseiten --
    * three choices, not toggles (found live: a second click on
@@ -260,21 +261,24 @@ export class SequenceViewerComponent {
    * the single-page view. Kept fitted when the window is resized. */
   protected readonly viewMode = signal<'width' | 'page' | 'spread' | null>(readSpreadPreference() ? 'spread' : null);
 
+  /** Book view: two pages over the whole width (found live: "erste
+   * Seite allein, dann 2 Seiten über die ganze Breite, die auch
+   * zusammenstoßen"). */
   protected showSpread(): void {
     this.viewMode.set('spread');
     if (!this.spread()) {
       this.setSpread(true);
-      setTimeout(() => this.fitPage(), 0);
+      setTimeout(() => this.fitWidth(), 0);
     } else {
-      this.fitPage();
+      this.fitWidth();
     }
   }
 
   private refitView(): void {
     const mode = this.viewMode();
-    if (mode === 'width') {
+    if (mode === 'width' || mode === 'spread') {
       this.fitWidth();
-    } else if (mode === 'page' || mode === 'spread') {
+    } else if (mode === 'page') {
       this.fitPage();
     }
   }
@@ -314,13 +318,27 @@ export class SequenceViewerComponent {
     return this.spread() ? 0 : index * (this.pageGeometry().height + PAGE_GAP_PX);
   }
 
+  /** Doppelseiten like a book: the first page alone on the right, then
+   * always two side by side -- one empty page slot before page 1. */
   protected pageSheetLeft(index: number): number | null {
-    return this.spread() ? index * (this.pageGeometry().width + PAGE_GAP_PX) : null;
+    return this.spread() ? (index + 1) * (this.pageGeometry().width + this.spreadGap) : null;
+  }
+
+  /** Left or right page of its spread (page 1 is a right page). */
+  protected isLeftPage(index: number): boolean {
+    return (index + 1) % 2 === 0;
   }
 
   protected spreadWidth(): number {
     const geo = this.pageGeometry();
-    return this.pageCount() * (geo.width + PAGE_GAP_PX) - PAGE_GAP_PX;
+    return (this.pageCount() + 1) * (geo.width + this.spreadGap) - this.spreadGap;
+  }
+
+  /** Left padding of the page in the Doppelseiten view: the empty slot
+   * before page 1 plus page 1's own left margin. */
+  protected spreadPaddingLeft(): number {
+    const geo = this.pageGeometry();
+    return geo.width + this.spreadGap + geo.left;
   }
 
   protected pagesHeight(): number {
@@ -526,14 +544,62 @@ export class SequenceViewerComponent {
   }
 
   /** Doppelseiten: the mouse wheel turns the pages (scrolls sideways). */
+  /** Doppelseiten: the wheel scrolls down the two pages; at their end it
+   * turns to the next two (at their top, back to the previous ones,
+   * showing their end) -- like leafing through a book. A trackpad's many
+   * small steps add up to one turn. */
+  private wheelSum = 0;
+  private wheelLockedUntil = 0;
+
   protected onPageWheel(event: WheelEvent): void {
     const el = this.pageScroll()?.nativeElement;
-    if (!this.spread() || !el || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+    const page = this.pageEl()?.nativeElement;
+    if (!this.spread() || !el || !page || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
       return;
     }
-    const step = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
-    el.scrollLeft += step;
+    const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
+    const atTop = el.scrollTop <= 1;
+    if ((event.deltaY > 0 && !atBottom) || (event.deltaY < 0 && !atTop)) {
+      this.wheelSum = 0;
+      return;
+    }
     event.preventDefault();
+    const now = performance.now();
+    if (now < this.wheelLockedUntil) {
+      return;
+    }
+    this.wheelSum += event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+    if (Math.abs(this.wheelSum) < 40) {
+      return;
+    }
+    const direction = Math.sign(this.wheelSum);
+    this.wheelSum = 0;
+    this.wheelLockedUntil = now + 450;
+    if (this.turnSpread(direction)) {
+      el.scrollTop = direction > 0 ? 0 : el.scrollHeight;
+    }
+  }
+
+  /** One spread on (1) or back (-1); false at the first/last one. */
+  private turnSpread(direction: number): boolean {
+    const el = this.pageScroll()?.nativeElement;
+    const page = this.pageEl()?.nativeElement;
+    if (!el || !page) {
+      return false;
+    }
+    const geo = this.pageGeometry();
+    const slots = this.pageCount() + 1;
+    const pageRect = page.getBoundingClientRect();
+    const slotPx = (pageRect.width / (slots * (geo.width + this.spreadGap) - this.spreadGap)) * (geo.width + this.spreadGap);
+    const pageLeft = pageRect.left - el.getBoundingClientRect().left + el.scrollLeft;
+    const spreads = Math.ceil(slots / 2);
+    const current = Math.round((el.scrollLeft - pageLeft + 16) / (2 * slotPx));
+    const target = Math.max(0, Math.min(spreads - 1, current + direction));
+    if (target === current) {
+      return false;
+    }
+    el.scrollTo({ left: Math.max(0, pageLeft - 16 + target * 2 * slotPx) });
+    return true;
   }
 
   @HostListener('window:resize')
@@ -563,38 +629,54 @@ export class SequenceViewerComponent {
     }
   }
 
-  /** Doppelseiten: as many pages as columns the flow fills. */
+  /** Where the pages are, measured on the page sheets -- elements inside
+   * the zoomed page, like everything the layout measures. Found live in
+   * Safari: the zoomed page element itself reports its box differently
+   * from its content under CSS zoom, so measuring against it put
+   * Blocksatz and page counts off (gaps far too wide, pages missing). */
+  private pageFrame(): { left: number; top: number; scale: number; sheets: DOMRect[]; stride: number } | null {
+    const sheets = Array.from(this.pageEl()?.nativeElement.querySelectorAll<HTMLElement>('.page-sheet') ?? []);
+    const first = sheets[0];
+    if (!first || first.offsetWidth <= 0) {
+      return null;
+    }
+    const rects = sheets.map((sh) => sh.getBoundingClientRect());
+    const scale = rects[0].width / first.offsetWidth;
+    const stride = rects.length > 1 && this.spread()
+      ? rects[1].left - rects[0].left
+      : (this.pageGeometry().width + (this.spread() ? this.spreadGap : PAGE_GAP_PX)) * scale;
+    return { left: rects[0].left, top: rects[0].top, scale, sheets: rects, stride };
+  }
+
+  /** Doppelseiten: as many pages as columns the flow fills -- up to the
+   * page of its very last element. */
   private countSpreadPages(): void {
-    const page = this.pageEl()?.nativeElement;
     const root = this.flowRoot()?.nativeElement;
-    if (!page || !root) {
+    const frame = this.pageFrame();
+    if (!root || !frame) {
       return;
     }
-    const box = page.getBoundingClientRect();
-    const scale = page.offsetWidth > 0 ? box.width / page.offsetWidth : 1;
-    const stride = this.pageGeometry().width + PAGE_GAP_PX;
-    let right = 0;
-    for (const el of [root, ...Array.from(root.querySelectorAll<HTMLElement>('.flow-paragraph'))]) {
-      for (const r of Array.from(el.getClientRects())) {
-        if (r.width > 0 || r.height > 0) {
-          right = Math.max(right, (r.right - box.left) / scale);
-        }
-      }
+    let last: Element | null = root.lastElementChild;
+    while (last && last.lastElementChild && !last.classList.contains('flow-gap')) {
+      last = last.lastElementChild;
     }
-    const count = Math.max(1, Math.ceil(right / stride));
+    let count = 1;
+    if (last) {
+      const rect = last.getBoundingClientRect();
+      count = Math.max(1, Math.floor((rect.left + rect.width / 2 - frame.left) / frame.stride) + 1);
+    }
     if (this.pageCount() !== count) {
       this.pageCount.set(count);
     }
   }
 
-  /** Which page (column) a point lies on in the Doppelseiten view; 0 in
+  /** Which page (column) a box lies on in the Doppelseiten view; 0 in
    * the single-page view (one column). */
-  private columnOf(rect: DOMRect, box: DOMRect, scale: number): number {
-    if (!this.spread()) {
+  private columnOf(rect: DOMRect, frame: { left: number; stride: number } | null): number {
+    if (!this.spread() || !frame) {
       return 0;
     }
-    const stride = (this.pageGeometry().width + PAGE_GAP_PX) * scale;
-    return Math.floor((rect.left - box.left) / stride);
+    return Math.floor((rect.left + rect.width / 2 - frame.left) / frame.stride);
   }
 
   /** Page-break spacers stay in the DOM between passes (only their height
@@ -711,8 +793,9 @@ export class SequenceViewerComponent {
   private pushTextLine(page: HTMLElement, line: FlowLine, target: number, used: Set<HTMLElement>): boolean {
     const el = line.first;
     const text = el.textContent ?? '';
-    const pageBox = () => page.getBoundingClientRect();
-    const scale = page.offsetWidth > 0 ? page.getBoundingClientRect().width / page.offsetWidth : 1;
+    const frame = this.pageFrame();
+    const pageBox = () => frame ?? page.getBoundingClientRect();
+    const scale = frame ? frame.scale : 1;
     const range = document.createRange();
     const charTop = (index: number): number | null => {
       const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -834,8 +917,9 @@ export class SequenceViewerComponent {
   /** The flow's visual lines in page px (unzoomed, relative to the page
    * top), each with the element it starts with. */
   private measureLines(page: HTMLElement, root: HTMLElement): FlowLine[] {
-    const pageBox = page.getBoundingClientRect();
-    const scale = page.offsetWidth > 0 ? pageBox.width / page.offsetWidth : 1;
+    const frame = this.pageFrame();
+    const pageBox = frame ?? page.getBoundingClientRect();
+    const scale = frame ? frame.scale : 1;
     const lines: FlowLine[] = [];
     for (const para of Array.from(root.querySelectorAll<HTMLElement>('.flow-paragraph'))) {
       const leaves: { el: HTMLElement; rect: DOMRect; continuation: boolean }[] = [];
@@ -899,15 +983,13 @@ export class SequenceViewerComponent {
       }
     }
     const lines: { el: HTMLElement; rect: DOMRect }[][] = [];
-    const page = this.pageEl()?.nativeElement;
-    const box = page?.getBoundingClientRect();
-    const scale = page && page.offsetWidth > 0 ? page.getBoundingClientRect().width / page.offsetWidth : 1;
+    const frame = this.pageFrame();
     let prevLeft = Number.NEGATIVE_INFINITY;
     let prevColumn = -1;
     for (const el of items) {
       const rect = el.getBoundingClientRect();
       // a further page (column) in the Doppelseiten view starts a new line too
-      const column = box ? this.columnOf(rect, box, scale) : 0;
+      const column = this.columnOf(rect, frame);
       if (!lines.length || rect.left < prevLeft - 0.5 || column !== prevColumn) {
         lines.push([]);
       }
@@ -957,8 +1039,7 @@ export class SequenceViewerComponent {
       }
       const box = para.getBoundingClientRect();
       const scale = para.offsetWidth > 0 ? box.width / para.offsetWidth : 1;
-      const page = this.pageEl()?.nativeElement;
-      const pageBox = page?.getBoundingClientRect();
+      const frame = this.pageFrame();
       const geo = this.pageGeometry();
       const measured = this.itemLines(para);
       for (const line of measured.slice(0, -1)) {
@@ -968,9 +1049,13 @@ export class SequenceViewerComponent {
         }
         // in the Doppelseiten view a paragraph's box spans its pages: the
         // line ends at its own page's right margin
-        const lineRight = this.spread() && pageBox
-          ? pageBox.left + (this.columnOf(words[0].rect, pageBox, scale) * (geo.width + PAGE_GAP_PX) + geo.width - geo.right) * scale
-          : box.right;
+        let lineRight = box.right;
+        if (this.spread() && frame) {
+          const column = this.columnOf(words[0].rect, frame);
+          const sheet = frame.sheets[column];
+          lineRight = (sheet ? sheet.left : frame.left + column * frame.stride) + (geo.width - geo.right) * frame.scale;
+        }
+        const lastWord = words[words.length - 1];
         const free = lineRight - Math.max(...words.map((i) => i.rect.right)) - 1;
         const gaps = line
           .slice(1, -1)
@@ -980,6 +1065,15 @@ export class SequenceViewerComponent {
           for (const gap of gaps) {
             gap.style.paddingRight = `${free / gaps.length / scale}px`;
             gap.classList.add('justified');
+          }
+          // never let justification push a word onto the next line: if it
+          // did (a measurement off in some browser), this line stays as is
+          const after = lastWord.el.getBoundingClientRect();
+          if (Math.abs(after.top - lastWord.rect.top) > 1 || after.right > lineRight + 2) {
+            for (const gap of gaps) {
+              gap.style.paddingRight = '';
+              gap.classList.remove('justified');
+            }
           }
         }
       }
@@ -3032,7 +3126,7 @@ export class SequenceViewerComponent {
     }
     const available = scrollEl.clientWidth - 32;
     const pages = this.spread() ? 2 : 1;
-    this.zoom.set(this.clampZoom(available / (pages * this.pageGeometry().width + (pages - 1) * PAGE_GAP_PX)));
+    this.zoom.set(this.clampZoom(available / (pages * this.pageGeometry().width + (pages - 1) * this.spreadGap)));
   }
 
   protected fitPage(): void {
@@ -3041,7 +3135,7 @@ export class SequenceViewerComponent {
       return;
     }
     const pages = this.spread() ? 2 : 1;
-    const widthRatio = (scrollEl.clientWidth - 32) / (pages * this.pageGeometry().width + (pages - 1) * PAGE_GAP_PX);
+    const widthRatio = (scrollEl.clientWidth - 32) / (pages * this.pageGeometry().width + (pages - 1) * this.spreadGap);
     const heightRatio = (scrollEl.clientHeight - 32) / this.pageGeometry().height;
     this.zoom.set(this.clampZoom(Math.min(widthRatio, heightRatio)));
   }
