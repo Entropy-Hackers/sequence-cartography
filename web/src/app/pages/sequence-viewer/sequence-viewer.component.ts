@@ -152,6 +152,37 @@ type ViewerMode = 'navigate' | 'edit';
 
 const SAFE_COLOR = /^(#[0-9a-fA-F]{3,8}|transparent)$/;
 
+/** Text as shown, same length: spaces that would collapse in ordinary
+ * line breaking -- at the start, at the end, all but the last of several
+ * in a row -- become non-breaking. Found live: with white-space:
+ * pre-wrap keeping them instead, Safari set no Blocksatz for text. */
+function keepSpaces(text: string): string {
+  const c = text.split('');
+  for (let i = 0; i < c.length; i++) {
+    if (c[i] !== ' ') {
+      continue;
+    }
+    let j = i;
+    while (j < c.length && c[j] === ' ') {
+      j++;
+    }
+    const atStart = i === 0 || c[i - 1] === '\t' || c[i - 1] === '\u00a0';
+    const atEnd = j === c.length || c[j] === '\t';
+    for (let k = i; k < j; k++) {
+      if (atStart || atEnd || k < j - 1) {
+        c[k] = '\u00a0';
+      }
+    }
+    i = j - 1;
+  }
+  return c.join('');
+}
+
+/** Escaped text for innerHTML; a tab keeps its width in its own span. */
+function textHtml(text: string): string {
+  return escapeHtml(text).replaceAll('\t', '<span class="tab" style="white-space:pre">\t</span>');
+}
+
 function escapeHtml(text: string): string {
   return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
@@ -171,7 +202,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-20 Buchansicht';
+  protected readonly buildMarker = 'build 2026-11-20 Blocksatz Safari';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -826,7 +857,7 @@ export class SequenceViewerComponent {
     }
     const start = lo;
     let at = start;
-    while (at > 0 && text[at - 1] === ' ') {
+    while (at > 0 && (text[at - 1] === ' ' || text[at - 1] === '\u00a0')) {
       at--;
     }
     const point = this.textPoint(el, at);
@@ -1547,7 +1578,14 @@ export class SequenceViewerComponent {
     const runs = this.displayRuns(tag);
     // a text between clips always in a span: its look (highlight above
     // all) belongs on the letters, not on its clip-high box
-    const html = runs.length || tag.level !== HEADING_LEVEL ? this.runsHtml(tag, raw, runs) : escapeHtml(raw);
+    const shown = keepSpaces(raw);
+    let html = runs.length || tag.level !== HEADING_LEVEL ? this.runsHtml(tag, shown, runs) : textHtml(shown);
+    // the empty placeholder must not look like a typed space to the
+    // change check -- found live: a first typed space left the
+    // placeholder in place (same markup, no rewrite)
+    if (raw === SequenceViewerComponent.EMPTY_PLACEHOLDER && this.placeholderShown.has(this.tagKey(tag))) {
+      html = '<!--empty-->' + html;
+    }
     const key = this.tagKey(tag);
     const cached = this.titleHtmlCache.get(key);
     if (cached && cached.html === html) {
@@ -1599,7 +1637,7 @@ export class SequenceViewerComponent {
       if (word !== null && Number.isFinite(word)) {
         css.push(`word-spacing:${word}em`);
       }
-      html += `<span class="text-run" data-style="${escapeHtml(JSON.stringify(own))}" style="${css.join(';')}">${escapeHtml(raw.slice(start, end))}</span>`;
+      html += `<span class="text-run" data-style="${escapeHtml(JSON.stringify(own))}" style="${css.join(';')}">${textHtml(raw.slice(start, end))}</span>`;
     }
     return html;
   }
@@ -2322,7 +2360,7 @@ export class SequenceViewerComponent {
     // A tab is text, as in any text editor -- not "move focus elsewhere".
     if (event.key === 'Tab' && !event.metaKey && !event.ctrlKey && !event.altKey && this.effectiveMode() === 'edit') {
       event.preventDefault();
-      if (!event.shiftKey) {
+      if (!event.shiftKey && !this.insertIntoText('\t')) {
         this.insertPlainText('\t');
       }
       return;
@@ -2745,6 +2783,50 @@ export class SequenceViewerComponent {
       return;
     }
     this.insertPlainText(event.clipboardData?.getData('text/plain') ?? '');
+  }
+
+  /** Puts text straight into the title/mark with the (collapsed) caret,
+   * without the browser's editing -- for a tab, which browsers would turn
+   * into spaces or drop in ordinary text. The formatted part before the
+   * caret takes it in, as with typing. False when the caret isn't in a
+   * text. */
+  private insertIntoText(insert: string): boolean {
+    const sel = document.getSelection();
+    const anchor = sel?.anchorNode;
+    const anchorEl = anchor instanceof Element ? anchor : anchor?.parentElement;
+    const el = anchorEl?.closest<HTMLElement>('.flow-title[data-key], .flow-cut[data-key]');
+    const key = el?.dataset['key'];
+    const tag = key ? this.tagByKey(key) : undefined;
+    if (!sel || !sel.isCollapsed || !el || !key || !tag) {
+      return false;
+    }
+    const text = this.displayTitle(tag);
+    const offset = text ? Math.min(text.length, this.textOffset(el, sel.anchorNode, sel.anchorOffset)) : 0;
+    const next = text.slice(0, offset) + insert + text.slice(offset);
+    const runs = this.displayRuns(tag).map((r) =>
+      r.end < offset ? r : r.start < offset ? { ...r, end: r.end + insert.length } : { ...r, start: r.start + insert.length, end: r.end + insert.length },
+    );
+    this.liveTitleEdits.set(key, next);
+    this.liveRunEdits.set(key, normalizeRuns(runs, next.length));
+    this.liveTitleDom.delete(key);
+    this.placeholderShown.delete(key);
+    const caret = offset + insert.length;
+    afterNextRender(() => {
+      const target = this.flowRoot()?.nativeElement.querySelector<HTMLElement>(`[data-key="${key}"]`);
+      const point = target ? this.textPoint(target, caret) : null;
+      if (point) {
+        const range = document.createRange();
+        range.setStart(point.node, point.offset);
+        range.collapse(true);
+        document.getSelection()?.removeAllRanges();
+        document.getSelection()?.addRange(range);
+      }
+    }, { injector: this.injector });
+    if (this.titleSyncTimer) {
+      clearTimeout(this.titleSyncTimer);
+    }
+    this.titleSyncTimer = setTimeout(() => void this.syncTitleEdits(), 600);
+    return true;
   }
 
   /** Inserts text at the caret as if typed: into a title/mark natively,

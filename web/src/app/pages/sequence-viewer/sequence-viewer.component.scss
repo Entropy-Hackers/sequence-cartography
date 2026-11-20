@@ -385,10 +385,9 @@
   font-weight: 400;
   line-height: 1.5;
   cursor: text;
-  // Typed spaces and tabs are kept as typed (several in a row, at the
-  // start of a paragraph) -- and the browser then writes plain spaces,
-  // not non-breaking ones.
-  white-space: pre-wrap;
+  // Ordinary line breaking (found live: with white-space: pre-wrap Safari
+  // set no Blocksatz for text); spaces that would collapse are rendered
+  // non-breaking instead (keepSpaces), a tab in its own pre span.
   tab-size: 4;
 
   // An empty title's text is just the nbsp caret-anchor (renderedTitle's
