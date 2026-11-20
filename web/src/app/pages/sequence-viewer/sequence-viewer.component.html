@@ -272,26 +272,6 @@
 
         <!-- Always shown: the Cmd navigate peek only changes what a click in the document does (found live: holding Cmd for Cmd+C/V hid the menus). -->
           <div class="fmt-panel">
-            <!-- Style: something stored, called up and applied to the whole
-                 paragraph (its text and its clips). Formatting is below. -->
-            <fieldset class="style-section" [disabled]="!paragraphTag()">
-                <legend class="section-title">Style <span class="section-target">ganzer Absatz</span></legend>
-                <div class="style-pick">
-                  <select class="style-select" title="Style für den ganzen Absatz" [value]="activeStyleId() ?? ''" (change)="onStyleSelectChange($event)">
-                    <option value="">Standard</option>
-                    @for (st of paragraphStyles(); track st.id) {
-                      <option [value]="st.id">{{ st.name }}</option>
-                    }
-                  </select>
-                  <button type="button" class="icon-btn" title="Style erneut anwenden -- eigene Formatierung des Absatzes entfernen" [disabled]="!paragraphHasOwnFormatting()" (click)="applyStyleToParagraph(activeStyleId())">
-                    <mat-icon>format_paint</mat-icon>
-                  </button>
-                </div>
-                @if (paragraphHasOwnFormatting()) {
-                  <p class="style-note">Absatz weicht vom Style ab</p>
-                }
-            </fieldset>
-
             <!-- Zeichen: how text and clips (the words) look. Targets the
                  selected clips, else the text of the paragraph with the caret. -->
             <fieldset class="style-section" [disabled]="!charTarget()">
@@ -416,6 +396,26 @@
                     <button type="button" (click)="adjustSpace('spaceAfter', 3)">+</button>
                   </div>
                 </div>
+            </fieldset>
+
+            <!-- Style: something stored, called up and applied to the whole
+                 paragraph (its text and its clips). Formatting is above. -->
+            <fieldset class="style-section" [disabled]="!paragraphTag()">
+                <legend class="section-title">Style <span class="section-target">ganzer Absatz</span></legend>
+                <div class="style-pick">
+                  <select class="style-select" title="Style für den ganzen Absatz" [value]="activeStyleId() ?? ''" (change)="onStyleSelectChange($event)">
+                    <option value="">Standard</option>
+                    @for (st of paragraphStyles(); track st.id) {
+                      <option [value]="st.id">{{ st.name }}</option>
+                    }
+                  </select>
+                  <button type="button" class="icon-btn" title="Style erneut anwenden -- eigene Formatierung des Absatzes entfernen" [disabled]="!paragraphHasOwnFormatting()" (click)="applyStyleToParagraph(activeStyleId())">
+                    <mat-icon>format_paint</mat-icon>
+                  </button>
+                </div>
+                @if (paragraphHasOwnFormatting()) {
+                  <p class="style-note">Absatz weicht vom Style ab</p>
+                }
             </fieldset>
 
             <fieldset class="style-section">

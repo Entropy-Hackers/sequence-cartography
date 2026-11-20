@@ -153,7 +153,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-20 Styles getrennt';
+  protected readonly buildMarker = 'build 2026-11-20 Style unter Formatierung';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
