@@ -153,7 +153,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-20 Style unter Formatierung';
+  protected readonly buildMarker = 'build 2026-11-20 Text in Auswahl';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -167,6 +167,9 @@ export class SequenceViewerComponent {
    * from caretContext: only one of the two shows a format section at a
    * time. */
   protected readonly clipSelection = signal<OmTile[]>([]);
+  /** Keys of the texts (paragraph texts, texts between clips) a selection
+   * covers at least one character of. */
+  protected readonly textSelection = signal<string[]>([]);
   protected readonly formatEditorOpen = signal(false);
   /** Word's "Formatierungszeichen anzeigen"/¶ toggle -- found live: "mach
    * im Menü auch ein Zeichen, dass die Paragraphen- und andere
@@ -1436,6 +1439,7 @@ export class SequenceViewerComponent {
     }
     if (sel.isCollapsed) {
       this.clipSelection.set([]);
+      this.textSelection.set([]);
       const stop = this.currentStop(sel, root);
       // Every caret position is one of a fixed set of "stops" -- a title
       // or mark's own text, a real gap marker, or a paragraph's end
@@ -1451,6 +1455,7 @@ export class SequenceViewerComponent {
     } else {
       this.caretContext.set(null);
       this.clipSelection.set(this.clipsInSelection(sel, root));
+      this.textSelection.set(this.textsInSelection(sel, root));
     }
   }
 
@@ -1596,6 +1601,7 @@ export class SequenceViewerComponent {
     sel?.removeAllRanges();
     sel?.addRange(range);
     this.clipSelection.set([]);
+    this.textSelection.set([]);
     this.caretContext.set(this.contextForStop(stop));
   }
 
@@ -1612,6 +1618,33 @@ export class SequenceViewerComponent {
       }
     }
     return tiles;
+  }
+
+  /** The texts a selection covers at least one real character of (not
+   * just a placeholder or a caret anchor). */
+  private textsInSelection(sel: Selection, root: HTMLDivElement): string[] {
+    const range = sel.getRangeAt(0);
+    const keys: string[] = [];
+    for (const el of root.querySelectorAll<HTMLElement>('.flow-title, .flow-cut')) {
+      const key = el.dataset['key'];
+      if (!key || !range.intersectsNode(el)) {
+        continue;
+      }
+      const part = document.createRange();
+      part.selectNodeContents(el);
+      if (range.compareBoundaryPoints(Range.START_TO_START, part) > 0) {
+        part.setStart(range.startContainer, range.startOffset);
+      }
+      if (range.compareBoundaryPoints(Range.END_TO_END, part) < 0) {
+        part.setEnd(range.endContainer, range.endOffset);
+      }
+      const tag = this.tagByKey(key);
+      const text = tag && this.displayTitle(tag) ? part.toString().replaceAll('\u200b', '') : '';
+      if (text.length > 0) {
+        keys.push(key);
+      }
+    }
+    return keys;
   }
 
   protected isClipSelected(tile: OmTile): boolean {
@@ -1662,6 +1695,7 @@ export class SequenceViewerComponent {
       return;
     }
     this.clipSelection.set([tile]);
+    this.textSelection.set([]);
     this.caretContext.set(null);
   }
 
@@ -2684,6 +2718,28 @@ export class SequenceViewerComponent {
     return this.paragraphTag();
   }
 
+  /** What the text (character) controls format: the texts a selection
+   * covers -- also when clips are selected with them (found live: "wenn
+   * etwas markiert ist, wo ein Textzeichen drin ist, müssen sich auch die
+   * Textattribute ändern können") -- else, with nothing selected, the
+   * text of the paragraph with the caret. */
+  protected readonly textTargets = computed<StructureTag[]>(() => {
+    const keys = this.textSelection();
+    if (keys.length) {
+      return keys.map((k) => this.tagByKey(k)).filter((t): t is StructureTag => !!t);
+    }
+    if (this.clipSelection().length) {
+      return [];
+    }
+    const tag = this.paragraphTag();
+    return tag ? [tag] : [];
+  });
+
+  /** The text whose values the text controls show. */
+  private textTag(): StructureTag | null {
+    return this.textTargets()[0] ?? null;
+  }
+
   /** Re-points the caret context at the current revision's tags after a
    * formatting edit forked it (ids change; position+ordinal+level don't). */
   private refreshContext(updated: Sequence): void {
@@ -2716,12 +2772,13 @@ export class SequenceViewerComponent {
   }
 
   protected activeAttr(key: 'bold' | 'italic' | 'underline' | 'strikethrough'): boolean {
-    const tag = this.activeTextTag();
+    const tag = this.textTag();
     return tag ? !!this.effectiveStyle(tag)[key] : false;
   }
 
   protected activeSize(): number {
-    return this.activeTextTag() ? (this.effectiveStyle(this.activeTextTag()!).size ?? 16) : 16;
+    const tag = this.textTag();
+    return tag ? (this.effectiveStyle(tag).size ?? 16) : 16;
   }
 
   protected activeIndent(): number {
@@ -2736,7 +2793,7 @@ export class SequenceViewerComponent {
 
   /** Letter spacing of the paragraph's text, in percent (100 = normal). */
   protected activeLetterSpacing(): number {
-    const tag = this.activeTextTag();
+    const tag = this.textTag();
     return (tag && this.effectiveStyle(tag).letterSpacing) ?? 100;
   }
 
@@ -2746,7 +2803,7 @@ export class SequenceViewerComponent {
     if (this.charTarget() === 'clips') {
       return this.clipEffectiveStyle().wordSpacing ?? 100;
     }
-    const tag = this.activeTextTag();
+    const tag = this.textTag();
     return (tag && this.effectiveStyle(tag).wordSpacing) ?? 100;
   }
 
@@ -2756,21 +2813,49 @@ export class SequenceViewerComponent {
   }
 
   protected activeFont(): string {
-    const tag = this.activeTextTag();
+    const tag = this.textTag();
     return (tag && this.effectiveStyle(tag).font) || '';
   }
 
   protected onFontChange(event: Event): void {
     const value = (event.target as HTMLSelectElement).value;
-    void this.setLocalStyle({ font: value || null } as unknown as TextStyleAttributes);
+    void this.setTextStyle({ font: value || null } as unknown as TextStyleAttributes);
   }
 
   protected activeColor(): string {
-    return this.activeTextTag() ? (this.effectiveStyle(this.activeTextTag()!).color ?? this.colorPalette[0]) : this.colorPalette[0];
+    const tag = this.textTag();
+    return tag ? (this.effectiveStyle(tag).color ?? this.colorPalette[0]) : this.colorPalette[0];
   }
 
   protected activeHighlightColor(): string {
-    return this.activeTextTag() ? (this.effectiveStyle(this.activeTextTag()!).highlightColor ?? '') : '';
+    const tag = this.textTag();
+    return tag ? (this.effectiveStyle(tag).highlightColor ?? '') : '';
+  }
+
+  /** A character (text) value for every text the controls format. */
+  private async setTextStyle(patch: TextStyleAttributes): Promise<void> {
+    const targets = this.textTargets();
+    if (!targets.length) {
+      return;
+    }
+    await this.flushPendingTitleSync();
+    this.error.set(null);
+    try {
+      for (const target of targets) {
+        const key = this.tagKey(target);
+        const updated = await this.withLatestRevision((id, rev) => {
+          const tag = this.tagByKey(key);
+          if (!tag) {
+            throw new Error('gone');
+          }
+          return this.sequencesService.updateTag(id, rev, tag.id, { style: patch });
+        });
+        this.sequence.set(updated);
+        this.refreshContext(updated);
+      }
+    } catch {
+      this.error.set('Formatieren fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
+    }
   }
 
   private async setLocalStyle(patch: TextStyleAttributes): Promise<void> {
@@ -2799,40 +2884,40 @@ export class SequenceViewerComponent {
   }
 
   protected toggleBold(): void {
-    const tag = this.activeTextTag();
+    const tag = this.textTag();
     if (tag) {
-      void this.setLocalStyle({ bold: !this.effectiveStyle(tag).bold });
+      void this.setTextStyle({ bold: !this.effectiveStyle(tag).bold });
     }
   }
 
   protected toggleItalic(): void {
-    const tag = this.activeTextTag();
+    const tag = this.textTag();
     if (tag) {
-      void this.setLocalStyle({ italic: !this.effectiveStyle(tag).italic });
+      void this.setTextStyle({ italic: !this.effectiveStyle(tag).italic });
     }
   }
 
   protected toggleUnderline(): void {
-    const tag = this.activeTextTag();
+    const tag = this.textTag();
     if (tag) {
-      void this.setLocalStyle({ underline: !this.effectiveStyle(tag).underline });
+      void this.setTextStyle({ underline: !this.effectiveStyle(tag).underline });
     }
   }
 
   protected toggleStrikethrough(): void {
-    const tag = this.activeTextTag();
+    const tag = this.textTag();
     if (tag) {
-      void this.setLocalStyle({ strikethrough: !this.effectiveStyle(tag).strikethrough });
+      void this.setTextStyle({ strikethrough: !this.effectiveStyle(tag).strikethrough });
     }
   }
 
   protected onHighlightColorInput(event: Event): void {
     const value = (event.target as HTMLInputElement).value;
-    void this.setLocalStyle({ highlightColor: value || null } as unknown as TextStyleAttributes);
+    void this.setTextStyle({ highlightColor: value || null } as unknown as TextStyleAttributes);
   }
 
   protected clearHighlightColor(): void {
-    void this.setLocalStyle({ highlightColor: null } as unknown as TextStyleAttributes);
+    void this.setTextStyle({ highlightColor: null } as unknown as TextStyleAttributes);
   }
 
   protected setAlign(align: 'left' | 'center' | 'right' | 'justify'): void {
@@ -2840,7 +2925,7 @@ export class SequenceViewerComponent {
   }
 
   protected adjustSize(delta: number): void {
-    void this.setLocalStyle({ size: Math.min(48, Math.max(10, this.activeSize() + delta)) });
+    void this.setTextStyle({ size: Math.min(48, Math.max(10, this.activeSize() + delta)) });
   }
 
   protected adjustIndent(delta: number): void {
@@ -2875,20 +2960,24 @@ export class SequenceViewerComponent {
   }
 
   protected adjustLetterSpacing(delta: number): void {
-    void this.setLocalStyle({ letterSpacing: Math.min(300, Math.max(50, this.activeLetterSpacing() + delta)) });
+    void this.setTextStyle({ letterSpacing: Math.min(300, Math.max(50, this.activeLetterSpacing() + delta)) });
   }
 
   protected adjustWordSpacing(delta: number): void {
     const next = Math.min(400, Math.max(0, this.activeWordSpacing() + delta));
-    if (this.charTarget() === 'clips') {
-      void this.setLocalClipProperty({ wordSpacing: next });
-    } else {
-      void this.setLocalStyle({ wordSpacing: next });
-    }
+    // both, when clips and text are selected together
+    void (async () => {
+      if (this.clipSelection().length) {
+        await this.setLocalClipProperty({ wordSpacing: next });
+      }
+      if (this.textTargets().length) {
+        await this.setTextStyle({ wordSpacing: next });
+      }
+    })();
   }
 
   protected onColorInput(event: Event): void {
-    void this.setLocalStyle({ color: (event.target as HTMLInputElement).value });
+    void this.setTextStyle({ color: (event.target as HTMLInputElement).value });
   }
 
   // ---- Styles: something stored that is called up and applied to a
@@ -3143,8 +3232,18 @@ export class SequenceViewerComponent {
   /** What the character controls format: the selected clips, else the
    * text of the paragraph the caret is in. */
   protected readonly charTarget = computed<'clips' | 'text' | null>(() =>
-    this.clipSelection().length ? 'clips' : this.paragraphTag() ? 'text' : null,
+    this.clipSelection().length ? 'clips' : this.textTargets().length ? 'text' : null,
   );
+
+  protected charTargetLabel(): string {
+    const clips = this.clipSelection().length;
+    const texts = this.textSelection().length;
+    const parts = [
+      ...(clips ? [`${clips} Clip(s)`] : []),
+      ...(texts ? [`${texts} Text(e)`] : []),
+    ];
+    return parts.length ? parts.join(' + ') : 'Text';
+  }
 
 
 

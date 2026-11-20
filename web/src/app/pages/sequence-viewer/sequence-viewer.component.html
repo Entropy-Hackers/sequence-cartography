@@ -278,10 +278,10 @@
                 <legend class="section-title">
                   Zeichen
                   @if (charTarget(); as target) {
-                    <span class="section-target">{{ target === 'clips' ? clipSelection().length + ' Clip(s)' : 'Text' }}</span>
+                    <span class="section-target">{{ charTargetLabel() }}</span>
                   }
                 </legend>
-                <fieldset class="sub-section" [disabled]="charTarget() !== 'text'">
+                <fieldset class="sub-section" [disabled]="!textTargets().length">
                   <div class="tool-row">
                     <select class="font-select" title="Schriftart" [value]="activeFont()" (change)="onFontChange($event)">
                       <option value="">Standard</option>
