@@ -152,7 +152,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-20 Clip-Größe für Auswahl';
+  protected readonly buildMarker = 'build 2026-11-20 Leerzeichen + Tab';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -1194,8 +1194,11 @@ export class SequenceViewerComponent {
   private static readonly EMPTY_PLACEHOLDER = ' ';
 
   /** The text exactly as the browser last left it in each title (nbsp
-   * and all), by tag key. */
-  private readonly liveTitleDom = new Map<string, string>();
+   * and all), by tag key, with the title text it stands for. */
+  private readonly liveTitleDom = new Map<string, { raw: string; text: string }>();
+
+  /** Titles whose span holds the empty placeholder right now. */
+  private readonly placeholderShown = new Set<string>();
 
   protected renderedTitle(tag: StructureTag): string {
     const shown = this.displayTitle(tag);
@@ -1203,11 +1206,19 @@ export class SequenceViewerComponent {
     // where Firefox had put an nbsp) let a trailing space collapse, and
     // the next letter landed without it. While the DOM text still means
     // the same as the title, it is rendered exactly as it is.
+    // Only when it stands for exactly this text -- found live: a loose
+    // (trimmed) comparison let leading spaces count as "the same", and the
+    // span could keep showing a stale text.
     const dom = this.liveTitleDom.get(this.tagKey(tag));
-    if (dom !== undefined && dom.replaceAll(SequenceViewerComponent.EMPTY_PLACEHOLDER, ' ').trim() === shown.trim()) {
-      return dom;
+    if (dom !== undefined && dom.text === shown) {
+      return dom.raw;
     }
-    return shown || SequenceViewerComponent.EMPTY_PLACEHOLDER;
+    if (shown) {
+      this.placeholderShown.delete(this.tagKey(tag));
+      return shown;
+    }
+    this.placeholderShown.add(this.tagKey(tag));
+    return SequenceViewerComponent.EMPTY_PLACEHOLDER;
   }
 
   protected onFlowInput(): void {
@@ -1225,22 +1236,46 @@ export class SequenceViewerComponent {
     // nbsp also ate real spaces, which Firefox writes as nbsp where a
     // plain one would collapse (at a line wrap, after a page break). The
     // rest are kept as ordinary spaces.
-    let raw = tagEl.textContent ?? '';
-    this.liveTitleDom.set(key, raw);
+    const raw = tagEl.textContent ?? '';
+    const sel = document.getSelection();
+    let offset = sel?.anchorNode?.nodeType === Node.TEXT_NODE && tagEl.contains(sel.anchorNode)
+      ? this.textOffset(tagEl, sel.anchorNode, sel.anchorOffset) : null;
     const tag = this.tagByKey(key);
-    if (tag && !this.displayTitle(tag)) {
-      raw = raw.replace(SequenceViewerComponent.EMPTY_PLACEHOLDER, '');
+    let text = raw;
+    // The empty title's placeholder goes as soon as anything is typed
+    // next to it. Found live: with a typed space the title no longer
+    // counted as empty, so the placeholder stayed in the text for good.
+    // It is the nbsp after the caret (text typed in front of it) -- the
+    // typed character itself may be an nbsp too.
+    const nbsp = SequenceViewerComponent.EMPTY_PLACEHOLDER;
+    let placeholderAt = -1;
+    if (tag && this.placeholderShown.has(key) && raw.length > 1) {
+      placeholderAt = offset !== null ? raw.indexOf(nbsp, offset) : -1;
+      if (placeholderAt < 0) {
+        placeholderAt = raw.lastIndexOf(nbsp);
+      }
     }
-    const text = raw.replaceAll(SequenceViewerComponent.EMPTY_PLACEHOLDER, ' ');
+    if (placeholderAt >= 0) {
+      this.placeholderShown.delete(key);
+      text = raw.slice(0, placeholderAt) + raw.slice(placeholderAt + 1);
+      if (offset !== null && offset > placeholderAt) {
+        offset--;
+      }
+    }
+    text = text.replaceAll(SequenceViewerComponent.EMPTY_PLACEHOLDER, ' ');
+    if (text === raw.replaceAll(SequenceViewerComponent.EMPTY_PLACEHOLDER, ' ') && placeholderAt < 0) {
+      this.liveTitleDom.set(key, { raw, text });
+    } else {
+      this.liveTitleDom.delete(key);
+    }
     this.liveTitleEdits.set(key, text);
     // Found live: "Hallo" got saved as "ollHa". Angular then writes the
     // new title into the span's text node, and replacing a text node's
     // data moves a caret inside it back to offset 0 (DOM spec) -- every
     // next keystroke landed at the title's start. Put it back afterwards.
-    const sel = document.getSelection();
-    if (sel?.anchorNode?.nodeType === Node.TEXT_NODE && tagEl.contains(sel.anchorNode)) {
-      const offset = this.textOffset(tagEl, sel.anchorNode, sel.anchorOffset);
-      afterNextRender(() => this.restoreTagCaret(key, offset), { injector: this.injector });
+    if (offset !== null) {
+      const at = offset;
+      afterNextRender(() => this.restoreTagCaret(key, at), { injector: this.injector });
     }
     if (this.titleSyncTimer) {
       clearTimeout(this.titleSyncTimer);
@@ -1289,7 +1324,9 @@ export class SequenceViewerComponent {
         return;
       }
       const tag = this.tagByKey(key);
-      const title = text.trim();
+      // Verbatim -- found live: trimming dropped spaces typed at the start
+      // of a paragraph (and a tab), so they were gone after a reload.
+      const title = text;
       if (!tag || tag.title === title) {
         if (this.liveTitleEdits.get(key) === text) {
           this.liveTitleEdits.delete(key);
@@ -1298,9 +1335,16 @@ export class SequenceViewerComponent {
       }
       this.error.set(null);
       try {
-        const updated = await this.withLatestRevision((id, rev) =>
-          this.sequencesService.updateTag(id, rev, this.tagByKey(key)?.id ?? tag.id, { title }),
-        );
+        // A text between clips that was typed away entirely is gone, like a
+        // deleted word -- found live: emptied marks stayed behind, invisible
+        // and impossible to delete.
+        const removeMark = tag.level !== HEADING_LEVEL && title === '';
+        const updated = await this.withLatestRevision((id, rev) => {
+          const currentId = this.tagByKey(key)?.id ?? tag.id;
+          return removeMark
+            ? this.sequencesService.deleteTag(id, rev, currentId)
+            : this.sequencesService.updateTag(id, rev, currentId, { title });
+        });
         this.sequence.set(updated);
         // Only clear the buffer if nothing newer was typed while this
         // PATCH was in flight -- otherwise the next sync picks it up.
@@ -1821,6 +1865,14 @@ export class SequenceViewerComponent {
       }
     }
     const ctx = this.caretContext();
+    // A tab is text, as in any text editor -- not "move focus elsewhere".
+    if (event.key === 'Tab' && !event.metaKey && !event.ctrlKey && !event.altKey && this.effectiveMode() === 'edit') {
+      event.preventDefault();
+      if (!event.shiftKey) {
+        this.insertPlainText('\t');
+      }
+      return;
+    }
     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
       if (this.handleArrowStep(event.key === 'ArrowRight' ? 1 : -1)) {
         event.preventDefault();
@@ -1930,6 +1982,31 @@ export class SequenceViewerComponent {
     const tagEl = root.querySelector<HTMLElement>(`[data-key="${this.tagKey(tag)}"]`);
     const paraEl = tagEl?.closest('.flow-paragraph');
     const hasItems = !!paraEl?.querySelector('.flow-clip, .flow-cut');
+
+    // Deleting a text's last character. Found live: the browser then
+    // removes the whole (now empty) element by itself, nothing is saved,
+    // and the old text comes back with the next redraw -- impossible to
+    // delete. Done here instead.
+    const k = this.tagKey(tag);
+    if (textLength === 1 && (key === 'Backspace' ? offset === 1 : offset === 0) && tagEl) {
+      if (ctx.kind === 'cut') {
+        return () => {
+          this.liveTitleEdits.delete(k);
+          this.liveTitleDom.delete(k);
+          return this.structuralEdit({ index: Math.max(0, index - 1), end: true }, (id, rev) =>
+            this.sequencesService.deleteTag(id, rev, this.fresh(tag).id));
+        };
+      }
+      return async () => {
+        this.liveTitleEdits.set(k, '');
+        this.liveTitleDom.delete(k);
+        afterNextRender(() => this.placeCaretAtStartOfTitle(tagEl.dataset['tagId'] ?? tag.id), { injector: this.injector });
+        if (this.titleSyncTimer) {
+          clearTimeout(this.titleSyncTimer);
+        }
+        this.titleSyncTimer = setTimeout(() => void this.syncTitleEdits(), 600);
+      };
+    }
 
     if (key === 'Backspace') {
       if (!empty && offset > 0) {
@@ -2120,7 +2197,7 @@ export class SequenceViewerComponent {
         current = op.remove
           ? await this.sequencesService.deleteTag(id, revision, tag.id)
           : await this.sequencesService.updateTag(id, revision, tag.id, {
-              title: op.title?.trim(),
+              title: op.title,
               ...(op.level ? { level: op.level } : {}),
             });
       }
@@ -2509,13 +2586,25 @@ export class SequenceViewerComponent {
   protected onKeydown(event: KeyboardEvent): void {
     if (event.key === 'Meta') {
       this.metaHeld.set(true);
+      this.metaChord = false;
+    } else if (event.metaKey) {
+      // Found live on the Mac: Cmd+V/X/C/Z/A are editing shortcuts, but
+      // holding Cmd for them counted as the navigate peek -- paste and cut
+      // did nothing, and the menus vanished. Any key pressed together with
+      // Cmd ends the peek until Cmd is released.
+      this.metaChord = true;
+      this.metaHeld.set(false);
     }
   }
+
+  /** Cmd is down, but as part of a shortcut, not as the navigate peek. */
+  private metaChord = false;
 
   @HostListener('document:keyup', ['$event'])
   protected onKeyup(event: KeyboardEvent): void {
     if (event.key === 'Meta') {
       this.metaHeld.set(false);
+      this.metaChord = false;
     }
   }
 
@@ -2525,6 +2614,7 @@ export class SequenceViewerComponent {
   @HostListener('window:blur')
   protected onWindowBlur(): void {
     this.metaHeld.set(false);
+    this.metaChord = false;
   }
 
   // Found live: "das Setzen des Textcursors und Selektieren von Clips
@@ -2539,8 +2629,12 @@ export class SequenceViewerComponent {
   // move and can't desync the same way again.
   @HostListener('document:pointermove', ['$event'])
   protected onGlobalPointerMove(event: PointerEvent): void {
-    if (event.metaKey !== this.metaHeld()) {
-      this.metaHeld.set(event.metaKey);
+    if (!event.metaKey) {
+      this.metaChord = false;
+    }
+    const held = event.metaKey && !this.metaChord;
+    if (held !== this.metaHeld()) {
+      this.metaHeld.set(held);
     }
   }
 

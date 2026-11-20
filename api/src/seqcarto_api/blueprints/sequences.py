@@ -401,7 +401,10 @@ def add_tag(sequence_id: str):
     # paragraph boundary from Return starts out as blank, un-styled
     # "Normal Text" that the caller types into afterwards -- it isn't
     # implicitly a heading just because level defaults to 1.
-    title = (body.get("title") or "").strip()
+    # Kept verbatim: leading spaces and tabs are typed text, too.
+    title = body.get("title") or ""
+    if not isinstance(title, str):
+        return jsonify(error="title must be a string"), 400
 
     session = get_session()
     style_id, error = _resolve_style_id(session, sequence, body.get("style_id"), "paragraph")

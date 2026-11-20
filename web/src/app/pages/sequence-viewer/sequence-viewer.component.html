@@ -268,7 +268,7 @@
           <p class="position-readout">Position: {{ (positionMs() / 1000).toFixed(2) }} s</p>
         </div>
 
-        @if (effectiveMode() === 'edit') {
+        <!-- Always shown: the Cmd navigate peek only changes what a click in the document does (found live: holding Cmd for Cmd+C/V hid the menus). -->
           <div class="fmt-panel">
             <!-- Zeichen: how text and clips (the words) look. Targets the
                  selected clips, else the text of the paragraph with the caret. -->
@@ -462,7 +462,6 @@
               <p class="outline-empty">Cursor in einen Absatz setzen oder Clips auswählen, um zu formatieren.</p>
             }
           </div>
-        }
 
         <div class="fmt-panel format-editor-disclosure">
           <button type="button" class="disclosure-toggle" (click)="toggleFormatEditor()">

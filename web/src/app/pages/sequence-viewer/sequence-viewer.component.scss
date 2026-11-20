@@ -375,6 +375,11 @@
   font-weight: 400;
   line-height: 1.5;
   cursor: text;
+  // Typed spaces and tabs are kept as typed (several in a row, at the
+  // start of a paragraph) -- and the browser then writes plain spaces,
+  // not non-breaking ones.
+  white-space: pre-wrap;
+  tab-size: 4;
 
   // An empty title's text is just the nbsp caret-anchor (renderedTitle's
   // EMPTY_PLACEHOLDER) -- real, visible-width content Gecko reliably
@@ -540,6 +545,7 @@
   font-weight: 400;
   line-height: 1.25;
   white-space: pre;
+  tab-size: 4;
   color: inherit;
   cursor: text;
 
