@@ -1092,7 +1092,7 @@ export class SequenceViewerComponent {
           }
         }
       } catch {
-        this.error.set('Umbenennen fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
+        this.error.set('Text konnte nicht gespeichert werden -- bitte erneut versuchen.');
       }
     }
   }

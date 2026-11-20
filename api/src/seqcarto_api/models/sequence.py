@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import uuid
 
-from sqlalchemy import ForeignKey, Integer, JSON, String
+from sqlalchemy import ForeignKey, Integer, JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base, IdMixin, TimestampMixin, str_enum
@@ -94,7 +94,9 @@ class StructureTag(IdMixin, TimestampMixin, Base):
     """Order among tags at the same `at` (several paragraphs in a row --
     empty or text-only lines -- share one position)."""
     level: Mapped[int] = mapped_column(Integer)
-    title: Mapped[str] = mapped_column(String(255))
+    # The paragraph's text -- any length (was VARCHAR(255): longer
+    # paragraphs failed to save).
+    title: Mapped[str] = mapped_column(Text)
     origin: Mapped[str] = mapped_column(String(32), default="manual")
     style_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("paragraph_styles.id", ondelete="SET NULL"), nullable=True

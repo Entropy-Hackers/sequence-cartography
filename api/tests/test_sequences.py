@@ -906,3 +906,14 @@ def test_tag_past_the_sequence_end_is_rejected_not_stored(client, app, tmp_path,
     resp = _post_tag(client, token, sequence["id"], sequence["current_revision_id"], at=24001, level=1, title="")
     assert resp.status_code == 400
     assert client.get(f"/api/sequences/{sequence['id']}", headers=auth_headers(token)).status_code == 200
+
+
+def test_paragraph_text_has_no_length_limit():
+    # Found live: paragraphs longer than 255 characters failed to save
+    # (structure_tags.title was VARCHAR(255) in Postgres).
+    from sqlalchemy import Text
+
+    from seqcarto_api.models import StructureTag
+
+    assert isinstance(StructureTag.__table__.c.title.type, Text)
+    assert getattr(StructureTag.__table__.c.title.type, "length", None) is None
