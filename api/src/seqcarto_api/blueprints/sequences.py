@@ -70,7 +70,38 @@ def _sequence_dict(sequence: Sequence) -> dict:
         "current_revision_id": str(sequence.current_revision_id) if sequence.current_revision_id else None,
         "styles": [_style_dict(s) for s in sequence.styles],
         "features": [_feature_dict(f) for f in sequence.clip_features],
+        "page": sequence.page or {},
     }
+
+
+PAGE_FORMATS = {"A3", "A4", "A5", "Letter", "Legal"}
+PAGE_MARGINS = ("marginTop", "marginRight", "marginBottom", "marginLeft")
+
+
+def _merge_page(current: dict, changes) -> tuple[dict | None, str | None]:
+    """Shallow merge of page-layout changes; a null value clears the key
+    back to the default."""
+    if not isinstance(changes, dict):
+        return None, "page must be an object"
+    page = dict(current or {})
+    for key, value in changes.items():
+        if value is None:
+            page.pop(key, None)
+        elif key == "format":
+            if value not in PAGE_FORMATS:
+                return None, f"format must be one of {sorted(PAGE_FORMATS)}"
+            page[key] = value
+        elif key == "orientation":
+            if value not in ("portrait", "landscape"):
+                return None, "orientation must be portrait or landscape"
+            page[key] = value
+        elif key in PAGE_MARGINS:
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 100:
+                return None, f"{key} must be a number of mm between 0 and 100"
+            page[key] = value
+        else:
+            return None, f"unknown page attribute {key!r}"
+    return page, None
 
 
 def _revision_dict(revision: SequenceRevision) -> dict:
@@ -302,6 +333,11 @@ def update_sequence(sequence_id: str):
         if not title:
             return jsonify(error="title must not be empty"), 400
         sequence.title = title
+    if "page" in body:
+        page, page_error = _merge_page(sequence.page, body["page"])
+        if page_error:
+            return jsonify(error=page_error), 400
+        sequence.page = page
     get_session().commit()
     revision = (
         get_session().get(SequenceRevision, sequence.current_revision_id)

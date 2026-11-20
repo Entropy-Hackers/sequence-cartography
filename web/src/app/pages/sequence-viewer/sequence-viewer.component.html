@@ -73,7 +73,21 @@
   @if (sequence(); as seq) {
     <div class="doc-workspace">
       <div class="page-scroll" #pageScroll>
-        <div class="page" #pageEl [style.zoom]="zoom()">
+        <div
+          class="page"
+          #pageEl
+          [style.zoom]="zoom()"
+          [style.width.px]="pageGeometry().width"
+          [style.min-height.px]="pagesHeight()"
+          [style.padding-top.px]="pageGeometry().top"
+          [style.padding-left.px]="pageGeometry().left"
+          [style.padding-right.px]="pageGeometry().right"
+        >
+        @for (i of pageIndexes(); track i) {
+          <div class="page-sheet" aria-hidden="true" [style.top.px]="pageSheetTop(i)" [style.height.px]="pageGeometry().height">
+            <span class="page-number" [style.bottom.px]="pageGeometry().bottom / 2">{{ i + 1 }} / {{ pageCount() }}</span>
+          </div>
+        }
         <h2
           class="page-title"
           contenteditable="true"
@@ -435,6 +449,32 @@
                     Als Style speichern
                   </button>
                 </div>
+            </fieldset>
+
+            <fieldset class="style-section">
+                <legend class="section-title">Seite</legend>
+                <label class="field-label">Format</label>
+                <select class="style-select" [value]="pageSetup().format" (change)="onPageFormatChange($event)">
+                  @for (f of pageFormats; track f) {
+                    <option [value]="f">{{ f }}</option>
+                  }
+                </select>
+                <div class="fmt-row">
+                  <button type="button" class="fmt-btn" [class.active]="pageSetup().orientation === 'portrait'" title="Hochformat" (click)="updatePage({ orientation: 'portrait' })">
+                    <mat-icon>crop_portrait</mat-icon>
+                  </button>
+                  <button type="button" class="fmt-btn" [class.active]="pageSetup().orientation === 'landscape'" title="Querformat" (click)="updatePage({ orientation: 'landscape' })">
+                    <mat-icon>crop_landscape</mat-icon>
+                  </button>
+                </div>
+                @for (m of marginControls; track m.key) {
+                  <div class="stepper-row">
+                    <span class="field-label">{{ m.label }} (mm)</span>
+                    <button type="button" class="step-btn" (click)="adjustMargin(m.key, -5)">–</button>
+                    <span class="step-value">{{ pageSetup()[m.key] }}</span>
+                    <button type="button" class="step-btn" (click)="adjustMargin(m.key, 5)">+</button>
+                  </div>
+                }
             </fieldset>
 
             @if (!paragraphTag() && !canFormatClip()) {

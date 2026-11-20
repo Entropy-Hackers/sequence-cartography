@@ -259,31 +259,42 @@
 // paper-colored. A fixed width -- not a percentage/1fr of whatever
 // column space happens to be available -- is what actually guarantees
 // wrapping never changes with zoom or window size.
+// The document's pages. .page itself is transparent and only carries the
+// page width and the margins (as padding); the paper is drawn by one
+// .page-sheet per page behind the content (size, margins and page count
+// come from the component -- see pageGeometry/paginate).
 .page {
-  width: 760px;
-  // A4's own aspect ratio (297/210) at the page's fixed width -- a real
-  // document assumes a page size independent of how much content is on
-  // it (same number "Gesamte Seite"'s zoom targets, see PAGE_HEIGHT_PX).
-  // min-height, not height: more content than fits one page still just
-  // grows the sheet downward (scrollable), not clipped or paginated.
-  min-height: calc(760px * 297 / 210);
-  margin: 0 auto;
-  background: #fbf8f1;
+  position: relative;
+  isolation: isolate;
+  margin: 0 auto 24px;
   color: #211c1a;
-  border-radius: 4px;
-  padding: 40px 48px 56px;
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.12),
-    0 18px 40px rgba(0, 0, 0, 0.28);
   box-sizing: border-box;
 }
 
-@media (max-width: 560px) {
-  .page {
-    width: 100%;
-    padding: 28px 20px 40px;
-  }
+.page-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  background: #fbf8f1;
+  border-radius: 2px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.12),
+    0 18px 40px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
 }
+
+.page-number {
+  position: absolute;
+  left: 0;
+  right: 0;
+  transform: translateY(50%);
+  text-align: center;
+  font-size: 11px;
+  color: #8a8178;
+  user-select: none;
+}
+
 
 // "Auch ein ganz normaler Text der editiert werden kann" -- the sequence's
 // own leading title is now directly editable in place (see

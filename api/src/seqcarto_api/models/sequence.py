@@ -21,6 +21,9 @@ class Sequence(IdMixin, TimestampMixin, Base):
     profile: Mapped[SourceProfile] = mapped_column(str_enum(SourceProfile, name="source_profile"))
     hierarchy_profile: Mapped[dict] = mapped_column(JSON, default=dict)
     """Project-defined level names, e.g. {"1": "Akt", "2": "Szene"} (Bauprompt section 0)."""
+    page: Mapped[dict] = mapped_column(JSON, default=dict)
+    """Page layout: {"format": "A4", "orientation": "portrait", "marginTop": 25, ...}
+    -- margins in mm; missing keys fall back to the editor's defaults (A4, 25 mm)."""
     current_revision_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("sequence_revisions.id", use_alter=True, name="fk_sequences_current_revision_id"), nullable=True
     )

@@ -190,7 +190,39 @@ export interface Sequence {
   current_revision: SequenceRevision | null;
   styles: ParagraphStyle[];
   features: Feature[];
+  /** Page layout; missing keys fall back to PAGE_DEFAULTS. */
+  page: Partial<PageSetup>;
 }
+
+export type PageFormat = 'A3' | 'A4' | 'A5' | 'Letter' | 'Legal';
+
+/** The document's page: paper size, orientation and margins (mm). */
+export interface PageSetup {
+  format: PageFormat;
+  orientation: 'portrait' | 'landscape';
+  marginTop: number;
+  marginRight: number;
+  marginBottom: number;
+  marginLeft: number;
+}
+
+export const PAGE_DEFAULTS: PageSetup = {
+  format: 'A4',
+  orientation: 'portrait',
+  marginTop: 25,
+  marginRight: 20,
+  marginBottom: 25,
+  marginLeft: 20,
+};
+
+/** Portrait paper sizes in mm (width x height). */
+export const PAGE_FORMAT_MM: Record<PageFormat, [number, number]> = {
+  A3: [297, 420],
+  A4: [210, 297],
+  A5: [148, 210],
+  Letter: [215.9, 279.4],
+  Legal: [215.9, 355.6],
+};
 
 /** The Atlas card's icon: one precomputed spiral render per source, built
  * by the worker from the real slit-scan data -- never computed live. */

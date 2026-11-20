@@ -11,6 +11,10 @@ import {
   Feature,
   OmTile,
   omTilesFromDerivatives,
+  PAGE_DEFAULTS,
+  PAGE_FORMAT_MM,
+  PageFormat,
+  PageSetup,
   ParagraphStyle,
   Sequence,
   SourceAsset,
@@ -49,21 +53,23 @@ const PT_TO_PX = 96 / 72;
  * not a structural concept (that's the deferred Phase 4 hierarchy work). */
 const HEADING_STYLE_NAMES = new Set(['Title', 'H1', 'H2', 'H3', 'H4']);
 
-/** .page's own fixed CSS width -- kept in sync with the SCSS value. Fit
- * Width/Fit Page need this exact number to compute a zoom ratio; reading
- * it back from the DOM (getBoundingClientRect) would already be *scaled*
- * by the current zoom, which is the one thing we can't divide back out
- * reliably once CSS zoom is in play. */
-const PAGE_WIDTH_PX = 760;
+/** One visual line of the flow, measured by the pagination pass. */
+interface FlowLine {
+  first: HTMLElement;
+  /** Starts inside a text run that began on an earlier line. */
+  continuation: boolean;
+  paragraphStart: boolean;
+  top: number;
+  bottom: number;
+  /** Top of the line before it in the same paragraph. */
+  prevTop: number;
+}
 
-/** A real document has a defined page size independent of how much content
- * happens to be on it -- found live: "Gesamte Seite" was computing its
- * target height from the content's own (unbounded, ever-growing)
- * scrollHeight, which made "fit page" keep shrinking as more clips got
- * added instead of showing one page-sized view. A4's own aspect ratio
- * (297/210) applied to PAGE_WIDTH_PX, same idea as a real word processor
- * assuming A4/Letter rather than measuring whatever's currently typed. */
-const PAGE_HEIGHT_PX = Math.round((PAGE_WIDTH_PX * 297) / 210);
+/** CSS px per mm (CSS defines 1in = 96px = 25.4mm). */
+const MM_TO_PX = 96 / 25.4;
+
+/** Space between two page sheets on screen, in page px (zoomed along). */
+const PAGE_GAP_PX = 24;
 
 /** The whole document -- titles and clips alike -- is one flat, time-ordered
  * list rendered inside a single real `contenteditable` region ("einen
@@ -131,7 +137,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-20 Clip teilen / Clips verbinden as menu commands';
+  protected readonly buildMarker = 'build 2026-11-20 Seitenlayout: Format, Ränder, Seitenumbruch';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -167,6 +173,74 @@ export class SequenceViewerComponent {
 
   private readonly video = viewChild<ElementRef<HTMLVideoElement>>('video');
   private readonly pageScroll = viewChild<ElementRef<HTMLDivElement>>('pageScroll');
+  private readonly pageEl = viewChild<ElementRef<HTMLDivElement>>('pageEl');
+
+  // ---- Seitenlayout: the document's page (format, orientation, margins
+  // in mm, default A4) and the page breaks the layout pass computes. ----
+
+  protected readonly pageFormats: PageFormat[] = ['A4', 'A5', 'A3', 'Letter', 'Legal'];
+  protected readonly marginControls = [
+    { key: 'marginTop', label: 'Rand oben' },
+    { key: 'marginBottom', label: 'Rand unten' },
+    { key: 'marginLeft', label: 'Rand links' },
+    { key: 'marginRight', label: 'Rand rechts' },
+  ] as const;
+
+  protected readonly pageSetup = computed<PageSetup>(() => ({ ...PAGE_DEFAULTS, ...(this.sequence()?.page ?? {}) }));
+
+  /** Page geometry in CSS px. */
+  protected readonly pageGeometry = computed(() => {
+    const setup = this.pageSetup();
+    const [w, h] = PAGE_FORMAT_MM[setup.format] ?? PAGE_FORMAT_MM.A4;
+    const [width, height] = setup.orientation === 'landscape' ? [h, w] : [w, h];
+    return {
+      width: Math.round(width * MM_TO_PX),
+      height: Math.round(height * MM_TO_PX),
+      top: setup.marginTop * MM_TO_PX,
+      right: setup.marginRight * MM_TO_PX,
+      bottom: setup.marginBottom * MM_TO_PX,
+      left: setup.marginLeft * MM_TO_PX,
+    };
+  });
+
+  protected readonly pageCount = signal(1);
+  protected readonly pageIndexes = computed(() => Array.from({ length: this.pageCount() }, (_, i) => i));
+
+  protected pageSheetTop(index: number): number {
+    return index * (this.pageGeometry().height + PAGE_GAP_PX);
+  }
+
+  protected pagesHeight(): number {
+    return this.pageCount() * (this.pageGeometry().height + PAGE_GAP_PX) - PAGE_GAP_PX;
+  }
+
+  protected async updatePage(changes: Partial<PageSetup>): Promise<void> {
+    const sequence = this.sequence();
+    if (!sequence) {
+      return;
+    }
+    // optimistic, so the layout follows immediately
+    this.sequence.set({ ...sequence, page: { ...sequence.page, ...changes } });
+    try {
+      const updated = await this.sequencesService.updateSequence(sequence.id, { page: changes });
+      this.sequence.update((current) => (current ? { ...current, page: updated.page } : current));
+    } catch {
+      this.sequence.update((current) => (current ? { ...current, page: sequence.page } : current));
+      this.error.set('Seiteneinstellung konnte nicht gespeichert werden.');
+    }
+  }
+
+  protected onPageFormatChange(event: Event): void {
+    void this.updatePage({ format: (event.target as HTMLSelectElement).value as PageFormat });
+  }
+
+  protected adjustMargin(key: 'marginTop' | 'marginRight' | 'marginBottom' | 'marginLeft', delta: number): void {
+    const value = Math.min(100, Math.max(0, this.pageSetup()[key] + delta));
+    if (value !== this.pageSetup()[key]) {
+      void this.updatePage({ [key]: value });
+    }
+  }
+
   private readonly flowRoot = viewChild<ElementRef<HTMLDivElement>>('flowRoot');
   private readonly injector = inject(Injector);
   private dragging = false;
@@ -316,8 +390,186 @@ export class SequenceViewerComponent {
   }
 
   private layoutPass(): void {
+    this.resetPageBreaks();
     this.justifyParagraphs();
     this.markClipBreaks();
+    this.paginate();
+  }
+
+  /** Page-break spacers stay in the DOM between passes (only their height
+   * is reset), so a pass that ends up with the same breaks doesn't move a
+   * single node -- no churn under the caret. A zero-height spacer doesn't
+   * affect layout. */
+  private resetPageBreaks(): void {
+    const root = this.flowRoot()?.nativeElement;
+    for (const spacer of Array.from(root?.querySelectorAll<HTMLElement>('.page-spacer') ?? [])) {
+      spacer.style.height = '0px';
+    }
+    for (const para of Array.from(root?.querySelectorAll<HTMLElement>('.flow-paragraph.page-pushed') ?? [])) {
+      para.style.paddingTop = '';
+      para.classList.remove('page-pushed');
+    }
+  }
+
+  /** Seitenumbruch. Walks the flow's lines top to bottom; a line that would
+   * cross the current page's bottom margin moves to the next page's top
+   * margin. Mechanism: a zero-width spacer (vertical-align: top) inserted
+   * right before the line's first item wraps onto the end of the previous
+   * line and stretches that line down to the page bottom -- the same
+   * thing for clips, text between clips, and a long clip divided across
+   * lines. A paragraph's first line moves via the paragraph's own top
+   * padding instead; a line inside a wrapped text run (no element to
+   * break before) keeps its text together and moves the run's first
+   * line. A line taller than a whole page just stays where it is. */
+  private paginate(): void {
+    const page = this.pageEl()?.nativeElement;
+    const root = this.flowRoot()?.nativeElement;
+    if (!page || !root) {
+      return;
+    }
+    const geo = this.pageGeometry();
+    const stride = geo.height + PAGE_GAP_PX;
+    const contentTop = (k: number) => k * stride + geo.top;
+    const contentBottom = (k: number) => k * stride + geo.height - geo.bottom;
+    const used = new Set<HTMLElement>();
+    let k = 0;
+    let from = 0;
+    for (let guard = 0; guard < 500; guard++) {
+      const lines = this.measureLines(page, root);
+      let i = from;
+      while (i < lines.length && lines[i].bottom <= contentBottom(k) + 0.5) {
+        i++;
+      }
+      if (i >= lines.length) {
+        const last = lines[lines.length - 1];
+        const lastPage = last ? Math.max(0, Math.floor(last.bottom / stride)) : 0;
+        if (this.pageCount() !== lastPage + 1) {
+          this.pageCount.set(lastPage + 1);
+        }
+        break;
+      }
+      const line = lines[i];
+      // The line already starts on a later page (below this one's area):
+      // move on to that page.
+      if (line.top >= contentTop(k + 1) - 0.5) {
+        k++;
+        from = i;
+        continue;
+      }
+      // Wrapped text: break before the run's first line instead.
+      let target = i;
+      while (target > 0 && lines[target].continuation) {
+        target--;
+      }
+      // Already the first line on this page: moving it gains nothing.
+      const startsPage = lines[target].top <= contentTop(k) + 0.5 || (target > 0 && lines[target - 1].bottom <= contentTop(k) + 0.5);
+      if (lines[target].top < contentTop(k) - 0.5 || startsPage) {
+        // nothing sensible to move (taller than a page): let it overflow
+        k++;
+        from = i + 1;
+        continue;
+      }
+      this.pushLine(page, root, lines[target], contentTop(k + 1), used);
+      k++;
+      from = target;
+    }
+    for (const spacer of Array.from(root.querySelectorAll<HTMLElement>('.page-spacer'))) {
+      if (!used.has(spacer)) {
+        spacer.remove();
+      }
+    }
+  }
+
+  private pushLine(page: HTMLElement, root: HTMLElement, line: FlowLine, target: number, used: Set<HTMLElement>): void {
+    const first = line.first;
+    const para = first.closest<HTMLElement>('.flow-paragraph');
+    const measure = () => this.measureLines(page, root).find((l) => l.first === first && !l.continuation)?.top ?? target;
+    let apply: (extra: number) => void;
+    if (line.paragraphStart && para) {
+      let padding = 0;
+      para.classList.add('page-pushed');
+      apply = (extra) => {
+        padding = Math.max(0, padding + extra);
+        para.style.paddingTop = `${padding}px`;
+      };
+    } else {
+      let spacer = first.previousSibling as HTMLElement | null;
+      if (!(spacer instanceof HTMLElement && spacer.classList.contains('page-spacer'))) {
+        spacer = document.createElement('span');
+        spacer.className = 'page-spacer';
+        spacer.contentEditable = 'false';
+        // created here, so the component's (encapsulated) styles don't
+        // reach it -- styled inline
+        spacer.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:top;pointer-events:none';
+        first.parentNode!.insertBefore(spacer, first);
+      }
+      used.add(spacer);
+      const el = spacer;
+      // starts as tall as the previous line, then grows by what's missing
+      let height = Math.max(0, line.top - line.prevTop);
+      apply = (extra) => {
+        height = Math.max(0, height + extra);
+        el.style.height = `${height}px`;
+      };
+    }
+    apply(target - line.top);
+    for (let n = 0; n < 4; n++) {
+      const diff = target - measure();
+      if (Math.abs(diff) < 0.5) {
+        break;
+      }
+      apply(diff);
+    }
+  }
+
+  /** The flow's visual lines in page px (unzoomed, relative to the page
+   * top), each with the element it starts with. */
+  private measureLines(page: HTMLElement, root: HTMLElement): FlowLine[] {
+    const pageBox = page.getBoundingClientRect();
+    const scale = page.offsetWidth > 0 ? pageBox.width / page.offsetWidth : 1;
+    const lines: FlowLine[] = [];
+    for (const para of Array.from(root.querySelectorAll<HTMLElement>('.flow-paragraph'))) {
+      const leaves: { el: HTMLElement; rect: DOMRect; continuation: boolean }[] = [];
+      for (const child of Array.from(para.children) as HTMLElement[]) {
+        if (child.classList.contains('page-spacer')) {
+          continue;
+        }
+        if (child.classList.contains('splittable')) {
+          for (const part of Array.from(child.querySelectorAll<HTMLElement>('.clip-part'))) {
+            leaves.push({ el: part, rect: part.getBoundingClientRect(), continuation: false });
+          }
+          continue;
+        }
+        const rects = Array.from(child.getClientRects()).filter((r) => r.height > 0 || r.width > 0);
+        if (!rects.length) {
+          continue;
+        }
+        rects.forEach((rect, n) => leaves.push({ el: child, rect, continuation: n > 0 }));
+      }
+      let prevLeft = Number.POSITIVE_INFINITY;
+      let current: FlowLine | null = null;
+      for (const leaf of leaves) {
+        const top = (leaf.rect.top - pageBox.top) / scale;
+        const bottom = (leaf.rect.bottom - pageBox.top) / scale;
+        if (!current || leaf.rect.left < prevLeft - 0.5) {
+          const prev: FlowLine | undefined = lines[lines.length - 1];
+          current = {
+            first: leaf.el,
+            continuation: leaf.continuation,
+            paragraphStart: !current,
+            top,
+            bottom,
+            prevTop: prev && !!current ? prev.top : top,
+          };
+          lines.push(current);
+        } else {
+          current.top = Math.min(current.top, top);
+          current.bottom = Math.max(current.bottom, bottom);
+        }
+        prevLeft = leaf.rect.left;
+      }
+    }
+    return lines;
   }
 
   /** Blocksatz. CSS justify only stretches spaces inside text; between
@@ -952,6 +1204,23 @@ export class SequenceViewerComponent {
     );
   }
 
+  /** Sibling flow items, skipping page-break spacers. */
+  private nextItem(el: Element): HTMLElement | null {
+    let n = el.nextElementSibling;
+    while (n?.classList.contains('page-spacer')) {
+      n = n.nextElementSibling;
+    }
+    return n as HTMLElement | null;
+  }
+
+  private prevItem(el: Element): HTMLElement | null {
+    let n = el.previousElementSibling;
+    while (n?.classList.contains('page-spacer')) {
+      n = n.previousElementSibling;
+    }
+    return n as HTMLElement | null;
+  }
+
   /** A marker that isn't a stop itself, but stands for the tag next to it. */
   private redirectOf(el: HTMLElement): HTMLElement | null {
     if (!el.classList.contains('flow-gap') || el.classList.contains('flow-end')) {
@@ -960,7 +1229,7 @@ export class SequenceViewerComponent {
     if (el.classList.contains('lead')) {
       return el.parentElement?.querySelector<HTMLElement>(':scope > .flow-title') ?? null;
     }
-    const next = el.nextElementSibling as HTMLElement | null;
+    const next = this.nextItem(el);
     return next?.classList.contains('flow-cut') ? next : null;
   }
 
@@ -980,7 +1249,7 @@ export class SequenceViewerComponent {
       const nodes = el.childNodes;
       for (let i = sel.anchorOffset; i < nodes.length; i++) {
         const n = nodes[i];
-        if (!(n instanceof HTMLElement)) {
+        if (!(n instanceof HTMLElement) || n.classList.contains('page-spacer')) {
           continue;
         }
         if (n.matches('.flow-title, .flow-cut, .flow-gap')) {
@@ -989,7 +1258,7 @@ export class SequenceViewerComponent {
         if (n.classList.contains('flow-paragraph')) {
           return n.querySelector<HTMLElement>(':scope > .flow-title');
         }
-        const prev = n.previousElementSibling as HTMLElement | null;
+        const prev = this.prevItem(n);
         if (prev?.classList.contains('flow-gap')) {
           return this.redirectOf(prev) ?? prev;
         }
@@ -1015,7 +1284,7 @@ export class SequenceViewerComponent {
       const nextTitle = stop.closest('.flow-paragraph')?.nextElementSibling?.querySelector<HTMLElement>(':scope > .flow-title');
       return { kind: 'end', at, ordinal: this.ordinalAfter(stop, at), next: nextTitle ? (this.tagOfElement(nextTitle) ?? null) : null };
     }
-    const after = stop.nextElementSibling as HTMLElement | null;
+    const after = this.nextItem(stop);
     const ms = after ? Number(after.dataset['ms']) : NaN;
     return Number.isFinite(ms) ? { kind: 'gap', at: ms, ordinal: this.ordinalAfter(stop, ms) } : null;
   }
@@ -1115,9 +1384,9 @@ export class SequenceViewerComponent {
     const fraction = this.clipFraction(el, event.clientX, event.target as Element | null);
     let gap: HTMLElement | null = null;
     if (fraction < CLIP_EDGE_GAP_FRACTION) {
-      gap = el.previousElementSibling as HTMLElement | null;
+      gap = this.prevItem(el);
     } else if (fraction > 1 - CLIP_EDGE_GAP_FRACTION) {
-      gap = el.nextElementSibling as HTMLElement | null;
+      gap = this.nextItem(el);
     }
     // The first clip's left neighbour is its paragraph's leading gap
     // (redirects to the title = paragraph start), the last clip's right
@@ -1815,7 +2084,7 @@ export class SequenceViewerComponent {
       return;
     }
     const available = scrollEl.clientWidth - 32;
-    this.zoom.set(this.clampZoom(available / PAGE_WIDTH_PX));
+    this.zoom.set(this.clampZoom(available / this.pageGeometry().width));
   }
 
   protected fitPage(): void {
@@ -1823,8 +2092,8 @@ export class SequenceViewerComponent {
     if (!scrollEl) {
       return;
     }
-    const widthRatio = (scrollEl.clientWidth - 32) / PAGE_WIDTH_PX;
-    const heightRatio = (scrollEl.clientHeight - 32) / PAGE_HEIGHT_PX;
+    const widthRatio = (scrollEl.clientWidth - 32) / this.pageGeometry().width;
+    const heightRatio = (scrollEl.clientHeight - 32) / this.pageGeometry().height;
     this.zoom.set(this.clampZoom(Math.min(widthRatio, heightRatio)));
   }
 

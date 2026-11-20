@@ -99,6 +99,33 @@ def test_update_sequence_title(client, app, tmp_path, monkeypatch):
     assert get_resp.get_json()["title"] == "Renamed In Place"
 
 
+def test_update_sequence_page_layout(client, app, tmp_path, monkeypatch):
+    monkeypatch.setenv("SEQCARTO_STORAGE_ROOT", str(tmp_path))
+    token, _ = register_and_login(client)
+    project_id = _create_project(client, token)
+    source_id = _upload_source(client, token, project_id)
+    mark_source_ready(app, source_id, length=24000)
+    created = client.post(
+        f"/api/projects/{project_id}/sequences",
+        json={"title": "Paged", "source_id": source_id},
+        headers=auth_headers(token),
+    ).get_json()
+    assert created["page"] == {}
+    url = f"/api/sequences/{created['id']}"
+
+    resp = client.patch(url, json={"page": {"format": "A5", "marginTop": 30}}, headers=auth_headers(token))
+    assert resp.status_code == 200
+    assert resp.get_json()["page"] == {"format": "A5", "marginTop": 30}
+
+    # merge: other keys stay, null clears one back to the default
+    resp = client.patch(url, json={"page": {"orientation": "landscape", "marginTop": None}}, headers=auth_headers(token))
+    assert resp.get_json()["page"] == {"format": "A5", "orientation": "landscape"}
+    assert client.get(url, headers=auth_headers(token)).get_json()["page"] == {"format": "A5", "orientation": "landscape"}
+
+    for bad in ({"format": "B7"}, {"orientation": "sideways"}, {"marginLeft": -1}, {"marginLeft": 250}, {"gutter": 5}):
+        assert client.patch(url, json={"page": bad}, headers=auth_headers(token)).status_code == 400
+
+
 def test_update_sequence_title_rejects_empty(client, app, tmp_path, monkeypatch):
     monkeypatch.setenv("SEQCARTO_STORAGE_ROOT", str(tmp_path))
     token, _ = register_and_login(client)

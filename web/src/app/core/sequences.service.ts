@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_BASE } from './api-base';
-import { ClipStyleAttributes, Feature, ParagraphStyle, ParagraphStyleTarget, Sequence, TextStyleAttributes } from './models';
+import { ClipStyleAttributes, Feature, PageSetup, ParagraphStyle, ParagraphStyleTarget, Sequence, TextStyleAttributes } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class SequencesService {
@@ -24,7 +24,10 @@ export class SequencesService {
 
   /** The sequence's own leading title -- editable in place like any other
    * text, not just a one-time creation field. */
-  updateSequence(sequenceId: string, changes: { title?: string }): Promise<Sequence> {
+  updateSequence(
+    sequenceId: string,
+    changes: { title?: string; page?: Partial<Record<keyof PageSetup, PageSetup[keyof PageSetup] | null>> },
+  ): Promise<Sequence> {
     return firstValueFrom(this.http.patch<Sequence>(`${API_BASE}/sequences/${sequenceId}`, changes));
   }
 
