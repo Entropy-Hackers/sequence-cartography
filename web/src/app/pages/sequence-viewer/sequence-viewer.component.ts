@@ -1,9 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { afterEveryRender, afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, HostListener, inject, Injector, signal, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { applyRunPatch, clearRunKeys, normalizeRuns, removeRange, runsEqual, sliceRuns, styleAt } from './text-runs';
 import {
   AnalysisRun,
   CHARACTER_KEYS,
@@ -28,6 +30,7 @@ import {
   SourceAsset,
   StructureTag,
   TEXT_CHARACTER_KEYS,
+  TextRun,
   TextStyleAttributes,
 } from '../../core/models';
 import { SequencesService } from '../../core/sequences.service';
@@ -138,6 +141,12 @@ type CaretContext =
  * seek) for exactly as long as it's down -- see metaHeld/effectiveMode. */
 type ViewerMode = 'navigate' | 'edit';
 
+const SAFE_COLOR = /^(#[0-9a-fA-F]{3,8}|transparent)$/;
+
+function escapeHtml(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+}
+
 @Component({
   selector: 'app-sequence-viewer',
   standalone: true,
@@ -153,7 +162,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-20 Text in Auswahl';
+  protected readonly buildMarker = 'build 2026-11-20 Zeichenformatierung';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -170,6 +179,8 @@ export class SequenceViewerComponent {
   /** Keys of the texts (paragraph texts, texts between clips) a selection
    * covers at least one character of. */
   protected readonly textSelection = signal<string[]>([]);
+  /** Where in its first text the selection starts. */
+  private readonly textSelectionStart = signal<{ key: string; offset: number } | null>(null);
   protected readonly formatEditorOpen = signal(false);
   /** Word's "Formatierungszeichen anzeigen"/¶ toggle -- found live: "mach
    * im Menü auch ein Zeichen, dass die Paragraphen- und andere
@@ -420,6 +431,7 @@ export class SequenceViewerComponent {
     private readonly sequencesService: SequencesService,
     private readonly sourcesService: SourcesService,
     private readonly analysisService: AnalysisService,
+    private readonly sanitizer: DomSanitizer,
   ) {
     this.projectId = route.snapshot.paramMap.get('id')!;
     this.sequenceId = route.snapshot.paramMap.get('sequenceId')!;
@@ -530,9 +542,7 @@ export class SequenceViewerComponent {
         const parent = spacer.parentElement;
         spacer.remove();
         // a spacer inside a text run split its text node: join it again
-        if (parent?.classList.contains('flow-title')) {
-          parent.normalize();
-        }
+        parent?.closest('.flow-title')?.normalize();
       }
     }
   }
@@ -604,7 +614,8 @@ export class SequenceViewerComponent {
     } else {
       spacer = this.createPageSpacer();
       const rest = point.offset < point.node.length ? point.node.splitText(point.offset) : point.node.nextSibling;
-      el.insertBefore(spacer, rest);
+      // the text node may sit in a formatted part (run span) of the title
+      point.node.parentNode!.insertBefore(spacer, rest);
     }
     used.add(spacer);
     const measure = () => charTop(start) ?? target;
@@ -1199,6 +1210,110 @@ export class SequenceViewerComponent {
    * and all), by tag key, with the title text it stands for. */
   private readonly liveTitleDom = new Map<string, { raw: string; text: string }>();
 
+  /** Formatting of parts of each title while it is being typed (read
+   * back from the DOM), by tag key -- saved together with the text. */
+  private readonly liveRunEdits = new Map<string, TextRun[]>();
+
+  protected displayRuns(tag: StructureTag): TextRun[] {
+    if (tag.level !== HEADING_LEVEL) {
+      return [];
+    }
+    return this.liveRunEdits.get(this.tagKey(tag)) ?? tag.runs ?? [];
+  }
+
+  protected hasRuns(tag: StructureTag): boolean {
+    return this.displayRuns(tag).length > 0;
+  }
+
+  private readonly titleHtmlCache = new Map<string, { html: string; safe: SafeHtml }>();
+
+  /** The title's content: its text, and where parts of it are formatted
+   * (runs), one span per part carrying its own look. Built from escaped
+   * text and checked values only. The same SafeHtml object while the
+   * markup is unchanged, so Angular doesn't rewrite the DOM under the
+   * caret. */
+  protected titleHtml(tag: StructureTag): SafeHtml {
+    const raw = this.renderedTitle(tag);
+    const runs = this.displayRuns(tag);
+    const html = runs.length ? this.runsHtml(tag, raw, runs) : escapeHtml(raw);
+    const key = this.tagKey(tag);
+    const cached = this.titleHtmlCache.get(key);
+    if (cached && cached.html === html) {
+      return cached.safe;
+    }
+    const safe = this.sanitizer.bypassSecurityTrustHtml(html);
+    this.titleHtmlCache.set(key, { html, safe });
+    return safe;
+  }
+
+  private runsHtml(tag: StructureTag, raw: string, runs: TextRun[]): string {
+    const base = this.effectiveStyle(tag);
+    const cuts = new Set<number>([0, raw.length]);
+    for (const r of runs) {
+      cuts.add(Math.min(r.start, raw.length));
+      cuts.add(Math.min(r.end, raw.length));
+    }
+    const points = [...cuts].sort((a, b) => a - b);
+    let html = '';
+    for (let i = 0; i + 1 < points.length; i++) {
+      const [start, end] = [points[i], points[i + 1]];
+      if (start >= end) {
+        continue;
+      }
+      const own = runs.find((r) => r.start <= start && end <= r.end)?.style ?? {};
+      const look = { ...base, ...own };
+      const css: string[] = [
+        `font-weight:${look.bold ? 700 : 400}`,
+        `font-style:${look.italic ? 'italic' : 'normal'}`,
+        `text-decoration:${[look.underline ? 'underline' : '', look.strikethrough ? 'line-through' : ''].filter(Boolean).join(' ') || 'none'}`,
+      ];
+      if (own.size && Number.isFinite(own.size)) {
+        css.push(`font-size:${Number(own.size)}px`);
+      }
+      if (look.color && SAFE_COLOR.test(look.color)) {
+        css.push(`color:${look.color}`);
+      }
+      if (look.highlightColor && SAFE_COLOR.test(look.highlightColor)) {
+        css.push(`background-color:${look.highlightColor}`);
+      }
+      if (own.font && own.font in this.fontLabels) {
+        css.push(`font-family:${own.font.replaceAll('"', "'")}`);
+      }
+      const letter = this.spacingEm(own.letterSpacing);
+      if (letter !== null && Number.isFinite(letter)) {
+        css.push(`letter-spacing:${letter}em`);
+      }
+      const word = this.spacingEm(own.wordSpacing);
+      if (word !== null && Number.isFinite(word)) {
+        css.push(`word-spacing:${word}em`);
+      }
+      html += `<span class="text-run" data-style="${escapeHtml(JSON.stringify(own))}" style="${css.join(';')}">${escapeHtml(raw.slice(start, end))}</span>`;
+    }
+    return html;
+  }
+
+  /** The runs as the browser left them after editing: each text node's
+   * part takes the look of the run span it sits in. */
+  private runsFromDom(el: HTMLElement): TextRun[] {
+    const runs: TextRun[] = [];
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let offset = 0;
+    for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
+      const span = n.parentElement?.closest<HTMLElement>('[data-style]');
+      let style = {};
+      if (span && el.contains(span)) {
+        try {
+          style = JSON.parse(span.dataset['style'] ?? '{}');
+        } catch {
+          style = {};
+        }
+      }
+      runs.push({ start: offset, end: offset + n.length, style });
+      offset += n.length;
+    }
+    return normalizeRuns(runs, offset);
+  }
+
   /** Titles whose span holds the empty placeholder right now. */
   private readonly placeholderShown = new Set<string>();
 
@@ -1271,6 +1386,13 @@ export class SequenceViewerComponent {
       this.liveTitleDom.delete(key);
     }
     this.liveTitleEdits.set(key, text);
+    if (tag?.level === HEADING_LEVEL) {
+      let runs = this.runsFromDom(tagEl);
+      if (placeholderAt >= 0) {
+        runs = removeRange(runs, placeholderAt, placeholderAt + 1, text.length);
+      }
+      this.liveRunEdits.set(key, normalizeRuns(runs, text.length));
+    }
     // Found live: "Hallo" got saved as "ollHa". Angular then writes the
     // new title into the span's text node, and replacing a text node's
     // data moves a caret inside it back to offset 0 (DOM spec) -- every
@@ -1329,9 +1451,13 @@ export class SequenceViewerComponent {
       // Verbatim -- found live: trimming dropped spaces typed at the start
       // of a paragraph (and a tab), so they were gone after a reload.
       const title = text;
-      if (!tag || tag.title === title) {
+      const runs = this.liveRunEdits.get(key);
+      if (!tag || (tag.title === title && (!runs || runsEqual(tag.runs ?? [], runs)))) {
         if (this.liveTitleEdits.get(key) === text) {
           this.liveTitleEdits.delete(key);
+          if (this.liveRunEdits.get(key) === runs) {
+            this.liveRunEdits.delete(key);
+          }
         }
         continue;
       }
@@ -1345,13 +1471,16 @@ export class SequenceViewerComponent {
           const currentId = this.tagByKey(key)?.id ?? tag.id;
           return removeMark
             ? this.sequencesService.deleteTag(id, rev, currentId)
-            : this.sequencesService.updateTag(id, rev, currentId, { title });
+            : this.sequencesService.updateTag(id, rev, currentId, { title, ...(runs ? { runs } : {}) });
         });
         this.sequence.set(updated);
         // Only clear the buffer if nothing newer was typed while this
         // PATCH was in flight -- otherwise the next sync picks it up.
         if (this.liveTitleEdits.get(key) === text) {
           this.liveTitleEdits.delete(key);
+          if (this.liveRunEdits.get(key) === runs) {
+            this.liveRunEdits.delete(key);
+          }
         }
         const ctx = this.caretContext();
         if ((ctx?.kind === 'title' || ctx?.kind === 'cut') && this.tagKey(ctx.tag) === key) {
@@ -1440,6 +1569,7 @@ export class SequenceViewerComponent {
     if (sel.isCollapsed) {
       this.clipSelection.set([]);
       this.textSelection.set([]);
+      this.textSelectionStart.set(null);
       const stop = this.currentStop(sel, root);
       // Every caret position is one of a fixed set of "stops" -- a title
       // or mark's own text, a real gap marker, or a paragraph's end
@@ -1455,7 +1585,13 @@ export class SequenceViewerComponent {
     } else {
       this.caretContext.set(null);
       this.clipSelection.set(this.clipsInSelection(sel, root));
-      this.textSelection.set(this.textsInSelection(sel, root));
+      const texts = this.textsInSelection(sel, root);
+      this.textSelection.set(texts);
+      const first = texts[0] ? root.querySelector<HTMLElement>(`[data-key="${texts[0]}"]`) : null;
+      const range = sel.getRangeAt(0);
+      this.textSelectionStart.set(
+        first ? { key: texts[0], offset: first.contains(range.startContainer) ? this.textOffset(first, range.startContainer, range.startOffset) : 0 } : null,
+      );
     }
   }
 
@@ -1586,9 +1722,16 @@ export class SequenceViewerComponent {
     if (!root) {
       return;
     }
-    const text = Array.from(stop.childNodes).find((n): n is Text => n.nodeType === Node.TEXT_NODE) ?? null;
+    // a title's text may sit in formatted parts (run spans): its first or
+    // last text node, wherever it is
+    const texts: Text[] = [];
+    const walker = document.createTreeWalker(stop, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
+      texts.push(n);
+    }
     const isText = !stop.classList.contains('flow-gap');
-    const empty = text?.data === SequenceViewerComponent.EMPTY_PLACEHOLDER;
+    const text = (isText && direction === -1 ? texts[texts.length - 1] : texts[0]) ?? null;
+    const empty = stop.textContent === SequenceViewerComponent.EMPTY_PLACEHOLDER;
     const range = document.createRange();
     if (text) {
       range.setStart(text, isText && direction === -1 && !empty ? text.length : 0);
@@ -1602,6 +1745,7 @@ export class SequenceViewerComponent {
     sel?.addRange(range);
     this.clipSelection.set([]);
     this.textSelection.set([]);
+    this.textSelectionStart.set(null);
     this.caretContext.set(this.contextForStop(stop));
   }
 
@@ -1696,6 +1840,7 @@ export class SequenceViewerComponent {
     }
     this.clipSelection.set([tile]);
     this.textSelection.set([]);
+    this.textSelectionStart.set(null);
     this.caretContext.set(null);
   }
 
@@ -2026,6 +2171,7 @@ export class SequenceViewerComponent {
         return () => {
           this.liveTitleEdits.delete(k);
           this.liveTitleDom.delete(k);
+          this.liveRunEdits.delete(k);
           return this.structuralEdit({ index: Math.max(0, index - 1), end: true }, (id, rev) =>
             this.sequencesService.deleteTag(id, rev, this.fresh(tag).id));
         };
@@ -2033,6 +2179,7 @@ export class SequenceViewerComponent {
       return async () => {
         this.liveTitleEdits.set(k, '');
         this.liveTitleDom.delete(k);
+        this.liveRunEdits.set(k, []);
         afterNextRender(() => this.placeCaretAtStartOfTitle(tagEl.dataset['tagId'] ?? tag.id), { injector: this.injector });
         if (this.titleSyncTimer) {
           clearTimeout(this.titleSyncTimer);
@@ -2100,15 +2247,19 @@ export class SequenceViewerComponent {
     const text = this.displayTitle(tag);
     const left = text.slice(0, offset);
     const right = text.slice(offset);
+    // the formatted parts go along with their text
+    const runs = this.displayRuns(tag);
+    const leftRuns = sliceRuns(runs, 0, offset);
+    const rightRuns = sliceRuns(runs, offset, text.length);
     const dropMark = tag.level !== HEADING_LEVEL && !left;
     await this.structuralEdit({ index: dropMark ? index : index + 1 }, async (id, rev) => {
       const current = this.fresh(tag);
-      let updated = await this.sequencesService.addTag(id, rev, current.at, right, HEADING_LEVEL, null, current.ordinal + 1);
+      let updated = await this.sequencesService.addTag(id, rev, current.at, right, HEADING_LEVEL, null, current.ordinal + 1, rightRuns);
       const kept = updated.current_revision?.tags.find((t) => this.tagKey(t) === this.tagKey(current));
-      if (kept && updated.current_revision_id && kept.title !== left) {
+      if (kept && updated.current_revision_id && (kept.title !== left || !runsEqual(kept.runs ?? [], leftRuns))) {
         updated = dropMark
           ? await this.sequencesService.deleteTag(id, updated.current_revision_id, kept.id)
-          : await this.sequencesService.updateTag(id, updated.current_revision_id, kept.id, { title: left });
+          : await this.sequencesService.updateTag(id, updated.current_revision_id, kept.id, { title: left, runs: leftRuns });
       }
       return updated;
     });
@@ -2180,7 +2331,7 @@ export class SequenceViewerComponent {
       return null;
     }
     const nbsp = SequenceViewerComponent.EMPTY_PLACEHOLDER;
-    type Op = { key: string; remove?: boolean; title?: string; level?: number };
+    type Op = { key: string; remove?: boolean; title?: string; level?: number; runs?: TextRun[] };
     const ops: Op[] = [];
     const elements = Array.from(root.querySelectorAll<HTMLElement>('.flow-title[data-key], .flow-cut[data-key]')).filter((el) =>
       range.intersectsNode(el),
@@ -2196,13 +2347,14 @@ export class SequenceViewerComponent {
       const start = el.contains(range.startContainer) ? this.textOffset(el, range.startContainer, range.startOffset) : 0;
       const end = el.contains(range.endContainer) ? this.textOffset(el, range.endContainer, range.endOffset) : text.length;
       const rest = text.slice(0, start) + text.slice(end);
+      const restRuns = removeRange(this.displayRuns(tag), start, end, rest.length);
       const breakInside = tag.level === HEADING_LEVEL && !el.contains(range.startContainer);
       if (breakInside) {
-        ops.push(rest.trim() ? { key, level: 2, title: rest } : { key, remove: true });
+        ops.push(rest.trim() ? { key, level: 2, title: rest, runs: restRuns } : { key, remove: true });
       } else if (tag.level !== HEADING_LEVEL && !rest.trim()) {
         ops.push({ key, remove: true });
       } else if (rest !== text) {
-        ops.push({ key, title: rest });
+        ops.push({ key, title: rest, runs: restRuns });
       }
       if (n === 0) {
         const stops = this.caretStops(root);
@@ -2217,6 +2369,7 @@ export class SequenceViewerComponent {
     for (const op of ops) {
       this.liveTitleEdits.delete(op.key);
       this.liveTitleDom.delete(op.key);
+      this.liveRunEdits.delete(op.key);
     }
     return this.structuralEdit(caret, async (id, rev) => {
       let current: Sequence | null = null;
@@ -2231,6 +2384,7 @@ export class SequenceViewerComponent {
           ? await this.sequencesService.deleteTag(id, revision, tag.id)
           : await this.sequencesService.updateTag(id, revision, tag.id, {
               title: op.title,
+              ...(op.runs ? { runs: op.runs } : {}),
               ...(op.level ? { level: op.level } : {}),
             });
       }
@@ -2772,13 +2926,11 @@ export class SequenceViewerComponent {
   }
 
   protected activeAttr(key: 'bold' | 'italic' | 'underline' | 'strikethrough'): boolean {
-    const tag = this.textTag();
-    return tag ? !!this.effectiveStyle(tag)[key] : false;
+    return !!this.textValues()[key];
   }
 
   protected activeSize(): number {
-    const tag = this.textTag();
-    return tag ? (this.effectiveStyle(tag).size ?? 16) : 16;
+    return this.textValues().size ?? 16;
   }
 
   protected activeIndent(): number {
@@ -2793,8 +2945,7 @@ export class SequenceViewerComponent {
 
   /** Letter spacing of the paragraph's text, in percent (100 = normal). */
   protected activeLetterSpacing(): number {
-    const tag = this.textTag();
-    return (tag && this.effectiveStyle(tag).letterSpacing) ?? 100;
+    return this.textValues().letterSpacing ?? 100;
   }
 
   /** Word spacing in percent -- of the selected clips (the gap before each
@@ -2803,8 +2954,7 @@ export class SequenceViewerComponent {
     if (this.charTarget() === 'clips') {
       return this.clipEffectiveStyle().wordSpacing ?? 100;
     }
-    const tag = this.textTag();
-    return (tag && this.effectiveStyle(tag).wordSpacing) ?? 100;
+    return this.textValues().wordSpacing ?? 100;
   }
 
   /** CSS letter-/word-spacing for a percentage (null = normal). */
@@ -2813,8 +2963,7 @@ export class SequenceViewerComponent {
   }
 
   protected activeFont(): string {
-    const tag = this.textTag();
-    return (tag && this.effectiveStyle(tag).font) || '';
+    return this.textValues().font || '';
   }
 
   protected onFontChange(event: Event): void {
@@ -2823,22 +2972,92 @@ export class SequenceViewerComponent {
   }
 
   protected activeColor(): string {
-    const tag = this.textTag();
-    return tag ? (this.effectiveStyle(tag).color ?? this.colorPalette[0]) : this.colorPalette[0];
+    return this.textValues().color ?? this.colorPalette[0];
   }
 
   protected activeHighlightColor(): string {
-    const tag = this.textTag();
-    return tag ? (this.effectiveStyle(tag).highlightColor ?? '') : '';
+    const value = this.textValues().highlightColor ?? '';
+    return value === 'transparent' ? '' : value;
   }
 
-  /** A character (text) value for every text the controls format. */
+  /** Where the selection lies in each text it covers: [start, end) by
+   * tag key, read from the DOM. */
+  private selectionTextRanges(): Map<string, { start: number; end: number }> {
+    const ranges = new Map<string, { start: number; end: number }>();
+    const sel = document.getSelection();
+    const root = this.flowRoot()?.nativeElement;
+    if (!sel || !root || sel.isCollapsed || !sel.rangeCount) {
+      return ranges;
+    }
+    const range = sel.getRangeAt(0);
+    for (const key of this.textSelection()) {
+      const el = root.querySelector<HTMLElement>(`[data-key="${key}"]`);
+      if (!el) {
+        continue;
+      }
+      const length = (el.textContent ?? '').length;
+      const start = el.contains(range.startContainer) ? this.textOffset(el, range.startContainer, range.startOffset) : 0;
+      const end = el.contains(range.endContainer) ? this.textOffset(el, range.endContainer, range.endOffset) : length;
+      ranges.set(key, { start, end });
+    }
+    return ranges;
+  }
+
+  /** A selection's ends as text positions where they sit in a title (its
+   * DOM gets rebuilt by a formatting change), else as DOM points. */
+  private saveSelection(): (() => void) | null {
+    const sel = document.getSelection();
+    const root = this.flowRoot()?.nativeElement;
+    if (!sel || !root || !sel.rangeCount || sel.isCollapsed) {
+      return null;
+    }
+    const range = sel.getRangeAt(0);
+    const point = (node: Node, offset: number) => {
+      const el = (node instanceof Element ? node : node.parentElement)?.closest<HTMLElement>('.flow-title[data-key]');
+      return el ? { key: el.dataset['key']!, offset: this.textOffset(el, node, offset) } : { node, offset };
+    };
+    const a = point(range.startContainer, range.startOffset);
+    const b = point(range.endContainer, range.endOffset);
+    return () => {
+      const resolve = (p: typeof a): { node: Node; offset: number } | null => {
+        if ('key' in p) {
+          const el = root.querySelector<HTMLElement>(`[data-key="${p.key}"]`);
+          return el ? this.textPoint(el, p.offset) : null;
+        }
+        return root.contains(p.node) ? p : null;
+      };
+      const start = resolve(a);
+      const end = resolve(b);
+      if (!start || !end) {
+        return;
+      }
+      const r = document.createRange();
+      r.setStart(start.node, start.offset);
+      r.setEnd(end.node, end.offset);
+      sel.removeAllRanges();
+      sel.addRange(r);
+    };
+  }
+
+  /** A character (text) value: with a selection, for exactly the selected
+   * characters (found live: "alles was markiert ist, wird mit der
+   * entsprechenden Formatierung formatiert") -- a whole text selected
+   * takes it on the text itself; without one, for the text of the
+   * paragraph with the caret. */
   private async setTextStyle(patch: TextStyleAttributes): Promise<void> {
     const targets = this.textTargets();
     if (!targets.length) {
       return;
     }
+    const ranges = this.selectionTextRanges();
+    const restore = this.saveSelection();
     await this.flushPendingTitleSync();
+    // a value taken away inside a selection is "none" there, not "the
+    // paragraph's": highlight off stays off
+    const runPatch = { ...patch } as Record<string, unknown>;
+    if ('highlightColor' in runPatch && !runPatch['highlightColor']) {
+      runPatch['highlightColor'] = 'transparent';
+    }
     this.error.set(null);
     try {
       for (const target of targets) {
@@ -2848,7 +3067,19 @@ export class SequenceViewerComponent {
           if (!tag) {
             throw new Error('gone');
           }
-          return this.sequencesService.updateTag(id, rev, tag.id, { style: patch });
+          const text = tag.title;
+          const runs = tag.runs ?? [];
+          const part = ranges.get(key);
+          if (tag.level === HEADING_LEVEL && part && part.end > part.start && (part.start > 0 || part.end < text.length)) {
+            return this.sequencesService.updateTag(id, rev, tag.id, {
+              runs: applyRunPatch(runs, part.start, part.end, runPatch as TextStyleAttributes, text.length),
+            });
+          }
+          const cleared = clearRunKeys(runs, Object.keys(patch), text.length);
+          return this.sequencesService.updateTag(id, rev, tag.id, {
+            style: patch,
+            ...(runsEqual(cleared, runs) ? {} : { runs: cleared }),
+          });
         });
         this.sequence.set(updated);
         this.refreshContext(updated);
@@ -2856,6 +3087,25 @@ export class SequenceViewerComponent {
     } catch {
       this.error.set('Formatieren fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
     }
+    if (restore) {
+      afterNextRender(() => restore(), { injector: this.injector });
+    }
+  }
+
+  /** What the text controls show: the look at the selection's start (its
+   * text's formatting plus the formatted part there), else the paragraph
+   * text's. */
+  private textValues(): TextStyleAttributes {
+    const tag = this.textTag();
+    if (!tag) {
+      return {};
+    }
+    const base = this.effectiveStyle(tag);
+    const start = this.textSelectionStart();
+    if (start && start.key === this.tagKey(tag)) {
+      return { ...base, ...styleAt(this.displayRuns(tag), start.offset, this.displayTitle(tag).length) };
+    }
+    return base;
   }
 
   private async setLocalStyle(patch: TextStyleAttributes): Promise<void> {
@@ -2884,30 +3134,26 @@ export class SequenceViewerComponent {
   }
 
   protected toggleBold(): void {
-    const tag = this.textTag();
-    if (tag) {
-      void this.setTextStyle({ bold: !this.effectiveStyle(tag).bold });
+    if (this.textTag()) {
+      void this.setTextStyle({ bold: !this.textValues().bold });
     }
   }
 
   protected toggleItalic(): void {
-    const tag = this.textTag();
-    if (tag) {
-      void this.setTextStyle({ italic: !this.effectiveStyle(tag).italic });
+    if (this.textTag()) {
+      void this.setTextStyle({ italic: !this.textValues().italic });
     }
   }
 
   protected toggleUnderline(): void {
-    const tag = this.textTag();
-    if (tag) {
-      void this.setTextStyle({ underline: !this.effectiveStyle(tag).underline });
+    if (this.textTag()) {
+      void this.setTextStyle({ underline: !this.textValues().underline });
     }
   }
 
   protected toggleStrikethrough(): void {
-    const tag = this.textTag();
-    if (tag) {
-      void this.setTextStyle({ strikethrough: !this.effectiveStyle(tag).strikethrough });
+    if (this.textTag()) {
+      void this.setTextStyle({ strikethrough: !this.textValues().strikethrough });
     }
   }
 
@@ -3037,6 +3283,7 @@ export class SequenceViewerComponent {
           style_id: styleId,
           char_style_id: null,
           style: this.clearKeys(current.style, [...PARAGRAPH_KEYS, ...TEXT_CHARACTER_KEYS]),
+          runs: [],
         });
       });
       this.sequence.set(updated);
@@ -3057,7 +3304,7 @@ export class SequenceViewerComponent {
     if (!tag) {
       return false;
     }
-    if (tag.char_style_id || Object.values(tag.style ?? {}).some((v) => v !== null && v !== undefined)) {
+    if (tag.char_style_id || (tag.runs ?? []).length || Object.values(tag.style ?? {}).some((v) => v !== null && v !== undefined)) {
       return true;
     }
     return this.paragraphTiles(tag).some((t) => {

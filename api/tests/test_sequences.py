@@ -992,3 +992,48 @@ def test_paragraph_style_links_only_a_character_style(client, app, tmp_path, mon
     client.delete(f"/api/sequences/{sequence['id']}/styles/{char['id']}", headers=auth_headers(token))
     styles = client.get(f"/api/sequences/{sequence['id']}/styles", headers=auth_headers(token)).get_json()
     assert "charStyleId" not in next(s for s in styles if s["id"] == para["id"])["attributes"]
+
+
+def test_tag_runs_set_kept_across_forks_and_clamped(client, app, tmp_path, monkeypatch):
+    monkeypatch.setenv("SEQCARTO_STORAGE_ROOT", str(tmp_path))
+    token, _ = register_and_login(client)
+    project_id = _create_project(client, token)
+    sequence, _ = _create_ready_sequence(client, app, token, project_id)
+    tag_id, revision_id = _add_tag(
+        client, token, sequence, sequence["current_revision_id"],
+        title="Hallo Welt", runs=[{"start": 0, "end": 5, "style": {"bold": True}}],
+    )
+    body = client.get(f"/api/sequences/{sequence['id']}", headers=auth_headers(token)).get_json()
+    tag = next(t for t in body["current_revision"]["tags"] if t["at"] == 12000)
+    assert tag["runs"] == [{"start": 0, "end": 5, "style": {"bold": True}}]
+
+    # another tag's edit forks the revision: the runs come along
+    default_tag = next(t for t in body["current_revision"]["tags"] if t["at"] == 0)
+    body = client.patch(
+        f"/api/sequences/{sequence['id']}/tags/{default_tag['id']}",
+        json={"expected_revision_id": revision_id, "title": "Anfang"},
+        headers=auth_headers(token),
+    ).get_json()
+    tag = next(t for t in body["current_revision"]["tags"] if t["at"] == 12000)
+    assert tag["runs"] == [{"start": 0, "end": 5, "style": {"bold": True}}]
+
+    # a shorter text clamps them; a run without style or range goes
+    resp = client.patch(
+        f"/api/sequences/{sequence['id']}/tags/{tag['id']}",
+        json={
+            "expected_revision_id": body["current_revision_id"],
+            "title": "Hal",
+            "runs": [{"start": 1, "end": 9, "style": {"italic": True}}, {"start": 2, "end": 2, "style": {"bold": True}}],
+        },
+        headers=auth_headers(token),
+    )
+    assert resp.status_code == 200
+    tag = next(t for t in resp.get_json()["current_revision"]["tags"] if t["at"] == 12000)
+    assert tag["runs"] == [{"start": 1, "end": 3, "style": {"italic": True}}]
+
+    bad = client.patch(
+        f"/api/sequences/{sequence['id']}/tags/{tag['id']}",
+        json={"expected_revision_id": resp.get_json()["current_revision_id"], "runs": "bold"},
+        headers=auth_headers(token),
+    )
+    assert bad.status_code == 400

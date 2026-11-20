@@ -115,6 +115,11 @@ class StructureTag(IdMixin, TimestampMixin, Base):
     never read by build_hierarchy or to_core(), so core's StructureTag
     dataclass doesn't carry either field."""
 
+    runs: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
+    """Formatting of parts of the text: [{"start", "end", "style"}], character
+    ranges [start, end) of `title` with their own text attributes on top of
+    the paragraph's -- formatting just the selected characters."""
+
     revision: Mapped[SequenceRevision] = relationship(back_populates="tags")
 
     def to_core(self) -> "seqcarto_core.StructureTag":  # noqa: F821

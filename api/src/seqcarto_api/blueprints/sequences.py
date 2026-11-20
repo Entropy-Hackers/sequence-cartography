@@ -151,6 +151,7 @@ def _revision_dict(revision: SequenceRevision) -> dict:
                 "style_id": str(t.style_id) if t.style_id else None,
                 "char_style_id": str(t.char_style_id) if t.char_style_id else None,
                 "style": t.style,
+                "runs": t.runs or [],
             }
             for t in revision.tags
         ],
@@ -171,7 +172,7 @@ def _revision_dict(revision: SequenceRevision) -> dict:
 def _tag_copy(t: StructureTag) -> dict:
     return {
         "at": t.at, "ordinal": t.ordinal, "level": t.level, "title": t.title, "origin": t.origin,
-        "style_id": t.style_id, "char_style_id": t.char_style_id, "style": t.style,
+        "style_id": t.style_id, "char_style_id": t.char_style_id, "style": t.style, "runs": t.runs or [],
     }
 
 
@@ -212,10 +213,32 @@ def _fork_revision(session, sequence: Sequence, base: SequenceRevision, tags: li
                 style_id=tag.get("style_id"),
                 char_style_id=tag.get("char_style_id"),
                 style=tag.get("style") or {},
+                runs=tag.get("runs") or [],
             )
         )
     sequence.current_revision_id = new_revision.id
     return new_revision
+
+
+def _parse_runs(value, title: str):
+    """Validates a runs list against its text: (runs, None) or (None, error
+    response). Ranges are clamped to the text; empty ones dropped."""
+
+    if not isinstance(value, list):
+        return None, (jsonify(error="runs must be a list"), 400)
+    runs = []
+    for run in value:
+        if not isinstance(run, dict) or not isinstance(run.get("style"), dict):
+            return None, (jsonify(error="each run needs start, end and a style object"), 400)
+        try:
+            start, end = int(run["start"]), int(run["end"])
+        except (KeyError, TypeError, ValueError):
+            return None, (jsonify(error="run start/end must be integers"), 400)
+        start, end = max(0, start), min(len(title), end)
+        style = {k: v for k, v in run["style"].items() if v is not None}
+        if start < end and style:
+            runs.append({"start": start, "end": end, "style": style})
+    return sorted(runs, key=lambda r: r["start"]), None
 
 
 def _check_expected_revision(sequence: Sequence, body: dict):
@@ -427,9 +450,12 @@ def add_tag(sequence_id: str):
         for t in same_position:
             if t["ordinal"] >= ordinal:
                 t["ordinal"] += 1
+    runs, error = _parse_runs(body.get("runs") or [], title)
+    if error:
+        return error
     tags.append({
         "at": at, "ordinal": ordinal, "level": level, "title": title, "origin": "manual",
-        "style_id": style_id, "char_style_id": char_style_id, "style": {},
+        "style_id": style_id, "char_style_id": char_style_id, "style": {}, "runs": runs,
     })
 
     new_revision = _fork_revision(session, sequence, revision, tags)
@@ -488,8 +514,9 @@ def move_tag(sequence_id: str, tag_id: str):
     has_style = "style" in body
     has_style_id = "style_id" in body
     has_char_style_id = "char_style_id" in body
-    if not (has_at or has_title or has_level or has_style or has_style_id or has_char_style_id):
-        return jsonify(error="at least one of at, title, level, style, style_id, char_style_id must be given"), 400
+    has_runs = "runs" in body
+    if not (has_at or has_title or has_level or has_style or has_style_id or has_char_style_id or has_runs):
+        return jsonify(error="at least one of at, title, level, style, style_id, char_style_id, runs must be given"), 400
 
     at = None
     if has_at:
@@ -542,6 +569,14 @@ def move_tag(sequence_id: str, tag_id: str):
             # a replace -- changing just the color shouldn't drop the font.
             merged_style = {**t.style, **style_patch} if has_style else t.style
             merged_style = {k: v for k, v in merged_style.items() if v is not None}
+            new_title = title if has_title else t.title
+            if has_runs:
+                runs, error = _parse_runs(body["runs"], new_title)
+                if error:
+                    return error
+            else:
+                # a text change without new runs: keep what still fits
+                runs, _ = _parse_runs(t.runs or [], new_title)
             tags.append({
                 "at": at if has_at else t.at,
                 "ordinal": t.ordinal,
@@ -551,6 +586,7 @@ def move_tag(sequence_id: str, tag_id: str):
                 "style_id": new_style_id if has_style_id else t.style_id,
                 "char_style_id": new_char_style_id if has_char_style_id else t.char_style_id,
                 "style": merged_style,
+                "runs": runs,
             })
         else:
             tags.append(_tag_copy(t))

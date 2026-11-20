@@ -145,6 +145,15 @@ export interface StructureTag {
   /** Character style of the paragraph's text (else the paragraph style's). */
   char_style_id: string | null;
   style: TextStyleAttributes;
+  /** Formatting of parts of the text: character ranges [start, end) of
+   * `title` with their own text attributes on top of the paragraph's. */
+  runs?: TextRun[];
+}
+
+export interface TextRun {
+  start: number;
+  end: number;
+  style: CharacterAttributes;
 }
 
 /** The character style a paragraph's text actually uses. */
