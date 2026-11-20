@@ -1102,6 +1102,31 @@ fieldset.style-section {
     }
   }
 
+  .step-input {
+    width: 34px;
+    height: 20px;
+    padding: 0 2px;
+    font: inherit;
+    font-size: 12px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    color: var(--mat-sys-on-surface);
+    background: var(--mat-sys-surface-container-lowest);
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: 5px;
+
+    &:focus {
+      outline: none;
+      border-color: var(--mat-sys-primary);
+    }
+
+    // several selected clips of different sizes
+    &.mixed {
+      color: var(--mat-sys-on-surface-variant);
+      opacity: 0.55;
+    }
+  }
+
   .step-value {
     min-width: 34px;
     font-size: 12px;

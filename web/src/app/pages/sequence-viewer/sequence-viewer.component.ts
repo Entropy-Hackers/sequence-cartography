@@ -152,7 +152,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-20 Textumbruch + Einfügen';
+  protected readonly buildMarker = 'build 2026-11-20 Clip-Größe für Auswahl';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -2930,66 +2930,118 @@ export class SequenceViewerComponent {
     return effectiveClipStyle(feature, this.allStyles());
   }
 
+  /** The sizes of all selected clips (distinct, ascending). */
+  private selectedClipSizes(): number[] {
+    return [...new Set(this.clipSelection().map((t) => this.sizeForTile(t)))].sort((a, b) => a - b);
+  }
+
+  /** Selected clips of different sizes: the size field shows the
+   * largest, greyed -- like a text editor showing a mixed font size. */
+  protected clipSizeMixed(): boolean {
+    return this.selectedClipSizes().length > 1;
+  }
+
   protected activeClipSize(): number {
-    return this.clipEffectiveStyle().clipSize ?? DEFAULT_CLIP_SIZE;
+    const sizes = this.selectedClipSizes();
+    return sizes.length ? sizes[sizes.length - 1] : (this.clipEffectiveStyle().clipSize ?? DEFAULT_CLIP_SIZE);
   }
 
   protected activeClipView(): ClipView {
     return this.clipEffectiveStyle().clipView ?? 'om';
   }
 
-  private async setLocalClipProperty(patch: ClipStyleAttributes): Promise<void> {
+  private setLocalClipProperty(patch: ClipStyleAttributes): Promise<void> {
+    return this.applyToSelectedClips({ properties: patch });
+  }
+
+  /** Formats every selected clip. The selection's own feature (its exact
+   * range) is created or updated -- but a clip with a narrower feature of
+   * its own would keep that (the most specific wins, featureForTile):
+   * found live, changing the size of several clips left some of them
+   * as they were. Those narrower features get the change too; one that
+   * reaches outside the selection is left alone and the clip gets its
+   * own, single-clip feature instead. */
+  private async applyToSelectedClips(change: { properties?: ClipStyleAttributes; style_id?: string | null }): Promise<void> {
     const range = this.clipRange();
     const sequence = this.sequence();
-    if (!range || !sequence) {
+    const tiles = [...this.clipSelection()];
+    if (!range || !sequence || !tiles.length) {
       return;
     }
     this.error.set(null);
     try {
       const existing = this.activeFeature();
+      let own: Feature;
       if (existing) {
-        await this.sequencesService.updateFeature(sequence.id, existing.id, { properties: patch });
+        own = await this.sequencesService.updateFeature(sequence.id, existing.id, change);
       } else {
-        // starts from what the clips inherit, so only `patch` changes
-        const first = this.clipSelection()[0];
-        const inherited = first ? this.featureForTile(first) : undefined;
-        await this.sequencesService.createFeature(
+        // starts from what the clips inherit, so only the change differs
+        const inherited = this.featureForTile(tiles[0]);
+        own = await this.sequencesService.createFeature(
           sequence.id, 'clip_style', range.start, range.end,
-          { ...(inherited?.properties ?? {}), ...patch }, inherited?.style_id ?? null,
+          { ...(inherited?.properties ?? {}), ...(change.properties ?? {}) },
+          change.style_id !== undefined ? change.style_id : (inherited?.style_id ?? null),
         );
       }
       await this.refreshSequence();
+      const narrower = new Map<string, Feature>();
+      const single: { tile: OmTile; from: Feature }[] = [];
+      for (const tile of tiles) {
+        const winner = this.featureForTile(tile);
+        if (!winner || winner.id === own.id) {
+          continue;
+        }
+        if (winner.start >= range.start && winner.end !== null && winner.end <= range.end) {
+          narrower.set(winner.id, winner);
+        } else {
+          single.push({ tile, from: winner });
+        }
+      }
+      for (const f of narrower.values()) {
+        await this.sequencesService.updateFeature(sequence.id, f.id, change);
+      }
+      for (const { tile, from } of single) {
+        await this.sequencesService.createFeature(
+          sequence.id, 'clip_style', tile.startMs, tile.endMs,
+          { ...from.properties, ...(change.properties ?? {}) },
+          change.style_id !== undefined ? change.style_id : from.style_id,
+        );
+      }
+      if (narrower.size || single.length) {
+        await this.refreshSequence();
+      }
     } catch {
       this.error.set('Clip formatieren fehlgeschlagen.');
     }
   }
 
   protected adjustClipSize(delta: number): void {
-    void this.setLocalClipProperty({ clipSize: Math.round(Math.min(144, Math.max(12, this.activeClipSize() + delta))) });
+    void this.setClipSize(this.activeClipSize() + delta);
+  }
+
+  private setClipSize(size: number): Promise<void> {
+    return this.setLocalClipProperty({ clipSize: Math.round(Math.min(144, Math.max(6, size))) });
+  }
+
+  /** A size typed into the field (Enter or leaving it). */
+  protected onClipSizeInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const value = Number(input.value.replace(',', '.'));
+    if (!input.value.trim() || !Number.isFinite(value)) {
+      input.value = String(this.activeClipSize());
+      return;
+    }
+    if (Math.round(value) !== this.activeClipSize() || this.clipSizeMixed()) {
+      void this.setClipSize(value);
+    }
   }
 
   protected onClipViewChange(event: Event): void {
     void this.setLocalClipProperty({ clipView: (event.target as HTMLSelectElement).value as ClipView });
   }
 
-  private async setClipStyleId(styleId: string | null): Promise<void> {
-    const range = this.clipRange();
-    const sequence = this.sequence();
-    if (!range || !sequence) {
-      return;
-    }
-    this.error.set(null);
-    try {
-      const existing = this.activeFeature();
-      if (existing) {
-        await this.sequencesService.updateFeature(sequence.id, existing.id, { style_id: styleId });
-      } else {
-        await this.sequencesService.createFeature(sequence.id, 'clip_style', range.start, range.end, {}, styleId);
-      }
-      await this.refreshSequence();
-    } catch {
-      this.error.set('Style zuweisen fehlgeschlagen.');
-    }
+  private setClipStyleId(styleId: string | null): Promise<void> {
+    return this.applyToSelectedClips({ style_id: styleId });
   }
 
   // ---- Zeichen-Style: the character style of the selected clips, or of

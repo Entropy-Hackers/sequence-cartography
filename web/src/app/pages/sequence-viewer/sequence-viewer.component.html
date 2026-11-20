@@ -359,7 +359,17 @@
                     <div class="mini-stepper" title="Clip-Größe (pt)">
                     <mat-icon>photo_size_select_large</mat-icon>
                     <button type="button" (click)="adjustClipSize(-6)">–</button>
-                    <span class="step-value">{{ activeClipSize() }}</span>
+                    <input
+                      class="step-input"
+                      type="text"
+                      inputmode="numeric"
+                      aria-label="Clip-Größe in pt"
+                      [class.mixed]="clipSizeMixed()"
+                      [title]="clipSizeMixed() ? 'Unterschiedliche Größen -- angezeigt: die größte' : 'Clip-Größe (pt)'"
+                      [value]="activeClipSize()"
+                      (change)="onClipSizeInput($event)"
+                      (keydown.enter)="$any($event.target).blur()"
+                    />
                     <button type="button" (click)="adjustClipSize(6)">+</button>
                   </div>
                   </div>
