@@ -171,7 +171,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-20 Seitenbreite';
+  protected readonly buildMarker = 'build 2026-11-20 Ansichten';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -253,14 +253,37 @@ export class SequenceViewerComponent {
   protected readonly pageGap = PAGE_GAP_PX;
 
   protected toggleSpread(): void {
-    const next = !this.spread();
-    this.spread.set(next);
+    this.setSpread(!this.spread());
+    setTimeout(() => this.fitPage(), 0);
+  }
+
+  private setSpread(on: boolean): void {
+    this.spread.set(on);
     try {
-      localStorage.setItem(SPREAD_STORAGE_KEY, next ? '1' : '0');
+      localStorage.setItem(SPREAD_STORAGE_KEY, on ? '1' : '0');
     } catch {
       // private window etc.: just not remembered
     }
-    setTimeout(() => this.fitPage(), 0);
+  }
+
+  /** Seitenbreite / Gesamte Seite are views of a single page -- found
+   * live: from the Doppelseiten view there was no way back to them. They
+   * leave it first, then fit once it is laid out. */
+  protected showPageWidth(): void {
+    this.leaveSpreadThen(() => this.fitWidth());
+  }
+
+  protected showWholePage(): void {
+    this.leaveSpreadThen(() => this.fitPage());
+  }
+
+  private leaveSpreadThen(fit: () => void): void {
+    if (this.spread()) {
+      this.setSpread(false);
+      setTimeout(fit, 0);
+    } else {
+      fit();
+    }
   }
 
   protected pageSheetTop(index: number): number {
