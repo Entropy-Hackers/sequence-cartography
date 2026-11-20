@@ -100,6 +100,16 @@
             [style.height.px]="pageGeometry().height"
           >
             <span class="page-number" [style.bottom.px]="pageGeometry().bottom / 2">{{ i + 1 }} / {{ pageCount() }}</span>
+            @if (showFormattingMarks()) {
+              <!-- the type area (Satzspiegel): where the margins end -->
+              <div
+                class="margin-guide"
+                [style.top.px]="pageGeometry().top"
+                [style.right.px]="pageGeometry().right"
+                [style.bottom.px]="pageGeometry().bottom"
+                [style.left.px]="pageGeometry().left"
+              ></div>
+            }
           </div>
         }
         <div

@@ -315,6 +315,14 @@
   pointer-events: none;
 }
 
+// With the formatting marks on: the margins, as a thin dashed red line
+// around the type area -- a guide, behind the content, never printed.
+.margin-guide {
+  position: absolute;
+  border: 1px dashed rgba(220, 38, 38, 0.6);
+  pointer-events: none;
+}
+
 .page-number {
   position: absolute;
   left: 0;
