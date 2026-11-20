@@ -7,9 +7,6 @@
         Zurück zum Atlas
       </button>
     </a>
-    @if (sequence(); as seq) {
-      <span class="doc-title">{{ seq.title }}</span>
-    }
     <div class="zoom-control">
       <button type="button" mat-icon-button [disabled]="zoom() <= 0.5" (click)="adjustZoom(-0.1)">
         <mat-icon>remove</mat-icon>
