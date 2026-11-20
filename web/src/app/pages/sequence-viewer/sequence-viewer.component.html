@@ -186,6 +186,8 @@
                         @for (k of clipParts(item.tile); track k) {
                           <span
                             class="clip-part"
+                            [class.first-part]="$first"
+                            [class.last-part]="$last"
                             [attr.data-part]="k"
                             [style.width.px]="columnWidthPx(item.tile)"
                             [style.height.px]="sizeForTile(item.tile)"

@@ -595,8 +595,34 @@
         content: none;
       }
 
+      // One ring around the whole clip, not around every keyframe piece
+      // (found live: "nicht die einzelnen OM-Images umranden, sondern nur
+      // um den ganzen Clip herum"). Each piece draws only its share: top
+      // and bottom, the first piece also the left edge, the last piece
+      // the right edge -- and where the line breaks inside the clip, the
+      // pieces at the break close their line's part of the ring.
       .clip-part {
-        box-shadow: 0 0 0 3px #eab308;
+        --ring: #eab308;
+        box-shadow: 0 -3px 0 0 var(--ring), 0 3px 0 0 var(--ring);
+
+        &.first-part,
+        &.break-before {
+          box-shadow: 0 -3px 0 0 var(--ring), 0 3px 0 0 var(--ring), -3px 0 0 0 var(--ring),
+            -3px -3px 0 0 var(--ring), -3px 3px 0 0 var(--ring);
+        }
+
+        &.last-part,
+        &.break-after {
+          box-shadow: 0 -3px 0 0 var(--ring), 0 3px 0 0 var(--ring), 3px 0 0 0 var(--ring),
+            3px -3px 0 0 var(--ring), 3px 3px 0 0 var(--ring);
+        }
+
+        &.first-part.last-part,
+        &.first-part.break-after,
+        &.break-before.last-part,
+        &.break-before.break-after {
+          box-shadow: 0 0 0 3px var(--ring);
+        }
 
         &::after {
           content: '';
