@@ -104,6 +104,7 @@
           #flowRoot
           (keydown)="onFlowKeydown($event)"
           (beforeinput)="onFlowBeforeInput($event)"
+          (paste)="onFlowPaste($event)"
           (input)="onFlowInput()"
           (focusout)="onFlowFocusOut()"
         >
@@ -135,8 +136,9 @@
                   [style.font-family]="effectiveStyle(tag).font || null"
                   [style.letter-spacing.em]="spacingEm(effectiveStyle(tag).letterSpacing)"
                   [style.word-spacing.em]="spacingEm(effectiveStyle(tag).wordSpacing)"
+                  [textContent]="renderedTitle(tag)"
                   (click)="onTitleClick($event, tag)"
-                >{{ renderedTitle(tag) }}</span>
+                ></span>
               }
               @for (item of para.items; track trackFlowItem(item); let i = $index) {
                 <span

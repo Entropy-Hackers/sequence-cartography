@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { afterEveryRender, afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, HostListener, inject, Injector, signal, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -151,7 +152,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-20 Zeichen- und Absatz-Styles';
+  protected readonly buildMarker = 'build 2026-11-20 Textumbruch + Einfügen';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -458,9 +459,9 @@ export class SequenceViewerComponent {
    * line and stretches that line down to the page bottom -- the same
    * thing for clips, text between clips, and a long clip divided across
    * lines. A paragraph's first line moves via the paragraph's own top
-   * padding instead; a line inside a wrapped text run (no element to
-   * break before) keeps its text together and moves the run's first
-   * line. A line taller than a whole page just stays where it is. */
+   * padding instead; a text run that wraps over several lines breaks
+   * inside its own text (pushTextLine). A line taller than a whole page
+   * just stays where it is. */
   private paginate(): void {
     const page = this.pageEl()?.nativeElement;
     const root = this.flowRoot()?.nativeElement;
@@ -496,10 +497,14 @@ export class SequenceViewerComponent {
         from = i;
         continue;
       }
-      // Wrapped text: break before the run's first line instead.
+      // A text run breaks inside its own text; any other item that wraps
+      // over several lines moves as a whole, from its first line.
       let target = i;
-      while (target > 0 && lines[target].continuation) {
-        target--;
+      const inText = lines[i].continuation && lines[i].first.classList.contains('flow-title');
+      if (!inText) {
+        while (target > 0 && lines[target].continuation) {
+          target--;
+        }
       }
       // Already the first line on this page: moving it gains nothing.
       const startsPage = lines[target].top <= contentTop(k) + 0.5 || (target > 0 && lines[target - 1].bottom <= contentTop(k) + 0.5);
@@ -509,15 +514,112 @@ export class SequenceViewerComponent {
         from = i + 1;
         continue;
       }
-      this.pushLine(page, root, lines[target], contentTop(k + 1), used);
+      if (!(inText && this.pushTextLine(page, lines[target], contentTop(k + 1), used))) {
+        while (target > 0 && lines[target].continuation) {
+          target--;
+        }
+        this.pushLine(page, root, lines[target], contentTop(k + 1), used);
+      }
       k++;
       from = target;
     }
     for (const spacer of Array.from(root.querySelectorAll<HTMLElement>('.page-spacer'))) {
       if (!used.has(spacer)) {
+        const parent = spacer.parentElement;
         spacer.remove();
+        // a spacer inside a text run split its text node: join it again
+        if (parent?.classList.contains('flow-title')) {
+          parent.normalize();
+        }
       }
     }
+  }
+
+  private createPageSpacer(): HTMLElement {
+    const spacer = document.createElement('span');
+    spacer.className = 'page-spacer';
+    spacer.contentEditable = 'false';
+    // created here, so the component's (encapsulated) styles don't reach
+    // it -- styled inline
+    spacer.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:top;pointer-events:none';
+    return spacer;
+  }
+
+  /** Breaks a text run at a page break, between two of its own lines: the
+   * spacer goes into the text right after the previous line's last word
+   * (before the space the browser breaks at), so it stays on that line and
+   * stretches it down to the page bottom, as pushLine does between items.
+   * False when no break position can be found. */
+  private pushTextLine(page: HTMLElement, line: FlowLine, target: number, used: Set<HTMLElement>): boolean {
+    const el = line.first;
+    const text = el.textContent ?? '';
+    const pageBox = () => page.getBoundingClientRect();
+    const scale = page.offsetWidth > 0 ? page.getBoundingClientRect().width / page.offsetWidth : 1;
+    const range = document.createRange();
+    const charTop = (index: number): number | null => {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let rest = index;
+      for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
+        if (rest < n.length) {
+          range.setStart(n, rest);
+          range.setEnd(n, rest + 1);
+          const rect = range.getClientRects()[0];
+          return rect ? (rect.top - pageBox().top) / scale : null;
+        }
+        rest -= n.length;
+      }
+      return null;
+    };
+    // the line's first character: the first one below the previous line
+    const mid = (line.prevTop + line.top) / 2;
+    let lo = 0;
+    let hi = text.length;
+    while (lo < hi) {
+      const m = (lo + hi) >> 1;
+      const top = charTop(m);
+      if (top !== null && top >= mid) {
+        hi = m;
+      } else {
+        lo = m + 1;
+      }
+    }
+    const start = lo;
+    let at = start;
+    while (at > 0 && text[at - 1] === ' ') {
+      at--;
+    }
+    const point = this.textPoint(el, at);
+    if (start >= text.length || at === 0 || !point) {
+      return false;
+    }
+    let spacer: HTMLElement;
+    const after = point.node.nextSibling;
+    const before = point.node.previousSibling;
+    if (point.offset === point.node.length && after instanceof HTMLElement && after.classList.contains('page-spacer')) {
+      spacer = after;
+    } else if (point.offset === 0 && before instanceof HTMLElement && before.classList.contains('page-spacer')) {
+      spacer = before;
+    } else {
+      spacer = this.createPageSpacer();
+      const rest = point.offset < point.node.length ? point.node.splitText(point.offset) : point.node.nextSibling;
+      el.insertBefore(spacer, rest);
+    }
+    used.add(spacer);
+    const measure = () => charTop(start) ?? target;
+    let height = Math.max(0, line.top - line.prevTop);
+    const apply = (extra: number) => {
+      height = Math.max(0, height + extra);
+      spacer.style.height = `${height}px`;
+    };
+    apply(target - measure());
+    for (let n = 0; n < 4; n++) {
+      const diff = target - measure();
+      if (Math.abs(diff) < 0.5) {
+        break;
+      }
+      apply(diff);
+    }
+    return true;
   }
 
   private pushLine(page: HTMLElement, root: HTMLElement, line: FlowLine, target: number, used: Set<HTMLElement>): void {
@@ -535,12 +637,7 @@ export class SequenceViewerComponent {
     } else {
       let spacer = first.previousSibling as HTMLElement | null;
       if (!(spacer instanceof HTMLElement && spacer.classList.contains('page-spacer'))) {
-        spacer = document.createElement('span');
-        spacer.className = 'page-spacer';
-        spacer.contentEditable = 'false';
-        // created here, so the component's (encapsulated) styles don't
-        // reach it -- styled inline
-        spacer.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:top;pointer-events:none';
+        spacer = this.createPageSpacer();
         first.parentNode!.insertBefore(spacer, first);
       }
       used.add(spacer);
@@ -591,7 +688,10 @@ export class SequenceViewerComponent {
       for (const leaf of leaves) {
         const top = (leaf.rect.top - pageBox.top) / scale;
         const bottom = (leaf.rect.bottom - pageBox.top) / scale;
-        if (!current || leaf.rect.left < prevLeft - 0.5) {
+        // a further fragment of a wrapped text run is always a new line --
+        // found live: its lines all start at the same left edge, so the
+        // left-edge test alone merged a whole paragraph into one "line"
+        if (!current || leaf.continuation || leaf.rect.left < prevLeft - 0.5) {
           const prev: FlowLine | undefined = lines[lines.length - 1];
           current = {
             first: leaf.el,
@@ -724,8 +824,7 @@ export class SequenceViewerComponent {
 
   protected async pasteAtCaret(): Promise<void> {
     try {
-      const text = await navigator.clipboard.readText();
-      document.execCommand('insertText', false, text);
+      this.insertPlainText(await navigator.clipboard.readText());
     } catch {
       if (!document.execCommand('paste')) {
         this.error.set('Einfügen fehlgeschlagen -- Zugriff auf die Zwischenablage verweigert.');
@@ -1034,8 +1133,21 @@ export class SequenceViewerComponent {
    * Stripped back out in onFlowInput before anything is ever persisted. */
   private static readonly EMPTY_PLACEHOLDER = ' ';
 
+  /** The text exactly as the browser last left it in each title (nbsp
+   * and all), by tag key. */
+  private readonly liveTitleDom = new Map<string, string>();
+
   protected renderedTitle(tag: StructureTag): string {
-    return this.displayTitle(tag) || SequenceViewerComponent.EMPTY_PLACEHOLDER;
+    const shown = this.displayTitle(tag);
+    // Found live: rewriting typed text in normalized form (a plain space
+    // where Firefox had put an nbsp) let a trailing space collapse, and
+    // the next letter landed without it. While the DOM text still means
+    // the same as the title, it is rendered exactly as it is.
+    const dom = this.liveTitleDom.get(this.tagKey(tag));
+    if (dom !== undefined && dom.replaceAll(SequenceViewerComponent.EMPTY_PLACEHOLDER, ' ').trim() === shown.trim()) {
+      return dom;
+    }
+    return shown || SequenceViewerComponent.EMPTY_PLACEHOLDER;
   }
 
   protected onFlowInput(): void {
@@ -1049,7 +1161,17 @@ export class SequenceViewerComponent {
     if (!tagEl || !key || !tagEl.isContentEditable) {
       return;
     }
-    const text = (tagEl.textContent ?? '').replaceAll(SequenceViewerComponent.EMPTY_PLACEHOLDER, '');
+    // Only an empty title's placeholder goes -- found live: removing every
+    // nbsp also ate real spaces, which Firefox writes as nbsp where a
+    // plain one would collapse (at a line wrap, after a page break). The
+    // rest are kept as ordinary spaces.
+    let raw = tagEl.textContent ?? '';
+    this.liveTitleDom.set(key, raw);
+    const tag = this.tagByKey(key);
+    if (tag && !this.displayTitle(tag)) {
+      raw = raw.replace(SequenceViewerComponent.EMPTY_PLACEHOLDER, '');
+    }
+    const text = raw.replaceAll(SequenceViewerComponent.EMPTY_PLACEHOLDER, ' ');
     this.liveTitleEdits.set(key, text);
     // Found live: "Hallo" got saved as "ollHa". Angular then writes the
     // new title into the span's text node, and replacing a text node's
@@ -1057,7 +1179,7 @@ export class SequenceViewerComponent {
     // next keystroke landed at the title's start. Put it back afterwards.
     const sel = document.getSelection();
     if (sel?.anchorNode?.nodeType === Node.TEXT_NODE && tagEl.contains(sel.anchorNode)) {
-      const offset = sel.anchorOffset;
+      const offset = this.textOffset(tagEl, sel.anchorNode, sel.anchorOffset);
       afterNextRender(() => this.restoreTagCaret(key, offset), { injector: this.injector });
     }
     if (this.titleSyncTimer) {
@@ -1068,17 +1190,16 @@ export class SequenceViewerComponent {
 
   private restoreTagCaret(key: string, offset: number): void {
     const el = this.flowRoot()?.nativeElement.querySelector<HTMLElement>(`[data-key="${key}"]`);
-    const text = el?.firstChild;
     const sel = document.getSelection();
-    if (!el || !text || text.nodeType !== Node.TEXT_NODE || !sel || !el.contains(sel.anchorNode)) {
+    const point = el ? this.textPoint(el, offset) : null;
+    if (!el || !point || !sel || !el.contains(sel.anchorNode)) {
       return;
     }
-    const target = Math.min(offset, (text as Text).length);
-    if (sel.anchorNode === text && sel.anchorOffset === target) {
+    if (this.textOffset(el, sel.anchorNode, sel.anchorOffset) === offset && sel.anchorNode?.nodeType === Node.TEXT_NODE) {
       return;
     }
     const range = document.createRange();
-    range.setStart(text, target);
+    range.setStart(point.node, point.offset);
     range.collapse(true);
     sel.removeAllRanges();
     sel.addRange(range);
@@ -1117,7 +1238,9 @@ export class SequenceViewerComponent {
       }
       this.error.set(null);
       try {
-        const updated = await this.sequencesService.updateTag(sequence.id, sequence.current_revision_id, tag.id, { title });
+        const updated = await this.withLatestRevision((id, rev) =>
+          this.sequencesService.updateTag(id, rev, this.tagByKey(key)?.id ?? tag.id, { title }),
+        );
         this.sequence.set(updated);
         // Only clear the buffer if nothing newer was typed while this
         // PATCH was in flight -- otherwise the next sync picks it up.
@@ -1659,7 +1782,42 @@ export class SequenceViewerComponent {
 
   private caretOffsetIn(tag: StructureTag): number {
     const sel = document.getSelection();
-    return this.displayTitle(tag) && sel?.anchorNode?.nodeType === Node.TEXT_NODE ? sel.anchorOffset : 0;
+    if (!this.displayTitle(tag) || sel?.anchorNode?.nodeType !== Node.TEXT_NODE) {
+      return 0;
+    }
+    const el = sel.anchorNode.parentElement?.closest<HTMLElement>('[data-tag-id]');
+    return el ? this.textOffset(el, sel.anchorNode, sel.anchorOffset) : sel.anchorOffset;
+  }
+
+  /** A caret position as a character offset into a text element -- a
+   * page break can split a text run into several text nodes (see
+   * pushTextLine), so a node offset alone isn't enough. */
+  private textOffset(el: HTMLElement, node: Node | null, offset: number): number {
+    if (!node || !el.contains(node)) {
+      return 0;
+    }
+    const range = document.createRange();
+    range.setStart(el, 0);
+    try {
+      range.setEnd(node, offset);
+    } catch {
+      return 0;
+    }
+    return range.toString().length;
+  }
+
+  /** The text node and offset for a character offset into a text element. */
+  private textPoint(el: HTMLElement, offset: number): { node: Text; offset: number } | null {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let last: Text | null = null;
+    for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
+      if (offset <= n.length) {
+        return { node: n, offset };
+      }
+      offset -= n.length;
+      last = n;
+    }
+    return last ? { node: last, offset: last.length } : null;
   }
 
   /** What Backspace/Delete/Enter do at the caret -- null leaves it to the
@@ -1784,6 +1942,31 @@ export class SequenceViewerComponent {
    * own pending save on the same revision id) -- then the caret goes to a
    * stop of the re-rendered flow: by its index in the stop order, or a
    * tag by key; at its start, or its end. */
+  /** Runs a revision-checked tag edit. When the sequence moved on in the
+   * meantime (409 -- another tab, another person), it reloads the sequence
+   * and runs the edit once more on the latest revision instead of losing
+   * it. Edits look their tags up by key (fresh/tagByKey), so the retry
+   * reaches the same tags under their new ids. */
+  private async withLatestRevision(edit: (sequenceId: string, revisionId: string) => Promise<Sequence>): Promise<Sequence> {
+    const sequence = this.sequence();
+    if (!sequence?.current_revision_id) {
+      throw new Error('sequence not loaded');
+    }
+    try {
+      return await edit(sequence.id, sequence.current_revision_id);
+    } catch (e) {
+      if (!(e instanceof HttpErrorResponse) || e.status !== 409) {
+        throw e;
+      }
+      await this.refreshSequence();
+      const latest = this.sequence();
+      if (!latest?.current_revision_id) {
+        throw e;
+      }
+      return edit(latest.id, latest.current_revision_id);
+    }
+  }
+
   private async structuralEdit(
     caret: { index?: number; key?: string; end?: boolean },
     edit: (sequenceId: string, revisionId: string) => Promise<Sequence>,
@@ -1795,7 +1978,7 @@ export class SequenceViewerComponent {
     }
     this.error.set(null);
     try {
-      this.sequence.set(await edit(sequence.id, sequence.current_revision_id));
+      this.sequence.set(await this.withLatestRevision(edit));
     } catch {
       this.error.set('Ändern fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
       return;
@@ -1849,6 +2032,48 @@ export class SequenceViewerComponent {
    * erst durch ein RETURN". The text is a level-2 tag (a mark) at that
    * position; only Enter creates a paragraph. The first character creates
    * the tag and goes into it in one motion. */
+  /** Paste inserts plain text only, exactly as if it were typed -- found
+   * live: the browser's own paste put the clipboard's HTML (e.g. a copy of
+   * a text element of this very page, attributes and all) into the flow,
+   * which the editor never saw as text, and pasting into a gap between
+   * clips did nothing at all. Line breaks become spaces (a paragraph is
+   * one text run). */
+  protected onFlowPaste(event: ClipboardEvent): void {
+    event.preventDefault();
+    if (this.effectiveMode() !== 'edit') {
+      return;
+    }
+    this.insertPlainText(event.clipboardData?.getData('text/plain') ?? '');
+  }
+
+  /** Inserts text at the caret as if typed: into a title/mark natively,
+   * or -- at a gap between clips -- as a new text there. execCommand
+   * doesn't raise beforeinput, so the gap case goes through typeIntoGap
+   * directly (found live: pasting into a gap did nothing). */
+  private insertPlainText(raw: string): void {
+    const text = raw.replace(/\s*[\r\n]+\s*/g, ' ');
+    if (!text || this.effectiveMode() !== 'edit') {
+      return;
+    }
+    const ctx = this.caretContext();
+    if (ctx?.kind === 'gap' || ctx?.kind === 'end') {
+      this.typeIntoGap(ctx, text);
+      return;
+    }
+    const sel = document.getSelection();
+    const root = this.flowRoot()?.nativeElement;
+    const anchor = sel?.anchorNode;
+    const anchorEl = anchor instanceof Element ? anchor : anchor?.parentElement;
+    if (sel && root && anchorEl?.closest('.flow-gap') && (ctx?.kind === 'title' || ctx?.kind === 'cut')) {
+      const stop = this.currentStop(sel, root);
+      if (!stop || stop.classList.contains('flow-gap')) {
+        return;
+      }
+      this.placeCaretAtStop(stop, 1);
+    }
+    document.execCommand('insertText', false, text);
+  }
+
   protected onFlowBeforeInput(event: InputEvent): void {
     if (this.effectiveMode() !== 'edit') {
       return;
@@ -1876,19 +2101,30 @@ export class SequenceViewerComponent {
       return;
     }
     event.preventDefault();
-    if (event.inputType !== 'insertText' || !event.data || !this.canCreateTagAt(ctx.at)) {
+    if (event.inputType === 'insertFromPaste' || event.inputType === 'insertFromDrop') {
+      this.insertPlainText(event.dataTransfer?.getData('text/plain') ?? event.data ?? '');
       return;
     }
-    // text right here: at a gap between two clips, or after a paragraph's
-    // last clip (the end marker)
+    if (event.inputType !== 'insertText' || !event.data) {
+      return;
+    }
+    this.typeIntoGap(ctx, event.data);
+  }
+
+  /** Text right here: at a gap between two clips, or after a paragraph's
+   * last clip (the end marker) -- a new text there, typed or pasted. */
+  private typeIntoGap(ctx: { at: number; ordinal: number }, data: string): void {
+    if (!this.canCreateTagAt(ctx.at)) {
+      return;
+    }
     const pending = `${ctx.at}:${ctx.ordinal}`;
     if (this.pendingGapCreation === pending) {
-      this.gapTypeBuffer += event.data;
+      this.gapTypeBuffer += data;
       return;
     }
     this.pendingGapCreation = pending;
     this.gapTypeBuffer = '';
-    void this.createTagAt(ctx.at, event.data, 2, ctx.ordinal);
+    void this.createTagAt(ctx.at, data, 2, ctx.ordinal);
   }
 
   /** A tag may sit anywhere up to and including the sequence end (an
@@ -1909,7 +2145,9 @@ export class SequenceViewerComponent {
     }
     this.error.set(null);
     try {
-      const updated = await this.sequencesService.addTag(sequence.id, sequence.current_revision_id, at, initialText, level, null, ordinal);
+      const updated = await this.withLatestRevision((id, rev) =>
+        this.sequencesService.addTag(id, rev, at, initialText, level, null, ordinal),
+      );
       this.sequence.set(updated);
       const newTag = updated.current_revision?.tags.find((t) => t.at === at && t.level === level && t.ordinal === ordinal);
       if (newTag) {
@@ -1960,11 +2198,12 @@ export class SequenceViewerComponent {
     // anchorOffset against a *character* count, but anchorOffset on an
     // element boundary is a *childNode* index, basically always 0 or 1).
     // Target the real text node directly when there is one.
-    const textNode = el.firstChild && el.firstChild.nodeType === Node.TEXT_NODE ? (el.firstChild as Text) : null;
-    if (textNode) {
-      // before an empty tag's placeholder, never after it
-      const empty = textNode.data === SequenceViewerComponent.EMPTY_PLACEHOLDER;
-      range.setStart(textNode, atStart || empty ? 0 : textNode.length);
+    const text = el.textContent ?? '';
+    // before an empty tag's placeholder, never after it
+    const empty = text === SequenceViewerComponent.EMPTY_PLACEHOLDER;
+    const point = this.textPoint(el, atStart || empty ? 0 : text.length);
+    if (point) {
+      range.setStart(point.node, point.offset);
     } else {
       range.setStart(el, 0);
     }
@@ -1991,11 +2230,32 @@ export class SequenceViewerComponent {
     }
     const isText = !current.classList.contains('flow-gap') && !current.classList.contains('collapsed');
     if (isText) {
-      const textLength = (sel.anchorNode?.textContent ?? '').length;
-      const atEnd = direction === 1 && sel.anchorOffset >= textLength;
-      const atStart = direction === -1 && sel.anchorOffset === 0;
+      const inside = current.contains(sel.anchorNode);
+      const textLength = ((inside ? current : sel.anchorNode)?.textContent ?? '').length;
+      const offset = inside ? this.textOffset(current, sel.anchorNode, sel.anchorOffset) : sel.anchorOffset;
+      const atEnd = direction === 1 && offset >= textLength;
+      const atStart = direction === -1 && offset === 0;
       if (!atEnd && !atStart) {
-        return false;
+        // a page break inside the text: native movement would spend one
+        // press just stepping over the (invisible) spacer
+        const node = sel.anchorNode;
+        const neighbour = node?.nodeType === Node.TEXT_NODE
+          ? direction === 1
+            ? sel.anchorOffset === (node as Text).length ? node.nextSibling : null
+            : sel.anchorOffset === 0 ? node.previousSibling : null
+          : null;
+        if (!inside || !(neighbour instanceof HTMLElement) || !neighbour.classList.contains('page-spacer')) {
+          return false;
+        }
+        const point = this.textPoint(current, offset + direction);
+        if (point) {
+          const range = document.createRange();
+          range.setStart(point.node, point.offset);
+          range.collapse(true);
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+        return true;
       }
     }
     const stops = this.caretStops(root);
@@ -2250,9 +2510,11 @@ export class SequenceViewerComponent {
     }
     this.error.set(null);
     try {
-      const updated = await this.sequencesService.updateTag(sequence.id, sequence.current_revision_id, tag.id, {
+      const updated = await this.withLatestRevision((id, rev) =>
+        this.sequencesService.updateTag(id, rev, this.fresh(tag).id, {
         style: patch,
-      });
+      }),
+      );
       this.sequence.set(updated);
       this.refreshContext(updated);
     } catch {
@@ -2366,9 +2628,11 @@ export class SequenceViewerComponent {
     }
     this.error.set(null);
     try {
-      const updated = await this.sequencesService.updateTag(sequence.id, sequence.current_revision_id, tag.id, {
+      const updated = await this.withLatestRevision((id, rev) =>
+        this.sequencesService.updateTag(id, rev, this.fresh(tag).id, {
         style_id: styleId,
-      });
+      }),
+      );
       this.sequence.set(updated);
       this.refreshContext(updated);
     } catch {
@@ -2393,9 +2657,11 @@ export class SequenceViewerComponent {
         attributes: pickAttributes(this.effectiveStyle(tag), PARAGRAPH_KEYS),
       });
       const clearOverride = this.clearKeys(tag.style, PARAGRAPH_KEYS);
-      const updated = await this.sequencesService.updateTag(sequence.id, sequence.current_revision_id, tag.id, {
+      const updated = await this.withLatestRevision((id, rev) =>
+        this.sequencesService.updateTag(id, rev, this.fresh(tag).id, {
         style: clearOverride,
-      });
+      }),
+      );
       this.sequence.set(updated);
       this.refreshContext(updated);
     } catch {
@@ -2426,10 +2692,12 @@ export class SequenceViewerComponent {
         ...(charStyleId ? { charStyleId } : {}),
       });
       const clearOverride = this.clearKeys(tag.style, PARAGRAPH_KEYS);
-      const updated = await this.sequencesService.updateTag(sequence.id, sequence.current_revision_id, tag.id, {
+      const updated = await this.withLatestRevision((id, rev) =>
+        this.sequencesService.updateTag(id, rev, this.fresh(tag).id, {
         style_id: style.id,
         style: clearOverride,
-      });
+      }),
+      );
       this.sequence.set(updated);
       this.refreshContext(updated);
       this.newStyleName.set('');
@@ -2597,9 +2865,11 @@ export class SequenceViewerComponent {
     }
     this.error.set(null);
     try {
-      const updated = await this.sequencesService.updateTag(sequence.id, sequence.current_revision_id, this.fresh(tag).id, {
+      const updated = await this.withLatestRevision((id, rev) =>
+        this.sequencesService.updateTag(id, rev, this.fresh(tag).id, {
         char_style_id: styleId,
-      });
+      }),
+      );
       this.sequence.set(updated);
       this.refreshContext(updated);
     } catch {
@@ -2642,9 +2912,11 @@ export class SequenceViewerComponent {
       await this.sequencesService.updateStyle(sequence.id, styleId, {
         attributes: pickAttributes(this.effectiveStyle(tag), TEXT_CHARACTER_KEYS),
       });
-      const updated = await this.sequencesService.updateTag(sequence.id, sequence.current_revision_id, this.fresh(tag).id, {
+      const updated = await this.withLatestRevision((id, rev) =>
+        this.sequencesService.updateTag(id, rev, this.fresh(tag).id, {
         style: this.clearKeys(tag.style, TEXT_CHARACTER_KEYS),
-      });
+      }),
+      );
       this.sequence.set(updated);
       this.refreshContext(updated);
     } catch {
@@ -2692,10 +2964,12 @@ export class SequenceViewerComponent {
         const style = await this.sequencesService.createStyle(
           sequence.id, 'character', name, pickAttributes(this.effectiveStyle(tag), TEXT_CHARACTER_KEYS),
         );
-        const updated = await this.sequencesService.updateTag(sequence.id, sequence.current_revision_id, this.fresh(tag).id, {
+        const updated = await this.withLatestRevision((id, rev) =>
+        this.sequencesService.updateTag(id, rev, this.fresh(tag).id, {
           char_style_id: style.id,
           style: this.clearKeys(tag.style, TEXT_CHARACTER_KEYS),
-        });
+        }),
+      );
         this.sequence.set(updated);
         this.refreshContext(updated);
       }
