@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { afterEveryRender, afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, HostListener, inject, Injector, signal, viewChild } from '@angular/core';
+import { afterEveryRender, afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, HostListener, inject, Injector, NgZone, signal, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -89,15 +89,35 @@ const MM_TO_PX = 96 / 25.4;
 
 /** Space between two page sheets on screen, in page px (zoomed along). */
 const PAGE_GAP_PX = 24;
-const SPREAD_STORAGE_KEY = 'seqcarto.spreadView';
 
-function readSpreadPreference(): boolean {
+/** Classes that change only how something looks, never where it is. */
+const RESTYLE_ONLY_CLASSES = new Set(['selected', 'clip-selected', 'active', 'draggable', 'navigate-mode', 'mixed']);
+const SPREAD_STORAGE_KEY = 'seqcarto.spreadView';
+const VIEW_STORAGE_KEY = 'seqcarto.view';
+
+type ViewMode = 'width' | 'page' | 'spread' | null;
+
+/** The last view (Seitenbreite / Gesamte Seite / Doppelseiten, or a zoom
+ * set by hand) -- found live: "er soll sich das Letzte merken". */
+function readView(): { mode: ViewMode; zoom: number } {
   try {
-    return localStorage.getItem(SPREAD_STORAGE_KEY) === '1';
+    const saved = JSON.parse(localStorage.getItem(VIEW_STORAGE_KEY) ?? 'null');
+    if (saved && typeof saved === 'object') {
+      const mode = ['width', 'page', 'spread'].includes(saved.mode) ? saved.mode : null;
+      const zoom = Number(saved.zoom);
+      return { mode, zoom: Number.isFinite(zoom) && zoom >= 0.5 && zoom <= 3 ? zoom : 1 };
+    }
   } catch {
-    return false;
+    // nothing saved, or unreadable
+  }
+  try {
+    return { mode: localStorage.getItem(SPREAD_STORAGE_KEY) === '1' ? 'spread' : null, zoom: 1 };
+  } catch {
+    return { mode: null, zoom: 1 };
   }
 }
+
+
 
 /** The whole document -- titles and clips alike -- is one flat, time-ordered
  * list rendered inside a single real `contenteditable` region ("einen
@@ -202,7 +222,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-20 Randlinien';
+  protected readonly buildMarker = 'build 2026-11-20 schnelleres Layout';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -231,7 +251,7 @@ export class SequenceViewerComponent {
    * .show-marks in the stylesheet) -- never touches real DOM text, so it
    * can't affect caret placement/click resolution. */
   protected readonly showFormattingMarks = signal(false);
-  protected readonly zoom = signal(1);
+  protected readonly zoom = signal(readView().zoom);
   protected readonly error = signal<string | null>(null);
   protected readonly metaHeld = signal(false);
   protected readonly playing = signal(false);
@@ -282,7 +302,7 @@ export class SequenceViewerComponent {
    * two of them fitting the view -- like "Seite an Seite" in a word
    * processor. The flow is then laid out in CSS columns, one per page;
    * the browser itself breaks it onto the next page. */
-  protected readonly spread = signal(readSpreadPreference());
+  protected readonly spread = signal(readView().mode === 'spread');
   /** In the book view the pages touch, like an open book. */
   protected readonly spreadGap = 0;
 
@@ -290,7 +310,7 @@ export class SequenceViewerComponent {
    * three choices, not toggles (found live: a second click on
    * Doppelseiten jumped back and forth). Null after zooming by hand in
    * the single-page view. Kept fitted when the window is resized. */
-  protected readonly viewMode = signal<'width' | 'page' | 'spread' | null>(readSpreadPreference() ? 'spread' : null);
+  protected readonly viewMode = signal<ViewMode>(readView().mode);
 
   /** Book view: two pages over the whole width (found live: "erste
    * Seite allein, dann 2 Seiten über die ganze Breite, die auch
@@ -316,11 +336,6 @@ export class SequenceViewerComponent {
 
   private setSpread(on: boolean): void {
     this.spread.set(on);
-    try {
-      localStorage.setItem(SPREAD_STORAGE_KEY, on ? '1' : '0');
-    } catch {
-      // private window etc.: just not remembered
-    }
   }
 
   /** Seitenbreite / Gesamte Seite are views of a single page -- found
@@ -360,9 +375,23 @@ export class SequenceViewerComponent {
     return (index + 1) % 2 === 0;
   }
 
+  /** The page in the book view: an empty slot before page 1, the pages,
+   * and an empty slot after the last one when it is a left page -- so
+   * the last spread can be shown on its own like every other. The flow
+   * gets exactly one column per page (column-count, not just a minimum
+   * width -- found live: with rounding the browser sometimes made one
+   * column fewer and wider, and lines ran over the pages). */
   protected spreadWidth(): number {
     const geo = this.pageGeometry();
-    return (this.pageCount() + 1) * (geo.width + this.spreadGap) - this.spreadGap;
+    const slots = this.pageCount() + 1;
+    return (slots + (slots % 2)) * (geo.width + this.spreadGap) - this.spreadGap;
+  }
+
+  /** Right padding in the book view: page's right margin plus the empty
+   * slot after an unpaired last page. */
+  protected spreadPaddingRight(): number {
+    const geo = this.pageGeometry();
+    return geo.right + ((this.pageCount() + 1) % 2) * (geo.width + this.spreadGap);
   }
 
   /** Left padding of the page in the Doppelseiten view: the empty slot
@@ -571,41 +600,157 @@ export class SequenceViewerComponent {
     this.projectId = route.snapshot.paramMap.get('id')!;
     this.sequenceId = route.snapshot.paramMap.get('sequenceId')!;
     void this.load();
-    afterEveryRender(() => this.layoutPass());
+    afterEveryRender(() => this.layoutIfNeeded());
+    // remember the view
+    effect(() => {
+      const view = { mode: this.viewMode(), zoom: this.zoom() };
+      try {
+        localStorage.setItem(VIEW_STORAGE_KEY, JSON.stringify(view));
+      } catch {
+        // private window etc.: just not remembered
+      }
+    });
+    // Mouse moves and wheel turns run outside Angular -- found live: every
+    // single one re-rendered the page and re-ran the whole layout, so a
+    // trackpad's scroll events arrived far apart on a larger document.
+    const zone = inject(NgZone);
+    const onMove = (event: PointerEvent) => this.onGlobalPointerMove(event, zone);
+    const onWheel = (event: WheelEvent) => {
+      const scroller = this.pageScroll()?.nativeElement;
+      if (scroller && event.target instanceof Node && scroller.contains(event.target)) {
+        this.onPageWheel(event);
+      }
+    };
+    zone.runOutsideAngular(() => {
+      document.addEventListener('pointermove', onMove);
+      document.addEventListener('wheel', onWheel, { passive: false });
+    });
+    inject(DestroyRef).onDestroy(() => {
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('wheel', onWheel);
+      this.layoutObserver?.disconnect();
+    });
+  }
+
+  // ---- layout only when the document changed. It used to run after every
+  // render -- every mouse move, caret move, playback tick -- measuring the
+  // whole flow each time. Now a MutationObserver on the page says when
+  // something that can move text or clips changed (text, structure,
+  // styles, a loaded image); the layout's own changes are dropped. ----
+
+  private layoutObserver: MutationObserver | null = null;
+  private layoutDirty = true;
+  private layoutScheduled = false;
+
+  private layoutIfNeeded(): void {
+    const page = this.pageEl()?.nativeElement;
+    if (!page) {
+      return;
+    }
+    if (!this.layoutObserver) {
+      this.layoutObserver = new MutationObserver((records) => {
+        if (records.some((r) => this.affectsLayout(r))) {
+          this.requestLayout();
+        }
+      });
+      this.layoutObserver.observe(page, { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true });
+      // an image's size is only known once it has loaded
+      page.addEventListener('load', () => this.requestLayout(), true);
+      document.fonts?.addEventListener?.('loadingdone', () => this.requestLayout());
+      this.layoutDirty = true;
+    }
+    if (this.layoutObserver.takeRecords().some((r) => this.affectsLayout(r))) {
+      this.layoutDirty = true;
+    }
+    if (!this.layoutDirty) {
+      return;
+    }
+    this.layoutDirty = false;
+    this.layoutPass();
+    // the layout's own spacers, paddings and classes
+    this.layoutObserver.takeRecords();
+  }
+
+  /** Lays out again soon (once per frame, however many changes). */
+  private requestLayout(): void {
+    this.layoutDirty = true;
+    if (this.layoutScheduled) {
+      return;
+    }
+    this.layoutScheduled = true;
+    requestAnimationFrame(() => {
+      this.layoutScheduled = false;
+      this.layoutIfNeeded();
+    });
+  }
+
+  /** Changes that only restyle (selection highlights, the playback
+   * cursor, buttons) can't move anything on the page. */
+  private affectsLayout(record: MutationRecord): boolean {
+    if (record.type !== 'attributes') {
+      return true;
+    }
+    const target = record.target as Element;
+    if (target.closest?.('.cursor-line')) {
+      return false;
+    }
+    const name = record.attributeName ?? '';
+    if (name.startsWith('data-') || name === 'aria-hidden' || name === 'title' || name === 'contenteditable') {
+      return false;
+    }
+    if (name === 'class') {
+      const before = new Set((record.oldValue ?? '').split(/\s+/).filter(Boolean));
+      const after = new Set(Array.from(target.classList));
+      const changed = [...before].filter((c) => !after.has(c)).concat([...after].filter((c) => !before.has(c)));
+      return changed.some((c) => !RESTYLE_ONLY_CLASSES.has(c));
+    }
+    return true;
   }
 
   /** Doppelseiten: the mouse wheel turns the pages (scrolls sideways). */
-  /** Doppelseiten: the wheel scrolls down the two pages; at their end it
-   * turns to the next two (at their top, back to the previous ones,
-   * showing their end) -- like leafing through a book. A trackpad's many
-   * small steps add up to one turn. */
+  /** Doppelseiten: one scroll gesture turns one spread -- down to the
+   * next two pages, up to the previous ones (1, then 2/3, then 4/5, ...).
+   * A gesture is a run of wheel events without a pause; a trackpad's
+   * momentum keeps sending them long after the fingers lifted (found
+   * live in Safari: one swipe leafed through several spreads), so the
+   * rest of a gesture after its turn is ignored. Spreads taller than the
+   * view scroll down first; a turn needs a gesture that starts at their
+   * end. */
   private wheelSum = 0;
-  private wheelLockedUntil = 0;
+  private lastWheelAt = 0;
+  private gestureTurned = false;
+  private gestureFrom: { top: boolean; bottom: boolean } = { top: true, bottom: true };
 
-  protected onPageWheel(event: WheelEvent): void {
+  private onPageWheel(event: WheelEvent): void {
     const el = this.pageScroll()?.nativeElement;
-    const page = this.pageEl()?.nativeElement;
-    if (!this.spread() || !el || !page || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+    if (!this.spread() || !el || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
       return;
     }
+    const now = performance.now();
     const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
     const atTop = el.scrollTop <= 1;
-    if ((event.deltaY > 0 && !atBottom) || (event.deltaY < 0 && !atTop)) {
+    if (now - this.lastWheelAt > 220) {
       this.wheelSum = 0;
+      this.gestureTurned = false;
+      this.gestureFrom = { top: atTop, bottom: atBottom };
+    }
+    this.lastWheelAt = now;
+    const down = event.deltaY > 0;
+    // still room to scroll within these two pages, or a gesture that
+    // didn't start at their end: ordinary scrolling
+    if ((down && !(atBottom && this.gestureFrom.bottom)) || (!down && !(atTop && this.gestureFrom.top))) {
       return;
     }
     event.preventDefault();
-    const now = performance.now();
-    if (now < this.wheelLockedUntil) {
+    if (this.gestureTurned) {
       return;
     }
     this.wheelSum += event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
-    if (Math.abs(this.wheelSum) < 40) {
+    if (Math.abs(this.wheelSum) < 30) {
       return;
     }
     const direction = Math.sign(this.wheelSum);
-    this.wheelSum = 0;
-    this.wheelLockedUntil = now + 450;
+    this.gestureTurned = true;
     if (this.turnSpread(direction)) {
       el.scrollTop = direction > 0 ? 0 : el.scrollHeight;
     }
@@ -619,7 +764,7 @@ export class SequenceViewerComponent {
       return false;
     }
     const geo = this.pageGeometry();
-    const slots = this.pageCount() + 1;
+    const slots = this.pageCount() + 1 + ((this.pageCount() + 1) % 2);
     const pageRect = page.getBoundingClientRect();
     const slotPx = (pageRect.width / (slots * (geo.width + this.spreadGap) - this.spreadGap)) * (geo.width + this.spreadGap);
     const pageLeft = pageRect.left - el.getBoundingClientRect().left + el.scrollLeft;
@@ -636,7 +781,7 @@ export class SequenceViewerComponent {
   @HostListener('window:resize')
   protected onWindowResize(): void {
     this.refitView();
-    this.layoutPass();
+    this.requestLayout();
   }
 
   private layoutPass(): void {
@@ -1050,28 +1195,45 @@ export class SequenceViewerComponent {
       gap.style.paddingRight = '';
       gap.classList.remove('justified', 'line-edge');
     }
+    // Reads and writes in separate rounds over all paragraphs -- found
+    // live: measuring right after each line's change made the browser lay
+    // out the whole document once per line (most of a 400 ms pass).
     const isGap = (el: HTMLElement) => el.classList.contains('flow-gap');
-    for (const para of Array.from(root.querySelectorAll<HTMLElement>('.flow-paragraph'))) {
+    const paras = Array.from(root.querySelectorAll<HTMLElement>('.flow-paragraph'));
+
+    // 1. gaps at line edges take no room
+    const edges: { el: HTMLElement; side: 'left' | 'right'; width: number }[] = [];
+    for (const para of paras) {
       const lines = this.itemLines(para);
       lines.forEach((line, n) => {
         const first = line[0].el;
         const last = line[line.length - 1].el;
-        if (n > 0 && isGap(first) && !first.classList.contains('lead') && first.offsetWidth > 0) {
-          first.style.marginLeft = `${-first.offsetWidth}px`;
-          first.classList.add('line-edge');
+        if (n > 0 && isGap(first) && !first.classList.contains('lead')) {
+          edges.push({ el: first, side: 'left', width: first.offsetWidth });
         }
-        if (n < lines.length - 1 && line.length > 1 && isGap(last) && !last.classList.contains('flow-end') && last.offsetWidth > 0) {
-          last.style.marginRight = `${-last.offsetWidth}px`;
-          last.classList.add('line-edge');
+        if (n < lines.length - 1 && line.length > 1 && isGap(last) && !last.classList.contains('flow-end')) {
+          edges.push({ el: last, side: 'right', width: last.offsetWidth });
         }
       });
+    }
+    for (const edge of edges) {
+      if (edge.width > 0) {
+        edge.el.style[edge.side === 'left' ? 'marginLeft' : 'marginRight'] = `${-edge.width}px`;
+        edge.el.classList.add('line-edge');
+      }
+    }
+
+    // 2. Blocksatz: leftover width of every full line over its gaps
+    const frame = this.pageFrame();
+    const geo = this.pageGeometry();
+    type Fill = { gaps: HTMLElement[]; padding: number; lastWord: HTMLElement; top: number; lineRight: number };
+    const fills: Fill[] = [];
+    for (const para of paras) {
       if (para.style.textAlign !== 'justify') {
         continue;
       }
       const box = para.getBoundingClientRect();
       const scale = para.offsetWidth > 0 ? box.width / para.offsetWidth : 1;
-      const frame = this.pageFrame();
-      const geo = this.pageGeometry();
       const measured = this.itemLines(para);
       for (const line of measured.slice(0, -1)) {
         const words = line.filter((i) => !isGap(i.el));
@@ -1086,27 +1248,34 @@ export class SequenceViewerComponent {
           const sheet = frame.sheets[column];
           lineRight = (sheet ? sheet.left : frame.left + column * frame.stride) + (geo.width - geo.right) * frame.scale;
         }
-        const lastWord = words[words.length - 1];
         const free = lineRight - Math.max(...words.map((i) => i.rect.right)) - 1;
         const gaps = line
           .slice(1, -1)
           .map((i) => i.el)
           .filter((el) => isGap(el) && !el.classList.contains('lead') && !el.classList.contains('flow-end') && !el.classList.contains('line-edge'));
         if (free > 0.5 && gaps.length) {
-          for (const gap of gaps) {
-            gap.style.paddingRight = `${free / gaps.length / scale}px`;
-            gap.classList.add('justified');
-          }
-          // never let justification push a word onto the next line: if it
-          // did (a measurement off in some browser), this line stays as is
-          const after = lastWord.el.getBoundingClientRect();
-          if (Math.abs(after.top - lastWord.rect.top) > 1 || after.right > lineRight + 2) {
-            for (const gap of gaps) {
-              gap.style.paddingRight = '';
-              gap.classList.remove('justified');
-            }
-          }
+          const lastWord = words[words.length - 1];
+          fills.push({ gaps, padding: free / gaps.length / scale, lastWord: lastWord.el, top: lastWord.rect.top, lineRight });
         }
+      }
+    }
+    for (const fill of fills) {
+      for (const gap of fill.gaps) {
+        gap.style.paddingRight = `${fill.padding}px`;
+        gap.classList.add('justified');
+      }
+    }
+
+    // 3. never let justification push a word onto the next line: if it
+    // did (a measurement off in some browser), that line stays as it was
+    const pushed = fills.filter((fill) => {
+      const after = fill.lastWord.getBoundingClientRect();
+      return Math.abs(after.top - fill.top) > 1 || after.right > fill.lineRight + 2;
+    });
+    for (const fill of pushed) {
+      for (const gap of fill.gaps) {
+        gap.style.paddingRight = '';
+        gap.classList.remove('justified');
       }
     }
   }
@@ -1123,7 +1292,11 @@ export class SequenceViewerComponent {
     // elements this queries don't exist yet in the same tick the source
     // signal is set), same pattern as every other post-render caret
     // placement in this file.
-    setTimeout(() => this.placeCaretAtDocumentStart(), 0);
+    setTimeout(() => {
+      this.placeCaretAtDocumentStart();
+      // the remembered view, fitted to this window
+      this.refitView();
+    }, 0);
   }
 
   private placeCaretAtDocumentStart(): void {
@@ -3172,14 +3345,13 @@ export class SequenceViewerComponent {
   // pointer move's event.metaKey carries the key's actual, current state
   // straight from the OS, so resyncing here self-heals within one mouse
   // move and can't desync the same way again.
-  @HostListener('document:pointermove', ['$event'])
-  protected onGlobalPointerMove(event: PointerEvent): void {
+  private onGlobalPointerMove(event: PointerEvent, zone: NgZone): void {
     if (!event.metaKey) {
       this.metaChord = false;
     }
     const held = event.metaKey && !this.metaChord;
     if (held !== this.metaHeld()) {
-      this.metaHeld.set(held);
+      zone.run(() => this.metaHeld.set(held));
     }
   }
 
