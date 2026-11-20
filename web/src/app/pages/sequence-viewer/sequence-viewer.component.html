@@ -295,7 +295,16 @@
                     <div class="mini-stepper" title="Schriftgröße (pt)">
                     <mat-icon>format_size</mat-icon>
                     <button type="button" (click)="adjustSize(-1)">–</button>
-                    <span class="step-value">{{ activeSize() }}</span>
+                    <input
+                      class="step-input"
+                      type="text"
+                      inputmode="numeric"
+                      aria-label="Schriftgröße in pt"
+                      title="Schriftgröße (pt)"
+                      [value]="activeSize()"
+                      (change)="onTextSizeInput($event)"
+                      (keydown.enter)="$any($event.target).blur()"
+                    />
                     <button type="button" (click)="adjustSize(1)">+</button>
                   </div>
                   </div>

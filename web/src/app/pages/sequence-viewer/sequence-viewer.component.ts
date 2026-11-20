@@ -162,7 +162,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-20 Text zwischen Clips formatiert';
+  protected readonly buildMarker = 'build 2026-11-20 Textgröße eintippen';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -1608,6 +1608,7 @@ export class SequenceViewerComponent {
     } else {
       this.caretContext.set(null);
       this.clipSelection.set(this.clipsInSelection(sel, root));
+      this.lastFlowRange = sel.getRangeAt(0).cloneRange();
       const texts = this.textsInSelection(sel, root);
       this.textSelection.set(texts);
       const first = texts[0] ? root.querySelector<HTMLElement>(`[data-key="${texts[0]}"]`) : null;
@@ -3003,16 +3004,35 @@ export class SequenceViewerComponent {
     return value === 'transparent' ? '' : value;
   }
 
+  /** The last non-collapsed selection in the flow -- found live: typing a
+   * size into a side-panel field moves the focus (and in some browsers
+   * the document selection) out of the text before the value is applied. */
+  private lastFlowRange: Range | null = null;
+
+  /** The selection in the flow: the live one, else (focus in the side
+   * panel) the last one, while the panel still shows it as selected. */
+  private flowSelectionRange(): Range | null {
+    const sel = document.getSelection();
+    const root = this.flowRoot()?.nativeElement;
+    if (!root) {
+      return null;
+    }
+    if (sel && sel.rangeCount && !sel.isCollapsed && root.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+      return sel.getRangeAt(0);
+    }
+    const last = this.lastFlowRange;
+    return this.textSelection().length && last && root.contains(last.startContainer) && root.contains(last.endContainer) ? last : null;
+  }
+
   /** Where the selection lies in each text it covers: [start, end) by
    * tag key, read from the DOM. */
   private selectionTextRanges(): Map<string, { start: number; end: number }> {
     const ranges = new Map<string, { start: number; end: number }>();
-    const sel = document.getSelection();
     const root = this.flowRoot()?.nativeElement;
-    if (!sel || !root || sel.isCollapsed || !sel.rangeCount) {
+    const range = this.flowSelectionRange();
+    if (!root || !range) {
       return ranges;
     }
-    const range = sel.getRangeAt(0);
     for (const key of this.textSelection()) {
       const el = root.querySelector<HTMLElement>(`[data-key="${key}"]`);
       if (!el) {
@@ -3031,10 +3051,10 @@ export class SequenceViewerComponent {
   private saveSelection(): (() => void) | null {
     const sel = document.getSelection();
     const root = this.flowRoot()?.nativeElement;
-    if (!sel || !root || !sel.rangeCount || sel.isCollapsed) {
+    const range = this.flowSelectionRange();
+    if (!sel || !root || !range) {
       return null;
     }
-    const range = sel.getRangeAt(0);
     const point = (node: Node, offset: number) => {
       const el = (node instanceof Element ? node : node.parentElement)?.closest<HTMLElement>('.flow-title[data-key], .flow-cut[data-key]');
       return el ? { key: el.dataset['key']!, offset: this.textOffset(el, node, offset) } : { node, offset };
@@ -3194,7 +3214,22 @@ export class SequenceViewerComponent {
   }
 
   protected adjustSize(delta: number): void {
-    void this.setTextStyle({ size: Math.min(48, Math.max(10, this.activeSize() + delta)) });
+    this.setTextSize(this.activeSize() + delta);
+  }
+
+  private setTextSize(size: number): void {
+    void this.setTextStyle({ size: Math.round(Math.min(144, Math.max(6, size))) });
+  }
+
+  /** The text size typed into the field (Enter or leaving it). */
+  protected onTextSizeInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const value = Number(input.value.replace(',', '.'));
+    if (!input.value.trim() || !Number.isFinite(value)) {
+      input.value = String(this.activeSize());
+      return;
+    }
+    this.setTextSize(value);
   }
 
   protected adjustIndent(delta: number): void {
