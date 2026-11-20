@@ -234,7 +234,10 @@ def _parse_runs(value, title: str):
             start, end = int(run["start"]), int(run["end"])
         except (KeyError, TypeError, ValueError):
             return None, (jsonify(error="run start/end must be integers"), 400)
-        start, end = max(0, start), min(len(title), end)
+        # offsets count UTF-16 code units, as the browser's strings do (an
+        # emoji is two there, one in Python)
+        length = len(title.encode("utf-16-le")) // 2
+        start, end = max(0, start), min(length, end)
         style = {k: v for k, v in run["style"].items() if v is not None}
         if start < end and style:
             runs.append({"start": start, "end": end, "style": style})

@@ -1037,3 +1037,18 @@ def test_tag_runs_set_kept_across_forks_and_clamped(client, app, tmp_path, monke
         headers=auth_headers(token),
     )
     assert bad.status_code == 400
+
+
+def test_tag_runs_count_utf16_units(client, app, tmp_path, monkeypatch):
+    monkeypatch.setenv("SEQCARTO_STORAGE_ROOT", str(tmp_path))
+    token, _ = register_and_login(client)
+    project_id = _create_project(client, token)
+    sequence, _ = _create_ready_sequence(client, app, token, project_id)
+    # "a😀b" is 4 UTF-16 units in the browser: a run over "b" is [3, 4)
+    _add_tag(
+        client, token, sequence, sequence["current_revision_id"],
+        title="a\U0001F600b", runs=[{"start": 3, "end": 4, "style": {"bold": True}}],
+    )
+    body = client.get(f"/api/sequences/{sequence['id']}", headers=auth_headers(token)).get_json()
+    tag = next(t for t in body["current_revision"]["tags"] if t["at"] == 12000)
+    assert tag["runs"] == [{"start": 3, "end": 4, "style": {"bold": True}}]
