@@ -12,7 +12,7 @@
         <mat-icon>remove</mat-icon>
       </button>
       <span class="zoom-value">{{ zoomPercent() }}%</span>
-      <button type="button" mat-icon-button [disabled]="zoom() >= 2" (click)="adjustZoom(0.1)">
+      <button type="button" mat-icon-button [disabled]="zoom() >= 3" (click)="adjustZoom(0.1)">
         <mat-icon>add</mat-icon>
       </button>
       <button type="button" mat-icon-button aria-label="Seitenbreite" title="Seitenbreite" (click)="fitWidth()">

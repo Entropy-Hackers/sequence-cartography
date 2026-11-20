@@ -171,7 +171,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-20 Dokument ohne Kopftitel';
+  protected readonly buildMarker = 'build 2026-11-20 Seitenbreite';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -2948,7 +2948,7 @@ export class SequenceViewerComponent {
   }
 
   private clampZoom(value: number): number {
-    return Math.round(Math.min(2, Math.max(0.5, value)) * 100) / 100;
+    return Math.round(Math.min(3, Math.max(0.5, value)) * 100) / 100;
   }
 
   /** The two usual document-viewer zoom presets. Both need the *natural*

@@ -1,5 +1,7 @@
 .viewer-page {
-  max-width: 1200px;
+  // the whole window, like a word processor -- found live: capped at
+  // 1200px, "Seitenbreite" could not make the page any larger on a wide
+  // screen
   margin: 0 auto;
   padding: 24px 16px 64px;
 }
