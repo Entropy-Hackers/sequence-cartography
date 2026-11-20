@@ -42,13 +42,13 @@
     </div>
 
     <div class="toolbar-group" title="Zwischenablage">
-      <button type="button" mat-icon-button aria-label="Kopieren" (click)="copySelection()">
+      <button type="button" mat-icon-button aria-label="Kopieren" (mousedown)="$event.preventDefault()" (click)="copySelection()">
         <mat-icon>content_copy</mat-icon>
       </button>
-      <button type="button" mat-icon-button aria-label="Ausschneiden" (click)="cutSelection()">
+      <button type="button" mat-icon-button aria-label="Ausschneiden" (mousedown)="$event.preventDefault()" (click)="cutSelection()">
         <mat-icon>content_cut</mat-icon>
       </button>
-      <button type="button" mat-icon-button aria-label="Einfügen" (click)="pasteAtCaret()">
+      <button type="button" mat-icon-button aria-label="Einfügen" (mousedown)="$event.preventDefault()" (click)="pasteAtCaret()">
         <mat-icon>content_paste</mat-icon>
       </button>
     </div>
@@ -105,6 +105,8 @@
           (keydown)="onFlowKeydown($event)"
           (beforeinput)="onFlowBeforeInput($event)"
           (paste)="onFlowPaste($event)"
+          (copy)="onFlowCopy($event)"
+          (cut)="onFlowCut($event)"
           (input)="onFlowInput()"
           (focusout)="onFlowFocusOut()"
         >

@@ -619,6 +619,15 @@ export class SequenceViewerComponent {
       }
       apply(diff);
     }
+    // Found live: when the line didn't move (the spacer not on the line
+    // before it), the loop above only kept growing the spacer, pushing
+    // everything after it down by a page. Give up on it instead -- the
+    // caller then moves the whole run.
+    if (Math.abs(target - measure()) > 1) {
+      spacer.style.height = '0px';
+      used.delete(spacer);
+      return false;
+    }
     return true;
   }
 
@@ -656,6 +665,10 @@ export class SequenceViewerComponent {
         break;
       }
       apply(diff);
+    }
+    // the line didn't follow: don't leave a runaway gap behind
+    if (Math.abs(target - measure()) > 1) {
+      apply(-Number.MAX_SAFE_INTEGER);
     }
   }
 
@@ -814,22 +827,69 @@ export class SequenceViewerComponent {
   // Paste tries the modern API first for a real clipboard read, falling
   // back to execCommand's own (more restricted) paste. ----
 
+  /** What was last copied or cut in the flow. Found live: over plain
+   * http (this dev stack via Tailscale) the browser never lets a page
+   * read the system clipboard, so the toolbar's Einfügen always failed;
+   * it falls back to this. Keyboard paste reads the real clipboard. */
+  private internalClipboard = '';
+
+  private selectedFlowText(): string {
+    return (document.getSelection()?.toString() ?? '').replaceAll('\u200b', '');
+  }
+
+  /** The one text element (title or mark) a selection lies entirely in. */
+  private selectionTextElement(): HTMLElement | null {
+    const sel = document.getSelection();
+    const host = (n: Node | null | undefined) => (n instanceof Element ? n : n?.parentElement)?.closest<HTMLElement>('[data-tag-id]') ?? null;
+    const a = host(sel?.anchorNode);
+    return a && a === host(sel?.focusNode) && a.isContentEditable ? a : null;
+  }
+
+  protected onFlowCopy(event: ClipboardEvent): void {
+    this.internalClipboard = this.selectedFlowText();
+  }
+
+  /** Cut inside one text is the browser's own (the input event saves
+   * it); across texts and clips it deletes like Backspace does there
+   * (deleteAcrossSelection -- the text goes, clips stay). */
+  protected onFlowCut(event: ClipboardEvent): void {
+    const text = this.selectedFlowText();
+    this.internalClipboard = text;
+    if (this.effectiveMode() === 'edit' && this.selectionTextElement()) {
+      return;
+    }
+    event.preventDefault();
+    event.clipboardData?.setData('text/plain', text);
+    if (this.effectiveMode() === 'edit') {
+      void this.deleteAcrossSelection();
+    }
+  }
+
   protected copySelection(): void {
+    this.internalClipboard = this.selectedFlowText();
     document.execCommand('copy');
   }
 
   protected cutSelection(): void {
+    this.internalClipboard = this.selectedFlowText();
     document.execCommand('cut');
   }
 
   protected async pasteAtCaret(): Promise<void> {
-    try {
-      this.insertPlainText(await navigator.clipboard.readText());
-    } catch {
-      if (!document.execCommand('paste')) {
-        this.error.set('Einfügen fehlgeschlagen -- Zugriff auf die Zwischenablage verweigert.');
+    let text = '';
+    if (window.isSecureContext && navigator.clipboard?.readText) {
+      try {
+        text = await navigator.clipboard.readText();
+      } catch {
+        text = '';
       }
     }
+    text ||= this.internalClipboard;
+    if (!text) {
+      this.error.set('Nichts zum Einfügen -- Text aus anderen Programmen bitte mit Strg/Cmd+V einfügen.');
+      return;
+    }
+    this.insertPlainText(text);
   }
 
   // ---- Clip teilen / Clips verbinden: own menu commands, never a side
@@ -1753,6 +1813,13 @@ export class SequenceViewerComponent {
   // fires while focus is in a sidebar field like the style-name input. ----
 
   protected onFlowKeydown(event: KeyboardEvent): void {
+    if ((event.key === 'Backspace' || event.key === 'Delete') && this.effectiveMode() === 'edit') {
+      const deleting = this.deleteAcrossSelection();
+      if (deleting) {
+        event.preventDefault();
+        return;
+      }
+    }
     const ctx = this.caretContext();
     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
       if (this.handleArrowStep(event.key === 'ArrowRight' ? 1 : -1)) {
@@ -1947,24 +2014,118 @@ export class SequenceViewerComponent {
    * and runs the edit once more on the latest revision instead of losing
    * it. Edits look their tags up by key (fresh/tagByKey), so the retry
    * reaches the same tags under their new ids. */
-  private async withLatestRevision(edit: (sequenceId: string, revisionId: string) => Promise<Sequence>): Promise<Sequence> {
-    const sequence = this.sequence();
-    if (!sequence?.current_revision_id) {
-      throw new Error('sequence not loaded');
-    }
-    try {
-      return await edit(sequence.id, sequence.current_revision_id);
-    } catch (e) {
-      if (!(e instanceof HttpErrorResponse) || e.status !== 409) {
-        throw e;
+  private writeQueue: Promise<unknown> = Promise.resolve();
+
+  /** Runs a revision-checked tag edit. Edits run one after another
+   * (found live: a title save and a new paragraph sent at the same moment
+   * blocked each other with 409s). When the sequence moved on anyway
+   * (another tab, another person), it reloads the sequence and runs the
+   * edit once more on the latest revision instead of losing it. Edits
+   * look their tags up by key (fresh/tagByKey), so the retry reaches the
+   * same tags under their new ids. */
+  private withLatestRevision(edit: (sequenceId: string, revisionId: string) => Promise<Sequence>): Promise<Sequence> {
+    const run = async (): Promise<Sequence> => {
+      const sequence = this.sequence();
+      if (!sequence?.current_revision_id) {
+        throw new Error('sequence not loaded');
       }
-      await this.refreshSequence();
-      const latest = this.sequence();
-      if (!latest?.current_revision_id) {
-        throw e;
+      let result: Sequence;
+      try {
+        result = await edit(sequence.id, sequence.current_revision_id);
+      } catch (e) {
+        if (!(e instanceof HttpErrorResponse) || e.status !== 409) {
+          throw e;
+        }
+        await this.refreshSequence();
+        const latest = this.sequence();
+        if (!latest?.current_revision_id) {
+          throw e;
+        }
+        result = await edit(latest.id, latest.current_revision_id);
       }
-      return edit(latest.id, latest.current_revision_id);
+      this.sequence.set(result);
+      return result;
+    };
+    const next = this.writeQueue.then(run, run);
+    this.writeQueue = next.catch(() => undefined);
+    return next;
+  }
+
+  /** A selection over more than one text (or text and clips): the browser
+   * would delete it from the page only -- found live: nothing of it was
+   * saved. Instead, as in a text editor: the selected part of every text
+   * goes, paragraph breaks inside the selection go (the paragraph after
+   * joins the one before; its remaining text stays, as text between
+   * clips), emptied texts between clips disappear. Clips stay -- they are
+   * the video. Null when the selection lies within one text (the
+   * browser's own editing handles that). */
+  private deleteAcrossSelection(): Promise<void> | null {
+    const sel = document.getSelection();
+    const root = this.flowRoot()?.nativeElement;
+    if (!sel || !root || sel.isCollapsed || !sel.rangeCount || this.selectionTextElement()) {
+      return null;
     }
+    const range = sel.getRangeAt(0);
+    if (!root.contains(range.commonAncestorContainer)) {
+      return null;
+    }
+    const nbsp = SequenceViewerComponent.EMPTY_PLACEHOLDER;
+    type Op = { key: string; remove?: boolean; title?: string; level?: number };
+    const ops: Op[] = [];
+    const elements = Array.from(root.querySelectorAll<HTMLElement>('.flow-title[data-key], .flow-cut[data-key]')).filter((el) =>
+      range.intersectsNode(el),
+    );
+    let caret: { key?: string; index?: number; end?: boolean } = { index: 0 };
+    elements.forEach((el, n) => {
+      const key = el.dataset['key']!;
+      const tag = this.tagByKey(key);
+      if (!tag) {
+        return;
+      }
+      const text = this.displayTitle(tag) ? (el.textContent ?? '').replaceAll(nbsp, ' ') : '';
+      const start = el.contains(range.startContainer) ? this.textOffset(el, range.startContainer, range.startOffset) : 0;
+      const end = el.contains(range.endContainer) ? this.textOffset(el, range.endContainer, range.endOffset) : text.length;
+      const rest = text.slice(0, start) + text.slice(end);
+      const breakInside = tag.level === HEADING_LEVEL && !el.contains(range.startContainer);
+      if (breakInside) {
+        ops.push(rest.trim() ? { key, level: 2, title: rest } : { key, remove: true });
+      } else if (tag.level !== HEADING_LEVEL && !rest.trim()) {
+        ops.push({ key, remove: true });
+      } else if (rest !== text) {
+        ops.push({ key, title: rest });
+      }
+      if (n === 0) {
+        const stops = this.caretStops(root);
+        caret = breakInside || (tag.level !== HEADING_LEVEL && !rest.trim())
+          ? { index: Math.max(0, stops.indexOf(el) - 1), end: true }
+          : { key, end: true };
+      }
+    });
+    if (!ops.length) {
+      return Promise.resolve();
+    }
+    for (const op of ops) {
+      this.liveTitleEdits.delete(op.key);
+      this.liveTitleDom.delete(op.key);
+    }
+    return this.structuralEdit(caret, async (id, rev) => {
+      let current: Sequence | null = null;
+      for (const op of ops) {
+        const tags: StructureTag[] = current?.current_revision?.tags ?? this.sequence()?.current_revision?.tags ?? [];
+        const tag: StructureTag | undefined = tags.find((t) => this.tagKey(t) === op.key);
+        if (!tag) {
+          continue;
+        }
+        const revision: string = current?.current_revision_id ?? rev;
+        current = op.remove
+          ? await this.sequencesService.deleteTag(id, revision, tag.id)
+          : await this.sequencesService.updateTag(id, revision, tag.id, {
+              title: op.title?.trim(),
+              ...(op.level ? { level: op.level } : {}),
+            });
+      }
+      return current ?? this.sequence()!;
+    });
   }
 
   private async structuralEdit(
@@ -2055,6 +2216,15 @@ export class SequenceViewerComponent {
     if (!text || this.effectiveMode() !== 'edit') {
       return;
     }
+    const replacing = this.deleteAcrossSelection();
+    if (replacing) {
+      void replacing.then(() => setTimeout(() => this.insertPlainText(text), 0));
+      return;
+    }
+    const flow = this.flowRoot()?.nativeElement;
+    if (flow && !flow.contains(document.activeElement)) {
+      flow.focus({ preventScroll: true });
+    }
     const ctx = this.caretContext();
     if (ctx?.kind === 'gap' || ctx?.kind === 'end') {
       this.typeIntoGap(ctx, text);
@@ -2077,6 +2247,19 @@ export class SequenceViewerComponent {
   protected onFlowBeforeInput(event: InputEvent): void {
     if (this.effectiveMode() !== 'edit') {
       return;
+    }
+    if (event.inputType.startsWith('delete') || event.inputType === 'insertText' || event.inputType.startsWith('insertFrom')) {
+      const deleting = this.deleteAcrossSelection();
+      if (deleting) {
+        event.preventDefault();
+        const data = event.inputType === 'insertText' ? event.data : event.inputType.startsWith('insertFrom')
+          ? (event.dataTransfer?.getData('text/plain') ?? event.data) : null;
+        if (data) {
+          // after the caret is back in place (structuralEdit's own timeout)
+          void deleting.then(() => setTimeout(() => this.insertPlainText(data), 0));
+        }
+        return;
+      }
     }
     const ctx = this.caretContext();
     // A marker's zero-width text node only anchors the caret -- nothing
