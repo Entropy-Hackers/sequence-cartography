@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   AnalysisRun,
+  CHARACTER_KEYS,
   charStyleIdOf,
   CLIP_CHARACTER_KEYS,
   ClipStyleAttributes,
@@ -152,7 +153,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-20 Clip-Rahmen';
+  protected readonly buildMarker = 'build 2026-11-20 Styles getrennt';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -390,8 +391,6 @@ export class SequenceViewerComponent {
 
   protected readonly canFormatClip = computed<boolean>(() => this.clipSelection().length > 0);
 
-  protected readonly newStyleName = signal('');
-  protected readonly newCharStyleName = signal('');
   protected readonly colorPalette = ['#211c1a', '#0f766e', '#b45309', '#b91c1c', '#1d4ed8', '#6d28d9'];
   protected readonly fontChoices = ['Georgia, serif', '"Helvetica Neue", Arial, sans-serif', '"Courier New", monospace'];
   protected readonly clipViews: { id: ClipView; label: string; available: boolean }[] = [
@@ -2892,12 +2891,31 @@ export class SequenceViewerComponent {
     void this.setLocalStyle({ color: (event.target as HTMLInputElement).value });
   }
 
+  // ---- Styles: something stored that is called up and applied to a
+  // whole paragraph -- its text, its clips, the paragraph itself. Not the
+  // same as formatting (found live: "die vordefinierten Styles sind dafür,
+  // dass man etwas schon Gespeichertes abrufen kann, das dann am gesamten
+  // Absatz angewandt wird"). A style is a paragraph style; its text and
+  // clip values live in the character style linked to it. ----
+
   protected onStyleSelectChange(event: Event): void {
     const value = (event.target as HTMLSelectElement).value;
-    void this.setStyleId(value === '' ? null : value);
+    void this.applyStyleToParagraph(value === '' ? null : value);
   }
 
-  private async setStyleId(styleId: string | null): Promise<void> {
+  /** The tiles of the paragraph a tag starts. */
+  private paragraphTiles(tag: StructureTag): OmTile[] {
+    const key = this.tagKey(tag);
+    return this.omTiles().filter((t) => {
+      const owner = this.tileParagraphTag().get(t.derivativeId);
+      return owner && this.tagKey(owner) === key;
+    });
+  }
+
+  /** Applies a style to the paragraph with the caret: the paragraph takes
+   * the style, and its own direct formatting -- of the paragraph, of its
+   * text and of its clips -- goes, so it looks exactly like the style. */
+  protected async applyStyleToParagraph(styleId: string | null): Promise<void> {
     const tag = this.activeTextTag();
     const sequence = this.sequence();
     if (!tag || !sequence?.current_revision_id) {
@@ -2905,83 +2923,63 @@ export class SequenceViewerComponent {
     }
     this.error.set(null);
     try {
-      const updated = await this.withLatestRevision((id, rev) =>
-        this.sequencesService.updateTag(id, rev, this.fresh(tag).id, {
-        style_id: styleId,
-      }),
-      );
-      this.sequence.set(updated);
-      this.refreshContext(updated);
-    } catch {
-      this.error.set('Style zuweisen fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
-    }
-  }
-
-  /** "Aktuelle Formatierung in den Style übernehmen": pushes this
-   * paragraph's current effective (already-merged) attributes into the
-   * shared style it references, then clears its own local override --
-   * it now matches the style exactly, and so does every other paragraph
-   * using it, from this point on. */
-  protected async applyFormattingToStyle(): Promise<void> {
-    const tag = this.activeTextTag();
-    const sequence = this.sequence();
-    if (!tag?.style_id || !sequence?.current_revision_id) {
-      return;
-    }
-    this.error.set(null);
-    try {
-      await this.sequencesService.updateStyle(sequence.id, tag.style_id, {
-        attributes: pickAttributes(this.effectiveStyle(tag), PARAGRAPH_KEYS),
+      const tiles = this.paragraphTiles(tag);
+      if (tiles.length) {
+        const start = Math.min(...tiles.map((t) => t.startMs));
+        const end = Math.max(...tiles.map((t) => t.endMs));
+        let partial = false;
+        for (const f of sequence.features.filter((x) => x.type === 'clip_style')) {
+          const fEnd = f.end ?? Number.MAX_SAFE_INTEGER;
+          if (f.start >= start && fEnd <= end) {
+            await this.sequencesService.deleteFeature(sequence.id, f.id);
+          } else if (f.start < end && fEnd > start) {
+            partial = true;
+          }
+        }
+        // a formatting run reaching into the paragraph from outside: an
+        // empty, more specific one over the paragraph lets the style show
+        if (partial) {
+          await this.sequencesService.createFeature(sequence.id, 'clip_style', start, end, {});
+        }
+      }
+      const updated = await this.withLatestRevision((id, rev) => {
+        const current = this.fresh(tag);
+        return this.sequencesService.updateTag(id, rev, current.id, {
+          style_id: styleId,
+          char_style_id: null,
+          style: this.clearKeys(current.style, [...PARAGRAPH_KEYS, ...TEXT_CHARACTER_KEYS]),
+        });
       });
-      const clearOverride = this.clearKeys(tag.style, PARAGRAPH_KEYS);
-      const updated = await this.withLatestRevision((id, rev) =>
-        this.sequencesService.updateTag(id, rev, this.fresh(tag).id, {
-        style: clearOverride,
-      }),
-      );
       this.sequence.set(updated);
-      this.refreshContext(updated);
+      await this.refreshSequence();
+      this.refreshContext(this.sequence()!);
+      if (styleId) {
+        this.editorStyleId.set(styleId);
+      }
     } catch {
-      this.error.set('Style aktualisieren fehlgeschlagen.');
+      this.error.set('Style anwenden fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
     }
   }
 
-  protected onNewStyleNameInput(event: Event): void {
-    this.newStyleName.set((event.target as HTMLInputElement).value);
-  }
-
-  /** The other direction: turns this paragraph's current formatting into
-   * a brand-new named style, assigns it, and clears the local override
-   * the same way applyFormattingToStyle does -- it's now defined by the
-   * style, not by an override that happens to match it. */
-  protected async saveAsNewStyle(): Promise<void> {
+  /** Whether the paragraph with the caret differs from its style (direct
+   * formatting on it, its text or its clips). */
+  protected paragraphHasOwnFormatting(): boolean {
     const tag = this.activeTextTag();
-    const sequence = this.sequence();
-    const name = this.newStyleName().trim();
-    if (!tag || !sequence?.current_revision_id || !name) {
-      return;
+    if (!tag) {
+      return false;
     }
-    this.error.set(null);
-    try {
-      const charStyleId = charStyleIdOf(tag, this.allStyles());
-      const style = await this.sequencesService.createStyle(sequence.id, 'paragraph', name, {
-        ...pickAttributes(this.effectiveStyle(tag), PARAGRAPH_KEYS),
-        ...(charStyleId ? { charStyleId } : {}),
-      });
-      const clearOverride = this.clearKeys(tag.style, PARAGRAPH_KEYS);
-      const updated = await this.withLatestRevision((id, rev) =>
-        this.sequencesService.updateTag(id, rev, this.fresh(tag).id, {
-        style_id: style.id,
-        style: clearOverride,
-      }),
-      );
-      this.sequence.set(updated);
-      this.refreshContext(updated);
-      this.newStyleName.set('');
-    } catch {
-      this.error.set('Style speichern fehlgeschlagen.');
+    if (tag.char_style_id || Object.values(tag.style ?? {}).some((v) => v !== null && v !== undefined)) {
+      return true;
     }
+    return this.paragraphTiles(tag).some((t) => {
+      const f = this.featureForTile(t);
+      return !!f && (!!f.style_id || Object.values(f.properties).some((v) => v !== null && v !== undefined));
+    });
   }
+
+
+
+
 
   // ---- clip formatting: the exact same model as text (a named style plus
   // a local override), just backed by a sequence-scoped Feature instead
@@ -3020,8 +3018,12 @@ export class SequenceViewerComponent {
    * formatting they inherit from a broader one (as rendered). */
   protected clipEffectiveStyle(): ClipStyleAttributes {
     const first = this.clipSelection()[0];
-    const feature = this.activeFeature() ?? (first ? this.featureForTile(first) : undefined);
-    return effectiveClipStyle(feature, this.allStyles());
+    if (!first) {
+      return {};
+    }
+    const own = this.activeFeature();
+    const base = this.clipStyleForTile(first);
+    return own ? { ...base, ...effectiveClipStyle(own, this.allStyles()) } : base;
   }
 
   /** The sizes of all selected clips (distinct, ascending). */
@@ -3134,12 +3136,9 @@ export class SequenceViewerComponent {
     void this.setLocalClipProperty({ clipView: (event.target as HTMLSelectElement).value as ClipView });
   }
 
-  private setClipStyleId(styleId: string | null): Promise<void> {
-    return this.applyToSelectedClips({ style_id: styleId });
-  }
 
-  // ---- Zeichen-Style: the character style of the selected clips, or of
-  // the text of the paragraph the caret is in. ----
+  // ---- Zeichen: direct formatting of the selected clips, or of the
+  // text of the paragraph the caret is in. ----
 
   /** What the character controls format: the selected clips, else the
    * text of the paragraph the caret is in. */
@@ -3147,166 +3146,14 @@ export class SequenceViewerComponent {
     this.clipSelection().length ? 'clips' : this.paragraphTag() ? 'text' : null,
   );
 
-  /** The character style chosen explicitly ('' in the select = none). */
-  protected activeCharStyleId(): string | null {
-    if (this.charTarget() === 'clips') {
-      return this.activeFeature()?.style_id ?? null;
-    }
-    return this.activeTextTag()?.char_style_id ?? null;
-  }
 
-  /** The character style actually in effect (for text: possibly the one
-   * linked from the paragraph style). */
-  private effectiveCharStyleId(): string | null {
-    if (this.charTarget() === 'clips') {
-      return this.activeFeature()?.style_id ?? null;
-    }
-    const tag = this.activeTextTag();
-    return tag ? charStyleIdOf(tag, this.allStyles()) : null;
-  }
 
-  /** Label of the select's empty choice: for text, the character style it
-   * inherits from its paragraph style. */
-  protected inheritedCharStyleLabel(): string {
-    if (this.charTarget() !== 'text') {
-      return 'Standard';
-    }
-    const tag = this.activeTextTag();
-    const para = tag?.style_id ? this.paragraphStyles().find((s) => s.id === tag.style_id) : undefined;
-    const linked = para?.attributes.charStyleId ? this.characterStyles().find((s) => s.id === para.attributes.charStyleId) : undefined;
-    return linked ? `wie Absatz (${linked.name})` : 'Standard';
-  }
 
-  protected onCharStyleSelectChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value || null;
-    if (this.charTarget() === 'clips') {
-      void this.setClipStyleId(value);
-    } else {
-      void this.setCharStyleId(value);
-    }
-  }
 
-  private async setCharStyleId(styleId: string | null): Promise<void> {
-    const tag = this.activeTextTag();
-    const sequence = this.sequence();
-    if (!tag || !sequence?.current_revision_id) {
-      return;
-    }
-    this.error.set(null);
-    try {
-      const updated = await this.withLatestRevision((id, rev) =>
-        this.sequencesService.updateTag(id, rev, this.fresh(tag).id, {
-        char_style_id: styleId,
-      }),
-      );
-      this.sequence.set(updated);
-      this.refreshContext(updated);
-    } catch {
-      this.error.set('Style zuweisen fehlgeschlagen.');
-    }
-  }
 
-  protected canUpdateCharStyle(): boolean {
-    return !!this.effectiveCharStyleId();
-  }
 
-  /** "In Style übernehmen": the current character formatting (text or
-   * clips) goes into the character style in effect; the local override
-   * of those attributes is dropped. */
-  protected async applyCharFormattingToStyle(): Promise<void> {
-    const sequence = this.sequence();
-    const styleId = this.effectiveCharStyleId();
-    if (!sequence || !styleId) {
-      return;
-    }
-    this.error.set(null);
-    try {
-      if (this.charTarget() === 'clips') {
-        const feature = this.activeFeature();
-        await this.sequencesService.updateStyle(sequence.id, styleId, {
-          attributes: pickAttributes(this.clipEffectiveStyle(), CLIP_CHARACTER_KEYS),
-        });
-        if (feature) {
-          await this.sequencesService.updateFeature(sequence.id, feature.id, {
-            properties: this.clearKeys(feature.properties, CLIP_CHARACTER_KEYS),
-          });
-        }
-        await this.refreshSequence();
-        return;
-      }
-      const tag = this.activeTextTag();
-      if (!tag || !sequence.current_revision_id) {
-        return;
-      }
-      await this.sequencesService.updateStyle(sequence.id, styleId, {
-        attributes: pickAttributes(this.effectiveStyle(tag), TEXT_CHARACTER_KEYS),
-      });
-      const updated = await this.withLatestRevision((id, rev) =>
-        this.sequencesService.updateTag(id, rev, this.fresh(tag).id, {
-        style: this.clearKeys(tag.style, TEXT_CHARACTER_KEYS),
-      }),
-      );
-      this.sequence.set(updated);
-      this.refreshContext(updated);
-    } catch {
-      this.error.set('Style aktualisieren fehlgeschlagen.');
-    }
-  }
 
-  protected onNewCharStyleNameInput(event: Event): void {
-    this.newCharStyleName.set((event.target as HTMLInputElement).value);
-  }
 
-  /** The current character formatting as a new named character style,
-   * assigned right away. */
-  protected async saveCharAsNewStyle(): Promise<void> {
-    const sequence = this.sequence();
-    const name = this.newCharStyleName().trim();
-    if (!sequence || !name) {
-      return;
-    }
-    this.error.set(null);
-    try {
-      if (this.charTarget() === 'clips') {
-        const range = this.clipRange();
-        if (!range) {
-          return;
-        }
-        const style = await this.sequencesService.createStyle(
-          sequence.id, 'character', name, pickAttributes(this.clipEffectiveStyle(), CLIP_CHARACTER_KEYS),
-        );
-        const existing = this.activeFeature();
-        if (existing) {
-          await this.sequencesService.updateFeature(sequence.id, existing.id, {
-            style_id: style.id,
-            properties: this.clearKeys(existing.properties, CLIP_CHARACTER_KEYS),
-          });
-        } else {
-          await this.sequencesService.createFeature(sequence.id, 'clip_style', range.start, range.end, {}, style.id);
-        }
-        await this.refreshSequence();
-      } else {
-        const tag = this.activeTextTag();
-        if (!tag || !sequence.current_revision_id) {
-          return;
-        }
-        const style = await this.sequencesService.createStyle(
-          sequence.id, 'character', name, pickAttributes(this.effectiveStyle(tag), TEXT_CHARACTER_KEYS),
-        );
-        const updated = await this.withLatestRevision((id, rev) =>
-        this.sequencesService.updateTag(id, rev, this.fresh(tag).id, {
-          char_style_id: style.id,
-          style: this.clearKeys(tag.style, TEXT_CHARACTER_KEYS),
-        }),
-      );
-        this.sequence.set(updated);
-        this.refreshContext(updated);
-      }
-      this.newCharStyleName.set('');
-    } catch {
-      this.error.set('Style speichern fehlgeschlagen.');
-    }
-  }
 
   /** An override patch that clears the given keys (only those present). */
   private clearKeys<T extends object>(override: T, keys: string[]): T {
@@ -3316,6 +3163,15 @@ export class SequenceViewerComponent {
   /** The clip formatting that applies to a clip: of all features covering
    * it, the most specific (shortest range; the newest on a tie) -- so
    * formatting one clip inside an already formatted run works. */
+  /** How a clip looks: its paragraph style's clip values (from the
+   * linked character style), then its own direct formatting on top. */
+  private clipStyleForTile(tile: OmTile): ClipStyleAttributes {
+    const tag = this.tileParagraphTag().get(tile.derivativeId);
+    const linkedId = tag ? charStyleIdOf(tag, this.allStyles()) : null;
+    const linked = linkedId ? this.allStyles().find((st) => st.id === linkedId)?.attributes : undefined;
+    return { ...pickAttributes(linked ?? {}, CLIP_CHARACTER_KEYS), ...effectiveClipStyle(this.featureForTile(tile), this.allStyles()) };
+  }
+
   private featureForTile(tile: OmTile): Feature | undefined {
     const span = (f: Feature) => (f.end ?? Number.MAX_SAFE_INTEGER) - f.start;
     let best: Feature | undefined;
@@ -3331,14 +3187,14 @@ export class SequenceViewerComponent {
    * ClipStyleAttributes.size), not a multiplier of some base height, so
    * it binds straight to [style.height.px] rather than a CSS transform. */
   protected sizeForTile(tile: OmTile): number {
-    return effectiveClipStyle(this.featureForTile(tile), this.allStyles()).clipSize ?? DEFAULT_CLIP_SIZE;
+    return this.clipStyleForTile(tile).clipSize ?? DEFAULT_CLIP_SIZE;
   }
 
   /** The clip-to-clip spacing, rendered as this clip's own margin-left --
    * found live to default far too wide (a fixed 14px); 4px is just enough
    * for a text cursor to visibly land in. */
   protected spacingForTile(tile: OmTile): number {
-    const percent = effectiveClipStyle(this.featureForTile(tile), this.allStyles()).wordSpacing ?? 100;
+    const percent = this.clipStyleForTile(tile).wordSpacing ?? 100;
     return (CLIP_BASE_GAP_PX * percent) / 100;
   }
 
@@ -3365,12 +3221,15 @@ export class SequenceViewerComponent {
   // paragraph-level), plus New and Duplicate, not just a flat list of
   // every style's name and a couple of fields at once. ----
 
-  protected readonly editorTarget = signal<ParagraphStyleTarget>('paragraph');
   protected readonly editorStyleId = signal<string | null>(null);
 
-  protected readonly editorStyles = computed<ParagraphStyle[]>(() =>
-    this.editorTarget() === 'paragraph' ? this.paragraphStyles() : this.characterStyles(),
-  );
+  protected readonly editorStyles = computed<ParagraphStyle[]>(() => this.paragraphStyles());
+
+  /** The character style holding the edited style's text and clip values. */
+  private readonly editorCharStyle = computed<ParagraphStyle | null>(() => {
+    const id = this.editorSelectedStyle()?.attributes.charStyleId;
+    return (id && this.characterStyles().find((st) => st.id === id)) || null;
+  });
 
   protected readonly editorSelectedStyle = computed<ParagraphStyle | null>(
     () => this.editorStyles().find((s) => s.id === this.editorStyleId()) ?? null,
@@ -3379,36 +3238,119 @@ export class SequenceViewerComponent {
   protected toggleFormatEditor(): void {
     const next = !this.formatEditorOpen();
     this.formatEditorOpen.set(next);
-    if (next && this.editorStyleId() === null) {
-      this.editorStyleId.set(this.editorStyles()[0]?.id ?? null);
+    if (next) {
+      this.editorStyleId.set(this.activeStyleId() ?? this.editorStyleId() ?? this.editorStyles()[0]?.id ?? null);
     }
   }
 
-  protected onEditorTargetChange(target: ParagraphStyleTarget): void {
-    this.editorTarget.set(target);
-    const styles = this.editorStyles();
-    this.editorStyleId.set(styles[0]?.id ?? null);
-  }
 
   protected onEditorStyleSelect(event: Event): void {
     this.editorStyleId.set((event.target as HTMLSelectElement).value || null);
   }
 
+  /** The values of the paragraph with the caret, as a style would hold
+   * them: paragraph values, text values, and its clips' values (the
+   * first clip's). */
+  private currentParagraphValues(): { paragraph: Record<string, unknown>; character: Record<string, unknown> } | null {
+    const tag = this.activeTextTag();
+    if (!tag) {
+      return null;
+    }
+    const text = this.effectiveStyle(tag);
+    const first = this.paragraphTiles(tag)[0];
+    const clip = first ? this.clipStyleForTile(first) : {};
+    return {
+      paragraph: pickAttributes(text, PARAGRAPH_KEYS),
+      character: { ...pickAttributes(text, TEXT_CHARACTER_KEYS), ...pickAttributes(clip, ['clipView', 'clipSize']) },
+    };
+  }
+
+  /** "+ Neu": a new style from the paragraph with the caret (blank when
+   * there is none), applied to it right away. */
   protected async createStyleInEditor(): Promise<void> {
     const sequence = this.sequence();
-    const target = this.editorTarget();
     if (!sequence) {
       return;
     }
-    const name = target === 'paragraph' ? 'Neuer Absatz-Style' : 'Neuer Zeichen-Style';
+    const values = this.currentParagraphValues();
+    const taken = new Set(this.paragraphStyles().map((st) => st.name));
+    let name = 'Neuer Style';
+    for (let n = 2; taken.has(name); n++) {
+      name = `Neuer Style ${n}`;
+    }
     this.error.set(null);
     try {
-      const style = await this.sequencesService.createStyle(sequence.id, target, name, {});
+      const char = await this.sequencesService.createStyle(sequence.id, 'character', name, values?.character ?? {});
+      const style = await this.sequencesService.createStyle(sequence.id, 'paragraph', name, {
+        ...(values?.paragraph ?? {}),
+        charStyleId: char.id,
+      });
       await this.refreshSequence();
       this.editorStyleId.set(style.id);
+      if (values) {
+        await this.applyStyleToParagraph(style.id);
+      }
     } catch {
       this.error.set('Style anlegen fehlgeschlagen.');
     }
+  }
+
+  /** "Aktuelle Werte übernehmen": the paragraph with the caret's values
+   * go into the edited style (every paragraph using it changes along),
+   * and that paragraph gets the style, now without own formatting. */
+  protected async takeOverCurrentValues(): Promise<void> {
+    const sequence = this.sequence();
+    const style = this.editorSelectedStyle();
+    const values = this.currentParagraphValues();
+    if (!sequence || !style || !values) {
+      return;
+    }
+    this.error.set(null);
+    try {
+      const charId = await this.ensureEditorCharStyle(style);
+      await this.sequencesService.updateStyle(sequence.id, charId, { attributes: this.fullReplace(this.editorCharStyleOf(charId), values.character, CHARACTER_KEYS) });
+      await this.sequencesService.updateStyle(sequence.id, style.id, { attributes: this.fullReplace(style.attributes, values.paragraph, PARAGRAPH_KEYS) });
+      await this.refreshSequence();
+      await this.applyStyleToParagraph(style.id);
+    } catch {
+      this.error.set('Werte übernehmen fehlgeschlagen.');
+    }
+  }
+
+  protected canTakeOverCurrentValues(): boolean {
+    return !!this.editorSelectedStyle() && !!this.activeTextTag();
+  }
+
+  private editorCharStyleOf(id: string): Record<string, unknown> {
+    return (this.characterStyles().find((st) => st.id === id)?.attributes ?? {}) as Record<string, unknown>;
+  }
+
+  /** A patch that sets exactly `values` for the given keys: keys the
+   * style had but the values don't are cleared. */
+  private fullReplace(current: object, values: Record<string, unknown>, keys: string[]): Record<string, unknown> {
+    const patch: Record<string, unknown> = {};
+    for (const k of keys) {
+      if (k in values) {
+        patch[k] = values[k];
+      } else if ((current as Record<string, unknown>)[k] !== undefined) {
+        patch[k] = null;
+      }
+    }
+    return patch;
+  }
+
+  /** The edited style's character style, created (and linked) if it has
+   * none yet. */
+  private async ensureEditorCharStyle(style: ParagraphStyle): Promise<string> {
+    const linked = style.attributes.charStyleId;
+    if (linked && this.characterStyles().some((st) => st.id === linked)) {
+      return linked;
+    }
+    const sequence = this.sequence()!;
+    const char = await this.sequencesService.createStyle(sequence.id, 'character', style.name, {});
+    await this.sequencesService.updateStyle(sequence.id, style.id, { attributes: { charStyleId: char.id } });
+    await this.refreshSequence();
+    return char.id;
   }
 
   /** "Copy format": a real editor's styles pane always offers duplicating
@@ -3422,8 +3364,14 @@ export class SequenceViewerComponent {
     }
     this.error.set(null);
     try {
+      // the copy gets its own text/clip values, so editing it leaves the
+      // original alone
+      const char = this.editorCharStyle();
+      const charCopy = await this.sequencesService.createStyle(
+        sequence.id, 'character', `${style.name} Kopie`, char?.attributes ?? {},
+      );
       const copy = await this.sequencesService.createStyle(
-        sequence.id, style.target, `${style.name} Kopie`, style.attributes,
+        sequence.id, 'paragraph', `${style.name} Kopie`, { ...style.attributes, charStyleId: charCopy.id },
       );
       await this.refreshSequence();
       this.editorStyleId.set(copy.id);
@@ -3461,7 +3409,10 @@ export class SequenceViewerComponent {
       return;
     }
     try {
-      await this.sequencesService.updateStyle(sequence.id, style.id, { attributes: { [key]: value } });
+      // paragraph values on the style itself, text/clip values on its
+      // character style
+      const targetId = (PARAGRAPH_KEYS as string[]).includes(key) ? style.id : await this.ensureEditorCharStyle(style);
+      await this.sequencesService.updateStyle(sequence.id, targetId, { attributes: { [key]: value } });
       await this.refreshSequence();
     } catch {
       this.error.set('Style ändern fehlgeschlagen.');
@@ -3469,7 +3420,9 @@ export class SequenceViewerComponent {
   }
 
   protected editorAttr(key: string): unknown {
-    const attributes = this.editorSelectedStyle()?.attributes;
+    const attributes = (PARAGRAPH_KEYS as string[]).includes(key)
+      ? this.editorSelectedStyle()?.attributes
+      : this.editorCharStyle()?.attributes;
     return attributes ? (attributes as Record<string, unknown>)[key] : undefined;
   }
 

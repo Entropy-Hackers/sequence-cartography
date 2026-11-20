@@ -272,6 +272,26 @@
 
         <!-- Always shown: the Cmd navigate peek only changes what a click in the document does (found live: holding Cmd for Cmd+C/V hid the menus). -->
           <div class="fmt-panel">
+            <!-- Style: something stored, called up and applied to the whole
+                 paragraph (its text and its clips). Formatting is below. -->
+            <fieldset class="style-section" [disabled]="!paragraphTag()">
+                <legend class="section-title">Style <span class="section-target">ganzer Absatz</span></legend>
+                <div class="style-pick">
+                  <select class="style-select" title="Style für den ganzen Absatz" [value]="activeStyleId() ?? ''" (change)="onStyleSelectChange($event)">
+                    <option value="">Standard</option>
+                    @for (st of paragraphStyles(); track st.id) {
+                      <option [value]="st.id">{{ st.name }}</option>
+                    }
+                  </select>
+                  <button type="button" class="icon-btn" title="Style erneut anwenden -- eigene Formatierung des Absatzes entfernen" [disabled]="!paragraphHasOwnFormatting()" (click)="applyStyleToParagraph(activeStyleId())">
+                    <mat-icon>format_paint</mat-icon>
+                  </button>
+                </div>
+                @if (paragraphHasOwnFormatting()) {
+                  <p class="style-note">Absatz weicht vom Style ab</p>
+                }
+            </fieldset>
+
             <!-- Zeichen: how text and clips (the words) look. Targets the
                  selected clips, else the text of the paragraph with the caret. -->
             <fieldset class="style-section" [disabled]="!charTarget()">
@@ -281,24 +301,6 @@
                     <span class="section-target">{{ target === 'clips' ? clipSelection().length + ' Clip(s)' : 'Text' }}</span>
                   }
                 </legend>
-                <div class="style-pick">
-                  <select class="style-select" title="Zeichen-Style" [value]="activeCharStyleId() ?? ''" (change)="onCharStyleSelectChange($event)">
-                    <option value="">{{ inheritedCharStyleLabel() }}</option>
-                    @for (st of characterStyles(); track st.id) {
-                      <option [value]="st.id">{{ st.name }}</option>
-                    }
-                  </select>
-                  <button type="button" class="icon-btn" title="Aktuelle Formatierung in den Style übernehmen" [disabled]="!canUpdateCharStyle()" (click)="applyCharFormattingToStyle()">
-                    <mat-icon>publish</mat-icon>
-                  </button>
-                </div>
-                <div class="style-pick">
-                  <input class="new-style-input" placeholder="Neuer Zeichen-Style …" [value]="newCharStyleName()" (input)="onNewCharStyleNameInput($event)" (keydown.enter)="saveCharAsNewStyle()" />
-                  <button type="button" class="icon-btn" title="Als neuen Zeichen-Style speichern" [disabled]="!newCharStyleName().trim()" (click)="saveCharAsNewStyle()">
-                    <mat-icon>bookmark_add</mat-icon>
-                  </button>
-                </div>
-
                 <fieldset class="sub-section" [disabled]="charTarget() !== 'text'">
                   <div class="tool-row">
                     <select class="font-select" title="Schriftart" [value]="activeFont()" (change)="onFontChange($event)">
@@ -381,23 +383,6 @@
             <!-- Absatz: how the paragraph is set. -->
             <fieldset class="style-section" [disabled]="!paragraphTag()">
                 <legend class="section-title">Absatz</legend>
-                <div class="style-pick">
-                  <select class="style-select" title="Absatz-Style" [value]="activeStyleId() ?? ''" (change)="onStyleSelectChange($event)">
-                    <option value="">Standard</option>
-                    @for (st of paragraphStyles(); track st.id) {
-                      <option [value]="st.id">{{ st.name }}</option>
-                    }
-                  </select>
-                  <button type="button" class="icon-btn" title="Aktuelle Formatierung in den Style übernehmen" [disabled]="!activeStyleId()" (click)="applyFormattingToStyle()">
-                    <mat-icon>publish</mat-icon>
-                  </button>
-                </div>
-                <div class="style-pick">
-                  <input class="new-style-input" placeholder="Neuer Absatz-Style …" [value]="newStyleName()" (input)="onNewStyleNameInput($event)" (keydown.enter)="saveAsNewStyle()" />
-                  <button type="button" class="icon-btn" title="Als neuen Absatz-Style speichern" [disabled]="!newStyleName().trim()" (click)="saveAsNewStyle()">
-                    <mat-icon>bookmark_add</mat-icon>
-                  </button>
-                </div>
                 <div class="tool-row icons">
                   @for (a of alignChoices; track a) {
                     <button type="button" class="icon-btn" [class.active]="paragraphTag() && activeAlign() === a" [title]="alignLabel[a]" (click)="setAlign(a)">
@@ -468,19 +453,10 @@
         <div class="fmt-panel format-editor-disclosure">
           <button type="button" class="disclosure-toggle" (click)="toggleFormatEditor()">
             <mat-icon>{{ formatEditorOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
-            Format-Editor
+            Style-Editor
           </button>
           @if (formatEditorOpen()) {
           <div class="format-editor-panel">
-            <mat-button-toggle-group
-              class="editor-target-toggle"
-              [value]="editorTarget()"
-              (change)="onEditorTargetChange($event.value)"
-            >
-              <mat-button-toggle value="paragraph">Absatz-Styles</mat-button-toggle>
-              <mat-button-toggle value="character">Zeichen-Styles</mat-button-toggle>
-            </mat-button-toggle-group>
-
             <select class="style-select" [value]="editorStyleId() ?? ''" (change)="onEditorStyleSelect($event)">
               @for (s of editorStyles(); track s.id) {
                 <option [value]="s.id">{{ s.name }}</option>
@@ -489,8 +465,11 @@
               }
             </select>
 
+            <button type="button" class="fmt-action take-over" [disabled]="!canTakeOverCurrentValues()" (click)="takeOverCurrentValues()" title="Die Werte des Absatzes mit dem Cursor in diesen Style übernehmen">
+              Aktuelle Werte übernehmen
+            </button>
             <div class="fmt-row">
-              <button type="button" class="fmt-action" (click)="createStyleInEditor()">+ Neu</button>
+              <button type="button" class="fmt-action" (click)="createStyleInEditor()" title="Neuer Style aus dem Absatz mit dem Cursor">+ Neu</button>
               <button type="button" class="fmt-action" [disabled]="!editorSelectedStyle()" (click)="duplicateStyleInEditor()">
                 Kopieren
               </button>
@@ -502,7 +481,6 @@
             @if (editorSelectedStyle(); as style) {
               <input class="style-name-input" [value]="style.name" (blur)="onEditorStyleRename($event)" />
 
-              @if (editorTarget() === 'paragraph') {
                 <section class="attr-group">
                   <h5 class="attr-group-title">Absatz</h5>
                   <label class="style-attr-label full">
@@ -533,17 +511,7 @@
                       <input type="number" step="1" class="style-attr-input" [value]="editorAttr('spaceAfter') ?? 15" (change)="onEditorNumberInput('spaceAfter', $event)" />
                     </label>
                   </div>
-                  <label class="style-attr-label full">
-                    Zeichen-Style des Textes
-                    <select class="style-attr-select" [value]="editorAttr('charStyleId') ?? ''" (change)="onEditorTextInput('charStyleId', $event)">
-                      <option value="">Standard</option>
-                      @for (st of characterStyles(); track st.id) {
-                        <option [value]="st.id">{{ st.name }}</option>
-                      }
-                    </select>
-                  </label>
                 </section>
-              } @else {
                 <section class="attr-group">
                   <h5 class="attr-group-title">Text</h5>
                   <label class="style-attr-label full">
@@ -600,7 +568,6 @@
                     <input type="number" step="6" class="style-attr-input" [value]="editorAttr('clipSize') ?? 42" (change)="onEditorNumberInput('clipSize', $event)" />
                   </label>
                 </section>
-              }
             }
           </div>
           }

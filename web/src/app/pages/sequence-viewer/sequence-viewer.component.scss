@@ -1166,3 +1166,15 @@ fieldset.style-section {
     font-variant-numeric: tabular-nums;
   }
 }
+
+// "Absatz weicht vom Style ab": the paragraph has its own formatting on
+// top of its style (format_paint next to the style re-applies it).
+.style-note {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.fmt-action.take-over {
+  font-weight: 500;
+}
