@@ -90,6 +90,14 @@ const MM_TO_PX = 96 / 25.4;
 /** Space between two page sheets on screen, in page px (zoomed along). */
 const PAGE_GAP_PX = 24;
 
+interface TileLook {
+  size: number;
+  spacing: number;
+  lineSpacingPx: number;
+  columnWidth: number;
+  parts: number[];
+}
+
 /** Classes that change only how something looks, never where it is. */
 const RESTYLE_ONLY_CLASSES = new Set(['selected', 'clip-selected', 'active', 'draggable', 'navigate-mode', 'mixed']);
 const SPREAD_STORAGE_KEY = 'seqcarto.spreadView';
@@ -222,7 +230,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-20 schnelleres Layout';
+  protected readonly buildMarker = 'build 2026-11-20 schnelleres Rendering';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -1530,11 +1538,11 @@ export class SequenceViewerComponent {
   }
 
   protected columnWidthPx(tile: OmTile): number {
-    return this.sizeForTile(tile) * (this.columnAspect() ?? 0);
+    return this.tileLook(tile).columnWidth;
   }
 
   protected clipParts(tile: OmTile): number[] {
-    return tile.columns > 1 && this.columnAspect() !== null ? Array.from({ length: tile.columns }, (_, k) => k) : [];
+    return this.tileLook(tile).parts;
   }
 
   private positionFraction(tile: OmTile): number {
@@ -2295,6 +2303,22 @@ export class SequenceViewerComponent {
       return;
     }
     if (event.shiftKey) {
+      // from the clip clicked before to this one -- found in review: the
+      // browser extended its own (text) selection from wherever the caret
+      // was instead, so clip + shift-clip didn't select the clips between
+      const anchor = this.clipAnchor;
+      const root = this.flowRoot()?.nativeElement;
+      const anchorEl = anchor && root?.querySelector<HTMLElement>(`.flow-clip[data-derivative-id="${anchor.derivativeId}"]`);
+      const el = event.currentTarget as HTMLElement;
+      if (anchorEl && anchorEl !== el) {
+        const forward = !!(anchorEl.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+        const range = document.createRange();
+        range.setStartBefore(forward ? anchorEl : el);
+        range.setEndAfter(forward ? el : anchorEl);
+        const sel = document.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+      }
       return;
     }
     // A genuine drag spanning several clips/text can still fire a
@@ -2325,11 +2349,15 @@ export class SequenceViewerComponent {
       return;
     }
     this.clipSelection.set([tile]);
+    this.clipAnchor = tile;
     this.textSelection.set([]);
     this.paragraphSelection.set([]);
     this.textSelectionStart.set(null);
     this.caretContext.set(null);
   }
+
+  /** The clip a plain click selected: where a shift-click selects from. */
+  private clipAnchor: OmTile | null = null;
 
   /** Native click-to-caret is precise and reliable for a title or sentence
    * mark (Phase 3bis -- a mark is genuinely editable text too now) with
@@ -4112,15 +4140,46 @@ export class SequenceViewerComponent {
    * ClipStyleAttributes.size), not a multiplier of some base height, so
    * it binds straight to [style.height.px] rather than a CSS transform. */
   protected sizeForTile(tile: OmTile): number {
-    return this.clipStyleForTile(tile).clipSize ?? DEFAULT_CLIP_SIZE;
+    return this.tileLook(tile).size;
+  }
+
+  /** Everything the template needs per clip, computed once per change of
+   * the document -- found live: read straight from the styles, a clip's
+   * size, spacing and line spacing were worked out over 11,000 times per
+   * render (once per binding of every keyframe piece), about 20 ms on
+   * every keystroke and caret move. */
+  private readonly tileLooks = computed(() => {
+    const aspect = this.columnAspect();
+    const looks = new Map<string, TileLook>();
+    for (const tile of this.omTiles()) {
+      looks.set(tile.derivativeId, this.computeTileLook(tile, aspect));
+    }
+    return looks;
+  });
+
+  private tileLook(tile: OmTile): TileLook {
+    return this.tileLooks().get(tile.derivativeId) ?? this.computeTileLook(tile, this.columnAspect());
+  }
+
+  private computeTileLook(tile: OmTile, aspect: number | null): TileLook {
+    const look = this.clipStyleForTile(tile);
+    const size = look.clipSize ?? DEFAULT_CLIP_SIZE;
+    const tag = this.tileParagraphTag().get(tile.derivativeId);
+    const pt = (tag ? this.effectiveStyle(tag).lineSpacing : undefined) ?? DEFAULT_LINE_SPACING_PT;
+    return {
+      size,
+      spacing: (CLIP_BASE_GAP_PX * (look.wordSpacing ?? 100)) / 100,
+      lineSpacingPx: (pt * PT_TO_PX) / 2,
+      columnWidth: size * (aspect ?? 0),
+      parts: tile.columns > 1 && aspect !== null ? Array.from({ length: tile.columns }, (_, k) => k) : [],
+    };
   }
 
   /** The clip-to-clip spacing, rendered as this clip's own margin-left --
    * found live to default far too wide (a fixed 14px); 4px is just enough
    * for a text cursor to visibly land in. */
   protected spacingForTile(tile: OmTile): number {
-    const percent = this.clipStyleForTile(tile).wordSpacing ?? 100;
-    return (CLIP_BASE_GAP_PX * percent) / 100;
+    return this.tileLook(tile).spacing;
   }
 
   /** Found live: "hier ist kein Zeilenabstand bei den Clips" -- wrapped
@@ -4134,9 +4193,7 @@ export class SequenceViewerComponent {
    * lineSpacing -- "Zeilenabstand ist das gleiche für Clips und Text-
    * Paragraphen, wir geben das in Punkten an". */
   protected lineSpacingPxForTile(tile: OmTile): number {
-    const tag = this.tileParagraphTag().get(tile.derivativeId);
-    const pt = (tag ? this.effectiveStyle(tag).lineSpacing : undefined) ?? DEFAULT_LINE_SPACING_PT;
-    return (pt * PT_TO_PX) / 2;
+    return this.tileLook(tile).lineSpacingPx;
   }
 
   // ---- Format-Editor: a standalone style manager, independent of any
