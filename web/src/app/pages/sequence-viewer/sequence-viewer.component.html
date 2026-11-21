@@ -74,6 +74,14 @@
     <div class="doc-workspace">
       <div class="page-scroll" #pageScroll [class.spread]="spread()">
         <div
+          class="book-stage"
+          #bookStage
+          [class.spread]="spread()"
+          [style.width.px]="spread() ? bookWidth() : null"
+          [style.height.px]="spread() ? bookHeight() : null"
+        >
+        <div class="book-window" #bookWindow>
+        <div
           class="page"
           #pageEl
           [class.spread]="spread()"
@@ -272,6 +280,10 @@
             <p class="empty">Noch keine Analyse für diese Quelle -- das Video enthält noch keine Szenen.</p>
           }
         </div>
+        </div>
+        </div>
+        <!-- book view: copies of the page for the rows without the real one -->
+        <div class="book-clones" #bookClones></div>
         </div>
       </div>
 

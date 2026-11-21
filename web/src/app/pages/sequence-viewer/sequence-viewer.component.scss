@@ -276,7 +276,7 @@
 // Doppelseiten: the flow in columns, one per page, side by side; the
 // browser breaks it onto the next page (column-fill: auto, fixed height).
 .page.spread {
-  margin: 0 16px 24px;
+  margin: 0;
   column-fill: auto;
   overflow: visible;
 
@@ -287,6 +287,25 @@
 
 .page-scroll.spread {
   overflow: auto;
+}
+
+// Buchansicht: the rows of the book, one below the other. The stage is
+// two pages wide and cuts off the pages of the other rows (overflow-x:
+// clip -- not a scroll container, so the caret can never scroll it
+// sideways); each row is a window placed by the component.
+.book-stage.spread {
+  position: relative;
+  margin: 0 auto 24px;
+  overflow-x: clip;
+
+  .book-window {
+    position: absolute;
+  }
+}
+
+.book-clone {
+  pointer-events: none;
+  user-select: none;
 }
 
 // the spine of the open book: a soft shade where the two pages meet

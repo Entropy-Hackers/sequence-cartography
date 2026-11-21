@@ -230,7 +230,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-20 schnelleres Rendering';
+  protected readonly buildMarker = 'build 2026-11-21 Buch nach unten';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -274,6 +274,9 @@ export class SequenceViewerComponent {
   private readonly video = viewChild<ElementRef<HTMLVideoElement>>('video');
   private readonly pageScroll = viewChild<ElementRef<HTMLDivElement>>('pageScroll');
   private readonly pageEl = viewChild<ElementRef<HTMLDivElement>>('pageEl');
+  private readonly bookStage = viewChild<ElementRef<HTMLDivElement>>('bookStage');
+  private readonly bookWindow = viewChild<ElementRef<HTMLDivElement>>('bookWindow');
+  private readonly bookCloneHost = viewChild<ElementRef<HTMLDivElement>>('bookClones');
 
   // ---- Seitenlayout: the document's page (format, orientation, margins
   // in mm, default A4) and the page breaks the layout pass computes. ----
@@ -618,24 +621,32 @@ export class SequenceViewerComponent {
         // private window etc.: just not remembered
       }
     });
-    // Mouse moves and wheel turns run outside Angular -- found live: every
+    // Mouse moves and scrolling run outside Angular -- found live: every
     // single one re-rendered the page and re-ran the whole layout, so a
     // trackpad's scroll events arrived far apart on a larger document.
     const zone = inject(NgZone);
-    const onMove = (event: PointerEvent) => this.onGlobalPointerMove(event, zone);
-    const onWheel = (event: WheelEvent) => {
-      const scroller = this.pageScroll()?.nativeElement;
-      if (scroller && event.target instanceof Node && scroller.contains(event.target)) {
-        this.onPageWheel(event);
-      }
+    const onMove = (event: PointerEvent) => {
+      this.onGlobalPointerMove(event, zone);
+      this.bookRowUnderPointer(event);
     };
+    const onDown = () => (this.pointerHeld = true);
+    const onUp = () => (this.pointerHeld = false);
     zone.runOutsideAngular(() => {
       document.addEventListener('pointermove', onMove);
-      document.addEventListener('wheel', onWheel, { passive: false });
+      document.addEventListener('pointerdown', onDown, true);
+      document.addEventListener('pointerup', onUp, true);
+      document.addEventListener('pointercancel', onUp, true);
+      document.addEventListener('scroll', this.onBookScrollListener, true);
     });
     inject(DestroyRef).onDestroy(() => {
       document.removeEventListener('pointermove', onMove);
-      document.removeEventListener('wheel', onWheel);
+      document.removeEventListener('pointerdown', onDown, true);
+      document.removeEventListener('pointerup', onUp, true);
+      document.removeEventListener('pointercancel', onUp, true);
+      document.removeEventListener('scroll', this.onBookScrollListener, true);
+      if (this.bookCloneTimer) {
+        clearTimeout(this.bookCloneTimer);
+      }
       this.layoutObserver?.disconnect();
     });
   }
@@ -659,6 +670,9 @@ export class SequenceViewerComponent {
       this.layoutObserver = new MutationObserver((records) => {
         if (records.some((r) => this.affectsLayout(r))) {
           this.requestLayout();
+        } else if (records.some((r) => !(r.target as Element).closest?.('.cursor-line'))) {
+          // a selection highlight etc.: the copies of the other rows too
+          this.scheduleBookClones();
         }
       });
       this.layoutObserver.observe(page, { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true });
@@ -715,75 +729,215 @@ export class SequenceViewerComponent {
     return true;
   }
 
-  /** Doppelseiten: the mouse wheel turns the pages (scrolls sideways). */
-  /** Doppelseiten: one scroll gesture turns one spread -- down to the
-   * next two pages, up to the previous ones (1, then 2/3, then 4/5, ...).
-   * A gesture is a run of wheel events without a pause; a trackpad's
-   * momentum keeps sending them long after the fingers lifted (found
-   * live in Safari: one swipe leafed through several spreads), so the
-   * rest of a gesture after its turn is ignored. Spreads taller than the
-   * view scroll down first; a turn needs a gesture that starts at their
-   * end. */
-  private wheelSum = 0;
-  private lastWheelAt = 0;
-  private gestureTurned = false;
-  private gestureFrom: { top: boolean; bottom: boolean } = { top: true, bottom: true };
+  // ---- Buchansicht: the spreads one below the other, scrolled down like
+  // any document (found live: "das Scrollen in der Doppelseite soll auch
+  // nach unten gehen") -- page 1 alone on the right, below it 2/3, then
+  // 4/5. The flow itself stays one row of CSS columns (one per page, the
+  // browser breaks it onto the pages); a row of the book is a window onto
+  // two of those columns. Only one window holds the real, editable page --
+  // the row under the mouse, else the row with the caret; the other rows
+  // show non-interactive copies of it, refreshed after changes. (Wrapping
+  // columns into rows natively -- column-wrap/column-height -- exists in
+  // Chrome only, not in Safari.) ----
 
-  private onPageWheel(event: WheelEvent): void {
-    const el = this.pageScroll()?.nativeElement;
-    if (!this.spread() || !el || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+  private bookRow = 0;
+  private readonly onBookScrollListener = (event: Event) => {
+    if (event.target === this.pageScroll()?.nativeElement) {
+      this.onBookScroll();
+    }
+  };
+  private bookKey = '';
+  private bookCloneVersion = 0;
+  private readonly bookClones = new Map<number, { el: HTMLElement; version: number }>();
+  private bookCloneTimer: ReturnType<typeof setTimeout> | null = null;
+  private bookScrollScheduled = false;
+  private pointerHeld = false;
+
+  /** Rows of the book: page 1 alone, then two pages each. */
+  protected bookRows(): number {
+    return Math.ceil((this.pageCount() + 1) / 2);
+  }
+
+  protected bookRowStride(): number {
+    return (this.pageGeometry().height + PAGE_GAP_PX) * this.zoom();
+  }
+
+  protected bookHeight(): number {
+    return this.bookRows() * this.bookRowStride() - PAGE_GAP_PX * this.zoom();
+  }
+
+  protected bookWidth(): number {
+    return 2 * (this.pageGeometry().width + this.spreadGap) * this.zoom() - this.spreadGap * this.zoom();
+  }
+
+  /** Puts the real page into its row and shows copies in the other rows
+   * that are in view (plus one row either side). */
+  private syncBook(): void {
+    const win = this.bookWindow()?.nativeElement;
+    const host = this.bookCloneHost()?.nativeElement;
+    const scroller = this.pageScroll()?.nativeElement;
+    if (!win || !host || !scroller) {
       return;
     }
-    const now = performance.now();
-    const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
-    const atTop = el.scrollTop <= 1;
-    if (now - this.lastWheelAt > 220) {
-      this.wheelSum = 0;
-      this.gestureTurned = false;
-      this.gestureFrom = { top: atTop, bottom: atBottom };
-    }
-    this.lastWheelAt = now;
-    const down = event.deltaY > 0;
-    // still room to scroll within these two pages, or a gesture that
-    // didn't start at their end: ordinary scrolling
-    if ((down && !(atBottom && this.gestureFrom.bottom)) || (!down && !(atTop && this.gestureFrom.top))) {
+    if (!this.spread()) {
+      if (this.bookKey) {
+        win.style.left = '';
+        win.style.top = '';
+        host.replaceChildren();
+        this.bookClones.clear();
+        this.bookKey = '';
+        this.bookRow = 0;
+      }
       return;
     }
-    event.preventDefault();
-    if (this.gestureTurned) {
-      return;
+    const rows = this.bookRows();
+    this.bookRow = Math.max(0, Math.min(rows - 1, this.bookRow));
+    const geo = this.pageGeometry();
+    const zoom = this.zoom();
+    const key = `${zoom}|${rows}|${geo.width}|${geo.height}`;
+    if (key !== this.bookKey) {
+      host.replaceChildren();
+      this.bookClones.clear();
+      this.bookKey = key;
     }
-    this.wheelSum += event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
-    if (Math.abs(this.wheelSum) < 30) {
-      return;
+    this.placeBookWindow(win, this.bookRow);
+    const stride = this.bookRowStride();
+    const stageTop = (this.bookStage()?.nativeElement.offsetTop ?? 0);
+    const first = Math.max(0, Math.floor((scroller.scrollTop - stageTop) / stride) - 1);
+    const last = Math.min(rows - 1, Math.floor((scroller.scrollTop + scroller.clientHeight - stageTop) / stride) + 1);
+    for (const [row, clone] of this.bookClones) {
+      if (row < first || row > last) {
+        clone.el.remove();
+        this.bookClones.delete(row);
+      }
     }
-    const direction = Math.sign(this.wheelSum);
-    this.gestureTurned = true;
-    if (this.turnSpread(direction)) {
-      el.scrollTop = direction > 0 ? 0 : el.scrollHeight;
+    for (let row = first; row <= last; row++) {
+      const existing = this.bookClones.get(row);
+      if (row === this.bookRow) {
+        if (existing) {
+          existing.el.hidden = true;
+        }
+        continue;
+      }
+      if (existing && existing.version === this.bookCloneVersion) {
+        existing.el.hidden = false;
+        continue;
+      }
+      const clone = win.cloneNode(true) as HTMLElement;
+      clone.removeAttribute('id');
+      clone.classList.add('book-clone');
+      clone.setAttribute('inert', '');
+      clone.setAttribute('aria-hidden', 'true');
+      for (const el of Array.from(clone.querySelectorAll('[contenteditable]'))) {
+        el.setAttribute('contenteditable', 'false');
+      }
+      this.placeBookWindow(clone, row);
+      if (existing) {
+        existing.el.replaceWith(clone);
+      } else {
+        host.append(clone);
+      }
+      this.bookClones.set(row, { el: clone, version: this.bookCloneVersion });
     }
   }
 
-  /** One spread on (1) or back (-1); false at the first/last one. */
-  private turnSpread(direction: number): boolean {
-    const el = this.pageScroll()?.nativeElement;
-    const page = this.pageEl()?.nativeElement;
-    if (!el || !page) {
-      return false;
+  /** A row's window: moved down to its row and left by two pages a row,
+   * so pages 2r and 2r+1 (slot 0 is the empty one before page 1) show. */
+  private placeBookWindow(el: HTMLElement, row: number): void {
+    const zoom = this.zoom();
+    el.style.left = `${-row * 2 * (this.pageGeometry().width + this.spreadGap) * zoom}px`;
+    el.style.top = `${row * this.bookRowStride()}px`;
+  }
+
+  /** The copies show the page as it was; after a change they're renewed
+   * once typing pauses, not on every keystroke. */
+  private scheduleBookClones(): void {
+    if (!this.spread()) {
+      return;
     }
-    const geo = this.pageGeometry();
-    const slots = this.pageCount() + 1 + ((this.pageCount() + 1) % 2);
-    const pageRect = page.getBoundingClientRect();
-    const slotPx = (pageRect.width / (slots * (geo.width + this.spreadGap) - this.spreadGap)) * (geo.width + this.spreadGap);
-    const pageLeft = pageRect.left - el.getBoundingClientRect().left + el.scrollLeft;
-    const spreads = Math.ceil(slots / 2);
-    const current = Math.round((el.scrollLeft - pageLeft + 16) / (2 * slotPx));
-    const target = Math.max(0, Math.min(spreads - 1, current + direction));
-    if (target === current) {
-      return false;
+    this.bookCloneVersion++;
+    if (this.bookCloneTimer) {
+      clearTimeout(this.bookCloneTimer);
     }
-    el.scrollTo({ left: Math.max(0, pageLeft - 16 + target * 2 * slotPx) });
-    return true;
+    this.bookCloneTimer = setTimeout(() => {
+      this.bookCloneTimer = null;
+      this.syncBook();
+    }, 150);
+  }
+
+  private setBookRow(row: number): void {
+    if (row === this.bookRow) {
+      return;
+    }
+    // the row being left keeps showing what it shows now
+    const old = this.bookClones.get(this.bookRow);
+    if (old) {
+      old.el.remove();
+      this.bookClones.delete(this.bookRow);
+    }
+    this.bookRow = row;
+    this.syncBook();
+  }
+
+  private onBookScroll(): void {
+    if (!this.spread() || this.bookScrollScheduled) {
+      return;
+    }
+    this.bookScrollScheduled = true;
+    requestAnimationFrame(() => {
+      this.bookScrollScheduled = false;
+      this.syncBook();
+    });
+  }
+
+  /** The row under the mouse gets the real page, so whatever is clicked
+   * is the real thing -- not while a button is held (a selection being
+   * dragged stays where it started). */
+  private bookRowUnderPointer(event: PointerEvent): void {
+    const stage = this.bookStage()?.nativeElement;
+    if (!this.spread() || !stage || event.buttons !== 0) {
+      return;
+    }
+    const rect = stage.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
+      return;
+    }
+    const row = Math.floor((event.clientY - rect.top) / this.bookRowStride());
+    if (row >= 0 && row < this.bookRows()) {
+      this.setBookRow(row);
+    }
+  }
+
+  /** The caret moved onto a page of another row (typing, arrow keys):
+   * that row gets the real page, scrolled into view. */
+  private followCaretInBook(sel: Selection): void {
+    const scroller = this.pageScroll()?.nativeElement;
+    if (!this.spread() || this.pointerHeld || !scroller || !sel.focusNode) {
+      return;
+    }
+    const range = document.createRange();
+    range.setStart(sel.focusNode, sel.focusOffset);
+    let rect: DOMRect | null = range.getClientRects()[0] ?? null;
+    if (!rect || (rect.width === 0 && rect.height === 0)) {
+      const el = sel.focusNode instanceof Element ? sel.focusNode : sel.focusNode.parentElement;
+      rect = el?.getBoundingClientRect() ?? null;
+    }
+    const frame = this.pageFrame();
+    if (!rect || !frame) {
+      return;
+    }
+    const row = Math.floor((this.columnOf(rect, frame) + 1) / 2);
+    if (row < 0 || row >= this.bookRows()) {
+      return;
+    }
+    this.setBookRow(row);
+    const moved = range.getClientRects()[0] ?? rect;
+    const view = scroller.getBoundingClientRect();
+    if (moved.top < view.top) {
+      scroller.scrollTop -= view.top - moved.top + 24;
+    } else if (moved.bottom > view.bottom) {
+      scroller.scrollTop += moved.bottom - view.bottom + 24;
+    }
   }
 
   @HostListener('window:resize')
@@ -802,6 +956,8 @@ export class SequenceViewerComponent {
     } else {
       this.paginate();
     }
+    this.syncBook();
+    this.scheduleBookClones();
   }
 
   private removePageSpacers(): void {
@@ -2036,6 +2192,9 @@ export class SequenceViewerComponent {
   protected onSelectionChange(): void {
     const sel = document.getSelection();
     const root = this.flowRoot()?.nativeElement;
+    if (root && sel?.focusNode && root.contains(sel.focusNode)) {
+      this.followCaretInBook(sel);
+    }
     if (!root || !sel || !sel.anchorNode || !root.contains(sel.anchorNode)) {
       // Selection is elsewhere (a sidebar input, nothing at all, ...) --
       // leave caretContext/clipSelection exactly as they were, same as a
