@@ -6,6 +6,8 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { applyRunPatch, clearRunKeys, normalizeRuns, removeRange, runsEqual, sliceRuns, styleAt } from './text-runs';
+import { OutlinePanelComponent, SectionAction } from './outline-panel.component';
+import { UndoEntry, UndoHistory } from './undo-history';
 import {
   AnalysisRun,
   CHARACTER_KEYS,
@@ -16,6 +18,7 @@ import {
   effectiveClipStyle,
   effectiveTextStyle,
   Feature,
+  HierarchySection,
   OmTile,
   omTilesFromDerivatives,
   PAGE_DEFAULTS,
@@ -194,8 +197,8 @@ function keepSpaces(text: string): string {
     while (j < c.length && c[j] === ' ') {
       j++;
     }
-    const atStart = i === 0 || c[i - 1] === '\t' || c[i - 1] === '\u00a0';
-    const atEnd = j === c.length || c[j] === '\t';
+    const atStart = i === 0 || c[i - 1] === '\t' || c[i - 1] === '\n' || c[i - 1] === '\u00a0';
+    const atEnd = j === c.length || c[j] === '\t' || c[j] === '\n';
     for (let k = i; k < j; k++) {
       if (atStart || atEnd || k < j - 1) {
         c[k] = '\u00a0';
@@ -206,9 +209,20 @@ function keepSpaces(text: string): string {
   return c.join('');
 }
 
-/** Escaped text for innerHTML; a tab keeps its width in its own span. */
+/** Escaped text for innerHTML; a tab keeps its width in its own span, a
+ * manual line break (Shift+Enter, a "\n" in the text) breaks the line the
+ * same way -- one character in the text, so offsets stay plain. */
 function textHtml(text: string): string {
-  return escapeHtml(text).replaceAll('\t', '<span class="tab" style="white-space:pre">\t</span>');
+  return escapeHtml(text)
+    .replaceAll('\t', '<span class="tab" style="white-space:pre">\t</span>')
+    .replaceAll('\n', '<span class="br" style="white-space:pre">\n</span>');
+}
+
+/** Clip formatting features, comparable regardless of order and ids. */
+function featuresKey(features: Feature[]): string {
+  return JSON.stringify(
+    features.map((f) => [f.type, f.start, f.end, f.properties, f.style_id]).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
+  );
 }
 
 function escapeHtml(text: string): string {
@@ -218,7 +232,7 @@ function escapeHtml(text: string): string {
 @Component({
   selector: 'app-sequence-viewer',
   standalone: true,
-  imports: [MatButtonModule, MatButtonToggleModule, MatIconModule, RouterLink],
+  imports: [MatButtonModule, MatButtonToggleModule, MatIconModule, RouterLink, OutlinePanelComponent],
   templateUrl: './sequence-viewer.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sequence-viewer.component.scss',
@@ -230,7 +244,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-21 Buch Safari';
+  protected readonly buildMarker = 'build 2026-11-21 M4 Gliederung/Undo';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -447,6 +461,10 @@ export class SequenceViewerComponent {
   }
 
   protected async updatePage(changes: Partial<PageSetup>): Promise<void> {
+    return this.undoable('Seite einrichten', () => this.updatePageImpl(changes));
+  }
+
+  private async updatePageImpl(changes: Partial<PageSetup>): Promise<void> {
     const sequence = this.sequence();
     if (!sequence) {
       return;
@@ -1022,6 +1040,7 @@ export class SequenceViewerComponent {
     this.markClipBreaks();
     if (this.spread()) {
       this.removePageSpacers();
+      this.forceColumnBreaks();
       this.countSpreadPages();
     } else {
       this.paginate();
@@ -1056,6 +1075,31 @@ export class SequenceViewerComponent {
       ? rects[1].left - rects[0].left
       : (this.pageGeometry().width + (this.spread() ? this.spreadGap : PAGE_GAP_PX)) * scale;
     return { left: rects[0].left, top: rects[0].top, scale, sheets: rects, stride };
+  }
+
+  /** Seitenumbruch in the Doppelseiten view: a paragraph that starts a
+   * new page is pushed to the top of the next column by its own top
+   * padding (filling the rest of the current one). Found: Firefox knows
+   * no forced column breaks at all (break-before: column isn't even
+   * parsed); where the browser already broke there, it sits at a column
+   * top and nothing happens. One after another -- each push moves the
+   * paragraphs after it. */
+  private forceColumnBreaks(): void {
+    const root = this.flowRoot()?.nativeElement;
+    const frame = this.pageFrame();
+    if (!root || !frame) {
+      return;
+    }
+    const geo = this.pageGeometry();
+    const columnBottom = geo.height - geo.bottom;
+    for (const para of Array.from(root.querySelectorAll<HTMLElement>('.flow-paragraph.page-break-before'))) {
+      const y = (para.getBoundingClientRect().top - frame.top) / frame.scale;
+      if (y <= geo.top + 0.5) {
+        continue;
+      }
+      para.classList.add('page-pushed');
+      para.style.paddingTop = `${Math.max(0, columnBottom - y + 1)}px`;
+    }
   }
 
   /** Doppelseiten: as many pages as columns the flow fills -- up to the
@@ -1130,7 +1174,14 @@ export class SequenceViewerComponent {
     for (let guard = 0; guard < 500; guard++) {
       const lines = this.measureLines(page, root);
       let i = from;
-      while (i < lines.length && lines[i].bottom <= contentBottom(k) + 0.5) {
+      const forcedBreak = (line: FlowLine) =>
+        line.paragraphStart && !!line.first.closest('.flow-paragraph')?.classList.contains('page-break-before');
+      while (
+        i < lines.length &&
+        lines[i].bottom <= contentBottom(k) + 0.5 &&
+        // not the first line looked at on this page: that one already starts it
+        !(i > from && forcedBreak(lines[i]) && lines[i].top > contentTop(k) + 0.5)
+      ) {
         i++;
       }
       if (i >= lines.length) {
@@ -1670,21 +1721,37 @@ export class SequenceViewerComponent {
     return !this.clipEditBusy() && !!this.source() && this.joinBoundary() !== null;
   }
 
-  protected splitClipAtPlayhead(): Promise<void> {
+  protected async splitClipAtPlayhead(): Promise<void> {
     const at = this.positionMs();
-    return this.canSplitClip()
-      ? this.runClipEdit('Clip wird geteilt …', (id) => this.sourcesService.splitClip(id, at), at)
-      : Promise.resolve();
+    if (!this.canSplitClip()) {
+      return;
+    }
+    const split = () => this.runClipEdit('Clip wird geteilt …', (id) => this.sourcesService.splitClip(id, at), at);
+    const join = (boundary: number) => () => this.runClipEdit('Clips werden verbunden …', (id) => this.sourcesService.joinClips(id, boundary), boundary);
+    const before = new Set(this.omTiles().map((t) => t.startMs));
+    if (await split()) {
+      // the worker snaps the cut to a frame: undo joins at the new boundary
+      const boundary = this.omTiles().map((t) => t.startMs).find((ms) => !before.has(ms)) ?? at;
+      this.recordCustom('Clip teilen', async () => void (await join(boundary)()), async () => void (await split()));
+    }
   }
 
-  protected joinClipsAtCaret(): Promise<void> {
+  protected async joinClipsAtCaret(): Promise<void> {
     const at = this.joinBoundary();
-    return at !== null && this.canJoinClips()
-      ? this.runClipEdit('Clips werden verbunden …', (id) => this.sourcesService.joinClips(id, at), at)
-      : Promise.resolve();
+    if (at === null || !this.canJoinClips()) {
+      return;
+    }
+    const join = () => this.runClipEdit('Clips werden verbunden …', (id) => this.sourcesService.joinClips(id, at), at);
+    if (await join()) {
+      this.recordCustom(
+        'Clips verbinden',
+        async () => void (await this.runClipEdit('Clip wird geteilt …', (id) => this.sourcesService.splitClip(id, at), at)),
+        async () => void (await join()),
+      );
+    }
   }
 
-  private async runClipEdit(busy: string, start: (sourceId: string) => Promise<AnalysisRun>, at: number): Promise<void> {
+  private async runClipEdit(busy: string, start: (sourceId: string) => Promise<AnalysisRun>, at: number): Promise<boolean> {
     const sourceId = this.source()!.id;
     this.error.set(null);
     this.clipEditBusy.set(busy);
@@ -1704,9 +1771,14 @@ export class SequenceViewerComponent {
       this.clipSelection.set([]);
       this.source.set(await this.sourcesService.get(sourceId));
       this.seekTo(at);
+      return true;
     } catch (e) {
       const apiError = (e as { error?: { error?: string } })?.error?.error;
       this.error.set(`${busy.replace(' …', '')} fehlgeschlagen: ${apiError ?? (e as Error)?.message ?? e}`);
+      if (this.undoReplaying) {
+        throw e;
+      }
+      return false;
     } finally {
       this.clipEditBusy.set(null);
     }
@@ -2225,12 +2297,12 @@ export class SequenceViewerComponent {
         // deleted word -- found live: emptied marks stayed behind, invisible
         // and impossible to delete.
         const removeMark = tag.level !== HEADING_LEVEL && title === '';
-        const updated = await this.withLatestRevision((id, rev) => {
+        const updated = await this.undoable('Tippen', () => this.withLatestRevision((id, rev) => {
           const currentId = this.tagByKey(key)?.id ?? tag.id;
           return removeMark
             ? this.sequencesService.deleteTag(id, rev, currentId)
             : this.sequencesService.updateTag(id, rev, currentId, { title, ...(runs ? { runs } : {}) });
-        });
+        }), key);
         this.sequence.set(updated);
         // Only clear the buffer if nothing newer was typed while this
         // PATCH was in flight -- otherwise the next sync picks it up.
@@ -2780,6 +2852,10 @@ export class SequenceViewerComponent {
   // fires while focus is in a sidebar field like the style-name input. ----
 
   protected onFlowKeydown(event: KeyboardEvent): void {
+    if (this.handleEditorShortcut(event)) {
+      event.preventDefault();
+      return;
+    }
     if ((event.key === 'Backspace' || event.key === 'Delete') && this.effectiveMode() === 'edit') {
       const deleting = this.deleteAcrossSelection();
       if (deleting) {
@@ -2822,6 +2898,71 @@ export class SequenceViewerComponent {
     }
   }
 
+  /** Undo/redo, outline levels, section boundaries, manual breaks.
+   * Chords with Cmd count even while Cmd alone would be the navigate peek
+   * (the element's keydown comes before the document's, which ends it). */
+  private handleEditorShortcut(event: KeyboardEvent): boolean {
+    const mod = event.metaKey || event.ctrlKey;
+    const key = event.key.toLowerCase();
+    if (mod && !event.altKey && key === 'z') {
+      void (event.shiftKey ? this.redo() : this.undo());
+      return true;
+    }
+    if (event.ctrlKey && !event.metaKey && !event.altKey && key === 'y') {
+      void this.redo();
+      return true;
+    }
+    // Strg+Alt+1..9 heading level, Strg+Alt+0 body text (like Word);
+    // the code, not the key -- Alt changes the key on a Mac
+    const digit = /^Digit([0-9])$/.exec(event.code);
+    if (mod && event.altKey && digit) {
+      const tag = this.paragraphTag();
+      if (tag) {
+        void this.setOutlineLevel(tag, Number(digit[1]));
+      }
+      return true;
+    }
+    if (event.altKey && event.shiftKey && !mod && event.key.startsWith('Arrow')) {
+      const tag = this.paragraphTag();
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        if (tag) {
+          void this.shiftOutline(tag, event.key === 'ArrowLeft' ? -1 : 1);
+        }
+        return true;
+      }
+      const heading = this.activeSectionTag();
+      if (heading) {
+        void this.moveSectionBoundary(heading, event.key === 'ArrowUp' ? -1 : 1);
+      }
+      return true;
+    }
+    if (event.key === 'Enter' && event.shiftKey && !mod && !event.altKey) {
+      this.insertLineBreak();
+      return true;
+    }
+    if (event.key === 'Enter' && mod && !event.altKey) {
+      // Seitenumbruch: a new paragraph here that starts on a new page
+      const action = this.structuralKeyAction('Enter', this.caretContext(), { pageBreakBefore: true });
+      if (action) {
+        void action();
+      }
+      return true;
+    }
+    return false;
+  }
+
+  /** Shift+Enter: a line break inside the paragraph -- a "\n" in the text
+   * (or a text of its own between two clips). */
+  private insertLineBreak(): void {
+    if (this.effectiveMode() !== 'edit' || this.insertIntoText('\n')) {
+      return;
+    }
+    const ctx = this.caretContext();
+    if (ctx?.kind === 'gap' || ctx?.kind === 'end') {
+      this.typeIntoGap(ctx, '\n');
+    }
+  }
+
   private caretOffsetIn(tag: StructureTag): number {
     const sel = document.getSelection();
     if (!this.displayTitle(tag) || sel?.anchorNode?.nodeType !== Node.TEXT_NODE) {
@@ -2854,6 +2995,14 @@ export class SequenceViewerComponent {
     let last: Text | null = null;
     for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
       if (offset <= n.length) {
+        // right after a manual line break: the start of the next line, not
+        // the end of the one before
+        if (offset === n.length && n.data.endsWith('\n')) {
+          const next = walker.nextNode() as Text | null;
+          if (next) {
+            return { node: next, offset: 0 };
+          }
+        }
         return { node: n, offset };
       }
       offset -= n.length;
@@ -2864,7 +3013,7 @@ export class SequenceViewerComponent {
 
   /** What Backspace/Delete/Enter do at the caret -- null leaves it to the
    * browser (ordinary text editing inside a title/mark). */
-  private structuralKeyAction(key: string, ctx: CaretContext): (() => Promise<void>) | null {
+  private structuralKeyAction(key: string, ctx: CaretContext, newParagraphStyle: TextStyleAttributes = {}): (() => Promise<void>) | null {
     const none = () => Promise.resolve();
     const root = this.flowRoot()?.nativeElement;
     const sel = document.getSelection();
@@ -2882,10 +3031,10 @@ export class SequenceViewerComponent {
           return none;
         }
         return () => this.structuralEdit({ index: index + 1 }, (id, rev) =>
-          this.sequencesService.addTag(id, rev, ctx.at, '', HEADING_LEVEL, null, ctx.ordinal),
+          this.sequencesService.addTag(id, rev, ctx.at, '', HEADING_LEVEL, null, ctx.ordinal, [], newParagraphStyle),
         );
       }
-      return () => this.splitAtCaret(ctx.tag, this.caretOffsetIn(ctx.tag), index);
+      return () => this.splitAtCaret(ctx.tag, this.caretOffsetIn(ctx.tag), index, newParagraphStyle);
     }
 
     if (ctx.kind === 'gap' || ctx.kind === 'end') {
@@ -2988,7 +3137,7 @@ export class SequenceViewerComponent {
   /** Return inside a title or a text between clips: the text after the
    * caret starts a new paragraph right after it (with whatever follows),
    * like splitting a line in a text editor. */
-  private async splitAtCaret(tag: StructureTag, offset: number, index: number): Promise<void> {
+  private async splitAtCaret(tag: StructureTag, offset: number, index: number, newParagraphStyle: TextStyleAttributes = {}): Promise<void> {
     const text = this.displayTitle(tag);
     const left = text.slice(0, offset);
     const right = text.slice(offset);
@@ -2999,7 +3148,9 @@ export class SequenceViewerComponent {
     const dropMark = tag.level !== HEADING_LEVEL && !left;
     await this.structuralEdit({ index: dropMark ? index : index + 1 }, async (id, rev) => {
       const current = this.fresh(tag);
-      let updated = await this.sequencesService.addTag(id, rev, current.at, right, HEADING_LEVEL, null, current.ordinal + 1, rightRuns);
+      let updated = await this.sequencesService.addTag(
+        id, rev, current.at, right, HEADING_LEVEL, null, current.ordinal + 1, rightRuns, newParagraphStyle,
+      );
       const kept = updated.current_revision?.tags.find((t) => this.tagKey(t) === this.tagKey(current));
       if (kept && updated.current_revision_id && (kept.title !== left || !runsEqual(kept.runs ?? [], leftRuns))) {
         updated = dropMark
@@ -3036,8 +3187,9 @@ export class SequenceViewerComponent {
         throw new Error('sequence not loaded');
       }
       let result: Sequence;
+      let base = sequence.current_revision_id;
       try {
-        result = await edit(sequence.id, sequence.current_revision_id);
+        result = await edit(sequence.id, base);
       } catch (e) {
         if (!(e instanceof HttpErrorResponse) || e.status !== 409) {
           throw e;
@@ -3047,14 +3199,222 @@ export class SequenceViewerComponent {
         if (!latest?.current_revision_id) {
           throw e;
         }
-        result = await edit(latest.id, latest.current_revision_id);
+        base = latest.current_revision_id;
+        result = await edit(latest.id, base);
       }
       this.sequence.set(result);
+      if (result.current_revision_id) {
+        this.noteRevisionWrite(base, result.current_revision_id);
+      }
       return result;
     };
     const next = this.writeQueue.then(run, run);
     this.writeQueue = next.catch(() => undefined);
     return next;
+  }
+
+  // ---- Rückgängig / Wiederholen (see undo-history.ts). Every revision
+  // write is recorded -- by itself, or as part of the user action around
+  // it (undoable), which also catches the parts outside the revision:
+  // clip formatting (features) and the page setup. ----
+
+  private readonly history = new UndoHistory<Feature[], Partial<PageSetup>>();
+  /** Bumped whenever the history changes, so the buttons follow. */
+  private readonly historyVersion = signal(0);
+  protected readonly canUndo = computed(() => (this.historyVersion(), this.history.canUndo));
+  protected readonly canRedo = computed(() => (this.historyVersion(), this.history.canRedo));
+  protected readonly undoTitle = computed(() => (this.historyVersion(), this.history.undoLabel));
+  protected readonly redoTitle = computed(() => (this.historyVersion(), this.history.redoLabel));
+  private undoGroup: {
+    before: string | null;
+    after: string | null;
+    features: Feature[];
+    page: Partial<PageSetup>;
+  } | null = null;
+  private undoReplaying = false;
+  private undoBusy = false;
+
+  private noteRevisionWrite(before: string, after: string): void {
+    if (this.undoReplaying || before === after) {
+      return;
+    }
+    if (this.undoGroup) {
+      this.undoGroup.before ??= before;
+      this.undoGroup.after = after;
+      return;
+    }
+    this.history.record({ label: 'Bearbeiten', revision: { before, after, current: after }, time: Date.now() });
+    this.historyVersion.update((v) => v + 1);
+  }
+
+  /** One undo step for a whole user action, however many writes it takes.
+   * Pending typing is saved first, as its own step. */
+  private async undoable<T>(label: string, action: () => Promise<T>, typingKey?: string): Promise<T> {
+    if (this.undoGroup || this.undoReplaying) {
+      return action();
+    }
+    if (!typingKey) {
+      await this.flushPendingTitleSync();
+    }
+    const start = this.sequence();
+    const group = { before: null, after: null, features: start?.features ?? [], page: start?.page ?? {} };
+    this.undoGroup = group;
+    try {
+      return await action();
+    } finally {
+      this.undoGroup = null;
+      const end = this.sequence();
+      const entry: UndoEntry<Feature[], Partial<PageSetup>> = { label, time: Date.now(), typingKey };
+      if (group.before && group.after && group.before !== group.after) {
+        entry.revision = { before: group.before, after: group.after, current: group.after };
+      }
+      if (end && featuresKey(group.features) !== featuresKey(end.features)) {
+        entry.features = { before: group.features, after: end.features };
+      }
+      if (end && JSON.stringify(group.page) !== JSON.stringify(end.page ?? {})) {
+        entry.page = { before: group.page, after: end.page ?? {} };
+      }
+      if (entry.revision || entry.features || entry.page) {
+        this.history.record(entry);
+        this.historyVersion.update((v) => v + 1);
+      }
+    }
+  }
+
+  /** A step that isn't stored in the sequence (e.g. splitting a clip):
+   * recorded with its own way back. */
+  private recordCustom(label: string, undo: () => Promise<void>, redo: () => Promise<void>): void {
+    if (this.undoReplaying) {
+      return;
+    }
+    this.history.record({ label, custom: { undo, redo }, time: Date.now() });
+    this.historyVersion.update((v) => v + 1);
+  }
+
+  protected undo(): Promise<void> {
+    return this.replayHistory('undo');
+  }
+
+  protected redo(): Promise<void> {
+    return this.replayHistory('redo');
+  }
+
+  private async replayHistory(direction: 'undo' | 'redo'): Promise<void> {
+    if (this.undoBusy) {
+      return;
+    }
+    this.undoBusy = true;
+    const caretKey = this.caretKeyForRestore();
+    try {
+      await this.flushPendingTitleSync();
+      await this.writeQueue;
+      const entry = direction === 'undo' ? this.history.peekUndo() : this.history.peekRedo();
+      const sequence = this.sequence();
+      if (!entry || !sequence?.current_revision_id) {
+        return;
+      }
+      if (!UndoHistory.applies(entry, sequence.current_revision_id)) {
+        this.history.clear();
+        this.historyVersion.update((v) => v + 1);
+        this.error.set('Rückgängig/Wiederholen nicht möglich -- die Sequenz wurde inzwischen anderswo geändert.');
+        return;
+      }
+      this.error.set(null);
+      this.undoReplaying = true;
+      let newCurrent: string | null = null;
+      if (entry.revision) {
+        const target = direction === 'undo' ? entry.revision.before : entry.revision.after;
+        const updated = await this.sequencesService.revert(sequence.id, sequence.current_revision_id, target);
+        this.liveTitleDom.clear();
+        this.sequence.set(updated);
+        newCurrent = updated.current_revision_id;
+      }
+      if (entry.features) {
+        await this.restoreFeatures(direction === 'undo' ? entry.features.before : entry.features.after);
+      }
+      if (entry.page) {
+        await this.restorePage(direction === 'undo' ? entry.page.before : entry.page.after);
+      }
+      if (entry.custom) {
+        await (direction === 'undo' ? entry.custom.undo() : entry.custom.redo());
+      }
+      if (entry.features || entry.page) {
+        await this.refreshSequence();
+      }
+      if (direction === 'undo') {
+        this.history.completeUndo(newCurrent);
+      } else {
+        this.history.completeRedo(newCurrent);
+      }
+      this.refreshContext(this.sequence()!);
+      this.restoreCaretAfterReplay(caretKey);
+    } catch {
+      this.error.set(`${direction === 'undo' ? 'Rückgängig' : 'Wiederholen'} fehlgeschlagen.`);
+    } finally {
+      this.undoReplaying = false;
+      this.undoBusy = false;
+      this.historyVersion.update((v) => v + 1);
+    }
+  }
+
+  private caretKeyForRestore(): string | null {
+    const ctx = this.caretContext();
+    return ctx?.kind === 'title' || ctx?.kind === 'cut' ? this.tagKey(ctx.tag) : (this.paragraphTag() ? this.tagKey(this.paragraphTag()!) : null);
+  }
+
+  private restoreCaretAfterReplay(key: string | null): void {
+    setTimeout(() => {
+      const root = this.flowRoot()?.nativeElement;
+      if (!root) {
+        return;
+      }
+      const target = (key ? root.querySelector<HTMLElement>(`[data-key="${key}"]`) : null) ?? this.caretStops(root)[0];
+      if (target) {
+        this.placeCaretAtStop(target, -1);
+      }
+    }, 0);
+  }
+
+  /** Makes the clip formatting features equal to a snapshot -- matched
+   * by type and range (ids change when one is created again). */
+  private async restoreFeatures(target: Feature[]): Promise<void> {
+    const sequence = this.sequence();
+    if (!sequence) {
+      return;
+    }
+    const range = (f: Feature) => `${f.type}|${f.start}|${f.end}`;
+    const wanted = new Map(target.map((f) => [range(f), f]));
+    const present = new Set<string>();
+    for (const f of sequence.features) {
+      const t = wanted.get(range(f));
+      if (!t || present.has(range(f))) {
+        await this.sequencesService.deleteFeature(sequence.id, f.id);
+        continue;
+      }
+      present.add(range(f));
+      if (JSON.stringify(t.properties) !== JSON.stringify(f.properties) || t.style_id !== f.style_id) {
+        const cleared = Object.fromEntries(Object.keys(f.properties).filter((k) => !(k in t.properties)).map((k) => [k, null]));
+        await this.sequencesService.updateFeature(sequence.id, f.id, {
+          properties: { ...cleared, ...t.properties } as Feature['properties'],
+          style_id: t.style_id,
+        });
+      }
+    }
+    for (const t of target) {
+      if (!present.has(range(t))) {
+        await this.sequencesService.createFeature(sequence.id, t.type, t.start, t.end, t.properties, t.style_id);
+      }
+    }
+  }
+
+  private async restorePage(target: Partial<PageSetup>): Promise<void> {
+    const sequence = this.sequence();
+    if (!sequence) {
+      return;
+    }
+    const keys = new Set([...Object.keys(sequence.page ?? {}), ...Object.keys(target)]) as Set<keyof PageSetup>;
+    const patch = Object.fromEntries([...keys].map((k) => [k, target[k] ?? null]));
+    await this.sequencesService.updateSequence(sequence.id, { page: patch });
   }
 
   /** A selection over more than one text (or text and clips): the browser
@@ -3298,6 +3658,12 @@ export class SequenceViewerComponent {
   }
 
   protected onFlowBeforeInput(event: InputEvent): void {
+    // Edit menu Undo/Redo: ours, never the browser's DOM history
+    if (event.inputType === 'historyUndo' || event.inputType === 'historyRedo') {
+      event.preventDefault();
+      void (event.inputType === 'historyUndo' ? this.undo() : this.redo());
+      return;
+    }
     if (this.effectiveMode() !== 'edit') {
       return;
     }
@@ -3560,6 +3926,12 @@ export class SequenceViewerComponent {
 
   @HostListener('document:keydown', ['$event'])
   protected onKeydown(event: KeyboardEvent): void {
+    const target = event.target as HTMLElement | null;
+    const inField = !!target?.closest?.('input, textarea, select, [contenteditable="true"]');
+    if (!event.defaultPrevented && !inField && (event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'z') {
+      event.preventDefault();
+      void (event.shiftKey ? this.redo() : this.undo());
+    }
     if (event.key === 'Meta') {
       this.metaHeld.set(true);
       this.metaChord = false;
@@ -3650,6 +4022,262 @@ export class SequenceViewerComponent {
     const widthRatio = (scrollEl.clientWidth - 32) / (pages * this.pageGeometry().width + (pages - 1) * this.spreadGap);
     const heightRatio = (scrollEl.clientHeight - 32) / this.pageGeometry().height;
     this.zoom.set(this.clampZoom(Math.min(widthRatio, heightRatio)));
+  }
+
+  // ---- Gliederung (Bauprompt sections 4 and 8): headings are paragraphs
+  // with an outline level (from their style H1..H4, or set directly);
+  // the server builds the sections from them. The table of contents, the
+  // roll and the page all show that one outline. ----
+
+  protected readonly sections = computed<HierarchySection[]>(() => this.sequence()?.current_revision?.hierarchy ?? []);
+
+  /** The section the caret's paragraph is in (the deepest one) -- with no
+   * caret, the one at the playhead. Its heading's tag id. */
+  protected readonly activeSectionTagId = computed<string | null>(() => {
+    const sections = this.sections();
+    if (!sections.length) {
+      return null;
+    }
+    const para = this.paragraphTag();
+    if (para) {
+      return this.sectionTagIdAt(para);
+    }
+    const pos = this.positionMs();
+    let found: string | null = null;
+    for (const s of sections) {
+      if (s.start <= pos && pos < s.end) {
+        found = s.tag_id;
+      }
+    }
+    return found;
+  });
+
+  /** The deepest section a paragraph belongs to: the last heading at or
+   * before it in paragraph order (sections come in reading order). */
+  private sectionTagIdAt(tag: StructureTag): string | null {
+    const byId = new Map((this.sequence()?.current_revision?.tags ?? []).map((t) => [t.id, t]));
+    let found: string | null = null;
+    for (const s of this.sections()) {
+      const h = byId.get(s.tag_id);
+      if (h && (h.at < tag.at || (h.at === tag.at && h.ordinal <= tag.ordinal))) {
+        found = s.tag_id;
+      }
+    }
+    return found;
+  }
+
+  private activeSectionTag(): StructureTag | null {
+    const id = this.activeSectionTagId();
+    return (id && this.sequence()?.current_revision?.tags.find((t) => t.id === id)) || null;
+  }
+
+  private sectionOf(tag: StructureTag): HierarchySection | undefined {
+    return this.sections().find((s) => s.tag_id === tag.id);
+  }
+
+  /** The paragraph style that makes a heading of this level (H1..H4). */
+  private headingStyleFor(level: number): ParagraphStyle | undefined {
+    const styles = this.paragraphStyles();
+    return styles.find((s) => s.name === `H${level}` && s.attributes.outlineLevel === level)
+      ?? styles.find((s) => s.attributes.outlineLevel === level);
+  }
+
+  /** Makes a paragraph a heading of `level` (0: body text) -- with the
+   * matching heading style when there is one (it brings the look along,
+   * as Strg+Alt+1 does in Word), else as direct formatting. */
+  protected setOutlineLevel(tag: StructureTag, level: number): Promise<void> {
+    const style = level > 0 ? this.headingStyleFor(level) : this.paragraphStyles().find((s) => s.name === 'Text' && !s.attributes.outlineLevel);
+    const changes = level > 0 && !style
+      ? { style: { outlineLevel: level } }
+      : { style_id: style?.id ?? null, char_style_id: null, style: { outlineLevel: null } as unknown as TextStyleAttributes };
+    return this.undoable(level > 0 ? `Überschrift ${level}` : 'Textkörper', async () => {
+      try {
+        const updated = await this.withLatestRevision((id, rev) => this.sequencesService.updateTag(id, rev, this.fresh(tag).id, changes));
+        this.sequence.set(updated);
+        this.refreshContext(updated);
+      } catch {
+        this.error.set('Gliederungsebene konnte nicht gesetzt werden.');
+      }
+    });
+  }
+
+  /** Ebene höher/tiefer (Alt+Shift+←/→). Body text promoted becomes a
+   * heading one level below the section it is in. */
+  protected shiftOutline(tag: StructureTag, delta: -1 | 1): Promise<void> {
+    const current = this.sectionOf(tag)?.level ?? null;
+    let next: number;
+    if (current === null) {
+      if (delta > 0) {
+        return Promise.resolve();
+      }
+      const enclosing = this.sectionTagIdAt(tag);
+      const level = enclosing ? (this.sections().find((s) => s.tag_id === enclosing)?.level ?? 0) : 0;
+      next = Math.min(9, level + 1);
+    } else {
+      next = Math.min(9, Math.max(1, current + delta));
+    }
+    return next === current ? Promise.resolve() : this.setOutlineLevel(tag, next);
+  }
+
+  /** Verschiebt die Grenze: the section's heading moves to the start of
+   * the clip before it (earlier, that clip joins the section) or of its
+   * second clip (later, its first clip goes to what comes before) --
+   * never past a neighbouring paragraph. */
+  protected async moveSectionBoundary(tag: StructureTag, direction: -1 | 1): Promise<void> {
+    const current = this.fresh(tag);
+    const paragraphs = this.sortedTags().filter((t) => t.level === HEADING_LEVEL);
+    const index = paragraphs.findIndex((t) => this.tagKey(t) === this.tagKey(current));
+    const prev = paragraphs[index - 1];
+    const next = paragraphs[index + 1];
+    const starts = this.omTiles().map((t) => t.startMs);
+    let at: number | undefined;
+    if (direction < 0) {
+      at = starts.filter((ms) => ms < current.at).pop();
+      if (at === undefined || (prev && at < prev.at)) {
+        this.error.set('Die Grenze kann nicht früher liegen -- davor beginnt schon der vorige Absatz.');
+        return;
+      }
+    } else {
+      at = starts.find((ms) => ms > current.at);
+      const limit = next ? next.at : (this.sequence()?.current_revision?.length ?? 0);
+      if (at === undefined || at >= limit) {
+        this.error.set('Die Grenze kann nicht später liegen -- danach beginnt schon der nächste Absatz.');
+        return;
+      }
+    }
+    const target = at;
+    // after whatever already sits at the new place (text before that clip
+    // stays with the paragraph before)
+    const ordinal = Math.max(-1, ...this.sortedTags().filter((t) => t.at === target && this.tagKey(t) !== this.tagKey(current)).map((t) => t.ordinal)) + 1;
+    this.error.set(null);
+    await this.undoable('Grenze verschieben', () =>
+      this.structuralEdit({ key: `${target}:${ordinal}:${HEADING_LEVEL}` }, (id, rev) =>
+        this.sequencesService.updateTag(id, rev, this.fresh(current).id, { at: target, ordinal }),
+      ),
+    );
+    this.seekTo(target);
+  }
+
+  /** Zwei benachbarte Abschnitte zusammenführen: the later section's
+   * heading goes, its content joins the section before (undoable). */
+  protected async mergeSectionIntoPrevious(tag: StructureTag): Promise<void> {
+    const root = this.flowRoot()?.nativeElement;
+    const el = root?.querySelector<HTMLElement>(`[data-key="${this.tagKey(tag)}"]`);
+    const index = root && el ? Math.max(0, this.caretStops(root).indexOf(el) - 1) : 0;
+    this.liveTitleEdits.delete(this.tagKey(tag));
+    this.liveRunEdits.delete(this.tagKey(tag));
+    await this.undoable('Abschnitte zusammenführen', () =>
+      this.structuralEdit({ index, end: true }, (id, rev) => this.sequencesService.deleteTag(id, rev, this.fresh(tag).id)),
+    );
+  }
+
+  protected onSectionAction(event: { action: SectionAction; section: HierarchySection }): void {
+    const tag = this.sequence()?.current_revision?.tags.find((t) => t.id === event.section.tag_id);
+    if (!tag) {
+      return;
+    }
+    switch (event.action) {
+      case 'promote':
+        void this.shiftOutline(tag, -1);
+        break;
+      case 'demote':
+        void this.shiftOutline(tag, 1);
+        break;
+      case 'earlier':
+        void this.moveSectionBoundary(tag, -1);
+        break;
+      case 'later':
+        void this.moveSectionBoundary(tag, 1);
+        break;
+      case 'merge':
+        void this.mergeSectionIntoPrevious(tag);
+        break;
+    }
+  }
+
+  /** A section chosen in the table of contents: its heading on the page
+   * (caret at its start, scrolled into view) and its start in the player. */
+  protected openSection(section: HierarchySection): void {
+    const tag = this.sequence()?.current_revision?.tags.find((t) => t.id === section.tag_id);
+    const root = this.flowRoot()?.nativeElement;
+    this.seekTo(section.start);
+    const el = tag && root ? root.querySelector<HTMLElement>(`[data-key="${this.tagKey(tag)}"]`) : null;
+    if (root && el) {
+      root.focus({ preventScroll: true });
+      this.placeCaretAtStop(el, 1);
+      if (!this.spread()) {
+        el.scrollIntoView({ block: 'center' });
+      }
+    }
+  }
+
+  /** A point on the roll: the player goes there, the page shows its clip. */
+  protected seekFromRoll(ms: number): void {
+    this.seekTo(ms);
+    const tile = this.omTiles().find((t) => t.startMs <= ms && ms < t.endMs);
+    const el = tile ? this.flowRoot()?.nativeElement.querySelector<HTMLElement>(`[data-derivative-id="${tile.derivativeId}"]`) : null;
+    if (el && !this.spread()) {
+      el.scrollIntoView({ block: 'center' });
+    }
+  }
+
+  protected async renameLevel(event: { level: number; name: string }): Promise<void> {
+    const sequence = this.sequence();
+    if (!sequence) {
+      return;
+    }
+    try {
+      const updated = await this.sequencesService.updateSequence(sequence.id, {
+        hierarchy_profile: { [String(event.level)]: event.name.trim() || null },
+      });
+      this.sequence.update((current) =>
+        current && current.current_revision_id === updated.current_revision_id
+          ? { ...current, hierarchy_profile: updated.hierarchy_profile, current_revision: updated.current_revision }
+          : current,
+      );
+    } catch {
+      this.error.set('Ebenenname konnte nicht gespeichert werden.');
+    }
+  }
+
+  /** The Absatz panel's Gliederungsebene: a direct paragraph attribute;
+   * the style's own level needs no override. */
+  protected activeOutlineLevel(): number {
+    const tag = this.activeTextTag();
+    const level = tag ? this.effectiveStyle(tag).outlineLevel : null;
+    return typeof level === 'number' && level >= 1 && level <= 9 ? level : 0;
+  }
+
+  protected onOutlineLevelSelect(event: Event): void {
+    const level = Number((event.target as HTMLSelectElement).value);
+    const tag = this.activeTextTag();
+    if (!tag || !Number.isFinite(level)) {
+      return;
+    }
+    const styleLevel = this.paragraphStyles().find((s) => s.id === tag.style_id)?.attributes.outlineLevel ?? 0;
+    void this.setLocalStyle({ outlineLevel: level === (styleLevel || 0) ? null : level } as TextStyleAttributes);
+  }
+
+  protected readonly outlineLevelChoices = [1, 2, 3, 4, 5, 6];
+
+  protected levelName(level: number): string {
+    return this.sequence()?.hierarchy_profile?.[String(level)] ?? '';
+  }
+
+  // ---- Seitenumbruch: a paragraph attribute (Ctrl/Cmd+Enter, or the
+  // Absatz panel) -- the paragraph starts on a new page. ----
+
+  protected pageBreakBefore(para: FlowParagraph): boolean {
+    return !!para.headingTag && !!this.effectiveStyle(para.headingTag).pageBreakBefore;
+  }
+
+  protected activePageBreak(): boolean {
+    const tag = this.activeTextTag();
+    return !!tag && !!this.effectiveStyle(tag).pageBreakBefore;
+  }
+
+  protected togglePageBreak(): void {
+    void this.setLocalStyle({ pageBreakBefore: this.activePageBreak() ? null : true } as TextStyleAttributes);
   }
 
   // ---- formatting: a style assignment plus a local override merged on
@@ -3855,6 +4483,10 @@ export class SequenceViewerComponent {
    * takes it on the text itself; without one, for the text of the
    * paragraph with the caret. */
   private async setTextStyle(patch: TextStyleAttributes): Promise<void> {
+    return this.undoable('Zeichenformat', () => this.setTextStyleImpl(patch));
+  }
+
+  private async setTextStyleImpl(patch: TextStyleAttributes): Promise<void> {
     const targets = this.textTargets();
     if (!targets.length) {
       return;
@@ -3922,6 +4554,10 @@ export class SequenceViewerComponent {
    * a selection touches, as in a word processor; else the one with the
    * caret. */
   private async setLocalStyle(patch: TextStyleAttributes): Promise<void> {
+    return this.undoable('Absatzformat', () => this.setLocalStyleImpl(patch));
+  }
+
+  private async setLocalStyleImpl(patch: TextStyleAttributes): Promise<void> {
     const selected = this.paragraphSelection();
     const active = this.activeTextTag();
     const keys = selected.length ? selected : active ? [this.tagKey(active)] : [];
@@ -4088,6 +4724,10 @@ export class SequenceViewerComponent {
    * the style, and its own direct formatting -- of the paragraph, of its
    * text and of its clips -- goes, so it looks exactly like the style. */
   protected async applyStyleToParagraph(styleId: string | null): Promise<void> {
+    return this.undoable('Style anwenden', () => this.applyStyleToParagraphImpl(styleId));
+  }
+
+  private async applyStyleToParagraphImpl(styleId: string | null): Promise<void> {
     const tag = this.activeTextTag();
     const sequence = this.sequence();
     if (!tag || !sequence?.current_revision_id) {
@@ -4231,6 +4871,10 @@ export class SequenceViewerComponent {
    * reaches outside the selection is left alone and the clip gets its
    * own, single-clip feature instead. */
   private async applyToSelectedClips(change: { properties?: ClipStyleAttributes; style_id?: string | null }): Promise<void> {
+    return this.undoable('Clipformat', () => this.applyToSelectedClipsImpl(change));
+  }
+
+  private async applyToSelectedClipsImpl(change: { properties?: ClipStyleAttributes; style_id?: string | null }): Promise<void> {
     const range = this.clipRange();
     const sequence = this.sequence();
     const tiles = [...this.clipSelection()];

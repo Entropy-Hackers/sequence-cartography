@@ -1215,3 +1215,34 @@ fieldset.style-section {
 .fmt-action.take-over {
   font-weight: 500;
 }
+
+
+// ---------- Seitenumbruch (paragraph attribute pageBreakBefore) ----------
+// In the Doppelseiten view the flow is laid out in CSS columns, one per
+// page: the paragraph gets break-before: column inline (found: in this
+// stylesheet the build emptied that rule). In the single-page view the
+// pagination pass pushes it to the next page (see paginate).
+.flow-paragraph.page-break-before {
+  position: relative;
+}
+
+// with the formatting marks: a dashed line where the page breaks
+.show-marks .flow-paragraph.page-break-before::before {
+  content: 'Seitenumbruch';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -4px;
+  border-top: 1px dashed #ea580c;
+  color: #ea580c;
+  font-size: 9px;
+  line-height: 1;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.outline-select {
+  flex: 1;
+  min-width: 0;
+}

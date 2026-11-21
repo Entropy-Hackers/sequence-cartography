@@ -1,0 +1,83 @@
+<section class="outline-panel" aria-label="Gliederung">
+  <h3 class="section-title">Gliederung</h3>
+
+  <svg
+    class="roll"
+    [attr.viewBox]="'0 0 ' + size + ' ' + size"
+    role="img"
+    aria-label="Rolle: die ganze Sequenz als Spur, innen beginnend"
+    (click)="onRollClick($event)"
+  >
+    <path class="track" [attr.d]="trackPath" />
+    @for (st of stretches(); track st.index) {
+      <path class="stretch" [attr.d]="st.d" [attr.stroke]="st.color"><title>{{ st.label }}</title></path>
+    }
+    @if (activeStretch(); as d) {
+      <path class="stretch-active" [attr.d]="d" />
+    }
+    @for (b of boundaries(); track b.index) {
+      <circle class="boundary" [class.root]="b.root" [attr.cx]="b.x" [attr.cy]="b.y" [attr.r]="b.root ? 4.2 : 2.8"><title>{{ b.label }}</title></circle>
+    }
+    <circle class="start" [attr.cx]="startPoint.x" [attr.cy]="startPoint.y" r="3"><title>Anfang</title></circle>
+    <circle class="end" [attr.cx]="endPoint.x" [attr.cy]="endPoint.y" r="3"><title>Ende</title></circle>
+    <circle class="position" [attr.cx]="positionPoint().x" [attr.cy]="positionPoint().y" r="8" />
+  </svg>
+
+  @if (rows().length) {
+    <ol class="toc">
+      @for (row of rows(); track row.section.tag_id; let i = $index) {
+        <li
+          class="toc-row"
+          [class.active]="i === activeIndex()"
+          [class.in-chain]="isInActiveChain(i)"
+          [style.padding-left.px]="8 + row.depth * 14"
+        >
+          <button type="button" class="toc-open" [title]="label(row.section)" (click)="openSection.emit(row.section)">
+            <span class="toc-address">{{ row.section.address }}</span>
+            <span class="toc-title">{{ row.section.title.trim() || '(ohne Titel)' }}</span>
+            @if (row.section.level_name) {
+              <span class="toc-level">{{ row.section.level_name }}</span>
+            }
+            <span class="toc-time">{{ time(row.section.start) }}</span>
+          </button>
+          @if (editable()) {
+            <span class="toc-actions">
+              <button type="button" title="Ebene höher (Alt+Shift+←)" [disabled]="row.section.level <= 1" (click)="act($event, 'promote', row.section)"><mat-icon>west</mat-icon></button>
+              <button type="button" title="Ebene tiefer (Alt+Shift+→)" [disabled]="row.section.level >= 9" (click)="act($event, 'demote', row.section)"><mat-icon>east</mat-icon></button>
+              <button type="button" title="Grenze früher -- der Clip davor kommt dazu (Alt+Shift+↑)" (click)="act($event, 'earlier', row.section)"><mat-icon>north</mat-icon></button>
+              <button type="button" title="Grenze später -- der erste Clip geht an den Abschnitt davor (Alt+Shift+↓)" (click)="act($event, 'later', row.section)"><mat-icon>south</mat-icon></button>
+              <button type="button" title="Mit dem Abschnitt davor zusammenführen" [disabled]="!row.hasPreviousSibling" (click)="act($event, 'merge', row.section)"><mat-icon>call_merge</mat-icon></button>
+            </span>
+          }
+        </li>
+      }
+    </ol>
+  } @else {
+    <p class="outline-hint">
+      Noch keine Gliederung. Einen Absatz mit dem Style H1–H4 formatieren (Strg+Alt+1…4) -- dann beginnt dort ein Abschnitt.
+    </p>
+  }
+
+  <button type="button" class="names-toggle" (click)="namesOpen.set(!namesOpen())">
+    <mat-icon>{{ namesOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
+    Ebenennamen
+  </button>
+  @if (namesOpen()) {
+    <div class="names">
+      @for (level of namedLevels(); track level) {
+        <label>
+          <span>H{{ level }}</span>
+          <input
+            type="text"
+            maxlength="64"
+            [placeholder]="level === 1 ? 'z. B. Akt' : level === 2 ? 'z. B. Szene' : ''"
+            [value]="levelNames()[level] ?? ''"
+            [disabled]="!editable()"
+            (change)="onLevelName(level, $event)"
+            (keydown.enter)="$any($event.target).blur()"
+          />
+        </label>
+      }
+    </div>
+  }
+</section>

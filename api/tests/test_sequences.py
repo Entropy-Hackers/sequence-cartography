@@ -50,9 +50,8 @@ def test_create_sequence_from_ready_source(client, app, tmp_path, monkeypatch):
     assert revision["tags"][0]["at"] == 0
     assert revision["tags"][0]["level"] == 1
     assert revision["tags"][0]["title"] == ""
-    assert len(revision["hierarchy"]) == 1
-    assert revision["hierarchy"][0]["start"] == 0
-    assert revision["hierarchy"][0]["end"] == 24000
+    # body text, not a heading: no section yet
+    assert revision["hierarchy"] == []
 
 
 def test_create_sequence_rejects_not_ready_source(client, tmp_path, monkeypatch):
@@ -175,7 +174,11 @@ def test_get_sequence_includes_hierarchy_from_tags(client, app, tmp_path, monkey
             revision_id=sequence.current_revision_id, at=0
         ).one()
         default_tag.title = "Part A"
-        session.add(StructureTag(revision_id=sequence.current_revision_id, at=12000, level=1, title="Part B"))
+        default_tag.style = {"outlineLevel": 1}
+        session.add(StructureTag(revision_id=sequence.current_revision_id, at=12000, level=1, title="Part B",
+                                 style={"outlineLevel": 1}))
+        # a body paragraph opens no section
+        session.add(StructureTag(revision_id=sequence.current_revision_id, at=6000, level=1, title="Body"))
         session.commit()
         session.close()
 
@@ -185,6 +188,7 @@ def test_get_sequence_includes_hierarchy_from_tags(client, app, tmp_path, monkey
     assert [h["title"] for h in hierarchy] == ["Part A", "Part B"]
     assert hierarchy[0]["start"] == 0 and hierarchy[0]["end"] == 12000
     assert hierarchy[1]["start"] == 12000 and hierarchy[1]["end"] == 24000
+    assert [h["address"] for h in hierarchy] == ["1", "2"]
 
 
 def test_non_member_cannot_read_sequence(client, app, tmp_path, monkeypatch):
@@ -224,7 +228,10 @@ def test_add_tag_creates_new_revision_and_hierarchy(client, app, tmp_path, monke
 
     resp = client.post(
         f"/api/sequences/{sequence['id']}/tags",
-        json={"expected_revision_id": sequence["current_revision_id"], "at": 12000, "level": 1, "title": "Teil B"},
+        json={
+            "expected_revision_id": sequence["current_revision_id"], "at": 12000, "level": 1, "title": "Teil B",
+            "style": {"outlineLevel": 1},
+        },
         headers=auth_headers(token),
     )
     assert resp.status_code == 201
@@ -235,12 +242,15 @@ def test_add_tag_creates_new_revision_and_hierarchy(client, app, tmp_path, monke
     # the default tag at position 0 (see create_sequence) is still there
     # alongside the one just added
     assert sorted(t["title"] for t in revision["tags"]) == ["", "Teil B"]
-    assert len(revision["hierarchy"]) == 2
+    # only the heading opens a section; the blank default paragraph is body text
+    assert len(revision["hierarchy"]) == 1
     teil_b_tag = next(t for t in revision["tags"] if t["title"] == "Teil B")
     teil_b_section = next(h for h in revision["hierarchy"] if h["title"] == "Teil B")
     assert teil_b_section == {
         "tag_id": teil_b_tag["id"],
         "level": 1,
+        "level_name": None,
+        "address": "1",
         "title": "Teil B",
         "start": 12000,
         "end": 24000,
@@ -344,15 +354,14 @@ def test_adopt_suggestions_remaps_positions_and_dedupes(client, app, tmp_path, m
         (t for t in body["current_revision"]["tags"] if t["origin"] == "suggestion"), key=lambda t: t["at"]
     )
     assert [t["at"] for t in tags] == [6000, 12000, 18000]
-    # adopted suggestions default to level 2 (a fine cut), which nests
-    # inside the default tag's level-1 section rather than closing it --
-    # that outer (0, 24000) section is still open throughout.
+    # each adopted cut is a heading paragraph at outline level 2 (a scene);
+    # the default blank paragraph before them is body text
+    assert all(t["level"] == 1 and t["style"] == {"outlineLevel": 2} for t in tags)
     hierarchy = body["current_revision"]["hierarchy"]
-    assert [(h["start"], h["end"]) for h in sorted(hierarchy, key=lambda h: h["start"])] == [
-        (0, 24000),
-        (6000, 12000),
-        (12000, 18000),
-        (18000, 24000),
+    assert [(h["address"], h["level"], h["start"], h["end"]) for h in hierarchy] == [
+        ("1", 2, 6000, 12000),
+        ("2", 2, 12000, 18000),
+        ("3", 2, 18000, 24000),
     ]
 
     # adopting the same run again must not duplicate tags at the same position
@@ -868,8 +877,8 @@ def test_several_empty_paragraphs_at_one_position(client, app, tmp_path, monkeyp
 
     at_12000 = sorted((t["ordinal"], t["title"]) for t in revision["tags"] if t["at"] == 12000)
     assert at_12000 == [(0, "a"), (1, "b"), (2, "c")]
-    sections = [(h["title"], h["start"], h["end"]) for h in revision["hierarchy"]]
-    assert sections == [("", 0, 12000), ("a", 12000, 12000), ("b", 12000, 12000), ("c", 12000, 24000)]
+    # body paragraphs: no sections
+    assert revision["hierarchy"] == []
 
 
 def test_tag_without_ordinal_goes_last_at_its_position(client, app, tmp_path, monkeypatch):
@@ -889,7 +898,10 @@ def test_empty_paragraph_at_the_sequence_end(client, app, tmp_path, monkeypatch)
     project_id = _create_project(client, token)
     sequence, _ = _create_ready_sequence(client, app, token, project_id)
 
-    resp = _post_tag(client, token, sequence["id"], sequence["current_revision_id"], at=24000, level=1, title="")
+    resp = _post_tag(
+        client, token, sequence["id"], sequence["current_revision_id"], at=24000, level=1, title="",
+        style={"outlineLevel": 1},
+    )
     assert resp.status_code == 201
     revision = resp.get_json()["current_revision"]
     assert revision["hierarchy"][-1]["start"] == revision["hierarchy"][-1]["end"] == 24000

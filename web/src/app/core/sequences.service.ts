@@ -26,7 +26,11 @@ export class SequencesService {
    * text, not just a one-time creation field. */
   updateSequence(
     sequenceId: string,
-    changes: { title?: string; page?: Partial<Record<keyof PageSetup, PageSetup[keyof PageSetup] | null>> },
+    changes: {
+      title?: string;
+      page?: Partial<Record<keyof PageSetup, PageSetup[keyof PageSetup] | null>>;
+      hierarchy_profile?: Record<string, string | null>;
+    },
   ): Promise<Sequence> {
     return firstValueFrom(this.http.patch<Sequence>(`${API_BASE}/sequences/${sequenceId}`, changes));
   }
@@ -40,6 +44,7 @@ export class SequencesService {
     styleId: string | null = null,
     ordinal: number | null = null,
     runs: TextRun[] = [],
+    style: TextStyleAttributes = {},
   ): Promise<Sequence> {
     return firstValueFrom(
       this.http.post<Sequence>(`${API_BASE}/sequences/${sequenceId}/tags`, {
@@ -50,6 +55,7 @@ export class SequencesService {
         style_id: styleId,
         ...(ordinal === null ? {} : { ordinal }),
         ...(runs.length ? { runs } : {}),
+        ...(Object.keys(style).length ? { style } : {}),
       }),
     );
   }
@@ -65,6 +71,7 @@ export class SequencesService {
     tagId: string,
     changes: {
       at?: number;
+      ordinal?: number;
       title?: string;
       level?: number;
       style?: TextStyleAttributes;
@@ -85,6 +92,17 @@ export class SequencesService {
     return firstValueFrom(
       this.http.request<Sequence>('DELETE', `${API_BASE}/sequences/${sequenceId}/tags/${tagId}`, {
         body: { expected_revision_id: expectedRevisionId },
+      }),
+    );
+  }
+
+  /** Undo/redo: makes an earlier revision's content current again, as a
+   * new revision on top of the current one. */
+  revert(sequenceId: string, expectedRevisionId: string, revisionId: string): Promise<Sequence> {
+    return firstValueFrom(
+      this.http.post<Sequence>(`${API_BASE}/sequences/${sequenceId}/revert`, {
+        expected_revision_id: expectedRevisionId,
+        revision_id: revisionId,
       }),
     );
   }

@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 
 from flask import Blueprint, g, jsonify, request
-from seqcarto_core import build_hierarchy, sequence_length
+from seqcarto_core import Heading, build_outline, outline_level, sequence_length
 
 from ..database import get_session
 from ..models import (
@@ -23,6 +23,10 @@ from ..rbac import NotFound, require_project_role
 bp = Blueprint("sequences", __name__)
 
 STYLE_TARGETS = ("paragraph", "character")
+# A tag of level 1 starts a paragraph; level 2 is text between clips inside
+# one (see the editor). Headings are paragraphs with an outline level.
+PARAGRAPH_LEVEL = 1
+LEVEL_NAME_MAX = 64
 
 # Seeded onto every new sequence (create_sequence) so the format editor
 # never starts empty: character styles for the heading scale, body text
@@ -42,10 +46,10 @@ DEFAULT_CHARACTER_STYLES = (
 )
 DEFAULT_PARAGRAPH_STYLES = (
     ("Title", {"spaceBefore": 0, "spaceAfter": 18}),
-    ("H1", {"spaceBefore": 18, "spaceAfter": 9}),
-    ("H2", {"spaceBefore": 15, "spaceAfter": 6}),
-    ("H3", {"spaceBefore": 12, "spaceAfter": 6}),
-    ("H4", {"spaceBefore": 9, "spaceAfter": 3}),
+    ("H1", {"spaceBefore": 18, "spaceAfter": 9, "outlineLevel": 1}),
+    ("H2", {"spaceBefore": 15, "spaceAfter": 6, "outlineLevel": 2}),
+    ("H3", {"spaceBefore": 12, "spaceAfter": 6, "outlineLevel": 3}),
+    ("H4", {"spaceBefore": 9, "spaceAfter": 3, "outlineLevel": 4}),
     ("Text", {"spaceAfter": 15}),
 )
 
@@ -88,6 +92,7 @@ def _sequence_dict(sequence: Sequence) -> dict:
         "styles": [_style_dict(s) for s in sequence.styles],
         "features": [_feature_dict(f) for f in sequence.clip_features],
         "page": sequence.page or {},
+        "hierarchy_profile": sequence.hierarchy_profile or {},
     }
 
 
@@ -121,11 +126,72 @@ def _merge_page(current: dict, changes) -> tuple[dict | None, str | None]:
     return page, None
 
 
+def _effective_outline_level(tag: StructureTag, paragraph_styles: dict) -> int | None:
+    """A paragraph's Gliederungsebene: its own setting if it has one (0 or
+    null there means body text on purpose), else its paragraph style's."""
+    if tag.level != PARAGRAPH_LEVEL:
+        return None
+    own = tag.style or {}
+    if "outlineLevel" in own:
+        return outline_level(own["outlineLevel"])
+    style = paragraph_styles.get(tag.style_id)
+    return outline_level((style.attributes or {}).get("outlineLevel")) if style is not None else None
+
+
+def _outline(revision: SequenceRevision, total_length: int) -> list[dict]:
+    """The sections the headed paragraphs open (Bauprompt section 4): the
+    same nesting the table of contents, the roll and the page show."""
+    sequence = revision.sequence
+    paragraph_styles = {s.id: s for s in sequence.styles if s.target == "paragraph"} if sequence else {}
+    names = (sequence.hierarchy_profile or {}) if sequence else {}
+    headings = []
+    for tag in revision.tags:
+        rank = _effective_outline_level(tag, paragraph_styles)
+        if rank is not None:
+            headings.append(Heading(tag_id=str(tag.id), at=tag.at, ordinal=tag.ordinal, rank=rank, title=tag.title))
+    return [
+        {
+            "tag_id": section.tag_id,
+            "level": section.level,
+            "level_name": names.get(str(section.level)) or None,
+            "address": address,
+            "title": section.title,
+            "start": section.start,
+            "end": section.end,
+            "parent_index": section.parent_index,
+        }
+        for section, address in build_outline(headings, total_length)
+    ]
+
+
+def _merge_level_names(current: dict, changes) -> tuple[dict | None, str | None]:
+    """Names of the outline levels, e.g. {"1": "Akt", "2": "Szene"} --
+    project vocabulary for H1..H9 (Bauprompt section 0). Null or an empty
+    name clears a level's name."""
+    if not isinstance(changes, dict):
+        return None, "hierarchy_profile must be an object"
+    names = dict(current or {})
+    for key, value in changes.items():
+        if outline_level(int(key) if isinstance(key, str) and key.isdigit() else None) is None:
+            return None, f"level {key!r} must be 1..9"
+        if value is None or (isinstance(value, str) and not value.strip()):
+            names.pop(key, None)
+        elif not isinstance(value, str) or len(value.strip()) > LEVEL_NAME_MAX:
+            return None, f"level name must be a string of at most {LEVEL_NAME_MAX} characters"
+        else:
+            names[key] = value.strip()
+    return names, None
+
+
+def _parse_style_patch(value) -> tuple[dict | None, tuple | None]:
+    if not isinstance(value, dict):
+        return None, (jsonify(error="style must be an object"), 400)
+    return {k: v for k, v in value.items() if v is not None}, None
+
+
 def _revision_dict(revision: SequenceRevision) -> dict:
     core_placements = [p.to_core() for p in revision.placements]
-    core_tags = [t.to_core() for t in revision.tags]
     total_length = sequence_length(core_placements)
-    hierarchy = build_hierarchy(core_tags, total_length) if core_tags else []
     return {
         "id": str(revision.id),
         "sequence_id": str(revision.sequence_id),
@@ -155,17 +221,7 @@ def _revision_dict(revision: SequenceRevision) -> dict:
             }
             for t in revision.tags
         ],
-        "hierarchy": [
-            {
-                "tag_id": section.tag_id,
-                "level": section.level,
-                "title": section.title,
-                "start": section.start,
-                "end": section.end,
-                "parent_index": section.parent_index,
-            }
-            for section in hierarchy
-        ],
+        "hierarchy": _outline(revision, total_length),
     }
 
 
@@ -180,7 +236,9 @@ def _revision_length(revision: SequenceRevision) -> int:
     return sequence_length([p.to_core() for p in revision.placements])
 
 
-def _fork_revision(session, sequence: Sequence, base: SequenceRevision, tags: list[dict]) -> SequenceRevision:
+def _fork_revision(
+    session, sequence: Sequence, base: SequenceRevision, tags: list[dict], placements_from: SequenceRevision | None = None
+) -> SequenceRevision:
     """Every structure edit creates a new revision cloning the base
     revision's placements, with a caller-computed final tag set --
     Bauprompt section 9: a write names its starting revision and is
@@ -191,7 +249,7 @@ def _fork_revision(session, sequence: Sequence, base: SequenceRevision, tags: li
     session.add(new_revision)
     session.flush()
 
-    for placement in base.placements:
+    for placement in (placements_from or base).placements:
         session.add(
             Placement(
                 revision_id=new_revision.id,
@@ -392,6 +450,11 @@ def update_sequence(sequence_id: str):
         if page_error:
             return jsonify(error=page_error), 400
         sequence.page = page
+    if "hierarchy_profile" in body:
+        names, names_error = _merge_level_names(sequence.hierarchy_profile, body["hierarchy_profile"])
+        if names_error:
+            return jsonify(error=names_error), 400
+        sequence.hierarchy_profile = names
     get_session().commit()
     revision = (
         get_session().get(SequenceRevision, sequence.current_revision_id)
@@ -456,9 +519,14 @@ def add_tag(sequence_id: str):
     runs, error = _parse_runs(body.get("runs") or [], title)
     if error:
         return error
+    # direct paragraph formatting from the start -- e.g. a paragraph that
+    # begins on a new page (Ctrl+Enter), in the same revision
+    own_style, error = _parse_style_patch(body.get("style") or {})
+    if error:
+        return error
     tags.append({
         "at": at, "ordinal": ordinal, "level": level, "title": title, "origin": "manual",
-        "style_id": style_id, "char_style_id": char_style_id, "style": {}, "runs": runs,
+        "style_id": style_id, "char_style_id": char_style_id, "style": own_style, "runs": runs,
     })
 
     new_revision = _fork_revision(session, sequence, revision, tags)
@@ -518,8 +586,18 @@ def move_tag(sequence_id: str, tag_id: str):
     has_style_id = "style_id" in body
     has_char_style_id = "char_style_id" in body
     has_runs = "runs" in body
-    if not (has_at or has_title or has_level or has_style or has_style_id or has_char_style_id or has_runs):
-        return jsonify(error="at least one of at, title, level, style, style_id, char_style_id, runs must be given"), 400
+    has_ordinal = "ordinal" in body
+    if not (has_at or has_title or has_level or has_style or has_style_id or has_char_style_id or has_runs or has_ordinal):
+        return jsonify(
+            error="at least one of at, ordinal, title, level, style, style_id, char_style_id, runs must be given"
+        ), 400
+
+    ordinal = None
+    if has_ordinal:
+        try:
+            ordinal = int(body["ordinal"])
+        except (TypeError, ValueError):
+            return jsonify(error="ordinal must be an integer"), 400
 
     at = None
     if has_at:
@@ -580,7 +658,7 @@ def move_tag(sequence_id: str, tag_id: str):
             else:
                 # a text change without new runs: keep what still fits
                 runs, _ = _parse_runs(t.runs or [], new_title)
-            tags.append({
+            moved = {
                 "at": at if has_at else t.at,
                 "ordinal": t.ordinal,
                 "level": level if has_level else t.level,
@@ -590,13 +668,68 @@ def move_tag(sequence_id: str, tag_id: str):
                 "char_style_id": new_char_style_id if has_char_style_id else t.char_style_id,
                 "style": merged_style,
                 "runs": runs,
-            })
+            }
         else:
             tags.append(_tag_copy(t))
     if not found:
         return jsonify(error="tag not found on the current revision"), 404
+    if has_at or has_ordinal:
+        # Moved within the order (a section boundary moved, Bauprompt section
+        # 8): with an ordinal it goes before whatever holds that place at its
+        # position (shifting it back), without one it goes last there.
+        same_position = [t for t in tags if t["at"] == moved["at"]]
+        if has_ordinal:
+            for t in same_position:
+                if t["ordinal"] >= ordinal:
+                    t["ordinal"] += 1
+            moved["ordinal"] = ordinal
+        elif has_at and moved["at"] != next(t.at for t in revision.tags if str(t.id) == tag_id):
+            moved["ordinal"] = max((t["ordinal"] for t in same_position), default=-1) + 1
+    tags.append(moved)
 
     new_revision = _fork_revision(session, sequence, revision, tags)
+    session.commit()
+
+    out = _sequence_dict(sequence)
+    out["current_revision"] = _revision_dict(new_revision)
+    return jsonify(out)
+
+
+@bp.post("/api/sequences/<sequence_id>/revert")
+@require_project_role(ProjectRole.EDITOR, resolve_project_id=_resolve_project_for_sequence)
+def revert_to_revision(sequence_id: str):
+    """Undo and redo (Bauprompt section 9): makes an earlier revision's
+    content -- placements and tags -- current again, as a *new* revision
+    on top of the current one. History is never rewritten, and like
+    every write it names its starting revision (409 if it moved on)."""
+
+    sequence = g.current_sequence
+    body = request.get_json(force=True, silent=True) or {}
+    revision, error = _check_expected_revision(sequence, body)
+    if error:
+        return error
+    try:
+        target_id = uuid.UUID(body.get("revision_id"))
+    except (ValueError, TypeError):
+        return jsonify(error="a valid revision_id is required"), 400
+
+    session = get_session()
+    target = session.get(SequenceRevision, target_id)
+    if target is None or target.sequence_id != sequence.id:
+        return jsonify(error="revision not found on this sequence"), 404
+
+    # a style deleted since then is gone from the restored paragraphs too
+    style_ids = {s.id for s in sequence.styles}
+    tags = []
+    for t in target.tags:
+        copy = _tag_copy(t)
+        if copy["style_id"] not in style_ids:
+            copy["style_id"] = None
+        if copy["char_style_id"] not in style_ids:
+            copy["char_style_id"] = None
+        tags.append(copy)
+
+    new_revision = _fork_revision(session, sequence, revision, tags, placements_from=target)
     session.commit()
 
     out = _sequence_dict(sequence)
@@ -629,9 +762,15 @@ def adopt_suggestions(sequence_id: str):
     if run is None:
         return jsonify(error="analysis run not found"), 404
 
-    # Default to the finer "cut" level, not the coarsest one: adopted
+    # Each adopted cut opens a heading paragraph, by default at outline
+    # level 2 (a scene under an act), not the coarsest one: adopted
     # suggestions are individual scene boundaries, not chapter headings.
-    level = int(body.get("level", 2))
+    try:
+        rank = outline_level(int(body.get("level", 2)))
+    except (TypeError, ValueError):
+        rank = None
+    if rank is None:
+        return jsonify(error="level must be an outline level 1..9"), 400
     title_prefix = (body.get("title_prefix") or "Szene").strip()
 
     placements = sorted(revision.placements, key=lambda p: p.order_index)
@@ -662,8 +801,8 @@ def adopt_suggestions(sequence_id: str):
             continue
         tags.append(
             {
-                "at": position, "level": level, "title": f"{title_prefix} {index}",
-                "origin": "suggestion", "style_id": None, "style": {},
+                "at": position, "level": PARAGRAPH_LEVEL, "title": f"{title_prefix} {index}",
+                "origin": "suggestion", "style_id": None, "style": {"outlineLevel": rank},
             }
         )
         taken_positions.add(position)

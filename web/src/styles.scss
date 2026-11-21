@@ -45,3 +45,14 @@ body {
 a {
   color: inherit;
 }
+
+// The editor's text is built as innerHTML (out of reach of component
+// styles): with the formatting marks on, a manual line break (Shift+Enter)
+// shows as a return arrow.
+.doc-flow.show-marks .br::before {
+  content: '↵';
+  color: #ea580c;
+  font-weight: 700;
+  pointer-events: none;
+  user-select: none;
+}

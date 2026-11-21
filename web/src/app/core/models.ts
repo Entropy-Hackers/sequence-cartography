@@ -102,6 +102,14 @@ export interface ParagraphAttributes {
   /** Paragraph styles only: the character style its text uses unless the
    * paragraph names its own. */
   charStyleId?: string;
+  /** Gliederungsebene: 1 = coarsest heading (e.g. Akt), 2, 3 ...; 0 or
+   * unset = body text. Usually from the paragraph style (H1..H4); set
+   * directly on a paragraph it overrides the style. Opens a section of
+   * the outline (table of contents, roll). */
+  outlineLevel?: number | null;
+  /** The paragraph starts on a new page (manual page break). Direct
+   * paragraph formatting only -- applying a style keeps it. */
+  pageBreakBefore?: boolean | null;
 }
 
 /** A paragraph's effective look: character and paragraph attributes. */
@@ -116,7 +124,7 @@ export const TEXT_CHARACTER_KEYS: (keyof CharacterAttributes)[] = [
   'font', 'size', 'color', 'highlightColor', 'bold', 'italic', 'underline', 'strikethrough', 'letterSpacing', 'wordSpacing',
 ];
 export const CLIP_CHARACTER_KEYS: (keyof CharacterAttributes)[] = ['clipView', 'clipSize', 'wordSpacing'];
-export const PARAGRAPH_KEYS: (keyof ParagraphAttributes)[] = ['align', 'indent', 'lineSpacing', 'spaceBefore', 'spaceAfter'];
+export const PARAGRAPH_KEYS: (keyof ParagraphAttributes)[] = ['align', 'indent', 'lineSpacing', 'spaceBefore', 'spaceAfter', 'outlineLevel'];
 
 export function pickAttributes<T extends object>(attributes: T, keys: string[]): Partial<T> {
   return Object.fromEntries(
@@ -197,9 +205,15 @@ export function effectiveClipStyle(
   return { ...pickAttributes(named ?? {}, CHARACTER_KEYS), ...feature.properties };
 }
 
+/** One section of the outline: opened by a heading paragraph (tag_id),
+ * running until the next heading of the same or a coarser level. */
 export interface HierarchySection {
   tag_id: string;
   level: number;
+  /** The project's name for the level (hierarchy_profile), e.g. "Akt". */
+  level_name: string | null;
+  /** Structure address: "1", "1.2", "1.2.3". */
+  address: string;
   title: string;
   start: number;
   end: number;
@@ -227,6 +241,8 @@ export interface Sequence {
   features: Feature[];
   /** Page layout; missing keys fall back to PAGE_DEFAULTS. */
   page: Partial<PageSetup>;
+  /** Names of the outline levels: {"1": "Akt", "2": "Szene", ...}. */
+  hierarchy_profile: Record<string, string>;
 }
 
 export type PageFormat = 'A3' | 'A4' | 'A5' | 'Letter' | 'Legal';

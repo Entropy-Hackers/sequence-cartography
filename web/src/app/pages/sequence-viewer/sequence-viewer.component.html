@@ -29,6 +29,15 @@
       <mat-icon>{{ playing() ? 'pause' : 'play_arrow' }}</mat-icon>
     </button>
 
+    <div class="toolbar-group" title="Rückgängig / Wiederholen">
+      <button type="button" mat-icon-button [disabled]="!canUndo()" aria-label="Rückgängig" [title]="'Rückgängig' + (undoTitle() ? ': ' + undoTitle() : '') + ' (Strg/Cmd+Z)'" (mousedown)="$event.preventDefault()" (click)="undo()">
+        <mat-icon>undo</mat-icon>
+      </button>
+      <button type="button" mat-icon-button [disabled]="!canRedo()" aria-label="Wiederholen" [title]="'Wiederholen' + (redoTitle() ? ': ' + redoTitle() : '') + ' (Strg/Cmd+Shift+Z)'" (mousedown)="$event.preventDefault()" (click)="redo()">
+        <mat-icon>redo</mat-icon>
+      </button>
+    </div>
+
     <div class="toolbar-group" title="Clips">
       <button type="button" mat-icon-button [disabled]="!canSplitClip()" aria-label="Clip teilen" title="Clip am Playhead teilen" (click)="splitClipAtPlayhead()">
         <mat-icon>call_split</mat-icon>
@@ -138,6 +147,8 @@
           @for (para of flowParagraphs(); track trackParagraph(para)) {
             <div
               class="flow-paragraph"
+              [class.page-break-before]="pageBreakBefore(para)"
+              [style.break-before]="spread() && pageBreakBefore(para) ? 'column' : null"
               [style.margin-top.pt]="paraSpaceBefore(para)"
               [style.margin-bottom.pt]="paraSpaceAfter(para)"
               [style.text-align]="paraAlign(para)"
@@ -302,6 +313,18 @@
           <p class="position-readout">Position: {{ (positionMs() / 1000).toFixed(2) }} s</p>
         </div>
 
+        <app-outline-panel
+          [sections]="sections()"
+          [length]="seq.current_revision?.length ?? 0"
+          [position]="positionMs()"
+          [activeTagId]="activeSectionTagId()"
+          [levelNames]="seq.hierarchy_profile ?? {}"
+          (openSection)="openSection($event)"
+          (sectionAction)="onSectionAction($event)"
+          (seek)="seekFromRoll($event)"
+          (renameLevel)="renameLevel($event)"
+        />
+
         <!-- Always shown: the Cmd navigate peek only changes what a click in the document does (found live: holding Cmd for Cmd+C/V hid the menus). -->
           <div class="fmt-panel">
             <!-- Zeichen: how text and clips (the words) look. Targets the
@@ -404,6 +427,17 @@
             <!-- Absatz: how the paragraph is set. -->
             <fieldset class="style-section" [disabled]="!paragraphTag()">
                 <legend class="section-title">Absatz</legend>
+                <div class="tool-row">
+                  <select class="style-select outline-select" title="Gliederungsebene (Strg+Alt+0…4)" [value]="activeOutlineLevel()" (change)="onOutlineLevelSelect($event)">
+                    <option [value]="0">Textkörper</option>
+                    @for (l of outlineLevelChoices; track l) {
+                      <option [value]="l">Ebene {{ l }}{{ levelName(l) ? ' · ' + levelName(l) : '' }}</option>
+                    }
+                  </select>
+                  <button type="button" class="icon-btn" [class.active]="activePageBreak()" title="Seitenumbruch davor (Strg/Cmd+Enter)" (click)="togglePageBreak()">
+                    <mat-icon>insert_page_break</mat-icon>
+                  </button>
+                </div>
                 <div class="tool-row icons">
                   @for (a of alignChoices; track a) {
                     <button type="button" class="icon-btn" [class.active]="paragraphTag() && activeAlign() === a" [title]="alignLabel[a]" (click)="setAlign(a)">
