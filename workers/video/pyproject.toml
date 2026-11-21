@@ -30,3 +30,6 @@ python-preference = "only-managed"
 [tool.uv.sources]
 seqcarto-core = { path = "../../core", editable = true }
 seqcarto-api = { path = "../../api", editable = true }
+
+[tool.uv.build-backend]
+module-name = "seqcarto_video"
