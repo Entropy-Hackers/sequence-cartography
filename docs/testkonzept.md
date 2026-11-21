@@ -17,7 +17,7 @@ Dieses Dokument regelt die **Unit-Tests**. End-to-End-Tests im Browser werden hi
 | `api/` | pytest, Flask-Testclient, SQLite im Speicher | 88 (Routen) | läuft nur gegen SQLite, Produktion ist PostgreSQL (JSON-Spalten, Enums, `ON DELETE`-Verhalten unterscheiden sich, siehe Kommentar in `delete_style`); keine Migrationstests; Rollen nur stichprobenartig geprüft |
 | `workers/video/` | — | 0 | Szenenerkennung, OM-Planung, Zeitumrechnung, Clip teilen/verbinden ungetestet |
 | `src/seqcarto` (Altpaket) + `tests/` | pytest | 8 | wird mit dem Umzug in `workers/video` hinfällig |
-| `web/` | Karma + Jasmine | 1 (`app.component.spec`) | praktisch keine; Karma braucht Chrome, das auf dem Server fehlt; die Editor-Logik steckt in einer Komponente mit 5 313 Zeilen und ist so nicht einzeln testbar |
+| `web/` | Vitest + jsdom (seit Schritt 1, vorher Karma + Jasmine) | 6 Dateien, 62 Fälle | die reinen Module `text-runs`, `undo-history`, `spiral`, `models` und das Gliederungs-Panel; die Editor-Logik steckt noch in einer Komponente mit 5 313 Zeilen und ist so nicht einzeln testbar |
 | CI | — | — | es gibt keinen automatischen Lauf |
 
 Der Editor-Code enthält **67 Kommentare** der Art „found live: …“. Das sind Fehler, die erst im Browser aufgefallen sind. Jeder davon ist ein Kandidat für einen Regressionstest, und die meisten wären als Unit-Test billiger zu haben gewesen als im Live-Test.
@@ -168,7 +168,7 @@ Erste Themen: `outline/`, `placement/`, `runs-utf16/`, `spiral/`, `frames-to-ms/
 
 | Schritt | Inhalt | Aufwand |
 |---|---|---|
-| 1 | Vitest einrichten, Tests für `text-runs`, `undo-history`, `spiral`, `models`, `outline-panel`; Karma entfernen | ½ Tag |
+| 1 | ✔ Vitest einrichten, Tests für `text-runs`, `undo-history`, `spiral`, `models`, `outline-panel`; Karma entfernen | ½ Tag |
 | 2 | `spec/fixtures/` mit `outline`, `runs-utf16`, `spiral`; Python- und TS-Seite lesen sie | ½ Tag |
 | 3 | Rollenmatrix aus `url_map`, API-Hilfsfunktionen in `rules.py`, PostgreSQL-Variante, Migrationstests | 1 Tag |
 | 4 | Worker: Rechnung aus `tasks.py` lösen, Tests mit dem synthetischen Clip | 1 Tag |

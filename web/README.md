@@ -36,9 +36,15 @@ server and the API can run on different ports without CORS.
 
 ```bash
 ng build   # also does full template type-checking
-ng test    # Karma + Chrome; needs a real Chrome/Chromium, see karma.conf.js
+ng test    # Vitest in Node + jsdom, no browser needed (same as npm test)
 ```
 
-`karma.conf.js` adds a `--no-sandbox` Chromium launcher for running
-inside a container as root; a normal dev machine can just use
-`ng test` with its own installed Chrome.
+Specs sit next to the code (`*.spec.ts`). Pure modules are tested
+against a simple model of what they mean, with property tests
+(`fast-check`) where an operation has laws (e.g. cutting text and
+pasting it back gives the original formatting). Components are tested
+sparingly with `TestBed` in jsdom; caret, typing and real line breaking
+belong to browser E2E tests, see `docs/testkonzept.md`.
+
+`.npmrc` sets `legacy-peer-deps`: npm 10 cannot resolve vitest's optional
+peers otherwise, and `npm ci` has to match how the lock file was made.
