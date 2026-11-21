@@ -71,6 +71,7 @@ def generateDocumentAndCaches (movieID, progresscallback):
 
           uuidstr = str(uuid.uuid4())
           endfn = movie.numberOfFrames - 1
+          n = math.ceil ( (endfn-startfn+1) / maxframesPerOmi )
           content = {'movieuuid':movie.uuid, 's':startfn, 'e':endfn, 'n': n}
           todolistCache.append(content)
 
