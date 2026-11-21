@@ -1,0 +1,491 @@
+{
+  "description": "Outline (Gliederung) from heading paragraphs: each heading has a position (at), its order among paragraphs at that position (ordinal) and a rank (outline level, 1 = coarsest). A heading opens a section that runs until the next heading of the same or a coarser rank, or the sequence end; it nests under the nearest open coarser section. The address counts a section among its siblings. Expected sections in reading order; parent is the parent's heading id. 'error': the headings are rejected. Checked by core/tests/test_outline.py; the editor's flow model will read the same file.",
+  "cases": [
+    {
+      "name": "no headings, no outline",
+      "length": 100,
+      "headings": [],
+      "expect": []
+    },
+    {
+      "name": "act and scene at one position, a second scene, later a second act (Abnahme 4)",
+      "length": 100,
+      "headings": [
+        {
+          "id": "akt1",
+          "at": 0,
+          "ordinal": 0,
+          "rank": 1,
+          "title": "Akt I"
+        },
+        {
+          "id": "sz1",
+          "at": 0,
+          "ordinal": 1,
+          "rank": 2,
+          "title": "Szene 1"
+        },
+        {
+          "id": "sz2",
+          "at": 40,
+          "ordinal": 0,
+          "rank": 2,
+          "title": "Szene 2"
+        },
+        {
+          "id": "akt2",
+          "at": 70,
+          "ordinal": 0,
+          "rank": 1,
+          "title": "Akt II"
+        }
+      ],
+      "expect": [
+        {
+          "id": "akt1",
+          "level": 1,
+          "start": 0,
+          "end": 70,
+          "address": "1",
+          "parent": null
+        },
+        {
+          "id": "sz1",
+          "level": 2,
+          "start": 0,
+          "end": 40,
+          "address": "1.1",
+          "parent": "akt1"
+        },
+        {
+          "id": "sz2",
+          "level": 2,
+          "start": 40,
+          "end": 70,
+          "address": "1.2",
+          "parent": "akt1"
+        },
+        {
+          "id": "akt2",
+          "level": 1,
+          "start": 70,
+          "end": 100,
+          "address": "2",
+          "parent": null
+        }
+      ]
+    },
+    {
+      "name": "the order at one position is the paragraph order (ordinal), not the rank",
+      "length": 100,
+      "headings": [
+        {
+          "id": "sz",
+          "at": 0,
+          "ordinal": 0,
+          "rank": 2,
+          "title": "sz"
+        },
+        {
+          "id": "akt",
+          "at": 0,
+          "ordinal": 1,
+          "rank": 1,
+          "title": "akt"
+        }
+      ],
+      "expect": [
+        {
+          "id": "sz",
+          "level": 2,
+          "start": 0,
+          "end": 0,
+          "address": "1",
+          "parent": null
+        },
+        {
+          "id": "akt",
+          "level": 1,
+          "start": 0,
+          "end": 100,
+          "address": "2",
+          "parent": null
+        }
+      ]
+    },
+    {
+      "name": "input order does not matter",
+      "length": 100,
+      "headings": [
+        {
+          "id": "c",
+          "at": 60,
+          "ordinal": 0,
+          "rank": 1,
+          "title": "c"
+        },
+        {
+          "id": "a",
+          "at": 0,
+          "ordinal": 0,
+          "rank": 1,
+          "title": "a"
+        },
+        {
+          "id": "b",
+          "at": 30,
+          "ordinal": 0,
+          "rank": 2,
+          "title": "b"
+        }
+      ],
+      "expect": [
+        {
+          "id": "a",
+          "level": 1,
+          "start": 0,
+          "end": 60,
+          "address": "1",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "level": 2,
+          "start": 30,
+          "end": 60,
+          "address": "1.1",
+          "parent": "a"
+        },
+        {
+          "id": "c",
+          "level": 1,
+          "start": 60,
+          "end": 100,
+          "address": "2",
+          "parent": null
+        }
+      ]
+    },
+    {
+      "name": "a skipped level counts among its siblings",
+      "length": 100,
+      "headings": [
+        {
+          "id": "a",
+          "at": 0,
+          "ordinal": 0,
+          "rank": 1,
+          "title": "a"
+        },
+        {
+          "id": "b",
+          "at": 10,
+          "ordinal": 0,
+          "rank": 3,
+          "title": "b"
+        },
+        {
+          "id": "c",
+          "at": 20,
+          "ordinal": 0,
+          "rank": 3,
+          "title": "c"
+        }
+      ],
+      "expect": [
+        {
+          "id": "a",
+          "level": 1,
+          "start": 0,
+          "end": 100,
+          "address": "1",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "level": 3,
+          "start": 10,
+          "end": 20,
+          "address": "1.1",
+          "parent": "a"
+        },
+        {
+          "id": "c",
+          "level": 3,
+          "start": 20,
+          "end": 100,
+          "address": "1.2",
+          "parent": "a"
+        }
+      ]
+    },
+    {
+      "name": "a lead-in before the first heading belongs to no section",
+      "length": 100,
+      "headings": [
+        {
+          "id": "a",
+          "at": 30,
+          "ordinal": 2,
+          "rank": 2,
+          "title": "a"
+        }
+      ],
+      "expect": [
+        {
+          "id": "a",
+          "level": 2,
+          "start": 30,
+          "end": 100,
+          "address": "1",
+          "parent": null
+        }
+      ]
+    },
+    {
+      "name": "a coarser heading closes every finer section",
+      "length": 100,
+      "headings": [
+        {
+          "id": "a",
+          "at": 0,
+          "ordinal": 0,
+          "rank": 1,
+          "title": "a"
+        },
+        {
+          "id": "b",
+          "at": 10,
+          "ordinal": 0,
+          "rank": 2,
+          "title": "b"
+        },
+        {
+          "id": "c",
+          "at": 20,
+          "ordinal": 0,
+          "rank": 3,
+          "title": "c"
+        },
+        {
+          "id": "d",
+          "at": 30,
+          "ordinal": 0,
+          "rank": 4,
+          "title": "d"
+        },
+        {
+          "id": "e",
+          "at": 50,
+          "ordinal": 0,
+          "rank": 2,
+          "title": "e"
+        },
+        {
+          "id": "f",
+          "at": 80,
+          "ordinal": 0,
+          "rank": 1,
+          "title": "f"
+        }
+      ],
+      "expect": [
+        {
+          "id": "a",
+          "level": 1,
+          "start": 0,
+          "end": 80,
+          "address": "1",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "level": 2,
+          "start": 10,
+          "end": 50,
+          "address": "1.1",
+          "parent": "a"
+        },
+        {
+          "id": "c",
+          "level": 3,
+          "start": 20,
+          "end": 50,
+          "address": "1.1.1",
+          "parent": "b"
+        },
+        {
+          "id": "d",
+          "level": 4,
+          "start": 30,
+          "end": 50,
+          "address": "1.1.1.1",
+          "parent": "c"
+        },
+        {
+          "id": "e",
+          "level": 2,
+          "start": 50,
+          "end": 80,
+          "address": "1.2",
+          "parent": "a"
+        },
+        {
+          "id": "f",
+          "level": 1,
+          "start": 80,
+          "end": 100,
+          "address": "2",
+          "parent": null
+        }
+      ]
+    },
+    {
+      "name": "a finer section without a coarser one is a root",
+      "length": 100,
+      "headings": [
+        {
+          "id": "a",
+          "at": 0,
+          "ordinal": 0,
+          "rank": 3,
+          "title": "a"
+        },
+        {
+          "id": "b",
+          "at": 40,
+          "ordinal": 0,
+          "rank": 1,
+          "title": "b"
+        },
+        {
+          "id": "c",
+          "at": 60,
+          "ordinal": 0,
+          "rank": 3,
+          "title": "c"
+        }
+      ],
+      "expect": [
+        {
+          "id": "a",
+          "level": 3,
+          "start": 0,
+          "end": 40,
+          "address": "1",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "level": 1,
+          "start": 40,
+          "end": 100,
+          "address": "2",
+          "parent": null
+        },
+        {
+          "id": "c",
+          "level": 3,
+          "start": 60,
+          "end": 100,
+          "address": "2.1",
+          "parent": "b"
+        }
+      ]
+    },
+    {
+      "name": "a heading at the very end has zero length",
+      "length": 100,
+      "headings": [
+        {
+          "id": "a",
+          "at": 0,
+          "ordinal": 0,
+          "rank": 1,
+          "title": "a"
+        },
+        {
+          "id": "b",
+          "at": 100,
+          "ordinal": 0,
+          "rank": 1,
+          "title": "b"
+        }
+      ],
+      "expect": [
+        {
+          "id": "a",
+          "level": 1,
+          "start": 0,
+          "end": 100,
+          "address": "1",
+          "parent": null
+        },
+        {
+          "id": "b",
+          "level": 1,
+          "start": 100,
+          "end": 100,
+          "address": "2",
+          "parent": null
+        }
+      ]
+    },
+    {
+      "name": "a heading after the end is an error",
+      "length": 100,
+      "headings": [
+        {
+          "id": "a",
+          "at": 101,
+          "ordinal": 0,
+          "rank": 1,
+          "title": "a"
+        }
+      ],
+      "error": true
+    },
+    {
+      "name": "two headings with one id are an error",
+      "length": 100,
+      "headings": [
+        {
+          "id": "a",
+          "at": 0,
+          "ordinal": 0,
+          "rank": 1,
+          "title": "a"
+        },
+        {
+          "id": "a",
+          "at": 50,
+          "ordinal": 0,
+          "rank": 1,
+          "title": "a"
+        }
+      ],
+      "error": true
+    },
+    {
+      "name": "two headings of one rank at one (position, ordinal) are an error",
+      "length": 100,
+      "headings": [
+        {
+          "id": "a",
+          "at": 10,
+          "ordinal": 0,
+          "rank": 2,
+          "title": "a"
+        },
+        {
+          "id": "b",
+          "at": 10,
+          "ordinal": 0,
+          "rank": 2,
+          "title": "b"
+        }
+      ],
+      "error": true
+    }
+  ]
+}

@@ -13,11 +13,11 @@ Dieses Dokument regelt die **Unit-Tests**. End-to-End-Tests im Browser werden hi
 
 | Paket | Werkzeug | Tests | Lücke |
 |---|---|---|---|
-| `core/` | pytest | 26 (Hierarchie, Platzierungen, Gliederung) | keine Eigenschaftstests; Schnittoperationen und Gleichzeitigkeit fehlen noch im Code |
-| `api/` | pytest, Flask-Testclient, SQLite im Speicher | 88 (Routen) | läuft nur gegen SQLite, Produktion ist PostgreSQL (JSON-Spalten, Enums, `ON DELETE`-Verhalten unterscheiden sich, siehe Kommentar in `delete_style`); keine Migrationstests; Rollen nur stichprobenartig geprüft |
-| `workers/video/` | — | 0 | Szenenerkennung, OM-Planung, Zeitumrechnung, Clip teilen/verbinden ungetestet |
+| `core/` | pytest | 57 (Hierarchie, Platzierungen, Gliederung, Textläufe; Gliederung und Textläufe gegen gemeinsame Vektoren) | keine Eigenschaftstests; Schnittoperationen und Gleichzeitigkeit fehlen noch im Code |
+| `api/` | pytest, Flask-Testclient, SQLite im Speicher | 89 (Routen; Textläufe gegen gemeinsame Vektoren) | läuft nur gegen SQLite, Produktion ist PostgreSQL (JSON-Spalten, Enums, `ON DELETE`-Verhalten unterscheiden sich, siehe Kommentar in `delete_style`); keine Migrationstests; Rollen nur stichprobenartig geprüft |
+| `workers/video/` | pytest | 43 (nur Icon-Geometrie gegen gemeinsame Vektoren) | Szenenerkennung, OM-Planung, Zeitumrechnung, Clip teilen/verbinden ungetestet |
 | `src/seqcarto` (Altpaket) + `tests/` | pytest | 8 | wird mit dem Umzug in `workers/video` hinfällig |
-| `web/` | Vitest + jsdom (seit Schritt 1, vorher Karma + Jasmine) | 6 Dateien, 62 Fälle | die reinen Module `text-runs`, `undo-history`, `spiral`, `models` und das Gliederungs-Panel; die Editor-Logik steckt noch in einer Komponente mit 5 313 Zeilen und ist so nicht einzeln testbar |
+| `web/` | Vitest + jsdom (seit Schritt 1, vorher Karma + Jasmine) | 6 Dateien, 120 Fälle (davon 58 aus gemeinsamen Vektoren) | die reinen Module `text-runs`, `undo-history`, `spiral`, `models` und das Gliederungs-Panel; die Editor-Logik steckt noch in einer Komponente mit 5 313 Zeilen und ist so nicht einzeln testbar |
 | CI | — | — | es gibt keinen automatischen Lauf |
 
 Der Editor-Code enthält **67 Kommentare** der Art „found live: …“. Das sind Fehler, die erst im Browser aufgefallen sind. Jeder davon ist ein Kandidat für einen Regressionstest, und die meisten wären als Unit-Test billiger zu haben gewesen als im Live-Test.
@@ -111,7 +111,7 @@ Sparsam. `SequencesService` mit `HttpTestingController`: Jede Methode sendet gen
 
 | geforderte Testsammlung | wo |
 |---|---|
-| Tag-Algorithmus | `core` Hierarchie und Gliederung (Beispiele + Eigenschaften), Vektoren `spec/fixtures/outline/*.json`, gegen dieselben Vektoren `flow-model.ts` |
+| Tag-Algorithmus | `core` Hierarchie und Gliederung (Beispiele + Eigenschaften), Vektoren `spec/fixtures/outline.json`, gegen dieselben Vektoren `flow-model.ts` |
 | geometrische Positionstreue | `spec/fixtures/spiral.json` gegen `spiral.ts` und `icon.py`; Zeitumrechnung im Worker; `resolve_position` Hin und Rück |
 | Umbruch | `pagination.ts`, `justify.ts`; Zeilen- und Seitenumbruch als Absatzattribut in den API-Tests |
 | Schnittoperationen | `core.placement` (insert, später split/join/copy) mit Eigenschaften; Worker-Planung |
@@ -139,7 +139,7 @@ Eine Datei pro Thema, ein Fall pro Eintrag, sprachneutral:
 }
 ```
 
-Erste Themen: `outline/`, `placement/`, `runs-utf16/`, `spiral/`, `frames-to-ms/`. Python liest sie mit `pytest.mark.parametrize`, TypeScript mit `it.each`.
+Vorhanden (Schritt 2): `outline.json`, `runs-utf16.json`, `spiral.json`, siehe `spec/fixtures/README.md`. Weitere Themen: `placement.json`, `frames-to-ms.json`. Python liest sie mit `pytest.mark.parametrize`, TypeScript mit `it.each`.
 
 ## 7. Abgrenzung: was keine Unit-Tests sind
 
@@ -169,7 +169,7 @@ Erste Themen: `outline/`, `placement/`, `runs-utf16/`, `spiral/`, `frames-to-ms/
 | Schritt | Inhalt | Aufwand |
 |---|---|---|
 | 1 | ✔ Vitest einrichten, Tests für `text-runs`, `undo-history`, `spiral`, `models`, `outline-panel`; Karma entfernen | ½ Tag |
-| 2 | `spec/fixtures/` mit `outline`, `runs-utf16`, `spiral`; Python- und TS-Seite lesen sie | ½ Tag |
+| 2 | ✔ `spec/fixtures/` mit `outline`, `runs-utf16`, `spiral`; Python- und TS-Seite lesen sie | ½ Tag |
 | 3 | Rollenmatrix aus `url_map`, API-Hilfsfunktionen in `rules.py`, PostgreSQL-Variante, Migrationstests | 1 Tag |
 | 4 | Worker: Rechnung aus `tasks.py` lösen, Tests mit dem synthetischen Clip | 1 Tag |
 | 5 | CI-Workflow mit den vier Jobs | ½ Tag |

@@ -23,6 +23,45 @@ MAX_RADIUS = 110.0
 HALF_WIDTH = 14.0
 
 
+def spiral_point(
+    t,
+    size: int = CANVAS_SIZE,
+    turns: float = TURNS,
+    inner_radius: float = INNER_RADIUS,
+    max_radius: float = MAX_RADIUS,
+):
+    """The track point at fraction `t` (0..1, scalar or array): starts at
+    the top of the centre, winds clockwise outwards. Same mapping as the
+    editor's roll (`web/src/app/shared/spiral.ts::spiralPoint`)."""
+    center = size / 2.0
+    radius = inner_radius + (max_radius - inner_radius) * np.asarray(t, dtype=np.float64)
+    angle = 2 * np.pi * turns * np.asarray(t, dtype=np.float64)
+    return center + radius * np.sin(angle), center - radius * np.cos(angle)
+
+
+def spiral_fraction(
+    x,
+    y,
+    size: int = CANVAS_SIZE,
+    turns: float = TURNS,
+    inner_radius: float = INNER_RADIUS,
+    max_radius: float = MAX_RADIUS,
+):
+    """The track fraction (0..1) a point belongs to (scalar or array): at
+    the point's angle, the winding whose radius is closest. The inverse
+    of `spiral_point` on the track; checked against the editor's
+    `spiralFraction` via `spec/fixtures/spiral.json`."""
+    two_pi = 2 * np.pi
+    center = size / 2.0
+    dx = np.asarray(x, dtype=np.float64) - center
+    dy = np.asarray(y, dtype=np.float64) - center
+    radius = np.hypot(dx, dy)
+    norm_angle = np.mod(np.arctan2(dy, dx) + np.pi / 2, two_pi)
+    t_from_radius = np.clip((radius - inner_radius) / (max_radius - inner_radius), 0.0, 1.0)
+    k = np.maximum(0.0, np.round(t_from_radius * turns - norm_angle / two_pi))
+    return np.clip((norm_angle / two_pi + k) / turns, 0.0, 1.0)
+
+
 def _load_atlas(stripe_tile_paths: list[Path]) -> np.ndarray:
     """Concatenates every stripe tile (already time-ordered) into one wide
     BGR array -- the full slit-scan timeline for the whole source, same as
@@ -53,17 +92,8 @@ def render_icon(
 
     center = size / 2.0
     yy, xx = np.mgrid[0:size, 0:size].astype(np.float64)
-    dx = xx - center
-    dy = yy - center
-    radius = np.hypot(dx, dy)
-
-    two_pi = 2 * np.pi
-    raw_angle = np.arctan2(dy, dx) + np.pi / 2
-    norm_angle = np.mod(raw_angle, two_pi)
-
-    t_from_radius = np.clip((radius - inner_radius) / (max_radius - inner_radius), 0.0, 1.0)
-    k = np.maximum(0.0, np.round(t_from_radius * turns - norm_angle / two_pi))
-    t = np.clip((norm_angle / two_pi + k) / turns, 0.0, 1.0)
+    radius = np.hypot(xx - center, yy - center)
+    t = spiral_fraction(xx, yy, size, turns, inner_radius, max_radius)
 
     ideal_radius = inner_radius + (max_radius - inner_radius) * t
     offset = radius - ideal_radius

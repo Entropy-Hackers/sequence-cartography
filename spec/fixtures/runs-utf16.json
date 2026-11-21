@@ -1,0 +1,478 @@
+{
+  "description": "Text runs (formatting of parts of a paragraph's text): offsets in UTF-16 code units, as the browser counts. Each case: the runs as sent for a title, and their normalized form -- sorted, non-overlapping, inside the text, no empty runs, no null values, touching neighbours with the same look merged. Checked by web/src/app/pages/sequence-viewer/text-runs.spec.ts (normalizeRuns), core/tests/test_runs.py (normalize_runs) and api/tests/test_shared_vectors.py (stored by the API).",
+  "cases": [
+    {
+      "name": "a run inside the text stays as it is",
+      "title": "Hallo Welt",
+      "runs": [
+        {
+          "start": 0,
+          "end": 5,
+          "style": {
+            "bold": true
+          }
+        }
+      ],
+      "expect": [
+        {
+          "start": 0,
+          "end": 5,
+          "style": {
+            "bold": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "clamped to the text; negative start to 0",
+      "title": "Hal",
+      "runs": [
+        {
+          "start": -2,
+          "end": 9,
+          "style": {
+            "italic": true
+          }
+        }
+      ],
+      "expect": [
+        {
+          "start": 0,
+          "end": 3,
+          "style": {
+            "italic": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty runs and runs without a style are dropped",
+      "title": "Hallo",
+      "runs": [
+        {
+          "start": 2,
+          "end": 2,
+          "style": {
+            "bold": true
+          }
+        },
+        {
+          "start": 4,
+          "end": 3,
+          "style": {
+            "bold": true
+          }
+        },
+        {
+          "start": 0,
+          "end": 5,
+          "style": {}
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "null values are not a style",
+      "title": "Hallo",
+      "runs": [
+        {
+          "start": 0,
+          "end": 2,
+          "style": {
+            "bold": null
+          }
+        },
+        {
+          "start": 2,
+          "end": 5,
+          "style": {
+            "bold": true,
+            "color": null
+          }
+        }
+      ],
+      "expect": [
+        {
+          "start": 2,
+          "end": 5,
+          "style": {
+            "bold": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "sorted by start",
+      "title": "Hallo Welt",
+      "runs": [
+        {
+          "start": 6,
+          "end": 10,
+          "style": {
+            "italic": true
+          }
+        },
+        {
+          "start": 0,
+          "end": 5,
+          "style": {
+            "bold": true
+          }
+        }
+      ],
+      "expect": [
+        {
+          "start": 0,
+          "end": 5,
+          "style": {
+            "bold": true
+          }
+        },
+        {
+          "start": 6,
+          "end": 10,
+          "style": {
+            "italic": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "where runs overlap, the one starting first wins",
+      "title": "abcdef",
+      "runs": [
+        {
+          "start": 2,
+          "end": 6,
+          "style": {
+            "italic": true
+          }
+        },
+        {
+          "start": 0,
+          "end": 4,
+          "style": {
+            "bold": true
+          }
+        }
+      ],
+      "expect": [
+        {
+          "start": 0,
+          "end": 4,
+          "style": {
+            "bold": true
+          }
+        },
+        {
+          "start": 4,
+          "end": 6,
+          "style": {
+            "italic": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "a run inside an earlier one disappears",
+      "title": "abcdef",
+      "runs": [
+        {
+          "start": 0,
+          "end": 6,
+          "style": {
+            "bold": true
+          }
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "style": {
+            "italic": true
+          }
+        }
+      ],
+      "expect": [
+        {
+          "start": 0,
+          "end": 6,
+          "style": {
+            "bold": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "touching runs with the same look merge, whatever the key order",
+      "title": "abcdef",
+      "runs": [
+        {
+          "start": 0,
+          "end": 3,
+          "style": {
+            "bold": true,
+            "size": 14
+          }
+        },
+        {
+          "start": 3,
+          "end": 6,
+          "style": {
+            "size": 14,
+            "bold": true
+          }
+        }
+      ],
+      "expect": [
+        {
+          "start": 0,
+          "end": 6,
+          "style": {
+            "bold": true,
+            "size": 14
+          }
+        }
+      ]
+    },
+    {
+      "name": "touching runs with different looks stay apart",
+      "title": "abcdef",
+      "runs": [
+        {
+          "start": 0,
+          "end": 3,
+          "style": {
+            "bold": true
+          }
+        },
+        {
+          "start": 3,
+          "end": 6,
+          "style": {
+            "bold": true,
+            "italic": true
+          }
+        }
+      ],
+      "expect": [
+        {
+          "start": 0,
+          "end": 3,
+          "style": {
+            "bold": true
+          }
+        },
+        {
+          "start": 3,
+          "end": 6,
+          "style": {
+            "bold": true,
+            "italic": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "runs with a gap between them stay apart",
+      "title": "abcdef",
+      "runs": [
+        {
+          "start": 0,
+          "end": 2,
+          "style": {
+            "bold": true
+          }
+        },
+        {
+          "start": 3,
+          "end": 6,
+          "style": {
+            "bold": true
+          }
+        }
+      ],
+      "expect": [
+        {
+          "start": 0,
+          "end": 2,
+          "style": {
+            "bold": true
+          }
+        },
+        {
+          "start": 3,
+          "end": 6,
+          "style": {
+            "bold": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "true and 1 are different looks (JavaScript ===)",
+      "title": "abcd",
+      "runs": [
+        {
+          "start": 0,
+          "end": 2,
+          "style": {
+            "size": 1
+          }
+        },
+        {
+          "start": 2,
+          "end": 4,
+          "style": {
+            "size": true
+          }
+        }
+      ],
+      "expect": [
+        {
+          "start": 0,
+          "end": 2,
+          "style": {
+            "size": 1
+          }
+        },
+        {
+          "start": 2,
+          "end": 4,
+          "style": {
+            "size": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "an emoji outside the BMP is two UTF-16 units: a run over 'b' in 'a😀b' is [3, 4)",
+      "title": "a😀b",
+      "runs": [
+        {
+          "start": 3,
+          "end": 4,
+          "style": {
+            "bold": true
+          }
+        }
+      ],
+      "expect": [
+        {
+          "start": 3,
+          "end": 4,
+          "style": {
+            "bold": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "clamped to the UTF-16 length, not the code point count",
+      "title": "a😀b",
+      "runs": [
+        {
+          "start": 1,
+          "end": 99,
+          "style": {
+            "italic": true
+          }
+        }
+      ],
+      "expect": [
+        {
+          "start": 1,
+          "end": 4,
+          "style": {
+            "italic": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "a family emoji with joiners is 8 units",
+      "title": "👩‍👩‍👧!",
+      "runs": [
+        {
+          "start": 0,
+          "end": 8,
+          "style": {
+            "bold": true
+          }
+        },
+        {
+          "start": 8,
+          "end": 20,
+          "style": {
+            "italic": true
+          }
+        }
+      ],
+      "expect": [
+        {
+          "start": 0,
+          "end": 8,
+          "style": {
+            "bold": true
+          }
+        },
+        {
+          "start": 8,
+          "end": 9,
+          "style": {
+            "italic": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "a combining accent is a unit of its own",
+      "title": "été",
+      "runs": [
+        {
+          "start": 0,
+          "end": 2,
+          "style": {
+            "bold": true
+          }
+        },
+        {
+          "start": 2,
+          "end": 9,
+          "style": {
+            "italic": true
+          }
+        }
+      ],
+      "expect": [
+        {
+          "start": 0,
+          "end": 2,
+          "style": {
+            "bold": true
+          }
+        },
+        {
+          "start": 2,
+          "end": 4,
+          "style": {
+            "italic": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty text keeps no runs",
+      "title": "",
+      "runs": [
+        {
+          "start": 0,
+          "end": 3,
+          "style": {
+            "bold": true
+          }
+        }
+      ],
+      "expect": []
+    }
+  ]
+}

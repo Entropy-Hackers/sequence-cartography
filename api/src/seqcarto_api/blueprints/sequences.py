@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 
 from flask import Blueprint, g, jsonify, request
-from seqcarto_core import Heading, build_outline, outline_level, sequence_length
+from seqcarto_core import Heading, build_outline, normalize_runs, outline_level, sequence_length, utf16_length
 
 from ..database import get_session
 from ..models import (
@@ -280,7 +280,8 @@ def _fork_revision(
 
 def _parse_runs(value, title: str):
     """Validates a runs list against its text: (runs, None) or (None, error
-    response). Ranges are clamped to the text; empty ones dropped."""
+    response). Ranges are clamped to the text, empty and unstyled ones
+    dropped, overlaps resolved and equal neighbours merged."""
 
     if not isinstance(value, list):
         return None, (jsonify(error="runs must be a list"), 400)
@@ -292,14 +293,11 @@ def _parse_runs(value, title: str):
             start, end = int(run["start"]), int(run["end"])
         except (KeyError, TypeError, ValueError):
             return None, (jsonify(error="run start/end must be integers"), 400)
-        # offsets count UTF-16 code units, as the browser's strings do (an
-        # emoji is two there, one in Python)
-        length = len(title.encode("utf-16-le")) // 2
-        start, end = max(0, start), min(length, end)
-        style = {k: v for k, v in run["style"].items() if v is not None}
-        if start < end and style:
-            runs.append({"start": start, "end": end, "style": style})
-    return sorted(runs, key=lambda r: r["start"]), None
+        runs.append({"start": start, "end": end, "style": run["style"]})
+    # offsets count UTF-16 code units, as the browser's strings do (an
+    # emoji is two there, one in Python); stored in the editor's
+    # normalized form
+    return normalize_runs(runs, utf16_length(title)), None
 
 
 def _check_expected_revision(sequence: Sequence, body: dict):

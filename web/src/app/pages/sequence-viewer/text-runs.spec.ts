@@ -1,4 +1,5 @@
 import fc from 'fast-check';
+import vectors from '../../../../../spec/fixtures/runs-utf16.json';
 import { CharacterAttributes, TextRun } from '../../core/models';
 import { applyRunPatch, clearRunKeys, normalizeRuns, removeRange, runsEqual, sliceRuns, styleAt } from './text-runs';
 
@@ -232,5 +233,15 @@ describe('styleAt and clearRunKeys', () => {
     expect(runsEqual(runs, [{ start: 0, end: 2, style: { bold: true } }, { start: 4, end: 6, style: { color: '#be185d', italic: true } }])).toBe(true);
     expect(runsEqual(runs, runs.slice(1))).toBe(false);
     expect(runsEqual(runs, [{ ...runs[0], end: 3 }, runs[1]])).toBe(false);
+  });
+});
+
+/* spec/fixtures/runs-utf16.json -- the API (core normalize_runs) checks
+ * the same file, so what the server stores is what the editor computes. */
+describe('shared vectors (spec/fixtures/runs-utf16.json)', () => {
+  it.each(vectors.cases)('$name', ({ title, runs, expect: expected }) => {
+    // toEqual would let `true` and `1` pass for each other: compare as JSON.
+    const canonical = (rs: unknown) => JSON.stringify(rs, (_k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b))) : v));
+    expect(canonical(normalizeRuns(runs as TextRun[], title.length))).toBe(canonical(expected));
   });
 });

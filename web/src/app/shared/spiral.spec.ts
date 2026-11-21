@@ -1,4 +1,5 @@
 import fc from 'fast-check';
+import vectors from '../../../../spec/fixtures/spiral.json';
 import { ROLL_GEOMETRY, spiralFraction, spiralPath, spiralPoint } from './spiral';
 
 const { size, turns, innerRadius, maxRadius } = ROLL_GEOMETRY;
@@ -96,5 +97,26 @@ describe('spiralPath', () => {
     expect(spiralPath(-1, 2)).toBe(spiralPath(0, 1));
     const reversed = points(spiralPath(0.6, 0.3));
     expect(reversed.every((p) => Math.abs(p.x - reversed[0].x) < 0.01 && Math.abs(p.y - reversed[0].y) < 0.01)).toBe(true);
+  });
+});
+
+/* spec/fixtures/spiral.json -- the Atlas icon (workers/video icon.py)
+ * checks the same file, so a position sits at the same place on the
+ * icon and on the roll. */
+describe('shared vectors (spec/fixtures/spiral.json)', () => {
+  const tol = -Math.log10(vectors.tolerance);
+
+  it('use the roll’s geometry', () => {
+    expect(vectors.geometry).toEqual(ROLL_GEOMETRY);
+  });
+
+  it.each(vectors.points)('point at t=$t', ({ t, x, y }) => {
+    const p = spiralPoint(t);
+    expect(p.x).toBeCloseTo(x, tol);
+    expect(p.y).toBeCloseTo(y, tol);
+  });
+
+  it.each(vectors.fractions)('fraction: $name', ({ x, y, t }) => {
+    expect(spiralFraction(x, y)).toBeCloseTo(t, tol);
   });
 });
