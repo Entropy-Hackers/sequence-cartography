@@ -230,7 +230,7 @@ export class SequenceViewerComponent {
    * it (a hard reload sometimes isn't enough if the tab never actually
    * re-fetched). This is the one unambiguous way to confirm which build a
    * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-21 Buch nach unten';
+  protected readonly buildMarker = 'build 2026-11-21 Buch Safari';
 
   protected readonly projectId: string;
   protected readonly sequenceId: string;
@@ -394,15 +394,45 @@ export class SequenceViewerComponent {
    * column fewer and wider, and lines ran over the pages). */
   protected spreadWidth(): number {
     const geo = this.pageGeometry();
-    const slots = this.pageCount() + 1;
-    return (slots + (slots % 2)) * (geo.width + this.spreadGap) - this.spreadGap;
+    return this.spreadSlots() * (geo.width + this.spreadGap) - this.spreadGap;
   }
 
-  /** Right padding in the book view: page's right margin plus the empty
-   * slot after an unpaired last page. */
+  /** Columns of the flow in the book view: one per page plus a spare one.
+   * Found in WebKit (Safari): with column-count 1 it doesn't lay out
+   * columns at all -- the text ran down out of the single page and the
+   * page count never grew past 1. The spare column is never drawn; once
+   * the text reaches it, the next pass counts one page more. */
+  protected spreadColumns(): number {
+    return this.pageCount() + 1;
+  }
+
+  /** Page slots: the empty one before page 1, the columns, and one more
+   * to make the count even (the last row of the book is complete). */
+  private spreadSlots(): number {
+    const slots = this.spreadColumns() + 1;
+    return slots + (slots % 2);
+  }
+
+  /** Right padding in the book view: page's right margin plus the slots
+   * after the last column. */
   protected spreadPaddingRight(): number {
     const geo = this.pageGeometry();
-    return geo.right + ((this.pageCount() + 1) % 2) * (geo.width + this.spreadGap);
+    return geo.right + (this.spreadSlots() - 1 - this.spreadColumns()) * (geo.width + this.spreadGap);
+  }
+
+  /** Safari (WebKit) reports the boxes inside the CSS-zoomed page divided
+   * by the zoom -- unlike the coordinates of mouse events and of
+   * everything outside the page (found with WebKit: the caret on a later
+   * page seemed far below the view, and the book scrolled away while
+   * typing). Multiplying a box inside the page by this factor gives
+   * client coordinates; 1 in Firefox and Chrome. */
+  private pageRectFactor(): number {
+    const sheet = this.pageEl()?.nativeElement.querySelector<HTMLElement>('.page-sheet');
+    if (!sheet || sheet.offsetWidth <= 0) {
+      return 1;
+    }
+    const reported = sheet.getBoundingClientRect().width / sheet.offsetWidth;
+    return reported > 0 ? this.zoom() / reported : 1;
   }
 
   /** Left padding of the page in the Doppelseiten view: the empty slot
@@ -752,6 +782,7 @@ export class SequenceViewerComponent {
   private bookCloneTimer: ReturnType<typeof setTimeout> | null = null;
   private bookScrollScheduled = false;
   private pointerHeld = false;
+  private lastPointer = { x: -1, y: -1 };
 
   /** Rows of the book: page 1 alone, then two pages each. */
   protected bookRows(): number {
@@ -895,7 +926,11 @@ export class SequenceViewerComponent {
    * dragged stays where it started). */
   private bookRowUnderPointer(event: PointerEvent): void {
     const stage = this.bookStage()?.nativeElement;
-    if (!this.spread() || !stage || event.buttons !== 0) {
+    const moved = event.clientX !== this.lastPointer.x || event.clientY !== this.lastPointer.y;
+    this.lastPointer = { x: event.clientX, y: event.clientY };
+    // only a real move: Safari also sends one when the page scrolls under
+    // a resting mouse, which pulled the real page away from the caret
+    if (!this.spread() || !stage || event.buttons !== 0 || !moved) {
       return;
     }
     const rect = stage.getBoundingClientRect();
@@ -908,6 +943,42 @@ export class SequenceViewerComponent {
     }
   }
 
+  /** Where a caret is: its own box, else the character or element right
+   * next to it -- never a whole paragraph's box, which can run over
+   * several pages and would put the caret on the wrong one. */
+  private caretBox(range: Range, node: Node, offset: number): DOMRect | null {
+    const own = range.getClientRects()[0];
+    if (own && own.height > 0) {
+      return own;
+    }
+    if (node.nodeType === Node.TEXT_NODE) {
+      const len = (node as Text).length;
+      if (len > 0) {
+        const around = document.createRange();
+        around.setStart(node, Math.max(0, Math.min(offset, len - 1)));
+        around.setEnd(node, Math.min(len, Math.max(offset, 1)));
+        const rects = around.getClientRects();
+        const r = rects[rects.length - 1];
+        if (r && r.height > 0) {
+          return r;
+        }
+      }
+      return null;
+    }
+    const after = node.childNodes[offset];
+    const before = node.childNodes[offset - 1];
+    for (const [child, last] of [[after, false], [before, true]] as const) {
+      if (child instanceof Element) {
+        const rects = child.getClientRects();
+        const r = last ? rects[rects.length - 1] : rects[0];
+        if (r && r.height > 0) {
+          return r;
+        }
+      }
+    }
+    return null;
+  }
+
   /** The caret moved onto a page of another row (typing, arrow keys):
    * that row gets the real page, scrolled into view. */
   private followCaretInBook(sel: Selection): void {
@@ -917,11 +988,7 @@ export class SequenceViewerComponent {
     }
     const range = document.createRange();
     range.setStart(sel.focusNode, sel.focusOffset);
-    let rect: DOMRect | null = range.getClientRects()[0] ?? null;
-    if (!rect || (rect.width === 0 && rect.height === 0)) {
-      const el = sel.focusNode instanceof Element ? sel.focusNode : sel.focusNode.parentElement;
-      rect = el?.getBoundingClientRect() ?? null;
-    }
+    const rect = this.caretBox(range, sel.focusNode, sel.focusOffset);
     const frame = this.pageFrame();
     if (!rect || !frame) {
       return;
@@ -932,11 +999,14 @@ export class SequenceViewerComponent {
     }
     this.setBookRow(row);
     const moved = range.getClientRects()[0] ?? rect;
+    const factor = this.pageRectFactor();
+    const top = moved.top * factor;
+    const bottom = moved.bottom * factor;
     const view = scroller.getBoundingClientRect();
-    if (moved.top < view.top) {
-      scroller.scrollTop -= view.top - moved.top + 24;
-    } else if (moved.bottom > view.bottom) {
-      scroller.scrollTop += moved.bottom - view.bottom + 24;
+    if (top < view.top) {
+      scroller.scrollTop -= view.top - top + 24;
+    } else if (bottom > view.bottom) {
+      scroller.scrollTop += bottom - view.bottom + 24;
     }
   }
 
@@ -1661,14 +1731,15 @@ export class SequenceViewerComponent {
    * is divided over two lines: by the piece the point is in. */
   private clipFraction(clipEl: HTMLElement, clientX: number, target: Element | null): number {
     const clamp = (v: number) => Math.min(1, Math.max(0, v));
+    const factor = this.pageRectFactor();
     const parts = clipEl.querySelectorAll<HTMLElement>('.clip-part');
     const part = target?.closest<HTMLElement>('.clip-part');
     if (parts.length && part && clipEl.contains(part)) {
       const r = part.getBoundingClientRect();
-      return (Number(part.dataset['part']) + clamp((clientX - r.left) / r.width)) / parts.length;
+      return (Number(part.dataset['part']) + clamp((clientX - r.left * factor) / (r.width * factor))) / parts.length;
     }
     const r = (clipEl.querySelector('img') ?? clipEl).getBoundingClientRect();
-    return r.width > 0 ? clamp((clientX - r.left) / r.width) : 0.5;
+    return r.width > 0 ? clamp((clientX - r.left * factor) / (r.width * factor)) : 0.5;
   }
 
   // ---- a clip of several keyframe columns can be divided across a line

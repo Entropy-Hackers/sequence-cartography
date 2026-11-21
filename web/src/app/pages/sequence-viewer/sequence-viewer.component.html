@@ -93,7 +93,7 @@
           [style.padding-bottom.px]="spread() ? pageGeometry().bottom : null"
           [style.padding-left.px]="spread() ? spreadPaddingLeft() : pageGeometry().left"
           [style.padding-right.px]="spread() ? spreadPaddingRight() : pageGeometry().right"
-          [style.column-count]="spread() ? pageCount() : null"
+          [style.column-count]="spread() ? spreadColumns() : null"
           [style.column-gap.px]="spread() ? pageGeometry().right + spreadGap + pageGeometry().left : null"
         >
         @for (i of pageIndexes(); track i) {
