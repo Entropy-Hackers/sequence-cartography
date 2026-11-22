@@ -146,3 +146,73 @@ def test_get_source_file_requires_membership(client, tmp_path, monkeypatch):
 
     resp = client.get(f"/api/sources/{source_id}/file", headers=auth_headers(other_token))
     assert resp.status_code == 403
+
+
+def _write_jpeg(path, width, height):
+    from PIL import Image
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", (width, height), (120, 60, 30)).save(path, "JPEG")
+
+
+def test_om_tile_scaled_to_the_requested_height(client, app, tmp_path, monkeypatch):
+    """OM images are up to 40 000 px wide at 618 px high but shown ~40 px
+    high: ?h= sends a copy at the next stored height up, made once."""
+    from PIL import Image
+
+    monkeypatch.setenv("SEQCARTO_STORAGE_ROOT", str(tmp_path))
+    token, _ = register_and_login(client)
+    project_id = _create_project(client, token)
+    source_id = _upload_source(client, token, project_id)
+    _write_jpeg(tmp_path / "om" / "scene_00000.jpg", 3000, 618)
+    om_id = add_derivative(app, source_id, DerivativeKind.OM_TILE, storage_key="om/scene_00000.jpg")
+    url = f"/api/sources/{source_id}/derivatives/{om_id}/file"
+
+    original = client.get(url, headers=auth_headers(token))
+    assert original.status_code == 200
+    assert Image.open(io.BytesIO(original.data)).size == (3000, 618)
+    assert "immutable" in original.headers["Cache-Control"]
+    assert "private" in original.headers["Cache-Control"]
+    assert "public" not in original.headers["Cache-Control"]
+
+    scaled = client.get(f"{url}?h=70", headers=auth_headers(token))
+    assert scaled.status_code == 200
+    assert Image.open(io.BytesIO(scaled.data)).size == (round(3000 * 96 / 618), 96)
+    assert len(scaled.data) < len(original.data)
+    assert (tmp_path / "om" / "scene_00000.h96.jpg").exists()
+    # served again from the stored copy
+    assert client.get(f"{url}?h=96", headers=auth_headers(token)).data == scaled.data
+
+    # larger than any stored size, or nonsense: the original
+    assert Image.open(io.BytesIO(client.get(f"{url}?h=900", headers=auth_headers(token)).data)).size == (3000, 618)
+    assert Image.open(io.BytesIO(client.get(f"{url}?h=abc", headers=auth_headers(token)).data)).size == (3000, 618)
+
+
+def test_small_image_and_other_kinds_are_never_scaled(client, app, tmp_path, monkeypatch):
+    monkeypatch.setenv("SEQCARTO_STORAGE_ROOT", str(tmp_path))
+    token, _ = register_and_login(client)
+    project_id = _create_project(client, token)
+    source_id = _upload_source(client, token, project_id)
+    _write_jpeg(tmp_path / "small.jpg", 50, 40)
+    small = add_derivative(app, source_id, DerivativeKind.OM_TILE, storage_key="small.jpg")
+    _write_jpeg(tmp_path / "icon.jpg", 256, 256)
+    icon = add_derivative(app, source_id, DerivativeKind.ICON, storage_key="icon.jpg")
+
+    for derivative_id in (small, icon):
+        resp = client.get(f"/api/sources/{source_id}/derivatives/{derivative_id}/file?h=48", headers=auth_headers(token))
+        assert resp.status_code == 200
+    assert not list(tmp_path.glob("*.h48.jpg"))
+
+
+def test_derivative_file_only_through_its_own_source(client, app, tmp_path, monkeypatch):
+    monkeypatch.setenv("SEQCARTO_STORAGE_ROOT", str(tmp_path))
+    token, _ = register_and_login(client)
+    project_id = _create_project(client, token)
+    source_a = _upload_source(client, token, project_id)
+    source_b = _upload_source(client, token, project_id)
+    _write_jpeg(tmp_path / "a.jpg", 100, 50)
+    derivative_a = add_derivative(app, source_a, DerivativeKind.OM_TILE, storage_key="a.jpg")
+
+    assert client.get(f"/api/sources/{source_a}/derivatives/{derivative_a}/file", headers=auth_headers(token)).status_code == 200
+    assert client.get(f"/api/sources/{source_b}/derivatives/{derivative_a}/file", headers=auth_headers(token)).status_code == 404
+    assert client.get(f"/api/sources/{source_a}/derivatives/not-a-uuid/file", headers=auth_headers(token)).status_code == 404

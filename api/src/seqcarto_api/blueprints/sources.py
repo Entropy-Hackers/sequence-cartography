@@ -5,12 +5,15 @@ import uuid
 from flask import Blueprint, g, jsonify, request, send_file
 
 from ..database import get_session
-from ..models import ProjectRole, SourceAsset, SourceProfile, SourceStatus
+from ..models import DerivativeKind, ProjectRole, SourceAsset, SourceDerivative, SourceProfile, SourceStatus
 from ..rbac import NotFound, require_project_role
 from ..storage import resolve as resolve_storage_key
-from ..storage import save_upload
+from ..storage import save_upload, scaled_height, scaled_image
 
 bp = Blueprint("sources", __name__)
+
+SCALABLE_KINDS = {DerivativeKind.OM_TILE}
+IMMUTABLE_MAX_AGE = 365 * 24 * 3600
 
 
 def _source_dict(source: SourceAsset, *, include_derivatives: bool = True) -> dict:
@@ -100,7 +103,25 @@ def get_source_file(source_id: str):
 @bp.get("/api/sources/<source_id>/derivatives/<derivative_id>/file")
 @require_project_role(ProjectRole.READER, resolve_project_id=_resolve_project_for_source)
 def get_derivative_file(source_id: str, derivative_id: str):
-    derivative = next((d for d in g.current_source.derivatives if str(d.id) == derivative_id), None)
-    if derivative is None:
+    """The derivative's file. `?h=<px>` asks for an image shown that high
+    (OM images): a scaled copy is sent instead of the original when one
+    is smaller. A derivative never changes (a new analysis makes new
+    ones), so the browser may keep it for good."""
+    try:
+        derivative = get_session().get(SourceDerivative, uuid.UUID(derivative_id))
+    except ValueError:
+        derivative = None
+    if derivative is None or derivative.source_id != g.current_source.id:
         return jsonify(error="not found"), 404
-    return send_file(resolve_storage_key(derivative.storage_key), conditional=True)
+    path = resolve_storage_key(derivative.storage_key)
+    requested = request.args.get("h", type=int)
+    if requested and requested > 0 and derivative.kind in SCALABLE_KINDS:
+        height = scaled_height(requested)
+        if height is not None:
+            path = scaled_image(path, height)
+    response = send_file(path, conditional=True, max_age=IMMUTABLE_MAX_AGE)
+    # behind a login: browser cache only, never a shared one
+    response.cache_control.public = False
+    response.cache_control.private = True
+    response.cache_control.immutable = True
+    return response

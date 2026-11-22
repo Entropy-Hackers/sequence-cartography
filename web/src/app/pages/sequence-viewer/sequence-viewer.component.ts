@@ -696,6 +696,14 @@ export class SequenceViewerComponent {
         clearTimeout(this.bookCloneTimer);
       }
       this.layoutObserver?.disconnect();
+      // found live: the browser kept fetching the film after leaving the
+      // sequence, holding connections the next page's requests waited for
+      const video = this.video()?.nativeElement;
+      if (video) {
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+      }
     });
   }
 
@@ -1486,44 +1494,46 @@ export class SequenceViewerComponent {
     const isGap = (el: HTMLElement) => el.classList.contains('flow-gap');
     const paras = Array.from(root.querySelectorAll<HTMLElement>('.flow-paragraph'));
 
-    // 1. gaps at line edges take no room
-    const edges: { el: HTMLElement; side: 'left' | 'right'; width: number }[] = [];
-    for (const para of paras) {
-      const lines = this.itemLines(para);
-      lines.forEach((line, n) => {
-        const first = line[0].el;
-        const last = line[line.length - 1].el;
-        if (n > 0 && isGap(first) && !first.classList.contains('lead')) {
-          edges.push({ el: first, side: 'left', width: first.offsetWidth });
-        }
-        if (n < lines.length - 1 && line.length > 1 && isGap(last) && !last.classList.contains('flow-end')) {
-          edges.push({ el: last, side: 'right', width: last.offsetWidth });
-        }
-      });
-    }
-    for (const edge of edges) {
-      if (edge.width > 0) {
-        edge.el.style[edge.side === 'left' ? 'marginLeft' : 'marginRight'] = `${-edge.width}px`;
-        edge.el.classList.add('line-edge');
-      }
-    }
-
-    // 2. Blocksatz: leftover width of every full line over its gaps
+    // 1. Read: every line as the browser breaks it with every gap at its
+    // own width. A gap at a line edge will take no room; in a justified
+    // paragraph the room it gives back goes into the line's Blocksatz
+    // along with the rest. Edges and fill are written together, in one
+    // go -- found live: taking an edge gap's room first and measuring
+    // again let the next clip fit onto the line, which put the gap inside
+    // the line, which gave its room back, which pushed the clip down
+    // again: lines flipped back and forth and gaps kept starting lines
+    // (indented by 4-8 px). A full justified line has no room left
+    // over, so nothing can move up into it.
     const frame = this.pageFrame();
     const geo = this.pageGeometry();
+    type Edge = { el: HTMLElement; side: 'left' | 'right'; width: number };
     type Fill = { gaps: HTMLElement[]; padding: number; lastWord: HTMLElement; top: number; lineRight: number };
+    const edges: Edge[] = [];
     const fills: Fill[] = [];
     for (const para of paras) {
-      if (para.style.textAlign !== 'justify') {
-        continue;
-      }
       const box = para.getBoundingClientRect();
       const scale = para.offsetWidth > 0 ? box.width / para.offsetWidth : 1;
-      const measured = this.itemLines(para);
-      for (const line of measured.slice(0, -1)) {
+      const lines = this.itemLines(para);
+      const justify = para.style.textAlign === 'justify';
+      lines.forEach((line, n) => {
+        const first = line[0];
+        const last = line[line.length - 1];
+        let shift = 0;
+        if (n > 0 && isGap(first.el) && !first.el.classList.contains('lead') && first.rect.width > 0) {
+          edges.push({ el: first.el, side: 'left', width: first.rect.width / scale });
+          shift = first.rect.width;
+        }
+        if (n < lines.length - 1 && line.length > 1 && isGap(last.el) && !last.el.classList.contains('flow-end') && last.rect.width > 0) {
+          edges.push({ el: last.el, side: 'right', width: last.rect.width / scale });
+        }
+        // 2. Blocksatz: every full line (all but the paragraph's last, as
+        // in typesetting) gets its leftover width spread over its inner gaps
+        if (!justify || n === lines.length - 1) {
+          return;
+        }
         const words = line.filter((i) => !isGap(i.el));
         if (!words.length) {
-          continue;
+          return;
         }
         // in the Doppelseiten view a paragraph's box spans its pages: the
         // line ends at its own page's right margin
@@ -1533,16 +1543,22 @@ export class SequenceViewerComponent {
           const sheet = frame.sheets[column];
           lineRight = (sheet ? sheet.left : frame.left + column * frame.stride) + (geo.width - geo.right) * frame.scale;
         }
-        const free = lineRight - Math.max(...words.map((i) => i.rect.right)) - 1;
+        // the words move left by the leading gap's room
+        const free = lineRight - (Math.max(...words.map((i) => i.rect.right)) - shift) - 1;
         const gaps = line
           .slice(1, -1)
           .map((i) => i.el)
-          .filter((el) => isGap(el) && !el.classList.contains('lead') && !el.classList.contains('flow-end') && !el.classList.contains('line-edge'));
+          .filter((el) => isGap(el) && !el.classList.contains('lead') && !el.classList.contains('flow-end'));
         if (free > 0.5 && gaps.length) {
           const lastWord = words[words.length - 1];
           fills.push({ gaps, padding: free / gaps.length / scale, lastWord: lastWord.el, top: lastWord.rect.top, lineRight });
         }
-      }
+      });
+    }
+    // Write.
+    for (const edge of edges) {
+      edge.el.style[edge.side === 'left' ? 'marginLeft' : 'marginRight'] = `${-edge.width}px`;
+      edge.el.classList.add('line-edge');
     }
     for (const fill of fills) {
       for (const gap of fill.gaps) {
@@ -1784,9 +1800,15 @@ export class SequenceViewerComponent {
     }
   }
 
-  protected derivativeUrl(derivativeId: string): string {
+  /** A clip's OM image at the size it is shown: its height on the page,
+   * times the zoom and the screen's pixel density. */
+  protected tileUrl(tile: OmTile): string {
     const sourceId = this.source()?.id;
-    return sourceId ? this.sourcesService.derivativeUrl(sourceId, derivativeId) : '';
+    if (!sourceId) {
+      return '';
+    }
+    const devicePixels = Math.ceil(this.sizeForTile(tile) * this.zoom() * (window.devicePixelRatio || 1));
+    return this.sourcesService.derivativeUrl(sourceId, tile.derivativeId, devicePixels);
   }
 
   // ---- cursor (A): the position in the sequence itself, same thing the

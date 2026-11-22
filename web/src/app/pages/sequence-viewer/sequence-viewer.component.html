@@ -234,7 +234,7 @@
                             [style.margin-bottom.px]="lineSpacingPxForTile(item.tile)"
                           >
                             <img
-                              [src]="derivativeUrl(item.tile.derivativeId)"
+                              [src]="tileUrl(item.tile)"
                               [alt]="k === 0 ? 'Szene ' + (item.tile.sceneIndex + 1) : ''"
                               [style.height.px]="sizeForTile(item.tile)"
                               [style.margin-left.px]="-k * columnWidthPx(item.tile)"
@@ -252,7 +252,7 @@
                         }
                       } @else {
                         <img
-                          [src]="derivativeUrl(item.tile.derivativeId)"
+                          [src]="tileUrl(item.tile)"
                           loading="lazy"
                           [alt]="'Szene ' + (item.tile.sceneIndex + 1)"
                           [style.height.px]="sizeForTile(item.tile)"
@@ -304,6 +304,7 @@
             <video
               #video
               [src]="videoUrl()"
+              preload="metadata"
               controls
               (timeupdate)="onTimeUpdate()"
               (play)="playing.set(true)"

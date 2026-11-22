@@ -44,7 +44,23 @@ export class SourcesService {
     return `${API_BASE}/sources/${sourceId}/file?token=${encodeURIComponent(this.auth.token() ?? '')}`;
   }
 
-  derivativeUrl(sourceId: string, derivativeId: string): string {
-    return `${API_BASE}/sources/${sourceId}/derivatives/${derivativeId}/file?token=${encodeURIComponent(this.auth.token() ?? '')}`;
+  /** `displayHeight`: the device pixels an image is shown at -- the API
+   * then sends a copy that high (one of SCALED_HEIGHTS) instead of the
+   * full-size OM image (up to 40 000 x 618 px for ~40 px on screen). */
+  derivativeUrl(sourceId: string, derivativeId: string, displayHeight?: number): string {
+    const base = `${API_BASE}/sources/${sourceId}/derivatives/${derivativeId}/file?token=${encodeURIComponent(this.auth.token() ?? '')}`;
+    const height = displayHeight ? scaledHeight(displayHeight) : null;
+    return height ? `${base}&h=${height}` : base;
   }
+}
+
+/** The heights the API keeps scaled image copies in (api storage.py
+ * SCALED_HEIGHTS). Asking for exactly one of them keeps the URLs -- and
+ * so the browser cache -- to a handful per image across zoom levels. */
+export const SCALED_HEIGHTS = [48, 96, 192, 384];
+
+/** The stored height for a display height in device pixels, or null
+ * when only the original is large enough. */
+export function scaledHeight(displayHeight: number): number | null {
+  return SCALED_HEIGHTS.find((h) => h >= displayHeight) ?? null;
 }
