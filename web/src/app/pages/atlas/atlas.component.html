@@ -21,11 +21,13 @@
       @for (card of sequenceCards(); track card.sequence.id) {
         <div class="atlas-icon-card" (click)="openSequence(card.sequence.id)">
           <div class="atlas-icon">
-            @if (iconUrlFor(card.sequence.current_revision?.placements?.[0]?.source_id ?? ''); as iconUrl) {
-              <img [src]="iconUrl" [alt]="card.sequence.title" loading="lazy" />
-            } @else {
-              <mat-icon>podcasts</mat-icon>
-            }
+            <app-spiral-roll
+              [label]="card.sequence.title"
+              [sections]="card.sequence.current_revision?.hierarchy ?? []"
+              [paragraphs]="card.paragraphs"
+              [length]="card.lengthMs"
+              [pictureUrl]="pictureUrlFor(card.sequence)"
+            />
           </div>
           <span class="atlas-title">{{ card.sequence.title }}</span>
           <span class="atlas-meta">{{ (card.lengthMs / 1000 | number: '1.0-1') + ' s' }}</span>

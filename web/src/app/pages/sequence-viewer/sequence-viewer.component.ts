@@ -8,6 +8,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { applyRunPatch, clearRunKeys, normalizeRuns, removeRange, runsEqual, sliceRuns, styleAt } from './text-runs';
 import { OutlinePanelComponent, SectionAction } from './outline-panel.component';
 import { UndoEntry, UndoHistory } from './undo-history';
+import { paragraphStarts, spiralPictureId } from '../../shared/spiral';
 import {
   AnalysisRun,
   CHARACTER_KEYS,
@@ -91,6 +92,10 @@ interface FlowLine {
 const MM_TO_PX = 96 / 25.4;
 
 /** Space between two page sheets on screen, in page px (zoomed along). */
+/** How much wider a line of one clip's columns may be drawn to reach
+ * the right margin (Blocksatz without gaps) -- at most one column's
+ * worth on a normal line, a few percent. */
+const MAX_COLUMN_STRETCH = 1.15;
 const PAGE_GAP_PX = 24;
 
 interface TileLook {
@@ -1488,6 +1493,9 @@ export class SequenceViewerComponent {
       gap.style.paddingRight = '';
       gap.classList.remove('justified', 'line-edge');
     }
+    for (const part of Array.from(root.querySelectorAll<HTMLElement>('.clip-part.stretched'))) {
+      this.unstretch(part);
+    }
     // Reads and writes in separate rounds over all paragraphs -- found
     // live: measuring right after each line's change made the browser lay
     // out the whole document once per line (most of a 400 ms pass).
@@ -1508,11 +1516,17 @@ export class SequenceViewerComponent {
     const geo = this.pageGeometry();
     type Edge = { el: HTMLElement; side: 'left' | 'right'; width: number };
     type Fill = { gaps: HTMLElement[]; padding: number; lastWord: HTMLElement; top: number; lineRight: number };
+    type Stretch = { parts: { el: HTMLElement; width: number }[]; factor: number; lastWord: HTMLElement; top: number; lineRight: number };
+    const stretches: Stretch[] = [];
     const edges: Edge[] = [];
     const fills: Fill[] = [];
     for (const para of paras) {
       const box = para.getBoundingClientRect();
-      const scale = para.offsetWidth > 0 ? box.width / para.offsetWidth : 1;
+      // the zoom, from the page sheets -- found in WebKit: a paragraph
+      // running over several pages of the Doppelseiten view reports a box
+      // as wide as all its columns together, which made its zoom come
+      // out at 1.61 instead of 0.72 and its Blocksatz less than half done
+      const scale = frame?.scale ?? (para.offsetWidth > 0 ? box.width / para.offsetWidth : 1);
       const lines = this.itemLines(para);
       const justify = para.style.textAlign === 'justify';
       lines.forEach((line, n) => {
@@ -1549,8 +1563,30 @@ export class SequenceViewerComponent {
           .slice(1, -1)
           .map((i) => i.el)
           .filter((el) => isGap(el) && !el.classList.contains('lead') && !el.classList.contains('flow-end'));
-        if (free > 0.5 && gaps.length) {
-          const lastWord = words[words.length - 1];
+        // a line of nothing but one long clip's columns (a scene wider than
+        // the line, broken at its keyframes like a word at its syllables),
+        // at most with text beside it, has no gap between clips to take
+        // the room: its columns are drawn a few percent wider instead
+        // (agreed 2026-11-22: stretch rather than leave the line short or
+        // open seams inside the clip; with text beside it, the one gap
+        // before a lone "." took all of it and the clip ended 30 px short)
+        const parts = words.filter((i) => i.el.classList.contains('clip-part'));
+        const oneClip =
+          parts.length > 0 &&
+          new Set(parts.map((i) => i.el.parentElement)).size === 1 &&
+          words.every((i) => i.el.classList.contains('clip-part') || i.el.classList.contains('flow-cut'));
+        const lastWord = words[words.length - 1];
+        const width = parts.reduce((sum, i) => sum + i.rect.width, 0);
+        const factor = width > 0 ? (width + free) / width : Number.POSITIVE_INFINITY;
+        if (free > 0.5 && oneClip && factor <= MAX_COLUMN_STRETCH) {
+          stretches.push({
+            parts: parts.map((i) => ({ el: i.el, width: i.rect.width / scale })),
+            factor,
+            lastWord: lastWord.el,
+            top: lastWord.rect.top,
+            lineRight,
+          });
+        } else if (free > 0.5 && gaps.length) {
           fills.push({ gaps, padding: free / gaps.length / scale, lastWord: lastWord.el, top: lastWord.rect.top, lineRight });
         }
       });
@@ -1566,6 +1602,11 @@ export class SequenceViewerComponent {
         gap.classList.add('justified');
       }
     }
+    for (const stretch of stretches) {
+      for (const part of stretch.parts) {
+        this.stretchPart(part.el, part.width, stretch.factor);
+      }
+    }
 
     // 3. never let justification push a word onto the next line: if it
     // did (a measurement off in some browser), that line stays as it was
@@ -1578,6 +1619,39 @@ export class SequenceViewerComponent {
         gap.style.paddingRight = '';
         gap.classList.remove('justified');
       }
+    }
+    for (const stretch of stretches) {
+      const after = stretch.lastWord.getBoundingClientRect();
+      if (Math.abs(after.top - stretch.top) > 1 || after.right > stretch.lineRight + 2) {
+        for (const part of stretch.parts) {
+          this.unstretch(part.el);
+        }
+      }
+    }
+  }
+
+  /** Draws one column of a clip `factor` wider: the column box grows
+   * (min-width -- its width is Angular's binding) and the image is
+   * scaled about the column's own left edge, so the column stays the
+   * same picture, just wider. */
+  private stretchPart(part: HTMLElement, width: number, factor: number): void {
+    const img = part.querySelector<HTMLElement>('img');
+    const column = Number(part.dataset['part'] ?? 0);
+    part.style.minWidth = `${width * factor}px`;
+    part.classList.add('stretched');
+    if (img) {
+      img.style.transformOrigin = `${column * width}px 0`;
+      img.style.transform = `scaleX(${factor})`;
+    }
+  }
+
+  private unstretch(part: HTMLElement): void {
+    part.style.minWidth = '';
+    part.classList.remove('stretched');
+    const img = part.querySelector<HTMLElement>('img');
+    if (img) {
+      img.style.transform = '';
+      img.style.transformOrigin = '';
     }
   }
 
@@ -1799,6 +1873,15 @@ export class SequenceViewerComponent {
       this.clipEditBusy.set(null);
     }
   }
+
+  /** The roll's precomputed picture (one per source). */
+  protected readonly spiralPictureUrl = computed(() => {
+    const source = this.source();
+    const id = source ? spiralPictureId(source.derivatives) : null;
+    return source && id ? this.sourcesService.derivativeUrl(source.id, id) : null;
+  });
+
+  protected readonly paragraphPositions = computed(() => paragraphStarts(this.sequence()?.current_revision?.tags ?? []));
 
   /** A clip's OM image at the size it is shown: its height on the page,
    * times the zoom and the screen's pixel density. */

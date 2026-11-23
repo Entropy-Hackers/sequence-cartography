@@ -12,7 +12,9 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AnalysisService } from '../../core/analysis.service';
 import { EventsService } from '../../core/events.service';
-import { iconDerivativeId, Project, Sequence, SourceAsset } from '../../core/models';
+import { Project, Sequence, SourceAsset } from '../../core/models';
+import { SpiralRollComponent } from '../../shared/spiral-roll.component';
+import { paragraphStarts, spiralPictureId } from '../../shared/spiral';
 import { ProjectsService } from '../../core/projects.service';
 import { SequencesService } from '../../core/sequences.service';
 import { SourcesService } from '../../core/sources.service';
@@ -20,12 +22,19 @@ import { SourcesService } from '../../core/sources.service';
 interface SequenceCard {
   sequence: Sequence;
   lengthMs: number;
+  /** Positions where paragraphs start. */
+  paragraphs: number[];
+}
+
+function toCard(sequence: Sequence): SequenceCard {
+  const revision = sequence.current_revision;
+  return { sequence, lengthMs: revision?.length ?? 0, paragraphs: paragraphStarts(revision?.tags ?? []) };
 }
 
 @Component({
   selector: 'app-atlas',
   standalone: true,
-  imports: [
+  imports: [SpiralRollComponent, 
     DecimalPipe,
     FormsModule,
     MatButtonModule,
@@ -89,7 +98,7 @@ export class AtlasComponent implements OnDestroy {
     this.sources.set(sources);
 
     const full = await Promise.all(sequences.map((s) => this.sequencesService.get(s.id)));
-    this.sequenceCards.set(full.map((sequence) => ({ sequence, lengthMs: sequence.current_revision?.length ?? 0 })));
+    this.sequenceCards.set(full.map(toCard));
   }
 
   private async onAnalysisEvent(payload: { id: string; source_id: string; status: string }): Promise<void> {
@@ -124,23 +133,20 @@ export class AtlasComponent implements OnDestroy {
 
   protected async createSequence(source: SourceAsset): Promise<void> {
     const sequence = await this.sequencesService.createFromSource(this.projectId, source.original_filename, source.id);
-    this.sequenceCards.update((list) => [...list, { sequence, lengthMs: sequence.current_revision?.length ?? 0 }]);
+    this.sequenceCards.update((list) => [...list, toCard(sequence)]);
   }
 
   protected openSequence(sequenceId: string): void {
     void this.router.navigate(['/projects', this.projectId, 'sequences', sequenceId]);
   }
 
-  /** The sequence's own icon -- precomputed by the worker from its source's
-   * real content, resolved the same way scenesFor() used to: via the
-   * current revision's first placement's source id. Null while analysis
-   * hasn't produced one yet (or pre-dates this derivative kind). */
-  protected iconUrlFor(sourceId: string): string | null {
+  /** The card's spiral picture -- precomputed by the worker from the
+   * motion image of the source its first placement shows. Null while
+   * analysis hasn't produced one: the card then shows the bare track. */
+  protected pictureUrlFor(sequence: Sequence): string | null {
+    const sourceId = sequence.current_revision?.placements[0]?.source_id;
     const source = this.sources().find((s) => s.id === sourceId);
-    if (!source) {
-      return null;
-    }
-    const derivativeId = iconDerivativeId(source.derivatives);
-    return derivativeId ? this.sourcesService.derivativeUrl(sourceId, derivativeId) : null;
+    const id = source ? spiralPictureId(source.derivatives) : null;
+    return source && id ? this.sourcesService.derivativeUrl(source.id, id) : null;
   }
 }

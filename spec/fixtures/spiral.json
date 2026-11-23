@@ -1,249 +1,244 @@
 {
-  "description": "Geometry of the roll and the Atlas icon (Kreiskarte): an Archimedean spiral, t = 0..1 along the track. point: x = c + r*sin(a), y = c - r*cos(a) with c = size/2, r = innerRadius + (maxRadius - innerRadius)*t, a = 2*pi*turns*t (screen coordinates, y down: starts at the top of the centre, clockwise). fraction: the inverse -- at the point's angle, the winding whose radius is closest. Checked by web/src/app/shared/spiral.spec.ts and workers/video/tests/test_icon_geometry.py.",
+  "description": "Geometry of the roll and the precomputed spiral picture (Kreiskarte): the track starts outside at the top, winds clockwise and ends in the middle; equal t is equal way along the track. point: r = sqrt(R^2 - (R^2 - r0^2)*t) with R = outerRadius, r0 = innerRadius; a = 2*pi*turns*(R - r)/(R - r0); x = c + r*sin(a), y = c - r*cos(a), c = size/2 (screen coordinates, y down). fraction: the inverse -- at the point's angle, the winding whose radius is closest. Checked by web/src/app/shared/spiral.spec.ts and workers/video/tests/test_icon_geometry.py.",
   "geometry": {
     "size": 256,
-    "turns": 8,
-    "innerRadius": 10.0,
-    "maxRadius": 110.0
+    "turns": 6,
+    "innerRadius": 16,
+    "outerRadius": 118,
+    "band": 14
   },
   "tolerance": 1e-06,
   "points": [
     {
       "t": 0,
       "x": 128.0,
-      "y": 118.0
+      "y": 10.0
     },
     {
-      "t": 0.03125,
-      "x": 141.125,
-      "y": 128.0
+      "t": 0.015625,
+      "x": 166.579270476,
+      "y": 17.446495354
     },
     {
-      "t": 0.0625,
-      "x": 128.0,
-      "y": 144.25
+      "t": 0.05,
+      "x": 229.686880001,
+      "y": 74.144838356
     },
     {
       "t": 0.125,
-      "x": 128.0,
-      "y": 105.5
+      "x": 168.829014177,
+      "y": 230.705849889
     },
     {
       "t": 0.25,
-      "x": 128.0,
-      "y": 93.0
+      "x": 73.920984812,
+      "y": 40.922677371
     },
     {
       "t": 0.3,
-      "x": 151.511410092,
-      "y": 160.360679775
+      "x": 191.626069231,
+      "y": 52.004452011
     },
     {
       "t": 0.5,
-      "x": 128.0,
-      "y": 68.0
+      "x": 121.715114246,
+      "y": 44.032743221
     },
     {
       "t": 0.71,
-      "x": 54.70900875,
-      "y": 162.488122617
+      "x": 172.478741386,
+      "y": 80.656979768
     },
     {
       "t": 0.875,
-      "x": 128.0,
-      "y": 30.5
+      "x": 166.297013934,
+      "y": 150.31229983
     },
     {
       "t": 0.999,
-      "x": 122.478149432,
-      "y": 18.238808469
+      "x": 125.451657017,
+      "y": 111.777363098
     },
     {
       "t": 1,
       "x": 128.0,
-      "y": 18.0
+      "y": 112.0
     }
   ],
   "fractions": [
     {
       "name": "on the track at t=0.02",
-      "x": 138.131935106,
-      "y": 121.57007846,
+      "x": 176.729989024,
+      "y": 21.81135574,
       "t": 0.02
     },
     {
-      "name": "inside the track by 0.3 windings at t=0.02",
-      "x": 134.965705385,
-      "y": 123.579428941,
+      "name": "outwards of the track by 0.3 windings at t=0.02",
+      "x": 178.857099189,
+      "y": 17.176120865,
       "t": 0.02
     },
     {
-      "name": "outside the track by 0.3 windings at t=0.02",
-      "x": 141.298164827,
-      "y": 119.560727979,
+      "name": "inwards of the track by 0.3 windings at t=0.02",
+      "x": 174.60287886,
+      "y": 26.446590615,
       "t": 0.02
     },
     {
       "name": "on the track at t=0.1",
-      "x": 108.978869674,
-      "y": 121.819660113,
+      "x": 218.874054736,
+      "y": 193.567569543,
       "t": 0.1
     },
     {
-      "name": "inside the track by 0.3 windings at t=0.1",
-      "x": 112.54533161,
-      "y": 122.978473841,
+      "name": "outwards of the track by 0.3 windings at t=0.1",
+      "x": 223.009894238,
+      "y": 196.551665992,
       "t": 0.1
     },
     {
-      "name": "outside the track by 0.3 windings at t=0.1",
-      "x": 105.412407738,
-      "y": 120.660846384,
+      "name": "inwards of the track by 0.3 windings at t=0.1",
+      "x": 214.738215235,
+      "y": 190.583473093,
       "t": 0.1
     },
     {
       "name": "on the track at t=0.33",
-      "x": 94.867930561,
-      "y": 155.409231559,
+      "x": 224.52821068,
+      "y": 118.208955985,
       "t": 0.33
     },
     {
-      "name": "inside the track by 0.3 windings at t=0.33",
-      "x": 97.757355221,
-      "y": 153.018891598,
+      "name": "outwards of the track by 0.3 windings at t=0.33",
+      "x": 229.602175882,
+      "y": 117.694293833,
       "t": 0.33
     },
     {
-      "name": "outside the track by 0.3 windings at t=0.33",
-      "x": 91.9785059,
-      "y": 157.799571521,
+      "name": "inwards of the track by 0.3 windings at t=0.33",
+      "x": 219.454245478,
+      "y": 118.723618136,
       "t": 0.33
     },
     {
       "name": "on the track at t=0.5",
-      "x": 128.0,
-      "y": 68.0,
+      "x": 121.715114246,
+      "y": 44.032743221,
       "t": 0.5
     },
     {
-      "name": "inside the track by 0.3 windings at t=0.5",
-      "x": 128.0,
-      "y": 71.75,
+      "name": "outwards of the track by 0.3 windings at t=0.5",
+      "x": 121.334447933,
+      "y": 38.946969616,
       "t": 0.5
     },
     {
-      "name": "outside the track by 0.3 windings at t=0.5",
-      "x": 128.0,
-      "y": 64.25,
+      "name": "inwards of the track by 0.3 windings at t=0.5",
+      "x": 122.09578056,
+      "y": 49.118516825,
       "t": 0.5
     },
     {
       "name": "on the track at t=0.64",
-      "x": 178.656485839,
-      "y": 74.056321571,
+      "x": 58.431553816,
+      "y": 146.3496947,
       "t": 0.64
     },
     {
-      "name": "inside the track by 0.3 windings at t=0.64",
-      "x": 176.089434191,
-      "y": 76.789953924,
+      "name": "outwards of the track by 0.3 windings at t=0.64",
+      "x": 53.500210834,
+      "y": 147.650408502,
       "t": 0.64
     },
     {
-      "name": "outside the track by 0.3 windings at t=0.64",
-      "x": 181.223537486,
-      "y": 71.322689218,
+      "name": "inwards of the track by 0.3 windings at t=0.64",
+      "x": 63.362896798,
+      "y": 145.048980897,
       "t": 0.64
     },
     {
       "name": "on the track at t=0.9",
-      "x": 223.10565163,
-      "y": 97.098300563,
+      "x": 110.498329087,
+      "y": 164.28348819,
       "t": 0.9
     },
     {
-      "name": "inside the track by 0.3 windings at t=0.9",
-      "x": 219.539189693,
-      "y": 98.257114291,
+      "name": "outwards of the track by 0.3 windings at t=0.9",
+      "x": 108.282597291,
+      "y": 168.877019795,
       "t": 0.9
     },
     {
-      "name": "outside the track by 0.3 windings at t=0.9",
-      "x": 226.672113566,
-      "y": 95.939486834,
+      "name": "inwards of the track by 0.3 windings at t=0.9",
+      "x": 112.714060884,
+      "y": 159.689956585,
       "t": 0.9
     },
     {
       "name": "on the track at t=0.97",
-      "x": 21.211140058,
-      "y": 121.28141441,
+      "x": 139.993953601,
+      "y": 150.851369259,
       "t": 0.97
     },
     {
-      "name": "inside the track by 0.3 windings at t=0.97",
-      "x": 24.95374029,
-      "y": 121.516878859,
+      "name": "outwards of the track by 0.3 windings at t=0.97",
+      "x": 142.36413936,
+      "y": 155.367143774,
       "t": 0.97
     },
     {
-      "name": "outside the track by 0.3 windings at t=0.97",
-      "x": 17.468539827,
-      "y": 121.045949962,
+      "name": "inwards of the track by 0.3 windings at t=0.97",
+      "x": 137.623767842,
+      "y": 146.335594745,
       "t": 0.97
     },
     {
-      "name": "start of winding 2 (the angle wraps around)",
-      "x": 128.0,
-      "y": 105.5,
-      "t": 0.125
+      "name": "a hair into winding 2",
+      "x": 128.0000101,
+      "y": 27.0,
+      "t": 0.272388059701
     },
     {
-      "name": "start of winding 3 (the angle wraps around)",
-      "x": 128.0,
-      "y": 93.0,
-      "t": 0.25
+      "name": "a hair into winding 3",
+      "x": 128.0000084,
+      "y": 44.0,
+      "t": 0.502487562189
     },
     {
-      "name": "start of winding 4 (the angle wraps around)",
-      "x": 128.0,
-      "y": 80.5,
-      "t": 0.375
+      "name": "a hair into winding 4",
+      "x": 128.0000067,
+      "y": 61.0,
+      "t": 0.690298507463
     },
     {
-      "name": "start of winding 5 (the angle wraps around)",
-      "x": 128.0,
-      "y": 68.0,
-      "t": 0.5
+      "name": "a hair into winding 5",
+      "x": 128.000005,
+      "y": 78.0,
+      "t": 0.835820895522
     },
     {
-      "name": "start of winding 6 (the angle wraps around)",
-      "x": 128.0,
-      "y": 55.5,
-      "t": 0.625
+      "name": "a hair into winding 6",
+      "x": 128.0000033,
+      "y": 95.0,
+      "t": 0.939054726368
     },
     {
-      "name": "start of winding 7 (the angle wraps around)",
-      "x": 128.0,
-      "y": 43.0,
-      "t": 0.75
+      "name": "outside the outermost winding, at the top: the start",
+      "x": 128,
+      "y": 2.0,
+      "t": 0.0
     },
     {
-      "name": "start of winding 8 (the angle wraps around)",
-      "x": 128.0,
-      "y": 30.5,
-      "t": 0.875
+      "name": "outside the outermost winding, on the left",
+      "x": 1.0,
+      "y": 128,
+      "t": 0.208255597015
     },
     {
-      "name": "beyond the outermost winding, at the top",
-      "x": 128.0,
-      "y": 5.0,
+      "name": "inside the end, just right of the top: the end",
+      "x": 129.0,
+      "y": 123.0,
       "t": 1.0
-    },
-    {
-      "name": "beyond the outermost winding, on the left",
-      "x": 3.0,
-      "y": 128.0,
-      "t": 0.96875
     }
   ]
 }

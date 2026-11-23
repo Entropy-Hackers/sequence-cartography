@@ -1,27 +1,19 @@
 <section class="outline-panel" aria-label="Gliederung">
   <h3 class="section-title">Gliederung</h3>
 
-  <svg
+  <app-spiral-roll
     class="roll"
-    [attr.viewBox]="'0 0 ' + size + ' ' + size"
-    role="img"
-    aria-label="Rolle: die ganze Sequenz als Spur, innen beginnend"
-    (click)="onRollClick($event)"
-  >
-    <path class="track" [attr.d]="trackPath" />
-    @for (st of stretches(); track st.index) {
-      <path class="stretch" [attr.d]="st.d" [attr.stroke]="st.color"><title>{{ st.label }}</title></path>
-    }
-    @if (activeStretch(); as d) {
-      <path class="stretch-active" [attr.d]="d" />
-    }
-    @for (b of boundaries(); track b.index) {
-      <circle class="boundary" [class.root]="b.root" [attr.cx]="b.x" [attr.cy]="b.y" [attr.r]="b.root ? 4.2 : 2.8"><title>{{ b.label }}</title></circle>
-    }
-    <circle class="start" [attr.cx]="startPoint.x" [attr.cy]="startPoint.y" r="3"><title>Anfang</title></circle>
-    <circle class="end" [attr.cx]="endPoint.x" [attr.cy]="endPoint.y" r="3"><title>Ende</title></circle>
-    <circle class="position" [attr.cx]="positionPoint().x" [attr.cy]="positionPoint().y" r="8" />
-  </svg>
+    label="Rolle: die ganze Sequenz als Spur, außen beginnend, in der Mitte endend"
+    [sections]="sections()"
+    [paragraphs]="paragraphs()"
+    [length]="length()"
+    [pictureUrl]="pictureUrl()"
+    [position]="position()"
+    [activeIndex]="activeIndex()"
+    [sectionLabel]="sectionLabel"
+    [seekable]="true"
+    (seek)="seek.emit($event)"
+  />
 
   @if (rows().length) {
     <ol class="toc">

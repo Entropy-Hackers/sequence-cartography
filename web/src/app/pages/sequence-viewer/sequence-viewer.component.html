@@ -318,6 +318,8 @@
           [sections]="sections()"
           [length]="seq.current_revision?.length ?? 0"
           [position]="positionMs()"
+          [pictureUrl]="spiralPictureUrl()"
+          [paragraphs]="paragraphPositions()"
           [activeTagId]="activeSectionTagId()"
           [levelNames]="seq.hierarchy_profile ?? {}"
           (openSection)="openSection($event)"

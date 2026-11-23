@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HierarchySection } from '../../core/models';
-import { ROLL_GEOMETRY, spiralPoint } from '../../shared/spiral';
+import { ROLL_GEOMETRY, spiralGaps, spiralPoint } from '../../shared/spiral';
 import { OutlinePanelComponent, SectionAction } from './outline-panel.component';
 
 function section(tag_id: string, level: number, address: string, start: number, end: number, parent_index: number | null): HierarchySection {
@@ -98,14 +98,28 @@ describe('OutlinePanelComponent', () => {
   });
 
   describe('the roll', () => {
-    it('colours one stretch per top-level section and marks every boundary', () => {
-      expect(el.querySelectorAll('path.stretch')).toHaveLength(2);
-      const dots = [...el.querySelectorAll('circle.boundary')];
-      expect(dots).toHaveLength(5);
-      expect(dots.map((d) => d.classList.contains('root'))).toEqual([true, false, false, true, false]);
-      const p = spiralPoint(0.7);
-      expect(Number(dots[4].getAttribute('cx'))).toBeCloseTo(p.x, 6);
-      expect(Number(dots[4].getAttribute('cy'))).toBeCloseTo(p.y, 6);
+    it('cuts paragraphs and hierarchy into the track as spaces', () => {
+      fixture.componentRef.setInput('paragraphs', [0, 300, 450]);
+      fixture.detectChanges();
+      const cut = [...el.querySelectorAll('mask .gap')];
+      expect(cut.map((g) => Number(g.getAttribute('stroke-width')))).toEqual(spiralGaps(SECTIONS, [0, 300, 450], 1000).map((g) => g.width));
+      expect(cut).toHaveLength(4); // 300, 450, 600 and 700; none at the start
+      const mask = el.querySelector('mask')!.id;
+      expect(el.querySelector('svg > g')!.getAttribute('mask')).toBe(`url(#${mask})`);
+    });
+
+    it('shows the precomputed picture, else the bare track', () => {
+      expect(el.querySelector('image')).toBeNull();
+      expect(el.querySelector('path.track')).not.toBeNull();
+      fixture.componentRef.setInput('pictureUrl', '/spiral.webp');
+      fixture.detectChanges();
+      expect(el.querySelector('image')!.getAttribute('href')).toBe('/spiral.webp');
+      expect(el.querySelector('path.track')).toBeNull();
+    });
+
+    it('names the section under the pointer, the deepest on top', () => {
+      expect([...el.querySelectorAll('path.area title')].map((t) => t.textContent)[1]).toContain('1.1');
+      expect(el.querySelectorAll('path.area')).toHaveLength(5);
     });
 
     it('puts the position ring at the playhead', () => {

@@ -1,0 +1,118 @@
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { HierarchySection } from '../core/models';
+import { ROLL_GEOMETRY, spiralFraction, spiralGaps, spiralPath, spiralPoint } from './spiral';
+
+let instances = 0;
+
+/** The Kreiskarte: the whole sequence as one track, from outside to the
+ * middle, showing the source's precomputed motion image (the lower part of
+ * the OM images). Paragraphs and chapters are cut into it as spaces -- a
+ * paragraph's is narrow, a section's the wider the coarser it is. Same on the Atlas card and as the editor's roll. */
+@Component({
+  selector: 'app-spiral-roll',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <svg
+      class="roll"
+      [class.seekable]="seekable()"
+      [attr.viewBox]="'0 0 ' + size + ' ' + size"
+      role="img"
+      [attr.aria-label]="label()"
+      (click)="onClick($event)"
+    >
+      <mask [attr.id]="maskId" maskUnits="userSpaceOnUse" x="0" y="0" [attr.width]="size" [attr.height]="size">
+        <rect [attr.width]="size" [attr.height]="size" fill="#fff" />
+        @for (gap of gaps(); track gap.t) {
+          <path class="gap" [attr.d]="gap.d" stroke="#000" [attr.stroke-width]="gap.width" />
+        }
+      </mask>
+      <g [attr.mask]="'url(#' + maskId + ')'">
+        @if (pictureUrl(); as url) {
+          <image class="picture" [attr.href]="url" [attr.width]="size" [attr.height]="size" />
+        } @else {
+          <path class="track" [attr.d]="track" [attr.stroke-width]="band" />
+        }
+      </g>
+      @if (active(); as d) {
+        <path class="active" [attr.d]="d" />
+      }
+      @for (area of areas(); track area.index) {
+        <path class="area" [attr.d]="area.d" [attr.stroke-width]="band"><title>{{ area.label }}</title></path>
+      }
+      @if (positionPoint(); as p) {
+        <circle class="position-halo" [attr.cx]="p.x" [attr.cy]="p.y" r="8" />
+        <circle class="position" [attr.cx]="p.x" [attr.cy]="p.y" r="8" />
+      }
+    </svg>
+  `,
+  styles: `
+    :host { display: block; }
+    .roll { display: block; width: 100%; aspect-ratio: 1; }
+    .seekable { cursor: crosshair; }
+    path { fill: none; }
+    .track { stroke: #c9c1b4; }
+    .active { stroke: #dc2626; stroke-width: 1.8; pointer-events: none; }
+    .area { stroke: transparent; }
+    .position-halo, .position { fill: none; pointer-events: none; }
+    .position-halo { stroke: #fff; stroke-width: 4.6; opacity: 0.85; }
+    .position { stroke: #dc2626; stroke-width: 2.4; }
+  `,
+})
+export class SpiralRollComponent {
+  readonly sections = input<HierarchySection[]>([]);
+  /** Positions where paragraphs start. */
+  readonly paragraphs = input<number[]>([]);
+  /** Sequence length in its own unit (ms for video). */
+  readonly length = input(0);
+  readonly pictureUrl = input<string | null>(null);
+  readonly label = input('');
+  /** The playhead; null shows none (Atlas). */
+  readonly position = input<number | null>(null);
+  /** The section to underline, by index. */
+  readonly activeIndex = input(-1);
+  readonly sectionLabel = input<(s: HierarchySection) => string>((s) => `${s.address} ${s.title}`);
+  readonly seekable = input(false);
+  readonly seek = output<number>();
+
+  protected readonly size = ROLL_GEOMETRY.size;
+  protected readonly band = ROLL_GEOMETRY.band;
+  protected readonly track = spiralPath(0, 1);
+  protected readonly maskId = `roll-gaps-${++instances}`;
+
+  protected readonly gaps = computed(() => spiralGaps(this.sections(), this.paragraphs(), this.length()));
+  protected readonly positionPoint = computed(() => {
+    const at = this.position();
+    return at === null ? null : spiralPoint(this.fraction(at));
+  });
+  protected readonly active = computed(() => {
+    const s = this.sections()[this.activeIndex()];
+    const edge = ROLL_GEOMETRY.band / 2 + 0.9;
+    return s && s.end > s.start ? spiralPath(this.fraction(s.start), this.fraction(s.end), edge) : null;
+  });
+  /** Invisible, on top: name the section under the pointer. In reading
+   * order, so the deepest one wins. */
+  protected readonly areas = computed(() =>
+    this.seekable()
+      ? this.sections()
+          .map((s, index) => ({ s, index }))
+          .filter(({ s }) => s.end > s.start)
+          .map(({ s, index }) => ({ index, d: spiralPath(this.fraction(s.start), this.fraction(s.end)), label: this.sectionLabel()(s) }))
+      : [],
+  );
+
+  private fraction(at: number): number {
+    const length = this.length();
+    return length > 0 ? Math.min(1, Math.max(0, at / length)) : 0;
+  }
+
+  protected onClick(event: MouseEvent): void {
+    const box = (event.currentTarget as SVGSVGElement).getBoundingClientRect();
+    if (!this.seekable() || box.width <= 0 || this.length() <= 0) {
+      return;
+    }
+    const x = ((event.clientX - box.left) / box.width) * this.size;
+    const y = ((event.clientY - box.top) / box.height) * this.size;
+    this.seek.emit(Math.round(spiralFraction(x, y) * this.length()));
+  }
+}

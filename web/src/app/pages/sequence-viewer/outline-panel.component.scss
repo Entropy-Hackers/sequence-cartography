@@ -20,60 +20,13 @@
   color: var(--mat-sys-on-surface-variant);
 }
 
-// The roll on light paper, like the page and the RNA reference map.
+// The roll on light paper, like the page.
 .roll {
   width: 100%;
-  max-width: 240px;
+  max-width: 280px;
   align-self: center;
-  aspect-ratio: 1;
   background: #fbf8f3;
   border-radius: 50%;
-  cursor: crosshair;
-
-  path {
-    fill: none;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .track {
-    stroke: #d8d2c8;
-    stroke-width: 4;
-  }
-
-  .stretch {
-    stroke-width: 4;
-    opacity: 0.85;
-  }
-
-  .stretch-active {
-    stroke: #1c1917;
-    stroke-width: 2;
-    opacity: 0.8;
-  }
-
-  .boundary {
-    fill: #1c1917;
-    stroke: #fbf8f3;
-    stroke-width: 0.8;
-  }
-
-  .start {
-    fill: #fbf8f3;
-    stroke: #57534e;
-    stroke-width: 1.4;
-  }
-
-  .end {
-    fill: #57534e;
-  }
-
-  .position {
-    fill: none;
-    stroke: #dc2626;
-    stroke-width: 2.4;
-    pointer-events: none;
-  }
 }
 
 .toc {

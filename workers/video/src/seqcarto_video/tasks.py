@@ -34,7 +34,7 @@ from seqcarto_api.storage import storage_root
 
 from .celery_app import celery_app
 from .detect import DEFAULT_MIN_SCENE_LEN, DEFAULT_THRESHOLD, detect_scenes
-from .icon import write_icon
+from .icon import GEOMETRY, write_spiral
 from .omimage import STRIPE_TILE_WIDTH, render, render_ranges, video_fps
 
 log = logging.getLogger(__name__)
@@ -140,13 +140,13 @@ def analyze_source(self, source_id: str, analysis_run_id: str) -> None:
                 )
             )
 
-        icon_path = write_icon(result.stripe_tiles, out_dir / "icon.png")
+        spiral_path = write_spiral(result.stripe_tiles, out_dir / "spiral.webp")
         session.add(
             SourceDerivative(
                 source_id=source.id,
                 kind=DerivativeKind.ICON,
-                storage_key=icon_path.relative_to(storage_root()).as_posix(),
-                extra={},
+                storage_key=spiral_path.relative_to(storage_root()).as_posix(),
+                extra={"geometry": GEOMETRY},
             )
         )
 

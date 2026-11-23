@@ -3,7 +3,6 @@ import {
   effectiveClipStyle,
   effectiveTextStyle,
   Feature,
-  iconDerivativeId,
   omTilesFromDerivatives,
   ParagraphStyle,
   pickAttributes,
@@ -88,10 +87,5 @@ describe('derivatives', () => {
       { derivativeId: 'a', sceneIndex: 0, startMs: 0, endMs: 4000, columns: 1 },
       { derivativeId: 'b', sceneIndex: 1, startMs: 4000, endMs: 9000, columns: 3 },
     ]);
-  });
-
-  it('iconDerivativeId finds the icon or nothing', () => {
-    expect(iconDerivativeId([d('p', 'proxy'), d('i', 'icon')])).toBe('i');
-    expect(iconDerivativeId([d('p', 'proxy')])).toBeNull();
   });
 });

@@ -275,12 +275,6 @@ export const PAGE_FORMAT_MM: Record<PageFormat, [number, number]> = {
   Legal: [215.9, 355.6],
 };
 
-/** The Atlas card's icon: one precomputed spiral render per source, built
- * by the worker from the real slit-scan data -- never computed live. */
-export function iconDerivativeId(derivatives: SourceDerivative[]): string | null {
-  return derivatives.find((d) => d.kind === 'icon')?.id ?? null;
-}
-
 /** One scene's OM-image (per Bauprompt: keyframes + thumbnails + a
  * slit-scan stripe, stacked into one composite) -- the worker renders
  * one of these per detected scene; this is just the metadata needed to

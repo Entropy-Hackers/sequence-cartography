@@ -27,8 +27,7 @@ h2 {
   gap: 20px;
 }
 
-// A padded, small precomputed icon, not a live-rendered edge-to-edge spiral --
-// the icon derivative is already the full square image, just shown plainly.
+// The spiral preview on light paper, like the editor's roll.
 .atlas-icon-card {
   display: flex;
   flex-direction: column;
@@ -46,22 +45,9 @@ h2 {
   width: 100%;
   aspect-ratio: 1;
   border-radius: 16px;
-  background: var(--mat-sys-surface-container-high);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-
-  mat-icon {
-    color: var(--mat-sys-on-surface-variant);
-    transform: scale(1.6);
-  }
+  background: #fbf8f3;
+  padding: 8px;
+  box-sizing: border-box;
 }
 
 .atlas-title {
