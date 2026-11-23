@@ -6,7 +6,7 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { applyRunPatch, clearRunKeys, normalizeRuns, removeRange, runsEqual, sliceRuns, styleAt } from './text-runs';
-import { OutlinePanelComponent, SectionAction } from './outline-panel.component';
+import { OutlinePanelComponent } from './outline-panel.component';
 import { UndoEntry, UndoHistory } from './undo-history';
 import { paragraphStarts, spiralPictureId } from '../../shared/spiral';
 import {
@@ -2961,6 +2961,14 @@ export class SequenceViewerComponent {
       event.preventDefault();
       return;
     }
+    // the caret isn't where this key belongs yet (see holdTypingFor)
+    if (this.typingHeld > 0 && this.effectiveMode() === 'edit' && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      if (event.key === 'Enter' || event.key === 'Backspace') {
+        event.preventDefault();
+        this.gapTypeBuffer = event.key === 'Enter' ? `${this.gapTypeBuffer}\n` : this.gapTypeBuffer.slice(0, -1);
+        return;
+      }
+    }
     if ((event.key === 'Backspace' || event.key === 'Delete') && this.effectiveMode() === 'edit') {
       const deleting = this.deleteAcrossSelection();
       if (deleting) {
@@ -2997,7 +3005,7 @@ export class SequenceViewerComponent {
       if (action) {
         event.preventDefault();
         if (this.effectiveMode() === 'edit') {
-          void action();
+          this.holdTypingFor(action);
         }
       }
     }
@@ -3606,21 +3614,27 @@ export class SequenceViewerComponent {
     caret: { index?: number; key?: string; end?: boolean },
     edit: (sequenceId: string, revisionId: string) => Promise<Sequence>,
   ): Promise<void> {
-    await this.flushPendingTitleSync();
-    const sequence = this.sequence();
-    if (!sequence?.current_revision_id) {
-      return;
-    }
-    this.error.set(null);
+    this.typingHeld++;
+    let done = false;
     try {
-      this.sequence.set(await this.withLatestRevision(edit));
+      await this.flushPendingTitleSync();
+      if (this.sequence()?.current_revision_id) {
+        this.error.set(null);
+        this.sequence.set(await this.withLatestRevision(edit));
+        done = true;
+      }
     } catch {
       this.error.set('Ändern fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
+    }
+    if (!done) {
+      this.gapTypeBuffer = '';
+      this.typingHeld--;
       return;
     }
     setTimeout(() => {
       const root = this.flowRoot()?.nativeElement;
       if (!root) {
+        this.typingHeld--;
         return;
       }
       const stops = this.caretStops(root);
@@ -3630,6 +3644,7 @@ export class SequenceViewerComponent {
       if (target) {
         this.placeCaretAtStop(target, caret.end ? -1 : 1);
       }
+      this.releaseTyping();
     }, 0);
   }
 
@@ -3660,6 +3675,8 @@ export class SequenceViewerComponent {
    * queue up instead of racing a duplicate creation. */
   private pendingGapCreation: string | null = null;
   private gapTypeBuffer = '';
+  /** Structural edits whose caret isn't in place yet: typing waits. */
+  private typingHeld = 0;
 
   /** Typing into a gap writes text between the two clips there, like
    * text between two words -- found live: "zwischen den Wörtern (Clips)
@@ -3772,6 +3789,14 @@ export class SequenceViewerComponent {
     if (this.effectiveMode() !== 'edit') {
       return;
     }
+    // Typed while a new paragraph or text is still being created: kept,
+    // and written once the caret is in it. Found live: at the end of the
+    // sequence "neu" became "nu", a letter typed in between went nowhere.
+    if (this.typingHeld > 0 && event.inputType === 'insertText' && event.data) {
+      event.preventDefault();
+      this.gapTypeBuffer += event.data;
+      return;
+    }
     if (event.inputType.startsWith('delete') || event.inputType === 'insertText' || event.inputType.startsWith('insertFrom')) {
       const deleting = this.deleteAcrossSelection();
       if (deleting) {
@@ -3830,7 +3855,6 @@ export class SequenceViewerComponent {
       return;
     }
     this.pendingGapCreation = pending;
-    this.gapTypeBuffer = '';
     void this.createTagAt(ctx.at, data, 2, ctx.ordinal);
   }
 
@@ -3844,37 +3868,75 @@ export class SequenceViewerComponent {
   }
 
   private async createTagAt(at: number, initialText: string, level: number, ordinal: number): Promise<void> {
-    await this.flushPendingTitleSync();
-    const sequence = this.sequence();
-    if (!sequence?.current_revision_id) {
-      this.pendingGapCreation = null;
-      return;
-    }
-    this.error.set(null);
+    this.typingHeld++;
+    let newTag: StructureTag | undefined;
     try {
-      const updated = await this.withLatestRevision((id, rev) =>
-        this.sequencesService.addTag(id, rev, at, initialText, level, null, ordinal),
-      );
-      this.sequence.set(updated);
-      const newTag = updated.current_revision?.tags.find((t) => t.at === at && t.level === level && t.ordinal === ordinal);
-      if (newTag) {
-        const buffered = this.gapTypeBuffer;
-        this.gapTypeBuffer = '';
-        if (buffered) {
-          this.liveTitleEdits.set(this.tagKey(newTag), initialText + buffered);
-          if (this.titleSyncTimer) {
-            clearTimeout(this.titleSyncTimer);
-          }
-          this.titleSyncTimer = setTimeout(() => void this.syncTitleEdits(), 600);
-        }
-        this.caretContext.set(level === HEADING_LEVEL ? { kind: 'title', tag: newTag } : { kind: 'cut', tag: newTag });
-        setTimeout(() => this.placeCaretAtEndOfTitle(newTag.id), 0);
+      await this.flushPendingTitleSync();
+      if (this.sequence()?.current_revision_id) {
+        this.error.set(null);
+        const updated = await this.withLatestRevision((id, rev) =>
+          this.sequencesService.addTag(id, rev, at, initialText, level, null, ordinal),
+        );
+        this.sequence.set(updated);
+        newTag = updated.current_revision?.tags.find((t) => t.at === at && t.level === level && t.ordinal === ordinal);
       }
     } catch {
       this.error.set('Anlegen fehlgeschlagen -- evtl. hat sich die Sequenz zwischenzeitlich geändert.');
-    } finally {
-      this.pendingGapCreation = null;
     }
+    const created = newTag;
+    if (!created) {
+      this.pendingGapCreation = null;
+      this.gapTypeBuffer = '';
+      this.typingHeld--;
+      return;
+    }
+    this.caretContext.set(level === HEADING_LEVEL ? { kind: 'title', tag: created } : { kind: 'cut', tag: created });
+    setTimeout(() => {
+      this.placeCaretAtEndOfTitle(created.id);
+      this.pendingGapCreation = null;
+      this.releaseTyping();
+    }, 0);
+  }
+
+  /** A key's structural edit: typing waits until its caret is in place. */
+  private holdTypingFor(action: () => Promise<void>): void {
+    this.typingHeld++;
+    // the edit places its caret in a timeout of its own
+    void action().finally(() => setTimeout(() => this.releaseTyping(), 10));
+  }
+
+  /** The caret is in place: what was typed meanwhile goes there. */
+  private releaseTyping(): void {
+    if (this.typingHeld > 1) {
+      this.typingHeld--;
+    } else {
+      this.drainHeldTyping();
+    }
+  }
+
+  /** Writes what was typed meanwhile, a piece at a time: text up to the
+   * next Return, then the Return with the caret where that left it. New
+   * keys keep queueing behind it until everything is written. */
+  private drainHeldTyping(): void {
+    const held = this.gapTypeBuffer;
+    const line = held.indexOf('\n');
+    if (!held) {
+      this.typingHeld--;
+      return;
+    }
+    if (line !== 0) {
+      const text = line < 0 ? held : held.slice(0, line);
+      this.gapTypeBuffer = held.slice(text.length);
+      if (!this.insertIntoText(text)) {
+        document.execCommand('insertText', false, text);
+      }
+      setTimeout(() => this.drainHeldTyping(), 0);
+      return;
+    }
+    this.gapTypeBuffer = held.slice(1);
+    this.onSelectionChange();
+    const action = this.structuralKeyAction('Enter', this.caretContext());
+    void (action?.() ?? Promise.resolve()).finally(() => setTimeout(() => this.drainHeldTyping(), 10));
   }
 
   /** Moves the native caret to the end of a title span's text -- used
@@ -4263,43 +4325,6 @@ export class SequenceViewerComponent {
     this.seekTo(target);
   }
 
-  /** Zwei benachbarte Abschnitte zusammenführen: the later section's
-   * heading goes, its content joins the section before (undoable). */
-  protected async mergeSectionIntoPrevious(tag: StructureTag): Promise<void> {
-    const root = this.flowRoot()?.nativeElement;
-    const el = root?.querySelector<HTMLElement>(`[data-key="${this.tagKey(tag)}"]`);
-    const index = root && el ? Math.max(0, this.caretStops(root).indexOf(el) - 1) : 0;
-    this.liveTitleEdits.delete(this.tagKey(tag));
-    this.liveRunEdits.delete(this.tagKey(tag));
-    await this.undoable('Abschnitte zusammenführen', () =>
-      this.structuralEdit({ index, end: true }, (id, rev) => this.sequencesService.deleteTag(id, rev, this.fresh(tag).id)),
-    );
-  }
-
-  protected onSectionAction(event: { action: SectionAction; section: HierarchySection }): void {
-    const tag = this.sequence()?.current_revision?.tags.find((t) => t.id === event.section.tag_id);
-    if (!tag) {
-      return;
-    }
-    switch (event.action) {
-      case 'promote':
-        void this.shiftOutline(tag, -1);
-        break;
-      case 'demote':
-        void this.shiftOutline(tag, 1);
-        break;
-      case 'earlier':
-        void this.moveSectionBoundary(tag, -1);
-        break;
-      case 'later':
-        void this.moveSectionBoundary(tag, 1);
-        break;
-      case 'merge':
-        void this.mergeSectionIntoPrevious(tag);
-        break;
-    }
-  }
-
   /** A section chosen in the table of contents: its heading on the page
    * (caret at its start, scrolled into view) and its start in the player. */
   protected openSection(section: HierarchySection): void {
@@ -4310,9 +4335,7 @@ export class SequenceViewerComponent {
     if (root && el) {
       root.focus({ preventScroll: true });
       this.placeCaretAtStop(el, 1);
-      if (!this.spread()) {
-        el.scrollIntoView({ block: 'center' });
-      }
+      this.showOnPage(el);
     }
   }
 
@@ -4321,27 +4344,56 @@ export class SequenceViewerComponent {
     this.seekTo(ms);
     const tile = this.omTiles().find((t) => t.startMs <= ms && ms < t.endMs);
     const el = tile ? this.flowRoot()?.nativeElement.querySelector<HTMLElement>(`[data-derivative-id="${tile.derivativeId}"]`) : null;
-    if (el && !this.spread()) {
-      el.scrollIntoView({ block: 'center' });
+    if (el) {
+      this.showOnPage(el.querySelector<HTMLElement>('.clip-part') ?? el);
     }
   }
 
-  protected async renameLevel(event: { level: number; name: string }): Promise<void> {
-    const sequence = this.sequence();
-    if (!sequence) {
+  /** Scrolls the page area (never the window around it) so that `el` is
+   * in its middle; in the book view its row gets the real page first.
+   * Found live: scrollIntoView also scrolled the window, so the roll
+   * slipped away under the pointer and the next click missed. */
+  private showOnPage(el: HTMLElement): void {
+    const scroller = this.pageScroll()?.nativeElement;
+    if (!scroller) {
       return;
     }
-    try {
-      const updated = await this.sequencesService.updateSequence(sequence.id, {
-        hierarchy_profile: { [String(event.level)]: event.name.trim() || null },
-      });
-      this.sequence.update((current) =>
-        current && current.current_revision_id === updated.current_revision_id
-          ? { ...current, hierarchy_profile: updated.hierarchy_profile, current_revision: updated.current_revision }
-          : current,
-      );
-    } catch {
-      this.error.set('Ebenenname konnte nicht gespeichert werden.');
+    const frame = this.pageFrame();
+    if (this.spread() && frame) {
+      const row = Math.floor((this.columnOf(el.getBoundingClientRect(), frame) + 1) / 2);
+      if (row >= 0 && row < this.bookRows()) {
+        this.setBookRow(row);
+      }
+    }
+    const factor = this.pageRectFactor();
+    const rect = el.getBoundingClientRect();
+    const view = scroller.getBoundingClientRect();
+    scroller.scrollTop += ((rect.top + rect.bottom) / 2) * factor - (view.top + view.bottom) / 2;
+  }
+
+  /** A click on the empty page below the text puts the caret at the very
+   * end, as in any word processor -- found live: nothing happened there,
+   * so nothing could be added after the last clip. */
+  protected onPageClick(event: MouseEvent): void {
+    const root = this.flowRoot()?.nativeElement;
+    const target = event.target as Element;
+    if (!root || target.closest('.flow-paragraph') || !document.getSelection()?.isCollapsed) {
+      return;
+    }
+    const stops = this.caretStops(root);
+    const last = stops[stops.length - 1];
+    const rects = last?.getClientRects();
+    const end = rects?.[rects.length - 1];
+    if (!end) {
+      return;
+    }
+    const frame = this.pageFrame();
+    const factor = this.pageRectFactor();
+    const click = new DOMRect(event.clientX / factor, event.clientY / factor, 0, 0);
+    const pagesOn = this.columnOf(click, frame) - this.columnOf(end, frame);
+    if (pagesOn > 0 || (pagesOn === 0 && click.top > end.bottom)) {
+      root.focus({ preventScroll: true });
+      this.placeCaretAtStop(last, -1);
     }
   }
 

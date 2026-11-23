@@ -20,6 +20,27 @@
   color: var(--mat-sys-on-surface-variant);
 }
 
+.panel-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
 // The roll on light paper, like the page.
 .roll {
   width: 100%;
@@ -103,92 +124,9 @@
   color: var(--mat-sys-on-surface-variant);
 }
 
-// the commands show on the row under the mouse and the active one only
-.toc-actions {
-  display: none;
-  flex: none;
-
-  button {
-    border: 0;
-    background: none;
-    color: var(--mat-sys-on-surface-variant);
-    padding: 2px;
-    cursor: pointer;
-    border-radius: 4px;
-    line-height: 0;
-
-    &:hover:not(:disabled) {
-      background: var(--mat-sys-surface-container-highest);
-      color: var(--mat-sys-on-surface);
-    }
-
-    &:disabled {
-      opacity: 0.35;
-      cursor: default;
-    }
-  }
-
-  mat-icon {
-    font-size: 16px;
-    width: 16px;
-    height: 16px;
-  }
-}
-
-.toc-row:hover .toc-actions,
-.toc-row.active .toc-actions {
-  display: flex;
-}
-
 .outline-hint {
   margin: 0;
   font-size: 12px;
   color: var(--mat-sys-on-surface-variant);
   font-style: italic;
-}
-
-.names-toggle {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  border: 0;
-  background: none;
-  color: var(--mat-sys-on-surface-variant);
-  font: inherit;
-  font-size: 12px;
-  padding: 0;
-  cursor: pointer;
-
-  mat-icon {
-    font-size: 18px;
-    width: 18px;
-    height: 18px;
-  }
-}
-
-.names {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-
-  label {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    color: var(--mat-sys-on-surface-variant);
-  }
-
-  input {
-    min-width: 0;
-    width: 100%;
-    flex: 1;
-    font: inherit;
-    font-size: 13px;
-    padding: 4px 6px;
-    border-radius: 6px;
-    border: 1px solid var(--mat-sys-outline-variant);
-    background: var(--mat-sys-surface-container-high);
-    color: var(--mat-sys-on-surface);
-  }
 }

@@ -93,6 +93,7 @@
         <div
           class="page"
           #pageEl
+          (click)="onPageClick($event)"
           [class.spread]="spread()"
           [style.zoom]="zoom()"
           [style.width.px]="spread() ? spreadWidth() : pageGeometry().width"
@@ -321,11 +322,8 @@
           [pictureUrl]="spiralPictureUrl()"
           [paragraphs]="paragraphPositions()"
           [activeTagId]="activeSectionTagId()"
-          [levelNames]="seq.hierarchy_profile ?? {}"
           (openSection)="openSection($event)"
-          (sectionAction)="onSectionAction($event)"
           (seek)="seekFromRoll($event)"
-          (renameLevel)="renameLevel($event)"
         />
 
         <!-- Always shown: the Cmd navigate peek only changes what a click in the document does (found live: holding Cmd for Cmd+C/V hid the menus). -->

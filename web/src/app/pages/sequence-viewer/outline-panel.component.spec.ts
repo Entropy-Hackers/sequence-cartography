@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HierarchySection } from '../../core/models';
 import { ROLL_GEOMETRY, spiralGaps, spiralPoint } from '../../shared/spiral';
-import { OutlinePanelComponent, SectionAction } from './outline-panel.component';
+import { OutlinePanelComponent } from './outline-panel.component';
 
 function section(tag_id: string, level: number, address: string, start: number, end: number, parent_index: number | null): HierarchySection {
   return { tag_id, level, level_name: level === 1 ? 'Akt' : null, address, title: `Titel ${address}`, start, end, parent_index };
@@ -21,6 +21,7 @@ describe('OutlinePanelComponent', () => {
   let el: HTMLElement;
 
   beforeEach(async () => {
+    localStorage.removeItem('seqcarto_outline_open');
     await TestBed.configureTestingModule({ imports: [OutlinePanelComponent] }).compileComponents();
     fixture = TestBed.createComponent(OutlinePanelComponent);
     fixture.componentRef.setInput('sections', SECTIONS);
@@ -31,11 +32,6 @@ describe('OutlinePanelComponent', () => {
 
   function rows(): HTMLElement[] {
     return [...el.querySelectorAll<HTMLElement>('.toc-row')];
-  }
-
-  function actionButton(row: number, action: SectionAction): HTMLButtonElement {
-    const order: SectionAction[] = ['promote', 'demote', 'earlier', 'later', 'merge'];
-    return rows()[row].querySelectorAll<HTMLButtonElement>('.toc-actions button')[order.indexOf(action)];
   }
 
   it('lists every section, indented by its depth', () => {
@@ -51,30 +47,31 @@ describe('OutlinePanelComponent', () => {
     expect(rows()[0].querySelector('.toc-time')!.textContent).toBe('1:02:05');
   });
 
-  it('merge needs a previous sibling under the same parent', () => {
-    expect([0, 1, 2, 3, 4].map((i) => actionButton(i, 'merge').disabled)).toEqual([true, true, false, false, true]);
-  });
-
-  it('cannot promote level 1', () => {
-    expect(actionButton(0, 'promote').disabled).toBe(true);
-    expect(actionButton(1, 'promote').disabled).toBe(false);
-  });
-
-  it('reports an action with its section, and opening a section', () => {
-    const actions: { action: SectionAction; section: HierarchySection }[] = [];
+  it('jumps to a section, and offers nothing to edit', () => {
     const opened: HierarchySection[] = [];
-    fixture.componentInstance.sectionAction.subscribe((a) => actions.push(a));
-    fixture.componentInstance.openSection.subscribe((s) => opened.push(s));
-
-    actionButton(2, 'merge').click();
-    actionButton(4, 'later').click();
+    fixture.componentInstance.openSection.subscribe((o) => opened.push(o));
     rows()[3].querySelector<HTMLButtonElement>('.toc-open')!.click();
+    expect(opened.map((o) => o.tag_id)).toEqual(['a2']);
+    // one button per row -- the jump -- and the panel's own toggle; no fields
+    expect(el.querySelectorAll('.toc-row button')).toHaveLength(5);
+    expect(el.querySelectorAll('button')).toHaveLength(6);
+    expect(el.querySelector('input')).toBeNull();
+  });
 
-    expect(actions.map((a) => [a.action, a.section.tag_id])).toEqual([
-      ['merge', 's12'],
-      ['later', 's21'],
-    ]);
-    expect(opened.map((s) => s.tag_id)).toEqual(['a2']);
+  it('collapses as a whole and remembers it', () => {
+    const toggle = () => el.querySelector<HTMLButtonElement>('.panel-toggle')!;
+    expect(toggle().getAttribute('aria-expanded')).toBe('true');
+    toggle().click();
+    fixture.detectChanges();
+    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+    expect(el.querySelector('.toc')).toBeNull();
+    expect(el.querySelector('app-spiral-roll')).toBeNull();
+    const again = TestBed.createComponent(OutlinePanelComponent);
+    again.detectChanges();
+    expect((again.nativeElement as HTMLElement).querySelector('app-spiral-roll')).toBeNull();
+    toggle().click();
+    fixture.detectChanges();
+    expect(el.querySelector('.toc')).not.toBeNull();
   });
 
   it('marks the active section and its ancestors', () => {
@@ -82,12 +79,6 @@ describe('OutlinePanelComponent', () => {
     fixture.detectChanges();
     expect(rows().map((r) => r.classList.contains('active'))).toEqual([false, false, true, false, false]);
     expect(rows().map((r) => r.classList.contains('in-chain'))).toEqual([true, false, true, false, false]);
-  });
-
-  it('has no actions when read-only', () => {
-    fixture.componentRef.setInput('editable', false);
-    fixture.detectChanges();
-    expect(el.querySelector('.toc-actions')).toBeNull();
   });
 
   it('shows a hint instead of an empty table of contents', () => {
@@ -141,35 +132,6 @@ describe('OutlinePanelComponent', () => {
       const p = spiralPoint(0.42);
       svg.dispatchEvent(new MouseEvent('click', { clientX: 10 + p.x * scale, clientY: 20 + p.y * scale, bubbles: true }));
       expect(seeks).toEqual([420]);
-    });
-  });
-
-  describe('level names', () => {
-    function open(): void {
-      el.querySelector<HTMLButtonElement>('.names-toggle')!.click();
-      fixture.detectChanges();
-    }
-
-    it('offers the levels in use plus at least H1–H4', () => {
-      open();
-      expect([...el.querySelectorAll('.names label span')].map((s) => s.textContent)).toEqual(['H1', 'H2', 'H3', 'H4']);
-      fixture.componentRef.setInput('sections', [section('d', 6, '1', 0, 10, null)]);
-      fixture.detectChanges();
-      expect(el.querySelectorAll('.names label')).toHaveLength(7);
-    });
-
-    it('reports a changed name, not an unchanged one', () => {
-      fixture.componentRef.setInput('levelNames', { '1': 'Akt' });
-      open();
-      const renames: { level: number; name: string }[] = [];
-      fixture.componentInstance.renameLevel.subscribe((r) => renames.push(r));
-      const inputs = el.querySelectorAll<HTMLInputElement>('.names input');
-      expect(inputs[0].value).toBe('Akt');
-      inputs[0].value = ' Akt ';
-      inputs[0].dispatchEvent(new Event('change'));
-      inputs[1].value = 'Szene';
-      inputs[1].dispatchEvent(new Event('change'));
-      expect(renames).toEqual([{ level: 2, name: 'Szene' }]);
     });
   });
 });

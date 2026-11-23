@@ -1,6 +1,12 @@
 <section class="outline-panel" aria-label="Gliederung">
-  <h3 class="section-title">Gliederung</h3>
+  <h3 class="section-title">
+    <button type="button" class="panel-toggle" [attr.aria-expanded]="open()" (click)="toggle()">
+      Gliederung
+      <mat-icon>{{ open() ? 'expand_less' : 'expand_more' }}</mat-icon>
+    </button>
+  </h3>
 
+  @if (open()) {
   <app-spiral-roll
     class="roll"
     label="Rolle: die ganze Sequenz als Spur, außen beginnend, in der Mitte endend"
@@ -32,15 +38,6 @@
             }
             <span class="toc-time">{{ time(row.section.start) }}</span>
           </button>
-          @if (editable()) {
-            <span class="toc-actions">
-              <button type="button" title="Ebene höher (Alt+Shift+←)" [disabled]="row.section.level <= 1" (click)="act($event, 'promote', row.section)"><mat-icon>west</mat-icon></button>
-              <button type="button" title="Ebene tiefer (Alt+Shift+→)" [disabled]="row.section.level >= 9" (click)="act($event, 'demote', row.section)"><mat-icon>east</mat-icon></button>
-              <button type="button" title="Grenze früher -- der Clip davor kommt dazu (Alt+Shift+↑)" (click)="act($event, 'earlier', row.section)"><mat-icon>north</mat-icon></button>
-              <button type="button" title="Grenze später -- der erste Clip geht an den Abschnitt davor (Alt+Shift+↓)" (click)="act($event, 'later', row.section)"><mat-icon>south</mat-icon></button>
-              <button type="button" title="Mit dem Abschnitt davor zusammenführen" [disabled]="!row.hasPreviousSibling" (click)="act($event, 'merge', row.section)"><mat-icon>call_merge</mat-icon></button>
-            </span>
-          }
         </li>
       }
     </ol>
@@ -49,27 +46,5 @@
       Noch keine Gliederung. Einen Absatz mit dem Style H1–H4 formatieren (Strg+Alt+1…4) -- dann beginnt dort ein Abschnitt.
     </p>
   }
-
-  <button type="button" class="names-toggle" (click)="namesOpen.set(!namesOpen())">
-    <mat-icon>{{ namesOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
-    Ebenennamen
-  </button>
-  @if (namesOpen()) {
-    <div class="names">
-      @for (level of namedLevels(); track level) {
-        <label>
-          <span>H{{ level }}</span>
-          <input
-            type="text"
-            maxlength="64"
-            [placeholder]="level === 1 ? 'z. B. Akt' : level === 2 ? 'z. B. Szene' : ''"
-            [value]="levelNames()[level] ?? ''"
-            [disabled]="!editable()"
-            (change)="onLevelName(level, $event)"
-            (keydown.enter)="$any($event.target).blur()"
-          />
-        </label>
-      }
-    </div>
   }
 </section>
