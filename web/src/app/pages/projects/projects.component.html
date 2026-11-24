@@ -1,10 +1,10 @@
 <div class="projects-page">
   <header class="page-header">
     <h1>Projekte</h1>
-    <button mat-flat-button type="button" (click)="create()">
-      <mat-icon>create_new_folder</mat-icon>
-      Neues Projekt
-    </button>
+    <div class="actions">
+      <a mat-button routerLink="/storage"><mat-icon>data_usage</mat-icon>Speicher</a>
+      <button mat-flat-button type="button" (click)="create()"><mat-icon>create_new_folder</mat-icon>Neues Projekt</button>
+    </div>
   </header>
 
   @if (failed()) {

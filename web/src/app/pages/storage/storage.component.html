@@ -1,0 +1,82 @@
+<div class="storage-page">
+  <a class="back" routerLink="/projects"><mat-icon>arrow_back</mat-icon>Projekte</a>
+  <h1>Speicher</h1>
+
+  @if (failed()) {
+    <p class="error">
+      Der Speicherverbrauch konnte nicht geladen werden.
+      <button mat-button type="button" (click)="reload()">Erneut versuchen</button>
+    </p>
+  }
+
+  @if (report(); as r) {
+    <div class="summary">
+      <span><strong>{{ bytes(r.total) }}</strong> in deinen Projekten</span>
+      <span>{{ bytes(r.disk.free) }} frei auf dem Server</span>
+      @if (leftovers()) {
+        <button mat-stroked-button type="button" [disabled]="busy()" (click)="tidy()"><mat-icon>cleaning_services</mat-icon>Reste löschen ({{ bytes(leftovers()) }})</button>
+      }
+      @if (chosen().length) {
+        <button mat-flat-button type="button" class="danger" [disabled]="busy()" (click)="deleteChosen()">
+          <mat-icon>delete</mat-icon>{{ chosen().length }} {{ chosen().length === 1 ? 'Rohsequenz' : 'Rohsequenzen' }} löschen ({{ bytes(freed(chosen())) }})
+        </button>
+      }
+    </div>
+
+    <div class="section-head">
+      <h2>Rohsequenzen</h2>
+      <mat-checkbox [checked]="onlyTidy()" (change)="onlyTidy.set($event.checked)">nur Aufräumbares</mat-checkbox>
+    </div>
+    <div class="legend"><i class="original"></i>Video <i class="pictures"></i>Bilder <i class="leftovers"></i>Reste</div>
+    <ul class="rows">
+      @for (row of shown(); track row.id) {
+        <li class="row">
+          <mat-checkbox
+            [disabled]="!row.unused || !row.canEdit || busy()"
+            [checked]="selected().has(row.id)"
+            (change)="toggle(row)"
+            [aria-label]="row.filename + ' auswählen'"
+          />
+          <div class="what">
+            <span class="name">{{ row.filename }}</span>
+            <span class="meta">
+              <a [routerLink]="['/projects', row.project_id]">{{ row.project }}</a> ·
+              @if (row.unused) {
+                <span class="unused">unbenutzt</span>
+              } @else {
+                <span [title]="usedIn(row)">in {{ row.documents.length }} {{ row.documents.length === 1 ? 'Dokument' : 'Dokumenten' }}</span>
+              }
+              @if (!row.original) {
+                · <span class="error">Video fehlt</span>
+              }
+              @if (row.shared) {
+                · <span title="Eine andere Rohsequenz verwendet dieselben Dateien; Löschen gibt erst mit der letzten Platz frei.">gemeinsame Dateien</span>
+              }
+            </span>
+            <span class="bar" [style.width.%]="(100 * row.size) / largest()" aria-hidden="true">
+              <i class="original" [style.flex-grow]="row.original"></i>
+              <i class="pictures" [style.flex-grow]="row.pictures"></i>
+              <i class="leftovers" [style.flex-grow]="row.leftovers"></i>
+            </span>
+          </div>
+          <div class="sizes">
+            <span class="size">{{ bytes(row.size) }}</span>
+            <span class="meta">{{ bytes(row.original) }} + {{ bytes(row.pictures) }}{{ row.leftovers ? ' + ' + bytes(row.leftovers) + ' Reste' : '' }}</span>
+          </div>
+        </li>
+      } @empty {
+        <li class="hint">{{ rows().length ? 'Nichts aufzuräumen.' : 'Noch keine Rohsequenzen.' }}</li>
+      }
+    </ul>
+
+    @if (manyVersions().length) {
+      <div class="section-head"><h2>Dokumente mit den meisten Fassungen</h2></div>
+      <p class="hint">Jede Änderung ist eine Fassung. Ältere Fassungen zählen als Verweis auf ihre Rohsequenzen und werden nie von selbst gelöscht.</p>
+      <ul class="versions">
+        @for (d of manyVersions(); track d.id) {
+          <li><a [routerLink]="['/projects', d.project_id, 'sequences', d.id]">{{ d.title }}</a> <span class="meta">{{ d.versions }} Fassungen</span></li>
+        }
+      </ul>
+    }
+  }
+</div>

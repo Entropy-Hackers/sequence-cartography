@@ -98,7 +98,7 @@ describe('ProjectsComponent', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     dialogs.text.mockResolvedValue('Neu');
     api.create.mockResolvedValue(project({ id: 'neu' }));
-    el.querySelector<HTMLButtonElement>('header button')!.click();
+    el.querySelector<HTMLButtonElement>('header button')!.click(); // the only button: "Speicher" is a link
     await settle();
     expect(api.create).toHaveBeenCalledWith('Neu');
     expect(navigate).toHaveBeenCalledWith(['/projects', 'neu']);

@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_BASE } from './api-base';
 import { AuthService } from './auth.service';
-import { AnalysisRun, SourceAsset } from './models';
+import { AnalysisRun, SourceAsset, StorageReport } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class SourcesService {
@@ -23,6 +23,15 @@ export class SourcesService {
   /** Only one no document refers to (409 otherwise), with its files. */
   delete(sourceId: string): Promise<void> {
     return firstValueFrom(this.http.delete<void>(`${API_BASE}/sources/${sourceId}`));
+  }
+
+  storage(): Promise<StorageReport> {
+    return firstValueFrom(this.http.get<StorageReport>(`${API_BASE}/storage`));
+  }
+
+  /** Deletes the leftovers of earlier analyses and clip edits. */
+  tidy(sourceId: string): Promise<{ freed: number }> {
+    return firstValueFrom(this.http.post<{ freed: number }>(`${API_BASE}/sources/${sourceId}/tidy`, {}));
   }
 
   upload(projectId: string, file: File): Promise<SourceAsset> {

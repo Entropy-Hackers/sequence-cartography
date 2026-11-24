@@ -325,3 +325,28 @@ export function omTilesFromDerivatives(derivatives: SourceDerivative[]): OmTile[
     }))
     .sort((a, b) => a.startMs - b.startMs);
 }
+
+/** GET /storage: what one's projects take up, in bytes. */
+export interface StorageReport {
+  disk: { total: number; free: number };
+  /** Everything together, shared files counted once. */
+  total: number;
+  projects: { id: string; name: string; role: ProjectRole }[];
+  raw_sequences: RawSequenceUsage[];
+  documents: { id: string; title: string; project_id: string; versions: number }[];
+}
+
+export interface RawSequenceUsage {
+  id: string;
+  project_id: string;
+  filename: string;
+  length: number | null;
+  status: SourceStatus;
+  original: number;
+  pictures: number;
+  /** Pictures of earlier analyses and clip edits, needed by nothing. */
+  leftovers: number;
+  /** Another raw sequence has the same files: deleting one frees nothing. */
+  shared: boolean;
+  documents: { id: string; title: string; project_id: string }[];
+}
