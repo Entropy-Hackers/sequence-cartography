@@ -10,7 +10,9 @@
 #   ./seqcarto.sh backup --auto     the same from cron: logs, and drops its own
 #                                   dumps older than 30 days (never others)
 #
-# All data is in data/ on this machine, outside the containers.
+# All data is in data/ on this machine, outside the containers. The app is
+# reachable over Tailscale only: the ports are bound to 127.0.0.1, and
+# `tailscale serve` (which survives reboots) passes port 4200 on.
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 
@@ -32,6 +34,15 @@ check() {
   done
 }
 
+# The web port for the tailnet. Set once; tailscaled remembers it.
+share() {
+  command -v tailscale >/dev/null || { echo "Tailscale fehlt: nur auf diesem Rechner erreichbar"; return; }
+  tailscale serve status --json 2>/dev/null | grep -q '"127.0.0.1:4200"' && return
+  tailscale serve --bg --tcp 4200 tcp://127.0.0.1:4200 >/dev/null 2>&1 ||
+    sudo -n tailscale serve --bg --tcp 4200 tcp://127.0.0.1:4200 >/dev/null 2>&1 ||
+    echo "ACHTUNG: nicht im Tailscale-Netz freigegeben. Bitte einmal: sudo tailscale serve --bg --tcp 4200 tcp://127.0.0.1:4200"
+}
+
 start() {
   check
   echo "Starte Datenbank, Redis, API, Worker und Web ..."
@@ -39,6 +50,7 @@ start() {
     compose ps -a
     die "nicht alles ist hochgekommen -- siehe ./seqcarto.sh logs"
   }
+  share
   status
 }
 

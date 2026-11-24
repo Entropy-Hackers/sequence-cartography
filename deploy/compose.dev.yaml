@@ -7,14 +7,14 @@
 #   data/storage             uploads and everything derived from them
 #   data/seqcarto/backups    database dumps (./seqcarto.sh backup)
 #
-# API and worker use the host's network: database and Redis are published
-# on 127.0.0.1 only, and the web container finds the API on port 5551. The
-# code is the working copy: API and web reload by themselves, the worker
-# needs `./seqcarto.sh restart worker`, new Python dependencies
-# `./seqcarto.sh start --build`.
+# Nothing listens on the network: every port is published on 127.0.0.1
+# only. seqcarto.sh hands the web port to the tailnet (`tailscale serve`),
+# so the app is reachable there and nowhere else. The code is the working
+# copy: API and web reload by themselves, the worker needs `./seqcarto.sh
+# restart worker`, new Python dependencies `./seqcarto.sh start --build`.
 #
 # deploy/.env.dev (not committed) holds DATABASE_URL
-# (postgresql+psycopg2://...) and, if set, JWT_SECRET_KEY.
+# (postgresql+psycopg2://...@db:5432/seqcarto) and, if set, JWT_SECRET_KEY.
 name: seqcarto-dev
 
 x-service: &service
@@ -25,7 +25,6 @@ x-service: &service
 
 x-python: &python
   <<: *service
-  network_mode: host
   user: "${DEV_UID:-1000}:${DEV_GID:-1000}"
   env_file: .env.dev
   depends_on:
@@ -35,9 +34,9 @@ x-python: &python
 x-env: &env
   HOME: /tmp
   PYTHONDONTWRITEBYTECODE: "1"
-  REDIS_URL: redis://127.0.0.1:56379/2
-  CELERY_BROKER_URL: redis://127.0.0.1:56379/0
-  CELERY_RESULT_BACKEND: redis://127.0.0.1:56379/1
+  REDIS_URL: redis://redis:6379/2
+  CELERY_BROKER_URL: redis://redis:6379/0
+  CELERY_RESULT_BACKEND: redis://redis:6379/1
   SEQCARTO_STORAGE_ROOT: /storage
 
 services:
@@ -84,6 +83,7 @@ services:
     build: { context: .., dockerfile: deploy/api.Dockerfile }
     command: flask --app seqcarto_api.app:create_app run --host 0.0.0.0 --port 5551 --reload --no-debugger
     environment: *env
+    ports: ["127.0.0.1:5551:5551"]
     volumes:
       - &storage
         type: bind
@@ -115,10 +115,9 @@ services:
     container_name: seqcarto-web-dev
     image: node:22-alpine
     working_dir: /work/web
-    command: npx ng serve --host 0.0.0.0 --port 4200 --proxy-config proxy.conf.json
+    command: npx ng serve --host 0.0.0.0 --port 4200 --proxy-config proxy.compose.json
     environment: { NG_CLI_ANALYTICS: "false" }
-    ports: ["4200:4200"]
-    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["127.0.0.1:4200:4200"]
     volumes:
       - ..:/work
     healthcheck:
