@@ -8,6 +8,8 @@ dependencies = [
     "seqcarto-core",
     "seqcarto-api",
     "celery>=5.4",
+    # imported by kombu's Redis transport without being declared there
+    "packaging>=24",
     "redis>=5.0",
     "scenedetect>=0.7",
     "opencv-python-headless>=4.10",

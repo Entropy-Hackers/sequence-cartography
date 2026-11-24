@@ -1,0 +1,129 @@
+# The whole dev server: database, queue, API, video worker, web. Started
+# with ./seqcarto.sh (see there). Everything that must survive lives on the
+# host, under data/ -- the containers themselves can be thrown away:
+#
+#   data/seqcarto/postgres   the database
+#   data/seqcarto/redis      the queue
+#   data/storage             uploads and everything derived from them
+#   data/seqcarto/backups    database dumps (./seqcarto.sh backup)
+#
+# API and worker use the host's network: database and Redis are published
+# on 127.0.0.1 only, and the web container finds the API on port 5551. The
+# code is the working copy: API and web reload by themselves, the worker
+# needs `./seqcarto.sh restart worker`, new Python dependencies
+# `./seqcarto.sh start --build`.
+#
+# deploy/.env.dev (not committed) holds DATABASE_URL
+# (postgresql+psycopg2://...) and, if set, JWT_SECRET_KEY.
+name: seqcarto-dev
+
+x-service: &service
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+x-python: &python
+  <<: *service
+  network_mode: host
+  user: "${DEV_UID:-1000}:${DEV_GID:-1000}"
+  env_file: .env.dev
+  depends_on:
+    db: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+x-env: &env
+  HOME: /tmp
+  PYTHONDONTWRITEBYTECODE: "1"
+  REDIS_URL: redis://127.0.0.1:56379/2
+  CELERY_BROKER_URL: redis://127.0.0.1:56379/0
+  CELERY_RESULT_BACKEND: redis://127.0.0.1:56379/1
+  SEQCARTO_STORAGE_ROOT: /storage
+
+services:
+  db:
+    <<: *service
+    container_name: seqcarto-db-dev
+    # by digest: another base image sorts text differently, which breaks indexes
+    image: postgres:16@sha256:f9a7b9ebf6f56201f949db745e47bc423c0f0f8294bafe991cc10bf74b029657
+    # No POSTGRES_PASSWORD on purpose: with the data folder missing or empty
+    # the container refuses to start instead of making a new, empty database.
+    ports: ["127.0.0.1:55432:5432"]
+    volumes:
+      - type: bind
+        source: ../data/seqcarto/postgres
+        target: /var/lib/postgresql/data
+        bind: { create_host_path: false }
+    stop_grace_period: 1m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d seqcarto"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  redis:
+    <<: *service
+    container_name: seqcarto-redis-dev
+    image: redis:7@sha256:2e3eb11462c4e3759e6972678dd051d150ff54b1e60714b3c33b701260172a90
+    command: redis-server --appendonly yes
+    ports: ["127.0.0.1:56379:6379"]
+    volumes:
+      - type: bind
+        source: ../data/seqcarto/redis
+        target: /data
+        bind: { create_host_path: false }
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  api:
+    <<: *python
+    container_name: seqcarto-api-dev
+    build: { context: .., dockerfile: deploy/api.Dockerfile }
+    command: flask --app seqcarto_api.app:create_app run --host 0.0.0.0 --port 5551 --reload --no-debugger
+    environment: *env
+    volumes:
+      - &storage
+        type: bind
+        source: ../data/storage
+        target: /storage
+        bind: { create_host_path: false }
+      - ../core/src:/app/core/src:ro
+      - ../api/src:/app/api/src:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5551/api/healthz')"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+
+  worker:
+    <<: *python
+    container_name: seqcarto-worker-dev
+    build: { context: .., dockerfile: deploy/worker-video.Dockerfile }
+    command: celery -A seqcarto_video.celery_app worker --loglevel=INFO --concurrency=2
+    environment: *env
+    volumes:
+      - *storage
+      - ../core/src:/app/core/src:ro
+      - ../api/src:/app/api/src:ro
+      - ../workers/video/src:/app/workers/video/src:ro
+
+  web:
+    <<: *service
+    container_name: seqcarto-web-dev
+    image: node:22-alpine
+    working_dir: /work/web
+    command: npx ng serve --host 0.0.0.0 --port 4200 --proxy-config proxy.conf.json
+    environment: { NG_CLI_ANALYTICS: "false" }
+    ports: ["4200:4200"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes:
+      - ..:/work
+    healthcheck:
+      test: ["CMD", "wget", "-qO/dev/null", "http://127.0.0.1:4200/"]
+      interval: 10s
+      timeout: 4s
+      retries: 12
+      start_period: 30s

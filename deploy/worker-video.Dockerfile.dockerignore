@@ -1,0 +1,11 @@
+# the host venvs point at the host Python; data/ is gigabytes of media
+**/.venv
+**/__pycache__
+**/node_modules
+**/.pytest_cache
+.git
+data
+web
+docs
+client
+server

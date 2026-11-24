@@ -6,6 +6,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY --from=ghcr.io/astral-sh/uv:0.10.9 /uv /uvx /usr/local/bin/
 
+# a place every user can read: the dev containers don't run as root
+ENV UV_PYTHON_INSTALL_DIR=/opt/uv-python
+
 WORKDIR /app
 COPY core/ core/
 COPY api/ api/

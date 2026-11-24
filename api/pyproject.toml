@@ -14,6 +14,8 @@ dependencies = [
     "pydantic>=2.14",
     "redis>=5.0",
     "celery>=5.4",
+    # imported by kombu's Redis transport without being declared there
+    "packaging>=24",
     "gunicorn>=23.0",
     "pillow>=11.0",
 ]
