@@ -2,14 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_BASE } from './api-base';
-import { ClipStyleAttributes, Feature, PageSetup, ParagraphStyle, ParagraphStyleTarget, Sequence, TextRun, TextStyleAttributes } from './models';
+import { ClipStyleAttributes, DocumentSummary, Feature, PageSetup, ParagraphStyle, ParagraphStyleTarget, Sequence, TextRun, TextStyleAttributes } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class SequencesService {
   constructor(private readonly http: HttpClient) {}
 
-  list(projectId: string): Promise<Sequence[]> {
-    return firstValueFrom(this.http.get<Sequence[]>(`${API_BASE}/projects/${projectId}/sequences`));
+  list(projectId: string): Promise<DocumentSummary[]> {
+    return firstValueFrom(this.http.get<DocumentSummary[]>(`${API_BASE}/projects/${projectId}/sequences`));
   }
 
   get(sequenceId: string): Promise<Sequence> {
@@ -20,6 +20,16 @@ export class SequencesService {
     return firstValueFrom(
       this.http.post<Sequence>(`${API_BASE}/projects/${projectId}/sequences`, { title, source_id: sourceId }),
     );
+  }
+
+  /** A second document with the same content, in the same project. */
+  copy(sequenceId: string, title: string): Promise<Sequence> {
+    return firstValueFrom(this.http.post<Sequence>(`${API_BASE}/sequences/${sequenceId}/copy`, { title }));
+  }
+
+  /** The document with its history; the raw sequences stay. */
+  delete(sequenceId: string): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`${API_BASE}/sequences/${sequenceId}`));
   }
 
   /** The sequence's own leading title -- editable in place like any other

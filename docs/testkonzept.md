@@ -14,11 +14,11 @@ Dieses Dokument regelt die **Unit-Tests**. End-to-End-Tests im Browser werden hi
 | Paket | Werkzeug | Tests | Lücke |
 |---|---|---|---|
 | `core/` | pytest | 57 (Hierarchie, Platzierungen, Gliederung, Textläufe; Gliederung und Textläufe gegen gemeinsame Vektoren) | keine Eigenschaftstests; Schnittoperationen und Gleichzeitigkeit fehlen noch im Code |
-| `api/` | pytest, Flask-Testclient, SQLite im Speicher | 89 (Routen; Textläufe gegen gemeinsame Vektoren) | läuft nur gegen SQLite, Produktion ist PostgreSQL (JSON-Spalten, Enums, `ON DELETE`-Verhalten unterscheiden sich, siehe Kommentar in `delete_style`); keine Migrationstests; Rollen nur stichprobenartig geprüft |
-| `workers/video/` | pytest | 43 (nur Icon-Geometrie gegen gemeinsame Vektoren) | Szenenerkennung, OM-Planung, Zeitumrechnung, Clip teilen/verbinden ungetestet |
+| `api/` | pytest, Flask-Testclient; SQLite im Speicher oder PostgreSQL | 403 (SQLite), 407 (PostgreSQL): Routen, Dokumente und Rohsequenzen, Rollenmatrix über alle Routen, `rules.py`, Migrationen, gemeinsame Vektoren | kein Schema für beliebige JSON-Eingaben (falsche Typen einzelner Felder) |
+| `workers/video/` | pytest; Marker `media` für ffmpeg | 161 (davon 9 mit echtem Film): Planung, Teilen/Verbinden, Analyse von der Datei bis zur Datenbank, Spirale | variable Bildraten (Positionen werden aus der mittleren Rate berechnet) |
 | `src/seqcarto` (Altpaket) + `tests/` | pytest | 8 | wird mit dem Umzug in `workers/video` hinfällig |
-| `web/` | Vitest + jsdom (seit Schritt 1, vorher Karma + Jasmine) | 6 Dateien, 120 Fälle (davon 58 aus gemeinsamen Vektoren) | die reinen Module `text-runs`, `undo-history`, `spiral`, `models` und das Gliederungs-Panel; die Editor-Logik steckt noch in einer Komponente mit 5 313 Zeilen und ist so nicht einzeln testbar |
-| CI | — | — | es gibt keinen automatischen Lauf |
+| `web/` | Vitest + jsdom | 9 Dateien, 165 Fälle | die Editor-Logik steckt noch in einer großen Komponente und ist so nicht einzeln testbar |
+| CI | GitHub Actions (`.github/workflows/tests.yml`) | vier Aufträge | läuft erst nach dem ersten Push |
 
 Der Editor-Code enthält **67 Kommentare** der Art „found live: …“. Das sind Fehler, die erst im Browser aufgefallen sind. Jeder davon ist ein Kandidat für einen Regressionstest, und die meisten wären als Unit-Test billiger zu haben gewesen als im Live-Test.
 
@@ -52,7 +52,7 @@ Mit M5 und M6 kommen hinzu (Tests vor dem Code): Ausschnitt kopieren über eine 
 Drei Schichten:
 
 1. **Reine Hilfsfunktionen ohne Flask**: `_merge_page`, `_merge_level_names`, `_parse_runs` (UTF-16-Längen), `_effective_outline_level`. Sie werden dafür aus `blueprints/sequences.py` in ein Modul `seqcarto_api/rules.py` gezogen und dort tabellengetrieben getestet.
-2. **Routentests** (heute schon vorhanden) laufen weiter standardmäßig gegen SQLite. Eine Fixture-Variable `SEQCARTO_TEST_DATABASE_URL` schaltet auf PostgreSQL um, jeder Test in einer eigenen Transaktion mit Rollback. In CI laufen beide Varianten.
+2. **Routentests** (heute schon vorhanden) laufen weiter standardmäßig gegen SQLite. Eine Fixture-Variable `SEQCARTO_TEST_DATABASE_URL` schaltet auf PostgreSQL um, nach jedem Test werden die Tabellen geleert (der Name der Datenbank muss auf `_test` enden). In CI laufen beide Varianten.
 3. **Rollenmatrix** (Bauauftrag §10 „Rollenprüfung“): Ein einziger parametrisierter Test erzeugt aus `app.url_map` **alle** Routen und prüft jede gegen Eigentümer, Bearbeiter, Leser, Nichtmitglied und anonym. Erwartet wird, dass Leser nur lesen, Nichtmitglieder nichts sehen (auch keine Derivat- und Quelldateien) und fremde Projekt-IDs keinen Zugriff verleihen. Eine neue Route ohne Eintrag in der Erwartungstabelle lässt den Test scheitern; so kann keine Route ungeprüft dazukommen.
 
 Dazu **Migrationstests** gegen PostgreSQL: `upgrade head` auf leerer Datenbank, `downgrade -1` und wieder `upgrade`. Datenmigrationen bekommen einen eigenen Test mit vorbereiteten Zeilen, z. B. `c9d0e1f2a3b4`: H1–H4 erhalten ihre Ebene, ein vorhandener eigener Wert bleibt.
@@ -170,9 +170,9 @@ Vorhanden (Schritt 2): `outline.json`, `runs-utf16.json`, `spiral.json`, siehe `
 |---|---|---|
 | 1 | ✔ Vitest einrichten, Tests für `text-runs`, `undo-history`, `spiral`, `models`, `outline-panel`; Karma entfernen | ½ Tag |
 | 2 | ✔ `spec/fixtures/` mit `outline`, `runs-utf16`, `spiral`; Python- und TS-Seite lesen sie | ½ Tag |
-| 3 | Rollenmatrix aus `url_map`, API-Hilfsfunktionen in `rules.py`, PostgreSQL-Variante, Migrationstests | 1 Tag |
-| 4 | Worker: Rechnung aus `tasks.py` lösen, Tests mit dem synthetischen Clip | 1 Tag |
-| 5 | CI-Workflow mit den vier Jobs | ½ Tag |
+| 3 | ✔ Rollenmatrix aus `url_map`, API-Hilfsfunktionen in `rules.py`, PostgreSQL-Variante, Migrationstests | 1 Tag |
+| 4 | ✔ Worker: Rechnung aus `tasks.py` lösen, Tests mit dem synthetischen Clip | 1 Tag |
+| 5 | ✔ CI-Workflow mit den vier Jobs | ½ Tag |
 | 6 | Editor zerlegen, Modul für Modul mit Charakterisierungstests: `text-render`, `keymap`, `flow-model`, `feature-diff`, `book-geometry`, `pagination`, `justify` | fortlaufend, je ½–1 Tag |
 | 7 | Hypothesis/fast-check-Eigenschaften für `core` und `flow-model` | ½ Tag |
 

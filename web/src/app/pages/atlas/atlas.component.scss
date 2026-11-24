@@ -1,100 +1,232 @@
 .atlas-page {
-  max-width: 1200px;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 32px 16px 64px;
+  padding: 24px 16px 48px;
 }
 
-.atlas-header {
+.page-header,
+.section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.where h1 {
+  margin: 2px 0 0;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  text-decoration: none;
+  color: var(--mat-sys-on-surface-variant);
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.actions,
+.finding {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.read-only,
+.count,
+.meta,
+.hint {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.section-head {
+  margin: 28px 0 12px;
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+  }
+}
+
+.count {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 10px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 18px;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  input {
+    width: 180px;
+    border: 0;
+    outline: 0;
+  }
+
+  &:focus-within {
+    border-color: var(--mat-sys-primary);
+  }
+}
+
+.search input,
+.finding select {
+  height: 34px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+
+.finding select {
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 18px;
+  padding: 0 10px;
+
+  option {
+    background: var(--mat-sys-surface-container);
+  }
+}
+
+.document-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 18px;
+}
+
+.document-card {
+  position: relative;
+  border-radius: 16px;
+
+  &:hover,
+  &:focus-within {
+    background: var(--mat-sys-surface-container);
+  }
+}
+
+.document-link {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px;
+  text-decoration: none;
+  color: inherit;
+}
+
+// The spiral preview on light paper, like the editor's roll.
+.spiral {
+  aspect-ratio: 1;
+  border-radius: 14px;
+  background: #fbf8f3;
+  padding: 8px;
+  box-sizing: border-box;
+  margin-bottom: 5px;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  font-size: 12px;
+}
+
+.document-card .more {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  // on the light paper, whatever the theme
+  --mat-icon-button-icon-color: #57534e;
+  background: rgba(251, 248, 243, 0.85);
+  opacity: 0;
+}
+
+.document-card:hover .more,
+.document-card:focus-within .more {
+  opacity: 1;
+}
+
+// no pointer to hover with: always there
+@media (hover: none) {
+  .document-card .more {
+    opacity: 1;
+  }
+}
+
+.raw-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.raw {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 12px;
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container);
+}
+
+.thumb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: #fbf8f3;
+  color: #57534e;
+
+  img {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+.raw-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.unused {
+  color: var(--mat-sys-tertiary);
 }
 
 .error {
   color: var(--mat-sys-error);
 }
 
-h2 {
-  font-weight: 500;
-  color: var(--mat-sys-on-surface-variant);
-  margin: 32px 0 12px;
-}
-
-.spiral-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 20px;
-}
-
-// The spiral preview on light paper, like the editor's roll.
-.atlas-icon-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  transition: transform 0.15s ease;
-
-  &:hover {
-    transform: scale(1.02);
+@media (max-width: 560px) {
+  .raw {
+    flex-wrap: wrap;
   }
-}
-
-.atlas-icon {
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: 16px;
-  background: #fbf8f3;
-  padding: 8px;
-  box-sizing: border-box;
-}
-
-.atlas-title {
-  font-size: 13px;
-  font-weight: 600;
-  text-align: center;
-}
-
-.atlas-meta {
-  font-size: 11px;
-  color: var(--mat-sys-on-surface-variant);
-  font-variant-numeric: tabular-nums;
-}
-
-.source-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.source-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 16px;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.source-info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.source-name {
-  font-weight: 500;
-}
-
-mat-chip.status-ready {
-  --mat-chip-label-text-color: var(--mat-sys-tertiary);
-}
-
-mat-chip.status-invalid {
-  --mat-chip-label-text-color: var(--mat-sys-error);
-}
-
-.empty {
-  color: var(--mat-sys-on-surface-variant);
 }

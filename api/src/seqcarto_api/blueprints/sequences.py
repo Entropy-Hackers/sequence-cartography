@@ -1,11 +1,15 @@
 from __future__ import annotations
 
 import uuid
+from datetime import timezone
 
 from flask import Blueprint, g, jsonify, request
-from seqcarto_core import Heading, build_outline, normalize_runs, outline_level, sequence_length, utf16_length
+from seqcarto_core import Heading, build_outline, outline_level, sequence_length
+from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 from ..database import get_session
+from ..deletion import delete_document
 from ..models import (
     AnalysisRun,
     Feature,
@@ -19,14 +23,18 @@ from ..models import (
     StructureTag,
 )
 from ..rbac import NotFound, require_project_role
+from ..rules import (
+    PARAGRAPH_LEVEL,
+    effective_outline_level,
+    merge_level_names,
+    merge_page,
+    parse_runs,
+    parse_style_patch,
+)
 
 bp = Blueprint("sequences", __name__)
 
 STYLE_TARGETS = ("paragraph", "character")
-# A tag of level 1 starts a paragraph; level 2 is text between clips inside
-# one (see the editor). Headings are paragraphs with an outline level.
-PARAGRAPH_LEVEL = 1
-LEVEL_NAME_MAX = 64
 
 # Seeded onto every new sequence (create_sequence) so the format editor
 # never starts empty: character styles for the heading scale, body text
@@ -96,46 +104,21 @@ def _sequence_dict(sequence: Sequence) -> dict:
     }
 
 
-PAGE_FORMATS = {"A3", "A4", "A5", "Letter", "Legal"}
-PAGE_MARGINS = ("marginTop", "marginRight", "marginBottom", "marginLeft")
-
-
-def _merge_page(current: dict, changes) -> tuple[dict | None, str | None]:
-    """Shallow merge of page-layout changes; a null value clears the key
-    back to the default."""
-    if not isinstance(changes, dict):
-        return None, "page must be an object"
-    page = dict(current or {})
-    for key, value in changes.items():
-        if value is None:
-            page.pop(key, None)
-        elif key == "format":
-            if value not in PAGE_FORMATS:
-                return None, f"format must be one of {sorted(PAGE_FORMATS)}"
-            page[key] = value
-        elif key == "orientation":
-            if value not in ("portrait", "landscape"):
-                return None, "orientation must be portrait or landscape"
-            page[key] = value
-        elif key in PAGE_MARGINS:
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 100:
-                return None, f"{key} must be a number of mm between 0 and 100"
-            page[key] = value
-        else:
-            return None, f"unknown page attribute {key!r}"
-    return page, None
-
-
-def _effective_outline_level(tag: StructureTag, paragraph_styles: dict) -> int | None:
-    """A paragraph's Gliederungsebene: its own setting if it has one (0 or
-    null there means body text on purpose), else its paragraph style's."""
-    if tag.level != PARAGRAPH_LEVEL:
-        return None
-    own = tag.style or {}
-    if "outlineLevel" in own:
-        return outline_level(own["outlineLevel"])
-    style = paragraph_styles.get(tag.style_id)
-    return outline_level((style.attributes or {}).get("outlineLevel")) if style is not None else None
+def _summary_dict(sequence: Sequence, revision: SequenceRevision | None) -> dict:
+    length = _revision_length(revision) if revision is not None else 0
+    changed = max((t for t in (sequence.updated_at, revision and revision.created_at) if t), default=None)
+    return {
+        "id": str(sequence.id),
+        "project_id": str(sequence.project_id),
+        "title": sequence.title,
+        "profile": sequence.profile.value,
+        "length": length,
+        "changed_at": changed.replace(tzinfo=changed.tzinfo or timezone.utc).isoformat() if changed else None,
+        # in order, each once
+        "source_ids": list(dict.fromkeys(str(p.source_id) for p in revision.placements)) if revision is not None else [],
+        "paragraphs": sorted({t.at for t in revision.tags if t.level == PARAGRAPH_LEVEL}) if revision is not None else [],
+        "hierarchy": _outline(revision, length) if revision is not None else [],
+    }
 
 
 def _outline(revision: SequenceRevision, total_length: int) -> list[dict]:
@@ -146,7 +129,7 @@ def _outline(revision: SequenceRevision, total_length: int) -> list[dict]:
     names = (sequence.hierarchy_profile or {}) if sequence else {}
     headings = []
     for tag in revision.tags:
-        rank = _effective_outline_level(tag, paragraph_styles)
+        rank = effective_outline_level(tag, paragraph_styles)
         if rank is not None:
             headings.append(Heading(tag_id=str(tag.id), at=tag.at, ordinal=tag.ordinal, rank=rank, title=tag.title))
     return [
@@ -162,31 +145,6 @@ def _outline(revision: SequenceRevision, total_length: int) -> list[dict]:
         }
         for section, address in build_outline(headings, total_length)
     ]
-
-
-def _merge_level_names(current: dict, changes) -> tuple[dict | None, str | None]:
-    """Names of the outline levels, e.g. {"1": "Akt", "2": "Szene"} --
-    project vocabulary for H1..H9 (Bauprompt section 0). Null or an empty
-    name clears a level's name."""
-    if not isinstance(changes, dict):
-        return None, "hierarchy_profile must be an object"
-    names = dict(current or {})
-    for key, value in changes.items():
-        if outline_level(int(key) if isinstance(key, str) and key.isdigit() else None) is None:
-            return None, f"level {key!r} must be 1..9"
-        if value is None or (isinstance(value, str) and not value.strip()):
-            names.pop(key, None)
-        elif not isinstance(value, str) or len(value.strip()) > LEVEL_NAME_MAX:
-            return None, f"level name must be a string of at most {LEVEL_NAME_MAX} characters"
-        else:
-            names[key] = value.strip()
-    return names, None
-
-
-def _parse_style_patch(value) -> tuple[dict | None, tuple | None]:
-    if not isinstance(value, dict):
-        return None, (jsonify(error="style must be an object"), 400)
-    return {k: v for k, v in value.items() if v is not None}, None
 
 
 def _revision_dict(revision: SequenceRevision) -> dict:
@@ -276,28 +234,6 @@ def _fork_revision(
         )
     sequence.current_revision_id = new_revision.id
     return new_revision
-
-
-def _parse_runs(value, title: str):
-    """Validates a runs list against its text: (runs, None) or (None, error
-    response). Ranges are clamped to the text, empty and unstyled ones
-    dropped, overlaps resolved and equal neighbours merged."""
-
-    if not isinstance(value, list):
-        return None, (jsonify(error="runs must be a list"), 400)
-    runs = []
-    for run in value:
-        if not isinstance(run, dict) or not isinstance(run.get("style"), dict):
-            return None, (jsonify(error="each run needs start, end and a style object"), 400)
-        try:
-            start, end = int(run["start"]), int(run["end"])
-        except (KeyError, TypeError, ValueError):
-            return None, (jsonify(error="run start/end must be integers"), 400)
-        runs.append({"start": start, "end": end, "style": run["style"]})
-    # offsets count UTF-16 code units, as the browser's strings do (an
-    # emoji is two there, one in Python); stored in the editor's
-    # normalized form
-    return normalize_runs(runs, utf16_length(title)), None
 
 
 def _check_expected_revision(sequence: Sequence, body: dict):
@@ -412,7 +348,21 @@ def create_sequence(project_id: str):
 @bp.get("/api/projects/<project_id>/sequences")
 @require_project_role(ProjectRole.READER)
 def list_sequences(project_id: str):
-    return jsonify([_sequence_dict(s) for s in g.current_project.sequences])
+    """For an overview: what a card shows, without the texts and styles."""
+    session = get_session()
+    sequences = session.scalars(
+        select(Sequence).where(Sequence.project_id == g.current_project.id).options(selectinload(Sequence.styles))
+    ).all()
+    revisions = {
+        r.id: r
+        for r in session.scalars(
+            select(SequenceRevision)
+            .where(SequenceRevision.id.in_([s.current_revision_id for s in sequences if s.current_revision_id]))
+            .options(selectinload(SequenceRevision.tags), selectinload(SequenceRevision.placements))
+        )
+    }
+    summaries = [_summary_dict(s, revisions.get(s.current_revision_id)) for s in sequences]
+    return jsonify(sorted(summaries, key=lambda s: s["changed_at"] or "", reverse=True))
 
 
 @bp.get("/api/sequences/<sequence_id>")
@@ -427,6 +377,91 @@ def get_sequence(sequence_id: str):
     body = _sequence_dict(sequence)
     body["current_revision"] = _revision_dict(revision) if revision is not None else None
     return jsonify(body)
+
+
+@bp.delete("/api/sequences/<sequence_id>")
+@require_project_role(ProjectRole.EDITOR, resolve_project_id=_resolve_project_for_sequence)
+def delete_sequence(sequence_id: str):
+    """The document and its history. The raw sequences it refers to stay,
+    and can be deleted once no document refers to them."""
+    session = get_session()
+    delete_document(session, g.current_sequence.id)
+    session.commit()
+    return "", 204
+
+
+@bp.post("/api/sequences/<sequence_id>/copy")
+@require_project_role(ProjectRole.EDITOR, resolve_project_id=_resolve_project_for_sequence)
+def copy_sequence(sequence_id: str):
+    """A second document with the same content in the same project: its own
+    texts, styles and formatting, referring to the same raw sequences.
+    Starts its own history."""
+    original = g.current_sequence
+    body = request.get_json(force=True, silent=True) or {}
+    title = body.get("title", f"{original.title} (Kopie)")
+    if not isinstance(title, str) or not title.strip():
+        return jsonify(error="title must not be empty"), 400
+
+    session = get_session()
+    copy = Sequence(
+        project_id=original.project_id, title=title.strip()[:255], profile=original.profile,
+        hierarchy_profile=dict(original.hierarchy_profile or {}), page=dict(original.page or {}),
+    )
+    session.add(copy)
+    session.flush()
+
+    # its own styles: changing one here must not change the original
+    styles = {}
+    for style in original.styles:
+        styles[style.id] = ParagraphStyle(
+            id=uuid.uuid4(), sequence_id=copy.id, target=style.target, name=style.name, attributes=dict(style.attributes or {}),
+            # in the order the original shows them
+            created_at=style.created_at,
+        )
+    for style in styles.values():
+        linked = style.attributes.get("charStyleId")
+        target = styles.get(_uuid_or_none(linked))
+        if target is not None:
+            style.attributes["charStyleId"] = str(target.id)
+        else:
+            style.attributes.pop("charStyleId", None)
+    session.add_all(styles.values())
+    session.flush()
+
+    def own(style_id):
+        return styles[style_id].id if style_id in styles else None
+
+    for f in original.clip_features:
+        session.add(Feature(
+            sequence_id=copy.id, source_id=f.source_id, type=f.type, start=f.start, end=f.end,
+            properties=dict(f.properties or {}), origin=f.origin, style_id=own(f.style_id),
+        ))
+    base = session.get(SequenceRevision, original.current_revision_id) if original.current_revision_id else None
+    revision = SequenceRevision(sequence_id=copy.id)
+    session.add(revision)
+    session.flush()
+    if base is not None:
+        for p in base.placements:
+            session.add(Placement(
+                revision_id=revision.id, order_index=p.order_index, source_id=p.source_id,
+                source_start=p.source_start, source_end=p.source_end,
+            ))
+        for t in base.tags:
+            tag = {**_tag_copy(t), "style_id": own(t.style_id), "char_style_id": own(t.char_style_id)}
+            session.add(StructureTag(revision_id=revision.id, **tag))
+    copy.current_revision_id = revision.id
+    session.commit()
+
+    out = _sequence_dict(copy)
+    out["current_revision"] = _revision_dict(revision)
+    return jsonify(out), 201
+
+
+def _uuid_or_none(value) -> uuid.UUID | None:
+    try:
+        return uuid.UUID(value)
+    except (ValueError, TypeError, AttributeError):
+        return None
 
 
 @bp.patch("/api/sequences/<sequence_id>")
@@ -444,12 +479,12 @@ def update_sequence(sequence_id: str):
             return jsonify(error="title must not be empty"), 400
         sequence.title = title
     if "page" in body:
-        page, page_error = _merge_page(sequence.page, body["page"])
+        page, page_error = merge_page(sequence.page, body["page"])
         if page_error:
             return jsonify(error=page_error), 400
         sequence.page = page
     if "hierarchy_profile" in body:
-        names, names_error = _merge_level_names(sequence.hierarchy_profile, body["hierarchy_profile"])
+        names, names_error = merge_level_names(sequence.hierarchy_profile, body["hierarchy_profile"])
         if names_error:
             return jsonify(error=names_error), 400
         sequence.hierarchy_profile = names
@@ -514,14 +549,14 @@ def add_tag(sequence_id: str):
         for t in same_position:
             if t["ordinal"] >= ordinal:
                 t["ordinal"] += 1
-    runs, error = _parse_runs(body.get("runs") or [], title)
+    runs, error = parse_runs(body.get("runs") or [], title)
     if error:
-        return error
+        return jsonify(error=error), 400
     # direct paragraph formatting from the start -- e.g. a paragraph that
     # begins on a new page (Ctrl+Enter), in the same revision
-    own_style, error = _parse_style_patch(body.get("style") or {})
+    own_style, error = parse_style_patch(body.get("style") or {})
     if error:
-        return error
+        return jsonify(error=error), 400
     tags.append({
         "at": at, "ordinal": ordinal, "level": level, "title": title, "origin": "manual",
         "style_id": style_id, "char_style_id": char_style_id, "style": own_style, "runs": runs,
@@ -650,12 +685,12 @@ def move_tag(sequence_id: str, tag_id: str):
             merged_style = {k: v for k, v in merged_style.items() if v is not None}
             new_title = title if has_title else t.title
             if has_runs:
-                runs, error = _parse_runs(body["runs"], new_title)
+                runs, error = parse_runs(body["runs"], new_title)
                 if error:
-                    return error
+                    return jsonify(error=error), 400
             else:
                 # a text change without new runs: keep what still fits
-                runs, _ = _parse_runs(t.runs or [], new_title)
+                runs, _ = parse_runs(t.runs or [], new_title)
             moved = {
                 "at": at if has_at else t.at,
                 "ordinal": t.ordinal,
@@ -757,7 +792,7 @@ def adopt_suggestions(sequence_id: str):
 
     session = get_session()
     run = session.get(AnalysisRun, run_id)
-    if run is None:
+    if run is None or run.source.project_id != sequence.project_id:
         return jsonify(error="analysis run not found"), 404
 
     # Each adopted cut opens a heading paragraph, by default at outline

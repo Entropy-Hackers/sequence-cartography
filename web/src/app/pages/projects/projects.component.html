@@ -1,28 +1,42 @@
 <div class="projects-page">
-  <h1>Deine Projekte</h1>
-
-  <form class="create-form" (ngSubmit)="createProject()">
-    <mat-form-field appearance="outline">
-      <mat-label>Neues Projekt</mat-label>
-      <input matInput [ngModel]="newProjectName()" (ngModelChange)="newProjectName.set($event)" name="name" />
-    </mat-form-field>
-    <button mat-flat-button color="primary" type="submit" [disabled]="creating()">
-      <mat-icon>add</mat-icon>
-      Erstellen
+  <header class="page-header">
+    <h1>Projekte</h1>
+    <button mat-flat-button type="button" (click)="create()">
+      <mat-icon>create_new_folder</mat-icon>
+      Neues Projekt
     </button>
-  </form>
+  </header>
 
+  @if (failed()) {
+    <p class="error">
+      Die Projekte konnten nicht geladen werden: der Server antwortet nicht.
+      <button mat-button type="button" (click)="reload()">Erneut versuchen</button>
+    </p>
+  }
   <div class="project-grid">
     @for (project of projects(); track project.id) {
-      <a [routerLink]="['/projects', project.id]" class="project-link">
-        <mat-card>
-          <mat-card-header>
-            <mat-card-title>{{ project.name }}</mat-card-title>
-          </mat-card-header>
-        </mat-card>
-      </a>
+      <article class="project-card">
+        <a class="project-link" [routerLink]="['/projects', project.id]">
+          <mat-icon class="folder" [class.empty]="isEmpty(project)">{{ isEmpty(project) ? 'folder_open' : 'folder' }}</mat-icon>
+          <span class="name">{{ project.name }}</span>
+          <span class="meta">{{ contentsOf(project) }}@if (project.role !== 'owner') { · {{ project.role === 'editor' ? 'Bearbeiter' : 'nur lesen' }}}</span>
+        </a>
+        @if (project.role !== 'reader') {
+          <button mat-icon-button type="button" class="more" [matMenuTriggerFor]="menu" [attr.aria-label]="'Aktionen für ' + project.name">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu">
+            <button mat-menu-item (click)="rename(project)"><mat-icon>edit</mat-icon>Umbenennen</button>
+            <button mat-menu-item [disabled]="!!undeletable(project)" (click)="delete(project)">
+              <mat-icon>delete</mat-icon>Löschen@if (undeletable(project); as why) { ({{ why }})}
+            </button>
+          </mat-menu>
+        }
+      </article>
     } @empty {
-      <p class="empty">Noch keine Projekte -- leg oben eines an.</p>
+      @if (projects() && !failed()) {
+        <p class="empty-hint">Noch keine Projekte. Ein Projekt ist ein Ordner für Dokumente und ihre Rohsequenzen.</p>
+      }
     }
   </div>
 </div>

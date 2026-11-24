@@ -4,17 +4,38 @@ import uuid
 
 from flask import Blueprint, g, jsonify, request
 from flask_jwt_extended import get_jwt_identity, jwt_required
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from ..database import get_session
-from ..models import Project, ProjectMember, ProjectRole, User
+from ..models import Project, ProjectMember, ProjectRole, Sequence, SourceAsset, User
 from ..rbac import NotFound, require_project_role
 
 bp = Blueprint("projects", __name__, url_prefix="/api/projects")
 
 
-def _project_dict(project: Project) -> dict:
-    return {"id": str(project.id), "name": project.name, "archived": project.archived}
+def _project_dict(project: Project, role: ProjectRole, contents: tuple[int, int] = (0, 0)) -> dict:
+    """`contents`: how many documents and raw sequences are in it."""
+    return {
+        "id": str(project.id),
+        "name": project.name,
+        "archived": project.archived,
+        "role": role.value,
+        "documents": contents[0],
+        "raw_sequences": contents[1],
+    }
+
+
+def _contents(session, project_ids) -> dict[uuid.UUID, tuple[int, int]]:
+    counts = [
+        dict(session.execute(select(m.project_id, func.count()).where(m.project_id.in_(project_ids)).group_by(m.project_id)).all())
+        for m in (Sequence, SourceAsset)
+    ]
+    return {i: (counts[0].get(i, 0), counts[1].get(i, 0)) for i in project_ids}
+
+
+def _current_project_dict() -> dict:
+    project = g.current_project
+    return _project_dict(project, g.current_membership.role, _contents(get_session(), [project.id])[project.id])
 
 
 def _member_dict(member: ProjectMember) -> dict:
@@ -29,6 +50,19 @@ def _resolve_member_project(session, **kwargs) -> uuid.UUID:
         return uuid.UUID(raw)
     except (ValueError, TypeError) as exc:
         raise NotFound() from exc
+
+
+def _is_last_owner(session, member: ProjectMember) -> bool:
+    if member.role != ProjectRole.OWNER:
+        return False
+    other = session.scalar(
+        select(ProjectMember.id).where(
+            ProjectMember.project_id == member.project_id,
+            ProjectMember.role == ProjectRole.OWNER,
+            ProjectMember.user_id != member.user_id,
+        )
+    )
+    return other is None
 
 
 @bp.post("")
@@ -47,7 +81,7 @@ def create_project():
     session.flush()  # assigns project.id for the membership row below
     session.add(ProjectMember(project_id=project.id, user_id=user_id, role=ProjectRole.OWNER))
     session.commit()
-    return jsonify(_project_dict(project)), 201
+    return jsonify(_project_dict(project, ProjectRole.OWNER)), 201
 
 
 @bp.get("")
@@ -56,13 +90,15 @@ def list_projects():
     session = get_session()
     user_id = uuid.UUID(get_jwt_identity())
     memberships = session.scalars(select(ProjectMember).where(ProjectMember.user_id == user_id)).all()
-    return jsonify([_project_dict(m.project) for m in memberships])
+    contents = _contents(session, [m.project_id for m in memberships])
+    found = [_project_dict(m.project, m.role, contents[m.project_id]) for m in memberships]
+    return jsonify(sorted(found, key=lambda p: p["name"].lower()))
 
 
 @bp.get("/<project_id>")
 @require_project_role(ProjectRole.READER)
 def get_project(project_id: str):
-    return jsonify(_project_dict(g.current_project))
+    return jsonify(_current_project_dict())
 
 
 @bp.patch("/<project_id>")
@@ -81,13 +117,18 @@ def update_project(project_id: str):
         project.archived = bool(body["archived"])
 
     session.commit()
-    return jsonify(_project_dict(project))
+    return jsonify(_current_project_dict())
 
 
 @bp.delete("/<project_id>")
 @require_project_role(ProjectRole.OWNER)
 def delete_project(project_id: str):
+    """Only an empty one: documents and raw sequences are deleted one by
+    one before, so nothing disappears along with a project's name."""
     session = get_session()
+    documents, raw = _contents(session, [g.current_project.id])[g.current_project.id]
+    if documents or raw:
+        return jsonify(error="project is not empty", documents=documents, raw_sequences=raw), 409
     session.delete(g.current_project)
     session.commit()
     return "", 204
@@ -153,6 +194,8 @@ def update_member_role(project_id: str, member_user_id: str):
     if member is None:
         return jsonify(error="not a member of this project"), 404
 
+    if role != ProjectRole.OWNER and _is_last_owner(session, member):
+        return jsonify(error="cannot demote the last owner"), 409
     member.role = role
     session.commit()
     return jsonify(_member_dict(member))
@@ -174,16 +217,8 @@ def remove_member(project_id: str, member_user_id: str):
     )
     if member is None:
         return jsonify(error="not a member of this project"), 404
-    if member.role == ProjectRole.OWNER:
-        remaining_owners = session.scalar(
-            select(ProjectMember).where(
-                ProjectMember.project_id == g.current_project.id,
-                ProjectMember.role == ProjectRole.OWNER,
-                ProjectMember.user_id != target_user_id,
-            )
-        )
-        if remaining_owners is None:
-            return jsonify(error="cannot remove the last owner"), 409
+    if _is_last_owner(session, member):
+        return jsonify(error="cannot remove the last owner"), 409
 
     session.delete(member)
     session.commit()

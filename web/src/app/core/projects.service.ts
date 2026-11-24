@@ -20,6 +20,15 @@ export class ProjectsService {
     return firstValueFrom(this.http.post<Project>(`${API_BASE}/projects`, { name }));
   }
 
+  rename(projectId: string, name: string): Promise<Project> {
+    return firstValueFrom(this.http.patch<Project>(`${API_BASE}/projects/${projectId}`, { name }));
+  }
+
+  /** Only an empty one (409 otherwise). */
+  delete(projectId: string): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`${API_BASE}/projects/${projectId}`));
+  }
+
   members(projectId: string): Promise<ProjectMember[]> {
     return firstValueFrom(this.http.get<ProjectMember[]>(`${API_BASE}/projects/${projectId}/members`));
   }

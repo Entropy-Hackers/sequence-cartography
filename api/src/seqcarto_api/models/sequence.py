@@ -160,7 +160,7 @@ class ParagraphStyle(IdMixin, TimestampMixin, Base):
 
     __tablename__ = "paragraph_styles"
 
-    sequence_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("sequences.id"))
+    sequence_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("sequences.id", ondelete="CASCADE"))
     target: Mapped[str] = mapped_column(String(16))
     """"paragraph" (Absatz: align/indent/lineSpacing/spaceBefore/spaceAfter,
     plus charStyleId linking a default character style) or "character"

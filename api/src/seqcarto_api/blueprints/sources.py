@@ -4,8 +4,21 @@ import uuid
 
 from flask import Blueprint, g, jsonify, request, send_file
 
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+
 from ..database import get_session
-from ..models import DerivativeKind, ProjectRole, SourceAsset, SourceDerivative, SourceProfile, SourceStatus
+from ..deletion import delete_raw_sequence, documents_using, remove_unused_folders
+from ..models import (
+    AnalysisRun,
+    AnalysisStatus,
+    DerivativeKind,
+    ProjectRole,
+    SourceAsset,
+    SourceDerivative,
+    SourceProfile,
+    SourceStatus,
+)
 from ..rbac import NotFound, require_project_role
 from ..storage import resolve as resolve_storage_key
 from ..storage import save_upload, scaled_height, scaled_image
@@ -80,7 +93,50 @@ def upload_source(project_id: str):
 @bp.get("/api/projects/<project_id>/sources")
 @require_project_role(ProjectRole.READER)
 def list_sources(project_id: str):
-    return jsonify([_source_dict(s) for s in g.current_project.source_assets])
+    """For an overview: of the derivatives only the preview picture (a long
+    film has thousands), and which documents refer to each."""
+    session = get_session()
+    sources = session.scalars(
+        select(SourceAsset).where(SourceAsset.project_id == g.current_project.id).order_by(SourceAsset.created_at)
+    ).all()
+    ids = [s.id for s in sources]
+    previews = session.scalars(
+        select(SourceDerivative).where(SourceDerivative.source_id.in_(ids), SourceDerivative.kind == DerivativeKind.ICON)
+    ).all()
+    used = documents_using(session, ids)
+    return jsonify([
+        {
+            **_source_dict(s, include_derivatives=False),
+            "derivatives": [_derivative_dict(d) for d in previews if d.source_id == s.id],
+            "documents": used.get(s.id, []),
+        }
+        for s in sources
+    ])
+
+
+@bp.delete("/api/sources/<source_id>")
+@require_project_role(ProjectRole.EDITOR, resolve_project_id=_resolve_project_for_source)
+def delete_source(source_id: str):
+    """A raw sequence nothing refers to any more, with its files."""
+    session = get_session()
+    source = g.current_source
+    used = documents_using(session, [source.id]).get(source.id)
+    if used:
+        return jsonify(error="documents refer to this raw sequence", documents=used), 409
+    running = session.scalar(
+        select(AnalysisRun.id).where(AnalysisRun.source_id == source.id, AnalysisRun.status == AnalysisStatus.RUNNING).limit(1)
+    )
+    if running is not None:
+        return jsonify(error="an analysis of this raw sequence is running"), 409
+    try:
+        folders = delete_raw_sequence(session, source)
+        session.commit()
+    except IntegrityError:
+        # a document took it up in this very moment
+        session.rollback()
+        return jsonify(error="documents refer to this raw sequence"), 409
+    remove_unused_folders(session, folders)
+    return "", 204
 
 
 @bp.get("/api/sources/<source_id>")

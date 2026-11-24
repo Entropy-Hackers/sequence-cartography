@@ -1,114 +1,178 @@
-import { DecimalPipe } from '@angular/common';
-import { Component, computed, OnDestroy, signal, ChangeDetectionStrategy } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, OnDestroy, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { ActivatedRoute, Router } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AnalysisService } from '../../core/analysis.service';
 import { EventsService } from '../../core/events.service';
-import { Project, Sequence, SourceAsset } from '../../core/models';
-import { SpiralRollComponent } from '../../shared/spiral-roll.component';
-import { paragraphStarts, spiralPictureId } from '../../shared/spiral';
+import { DocumentSummary, Project, SourceAsset } from '../../core/models';
 import { ProjectsService } from '../../core/projects.service';
 import { SequencesService } from '../../core/sequences.service';
 import { SourcesService } from '../../core/sources.service';
+import { DialogsService, failure } from '../../shared/dialogs';
+import { spiralPictureId } from '../../shared/spiral';
+import { SpiralRollComponent } from '../../shared/spiral-roll.component';
 
-interface SequenceCard {
-  sequence: Sequence;
-  lengthMs: number;
-  /** Positions where paragraphs start. */
-  paragraphs: number[];
+type SortBy = 'changed' | 'title' | 'length';
+
+/** "1:02:05", "4:05". */
+export function duration(ms: number): string {
+  const total = Math.max(0, Math.round(ms / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = String(total % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
 }
 
-function toCard(sequence: Sequence): SequenceCard {
-  const revision = sequence.current_revision;
-  return { sequence, lengthMs: revision?.length ?? 0, paragraphs: paragraphStarts(revision?.tags ?? []) };
-}
-
+/** A project: its documents, and the raw sequences they refer to. */
 @Component({
   selector: 'app-atlas',
   standalone: true,
-  imports: [SpiralRollComponent, 
-    DecimalPipe,
-    FormsModule,
-    MatButtonModule,
-    MatCardModule,
-    MatIconModule,
-    MatChipsModule,
-    MatProgressBarModule,
-    MatFormFieldModule,
-    MatInputModule,
-  ],
+  imports: [DatePipe, FormsModule, MatButtonModule, MatIconModule, MatMenuModule, MatProgressBarModule, RouterLink, SpiralRollComponent],
   templateUrl: './atlas.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './atlas.component.scss',
 })
 export class AtlasComponent implements OnDestroy {
-  protected readonly projectId: string;
+  private readonly router = inject(Router);
+  private readonly projectsService = inject(ProjectsService);
+  private readonly sourcesService = inject(SourcesService);
+  private readonly sequencesService = inject(SequencesService);
+  private readonly analysisService = inject(AnalysisService);
+  private readonly dialogs = inject(DialogsService);
+  private readonly snackBar = inject(MatSnackBar);
+
+  protected readonly projectId = inject(ActivatedRoute).snapshot.paramMap.get('id')!;
   protected readonly project = signal<Project | null>(null);
   protected readonly sources = signal<SourceAsset[]>([]);
-  protected readonly sequenceCards = signal<SequenceCard[]>([]);
+  protected readonly documents = signal<DocumentSummary[] | null>(null);
+  protected readonly failed = signal(false);
   protected readonly uploading = signal(false);
-  protected readonly uploadError = signal<string | null>(null);
+  /** Analyses under way: source id -> 0..1. */
+  protected readonly progress = signal<Record<string, number>>({});
+  protected readonly search = signal('');
+  protected readonly sortBy = signal<SortBy>('changed');
 
-  /** source ids that already have a sequence built from them, so the
-   * "Sequenz erstellen" action only shows up where it still makes sense. */
-  protected readonly sourcesWithSequence = computed(
-    () => new Set(this.sequenceCards().map((c) => c.sequence.current_revision?.placements[0]?.source_id)),
-  );
+  protected readonly canEdit = computed(() => (this.project()?.role ?? 'reader') !== 'reader');
+  protected readonly readySources = computed(() => this.sources().filter((s) => s.status === 'ready'));
+  protected readonly shown = computed(() => {
+    const words = this.search().toLowerCase().split(/\s+/).filter(Boolean);
+    const found = (this.documents() ?? []).filter((d) => words.every((w) => d.title.toLowerCase().includes(w)));
+    const by = this.sortBy();
+    return found.sort((a, b) =>
+      by === 'title' ? a.title.localeCompare(b.title, 'de', { numeric: true })
+        : by === 'length' ? b.length - a.length
+          : (b.changed_at ?? '').localeCompare(a.changed_at ?? ''));
+  });
 
-  private readonly eventsSub: Subscription;
+  protected readonly duration = duration;
 
-  constructor(
-    route: ActivatedRoute,
-    private readonly router: Router,
-    private readonly projectsService: ProjectsService,
-    private readonly sourcesService: SourcesService,
-    private readonly sequencesService: SequencesService,
-    private readonly analysisService: AnalysisService,
-    private readonly events: EventsService,
-  ) {
-    this.projectId = route.snapshot.paramMap.get('id')!;
+  private readonly events = inject(EventsService).events$.subscribe((event) => {
+    if (event['entityType'] === 'analysis_run') {
+      void this.onAnalysisEvent(event['payload'] as { source_id: string; status?: string; progress?: number });
+    }
+  });
+
+  constructor() {
     void this.reload();
-
-    this.eventsSub = this.events.events$.subscribe((event) => {
-      if (event['entityType'] === 'analysis_run') {
-        void this.onAnalysisEvent(event['payload'] as { id: string; source_id: string; status: string });
-      }
-    });
   }
 
   ngOnDestroy(): void {
-    this.eventsSub.unsubscribe();
+    this.events.unsubscribe();
   }
 
-  private async reload(): Promise<void> {
-    const [project, sources, sequences] = await Promise.all([
-      this.projectsService.get(this.projectId),
-      this.sourcesService.list(this.projectId),
-      this.sequencesService.list(this.projectId),
-    ]);
-    this.project.set(project);
-    this.sources.set(sources);
-
-    const full = await Promise.all(sequences.map((s) => this.sequencesService.get(s.id)));
-    this.sequenceCards.set(full.map(toCard));
+  protected async reload(): Promise<void> {
+    try {
+      const [project, sources, documents] = await Promise.all([
+        this.projectsService.get(this.projectId),
+        this.sourcesService.list(this.projectId),
+        this.sequencesService.list(this.projectId),
+      ]);
+      this.project.set(project);
+      this.sources.set(sources);
+      this.documents.set(documents);
+      this.failed.set(false);
+    } catch {
+      this.failed.set(true);
+    }
   }
 
-  private async onAnalysisEvent(payload: { id: string; source_id: string; status: string }): Promise<void> {
+  private async onAnalysisEvent(payload: { source_id: string; status?: string; progress?: number }): Promise<void> {
     if (!this.sources().some((s) => s.id === payload.source_id)) {
       return;
     }
-    if (payload.status === 'ready' || payload.status === 'failed') {
-      const refreshed = await this.sourcesService.get(payload.source_id);
-      this.sources.update((list) => list.map((s) => (s.id === refreshed.id ? refreshed : s)));
+    const done = payload.status === 'ready' || payload.status === 'failed';
+    this.progress.update(({ [payload.source_id]: _, ...others }) => (done ? others : { ...others, [payload.source_id]: payload.progress ?? 0 }));
+    if (done) {
+      this.sources.set(await this.sourcesService.list(this.projectId));
     }
+  }
+
+  // ---- documents ----
+
+  protected async newDocument(sourceId: string | null = null): Promise<void> {
+    const taken = (this.documents() ?? []).map((d) => d.title);
+    const answer = await this.dialogs.newDocument({ sources: this.readySources(), sourceId, taken });
+    if (answer) {
+      await this.run('Anlegen', () => this.sequencesService.createFromSource(this.projectId, answer.title, answer.sourceId));
+    }
+  }
+
+  protected async renameDocument(document: DocumentSummary): Promise<void> {
+    const title = await this.dialogs.text({ title: 'Dokument umbenennen', label: 'Titel', value: document.title, action: 'Umbenennen' });
+    if (title && title !== document.title) {
+      await this.run('Umbenennen', () => this.sequencesService.updateSequence(document.id, { title }));
+    }
+  }
+
+  protected async copyDocument(document: DocumentSummary): Promise<void> {
+    const title = await this.dialogs.text({ title: 'Dokument kopieren', label: 'Titel der Kopie', value: `${document.title} (Kopie)`, action: 'Kopieren' });
+    if (title) {
+      await this.run('Kopieren', () => this.sequencesService.copy(document.id, title));
+    }
+  }
+
+  protected async deleteDocument(document: DocumentSummary): Promise<void> {
+    const sure = await this.dialogs.confirm({
+      title: 'Dokument löschen?',
+      message: `„${document.title}“ wird mit seinem ganzen Verlauf endgültig gelöscht. Die Rohsequenzen bleiben erhalten.`,
+      action: 'Löschen',
+    });
+    if (!sure || !(await this.run('Löschen', () => this.sequencesService.delete(document.id)))) {
+      return;
+    }
+    const unused = this.sources().filter((s) => document.source_ids.includes(s.id) && !this.isUsed(s));
+    if (unused.length) {
+      const names = unused.map((s) => `„${s.original_filename}“`).join(', ');
+      this.snackBar.open(`Gelöscht. ${names} wird jetzt von keinem Dokument mehr verwendet.`, 'OK', { duration: 8000 });
+    }
+  }
+
+  /** The card's spiral picture -- precomputed by the worker from the
+   * motion image of the first raw sequence the document shows. Null while
+   * there is none: the card then shows the bare track. */
+  protected pictureUrl(sourceId: string | undefined): string | null {
+    const source = this.sources().find((s) => s.id === sourceId);
+    const id = source ? spiralPictureId(source.derivatives) : null;
+    return source && id ? this.sourcesService.derivativeUrl(source.id, id) : null;
+  }
+
+  // ---- raw sequences ----
+
+  protected isUsed(source: SourceAsset): boolean {
+    return !!source.documents?.length;
+  }
+
+  protected usedIn(source: SourceAsset): string {
+    return (source.documents ?? []).map((d) => d.title).join(', ');
+  }
+
+  protected isBusy(source: SourceAsset): boolean {
+    return source.id in this.progress();
   }
 
   protected async onFileSelected(event: Event): Promise<void> {
@@ -119,34 +183,65 @@ export class AtlasComponent implements OnDestroy {
       return;
     }
     this.uploading.set(true);
-    this.uploadError.set(null);
-    try {
+    await this.run('Hochladen', async () => {
       const source = await this.sourcesService.upload(this.projectId, file);
-      this.sources.update((list) => [...list, source]);
       await this.analysisService.start(source.id);
-    } catch {
-      this.uploadError.set('Upload fehlgeschlagen.');
-    } finally {
-      this.uploading.set(false);
+      this.progress.update((p) => ({ ...p, [source.id]: 0 }));
+    });
+    this.uploading.set(false);
+  }
+
+  protected async analyse(source: SourceAsset): Promise<void> {
+    await this.run('Analyse', async () => {
+      await this.analysisService.start(source.id);
+      this.progress.update((p) => ({ ...p, [source.id]: 0 }));
+    });
+  }
+
+  protected async deleteSource(source: SourceAsset): Promise<void> {
+    const sure = await this.dialogs.confirm({
+      title: 'Rohsequenz löschen?',
+      message: `„${source.original_filename}“ wird von keinem Dokument verwendet. Das Video und alle daraus berechneten Bilder werden endgültig gelöscht.`,
+      action: 'Löschen',
+    });
+    if (sure) {
+      await this.run('Löschen', () => this.sourcesService.delete(source.id));
     }
   }
 
-  protected async createSequence(source: SourceAsset): Promise<void> {
-    const sequence = await this.sequencesService.createFromSource(this.projectId, source.original_filename, source.id);
-    this.sequenceCards.update((list) => [...list, toCard(sequence)]);
+  // ---- the project ----
+
+  protected async renameProject(): Promise<void> {
+    const project = this.project();
+    const name = project && (await this.dialogs.text({ title: 'Projekt umbenennen', label: 'Name', value: project.name, action: 'Umbenennen' }));
+    if (project && name && name !== project.name) {
+      await this.run('Umbenennen', () => this.projectsService.rename(project.id, name));
+    }
   }
 
-  protected openSequence(sequenceId: string): void {
-    void this.router.navigate(['/projects', this.projectId, 'sequences', sequenceId]);
+  protected async deleteProject(): Promise<void> {
+    const project = this.project();
+    if (project && (await this.dialogs.confirm({ title: 'Projekt löschen?', message: `Das leere Projekt „${project.name}“ wird gelöscht.`, action: 'Löschen' }))) {
+      try {
+        await this.projectsService.delete(project.id);
+        await this.router.navigate(['/projects']);
+      } catch (error) {
+        this.snackBar.open(failure('Löschen', error), 'OK', { duration: 8000 });
+        await this.reload();
+      }
+    }
   }
 
-  /** The card's spiral picture -- precomputed by the worker from the
-   * motion image of the source its first placement shows. Null while
-   * analysis hasn't produced one: the card then shows the bare track. */
-  protected pictureUrlFor(sequence: Sequence): string | null {
-    const sourceId = sequence.current_revision?.placements[0]?.source_id;
-    const source = this.sources().find((s) => s.id === sourceId);
-    const id = source ? spiralPictureId(source.derivatives) : null;
-    return source && id ? this.sourcesService.derivativeUrl(source.id, id) : null;
+  /** Runs a change, tells when it failed, and shows what is there now. */
+  private async run(what: string, action: () => Promise<unknown>): Promise<boolean> {
+    let ok = true;
+    try {
+      await action();
+    } catch (error) {
+      ok = false;
+      this.snackBar.open(failure(what, error), 'OK', { duration: 8000 });
+    }
+    await this.reload();
+    return ok;
   }
 }

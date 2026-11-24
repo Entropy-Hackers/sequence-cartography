@@ -1,30 +1,75 @@
+"""The tests run against SQLite in memory, or, with
+SEQCARTO_TEST_DATABASE_URL, against that PostgreSQL database -- which
+they empty between tests. Its name must end in "_test"."""
+
+import os
+
 import pytest
 from sqlalchemy import create_engine
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 from seqcarto_api.app import create_app
 from seqcarto_api.models import Base
 
 
+def postgres_test_url() -> str | None:
+    url = os.environ.get("SEQCARTO_TEST_DATABASE_URL")
+    if url and not (make_url(url).database or "").endswith("_test"):
+        # every table in it is about to be emptied
+        raise pytest.UsageError("SEQCARTO_TEST_DATABASE_URL must name a database ending in _test")
+    return url
+
+
+@pytest.fixture(scope="session")
+def _postgres_schema():
+    url = postgres_test_url()
+    if url:
+        engine = create_engine(url)
+        Base.metadata.drop_all(engine)
+        Base.metadata.create_all(engine)
+        engine.dispose()
+    return url
+
+
+def _empty(engine) -> None:
+    names = ", ".join(f'"{t.name}"' for t in Base.metadata.sorted_tables)
+    with engine.begin() as connection:
+        connection.exec_driver_sql(f"TRUNCATE {names} CASCADE")
+
+
 @pytest.fixture
-def session():
-    engine = create_engine("sqlite:///:memory:")
+def database_url(_postgres_schema):
+    if not _postgres_schema:
+        yield "sqlite:///:memory:"
+        return
+    yield _postgres_schema
+    engine = create_engine(_postgres_schema)
+    _empty(engine)
+    engine.dispose()
+
+
+@pytest.fixture
+def session(database_url):
+    engine = create_engine(database_url)
     Base.metadata.create_all(engine)
     with Session(engine) as s:
         yield s
+    engine.dispose()
 
 
 @pytest.fixture
-def app():
+def app(database_url):
     # A fresh in-memory SQLite database per app, created directly via
     # create_app's own engine (not the `session` fixture's) so route
     # tests exercise the exact same per-request session plumbing
     # (database.get_session/flask.g) production uses.
-    flask_app = create_app(database_url="sqlite:///:memory:")
+    flask_app = create_app(database_url=database_url)
     flask_app.config.update(TESTING=True, JWT_SECRET_KEY="test-secret-at-least-32-bytes-long")
     with flask_app.app_context():
         Base.metadata.create_all(flask_app.extensions["db_engine"])
     yield flask_app
+    flask_app.extensions["db_engine"].dispose()
 
 
 @pytest.fixture

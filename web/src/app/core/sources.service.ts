@@ -20,6 +20,11 @@ export class SourcesService {
     return firstValueFrom(this.http.get<SourceAsset>(`${API_BASE}/sources/${sourceId}`));
   }
 
+  /** Only one no document refers to (409 otherwise), with its files. */
+  delete(sourceId: string): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`${API_BASE}/sources/${sourceId}`));
+  }
+
   upload(projectId: string, file: File): Promise<SourceAsset> {
     const form = new FormData();
     form.append('file', file, file.name);

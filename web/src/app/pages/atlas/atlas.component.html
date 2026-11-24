@@ -1,65 +1,151 @@
 <div class="atlas-page">
-  <header class="atlas-header">
-    <h1>{{ project()?.name }}</h1>
-    <input #fileInput type="file" accept="video/*" (change)="onFileSelected($event)" hidden />
-    <button mat-flat-button color="primary" type="button" [disabled]="uploading()" (click)="fileInput.click()">
-      <mat-icon>upload</mat-icon>
-      Video hochladen
-    </button>
+  <header class="page-header">
+    <div class="where">
+      <a class="back" routerLink="/projects"><mat-icon>arrow_back</mat-icon>Projekte</a>
+      <h1>{{ project()?.name }}</h1>
+    </div>
+    @if (project()) {
+      <div class="actions">
+        @if (canEdit()) {
+          <input #fileInput type="file" accept="video/*" (change)="onFileSelected($event)" hidden />
+          <button mat-stroked-button type="button" [disabled]="uploading()" (click)="fileInput.click()"><mat-icon>upload</mat-icon>Video hochladen</button>
+          <button mat-flat-button type="button" [disabled]="!readySources().length" (click)="newDocument()"><mat-icon>note_add</mat-icon>Neues Dokument</button>
+          <button mat-icon-button type="button" [matMenuTriggerFor]="projectMenu" aria-label="Aktionen für das Projekt"><mat-icon>more_vert</mat-icon></button>
+          <mat-menu #projectMenu="matMenu">
+            <button mat-menu-item (click)="renameProject()"><mat-icon>edit</mat-icon>Projekt umbenennen</button>
+            <button mat-menu-item [disabled]="project()!.role !== 'owner' || !!documents()?.length || !!sources().length" (click)="deleteProject()">
+              <mat-icon>delete</mat-icon>Projekt löschen{{ project()!.role !== 'owner' ? ' (nur der Eigentümer)' : documents()?.length || sources().length ? ' (nicht leer)' : '' }}
+            </button>
+          </mat-menu>
+        } @else {
+          <span class="read-only">nur lesen</span>
+        }
+      </div>
+    }
   </header>
 
-  @if (uploadError()) {
-    <p class="error">{{ uploadError() }}</p>
+  @if (failed()) {
+    <p class="error">
+      Das Projekt konnte nicht geladen werden.
+      <button mat-button type="button" (click)="reload()">Erneut versuchen</button>
+    </p>
   }
   @if (uploading()) {
     <mat-progress-bar mode="indeterminate" />
   }
 
-  <section class="sequences-section">
-    <h2>Sequenzen</h2>
-    <div class="spiral-grid">
-      @for (card of sequenceCards(); track card.sequence.id) {
-        <div class="atlas-icon-card" (click)="openSequence(card.sequence.id)">
-          <div class="atlas-icon">
-            <app-spiral-roll
-              [label]="card.sequence.title"
-              [sections]="card.sequence.current_revision?.hierarchy ?? []"
-              [paragraphs]="card.paragraphs"
-              [length]="card.lengthMs"
-              [pictureUrl]="pictureUrlFor(card.sequence)"
-            />
+  @if (documents(); as all) {
+    <section>
+      <div class="section-head">
+        <h2>Dokumente <span class="count">{{ all.length }}</span></h2>
+        @if (all.length > 5) {
+          <div class="finding">
+            <label class="search">
+              <mat-icon>search</mat-icon>
+              <input type="search" placeholder="Suchen" aria-label="Dokumente suchen" [ngModel]="search()" (ngModelChange)="search.set($event)" />
+            </label>
+            <select aria-label="Sortieren" [ngModel]="sortBy()" (ngModelChange)="sortBy.set($event)">
+              <option value="changed">zuletzt geändert</option>
+              <option value="title">Titel</option>
+              <option value="length">Länge</option>
+            </select>
           </div>
-          <span class="atlas-title">{{ card.sequence.title }}</span>
-          <span class="atlas-meta">{{ (card.lengthMs / 1000 | number: '1.0-1') + ' s' }}</span>
-        </div>
-      } @empty {
-        <p class="empty">Noch keine Sequenz -- lade unten ein Video hoch und bereite daraus eine Sequenz vor.</p>
-      }
-    </div>
-  </section>
+        }
+      </div>
+      <div class="document-grid">
+        @for (document of shown(); track document.id) {
+          <article class="document-card">
+            <a class="document-link" [routerLink]="['/projects', projectId, 'sequences', document.id]">
+              <span class="spiral">
+                <app-spiral-roll
+                  [label]="document.title"
+                  [sections]="document.hierarchy"
+                  [paragraphs]="document.paragraphs"
+                  [length]="document.length"
+                  [pictureUrl]="pictureUrl(document.source_ids[0])"
+                />
+              </span>
+              <span class="title" [title]="document.title">{{ document.title }}</span>
+              <span class="meta">{{ duration(document.length) }} · {{ document.changed_at | date: 'dd.MM.yyyy HH:mm' }}</span>
+            </a>
+            @if (canEdit()) {
+              <button mat-icon-button type="button" class="more" [matMenuTriggerFor]="menu" [attr.aria-label]="'Aktionen für ' + document.title">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #menu="matMenu">
+                <button mat-menu-item (click)="renameDocument(document)"><mat-icon>edit</mat-icon>Umbenennen</button>
+                <button mat-menu-item (click)="copyDocument(document)"><mat-icon>content_copy</mat-icon>Kopieren</button>
+                <button mat-menu-item (click)="deleteDocument(document)"><mat-icon>delete</mat-icon>Löschen</button>
+              </mat-menu>
+            }
+          </article>
+        } @empty {
+          <p class="hint">
+            @if (all.length) {
+              Kein Dokument passt zu „{{ search() }}“.
+            } @else if (readySources().length) {
+              Noch keine Dokumente. Mit „Neues Dokument“ legst du eines aus einer Rohsequenz an.
+            } @else {
+              Noch keine Dokumente. Lade zuerst ein Video hoch; daraus entsteht eine Rohsequenz.
+            }
+          </p>
+        }
+      </div>
+    </section>
 
-  <section class="sources-section">
-    <h2>Quellen</h2>
-    <div class="source-list">
-      @for (source of sources(); track source.id) {
-        <mat-card class="source-row">
-          <div class="source-info">
-            <span class="source-name">{{ source.original_filename }}</span>
-            <mat-chip [class]="'status-' + source.status">{{ source.status }}</mat-chip>
-          </div>
-          @if (source.status === 'uploaded') {
-            <mat-progress-bar mode="indeterminate" />
-          }
-          @if (source.status === 'ready' && !sourcesWithSequence().has(source.id)) {
-            <button mat-stroked-button (click)="createSequence(source)">
-              <mat-icon>auto_awesome</mat-icon>
-              Sequenz erstellen
-            </button>
-          }
-        </mat-card>
-      } @empty {
-        <p class="empty">Noch keine Quellen hochgeladen.</p>
-      }
-    </div>
-  </section>
+    <section>
+      <div class="section-head">
+        <h2>Rohsequenzen <span class="count">{{ sources().length }}</span></h2>
+      </div>
+      <ul class="raw-list">
+        @for (source of sources(); track source.id) {
+          <li class="raw">
+            <span class="thumb">
+              @if (pictureUrl(source.id); as url) {
+                <img [src]="url" alt="" loading="lazy" />
+              } @else {
+                <mat-icon>movie</mat-icon>
+              }
+            </span>
+            <span class="raw-text">
+              <span class="title">{{ source.original_filename }}</span>
+              <span class="meta">
+                @if (source.length !== null) {
+                  {{ duration(source.length) }} ·
+                }
+                @if (isBusy(source)) {
+                  wird analysiert
+                } @else if (source.status === 'invalid') {
+                  <span class="error">nicht lesbar</span>
+                } @else if (source.status !== 'ready') {
+                  noch nicht analysiert
+                } @else if (isUsed(source)) {
+                  <span [title]="usedIn(source)">in {{ source.documents!.length }} {{ source.documents!.length === 1 ? 'Dokument' : 'Dokumenten' }}</span>
+                } @else {
+                  <span class="unused">unbenutzt</span>
+                }
+              </span>
+              @if (isBusy(source)) {
+                <mat-progress-bar [mode]="progress()[source.id] ? 'determinate' : 'indeterminate'" [value]="100 * (progress()[source.id] || 0)" />
+              }
+            </span>
+            @if (canEdit()) {
+              <button mat-button type="button" [disabled]="source.status !== 'ready'" (click)="newDocument(source.id)"><mat-icon>note_add</mat-icon>Neues Dokument</button>
+              <button mat-icon-button type="button" [matMenuTriggerFor]="rawMenu" [attr.aria-label]="'Aktionen für ' + source.original_filename"><mat-icon>more_vert</mat-icon></button>
+              <mat-menu #rawMenu="matMenu">
+                @if (source.status !== 'ready') {
+                  <button mat-menu-item [disabled]="isBusy(source)" (click)="analyse(source)"><mat-icon>auto_awesome</mat-icon>Analysieren</button>
+                }
+                <button mat-menu-item [disabled]="isUsed(source) || isBusy(source)" (click)="deleteSource(source)">
+                  <mat-icon>delete</mat-icon>Löschen{{ isUsed(source) ? ' (wird verwendet)' : '' }}
+                </button>
+              </mat-menu>
+            }
+          </li>
+        } @empty {
+          <li class="hint">Noch keine Rohsequenzen.</li>
+        }
+      </ul>
+    </section>
+  }
 </div>

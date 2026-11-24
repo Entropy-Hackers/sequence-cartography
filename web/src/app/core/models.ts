@@ -1,10 +1,15 @@
+export type ProjectRole = 'owner' | 'editor' | 'reader';
+
 export interface Project {
   id: string;
   name: string;
   archived: boolean;
+  /** One's own role in it. */
+  role: ProjectRole;
+  /** How many of each are in it; only an empty project can be deleted. */
+  documents: number;
+  raw_sequences: number;
 }
-
-export type ProjectRole = 'owner' | 'editor' | 'reader';
 
 export interface ProjectMember {
   user_id: string;
@@ -30,7 +35,10 @@ export interface SourceAsset {
   original_filename: string;
   length: number | null;
   checksum: string | null;
+  /** In the overview of a project only the preview picture. */
   derivatives: SourceDerivative[];
+  /** Overview only: the documents referring to it. Without any it can be deleted. */
+  documents?: { id: string; title: string; project_id: string }[];
 }
 
 export type AnalysisStatus = 'waiting' | 'running' | 'ready' | 'with_notes' | 'failed' | 'cancelled';
@@ -230,6 +238,22 @@ export interface SequenceRevision {
   hierarchy: HierarchySection[];
 }
 
+/** A document as its card in the overview shows it. */
+export interface DocumentSummary {
+  id: string;
+  project_id: string;
+  title: string;
+  profile: 'video';
+  length: number;
+  changed_at: string | null;
+  /** The raw sequences it shows, in order. */
+  source_ids: string[];
+  /** Positions where paragraphs start. */
+  paragraphs: number[];
+  hierarchy: HierarchySection[];
+}
+
+/** A document: refers to raw sequences through its placements. */
 export interface Sequence {
   id: string;
   project_id: string;

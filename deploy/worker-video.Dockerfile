@@ -15,8 +15,7 @@ COPY api/ api/
 COPY workers/video/ workers/video/
 
 WORKDIR /app/workers/video
-# See api.Dockerfile for why this isn't --frozen yet.
-RUN uv sync --no-dev --python 3.12
+RUN uv sync --frozen --no-dev --python 3.12
 
 ENV PATH="/app/workers/video/.venv/bin:$PATH"
 

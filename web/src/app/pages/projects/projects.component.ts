@@ -1,47 +1,95 @@
-import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { RouterLink } from '@angular/router';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { Router, RouterLink } from '@angular/router';
 import { Project } from '../../core/models';
 import { ProjectsService } from '../../core/projects.service';
+import { DialogsService, failure } from '../../shared/dialogs';
+
+/** "2 Dokumente · 1 Rohsequenz", or "leer". */
+export function contentsOf(project: Project): string {
+  const parts = [
+    project.documents ? `${project.documents} ${project.documents === 1 ? 'Dokument' : 'Dokumente'}` : '',
+    project.raw_sequences ? `${project.raw_sequences} ${project.raw_sequences === 1 ? 'Rohsequenz' : 'Rohsequenzen'}` : '',
+  ].filter(Boolean);
+  return parts.join(' · ') || 'leer';
+}
 
 @Component({
   selector: 'app-projects',
   standalone: true,
-  imports: [FormsModule, MatCardModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, RouterLink],
+  imports: [MatButtonModule, MatIconModule, MatMenuModule, RouterLink],
   templateUrl: './projects.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './projects.component.scss',
 })
 export class ProjectsComponent {
-  protected readonly projects = signal<Project[]>([]);
-  protected readonly newProjectName = signal('');
-  protected readonly creating = signal(false);
+  private readonly projectsService = inject(ProjectsService);
+  private readonly dialogs = inject(DialogsService);
+  private readonly snackBar = inject(MatSnackBar);
+  private readonly router = inject(Router);
 
-  constructor(private readonly projectsService: ProjectsService) {
+  /** Null until loaded. */
+  protected readonly projects = signal<Project[] | null>(null);
+  protected readonly failed = signal(false);
+  protected readonly contentsOf = contentsOf;
+
+  constructor() {
     void this.reload();
   }
 
-  private async reload(): Promise<void> {
-    this.projects.set(await this.projectsService.list());
+  protected async reload(): Promise<void> {
+    try {
+      this.projects.set(await this.projectsService.list());
+      this.failed.set(false);
+    } catch {
+      this.failed.set(true);
+    }
   }
 
-  protected async createProject(): Promise<void> {
-    const name = this.newProjectName().trim();
-    if (!name) {
-      return;
+  protected isEmpty(project: Project): boolean {
+    return !project.documents && !project.raw_sequences;
+  }
+
+  /** Why it can't be deleted, or null if it can. */
+  protected undeletable(project: Project): string | null {
+    if (project.role !== 'owner') {
+      return 'nur der Eigentümer';
     }
-    this.creating.set(true);
+    return this.isEmpty(project) ? null : 'nicht leer';
+  }
+
+  protected async create(): Promise<void> {
+    const name = await this.dialogs.text({ title: 'Neues Projekt', label: 'Name', value: '', action: 'Anlegen' });
+    if (name) {
+      await this.run('Anlegen', async () => {
+        const project = await this.projectsService.create(name);
+        await this.router.navigate(['/projects', project.id]);
+      });
+    }
+  }
+
+  protected async rename(project: Project): Promise<void> {
+    const name = await this.dialogs.text({ title: 'Projekt umbenennen', label: 'Name', value: project.name, action: 'Umbenennen' });
+    if (name && name !== project.name) {
+      await this.run('Umbenennen', () => this.projectsService.rename(project.id, name));
+    }
+  }
+
+  protected async delete(project: Project): Promise<void> {
+    if (await this.dialogs.confirm({ title: 'Projekt löschen?', message: `Das leere Projekt „${project.name}“ wird gelöscht.`, action: 'Löschen' })) {
+      await this.run('Löschen', () => this.projectsService.delete(project.id));
+    }
+  }
+
+  private async run(what: string, action: () => Promise<unknown>): Promise<void> {
     try {
-      await this.projectsService.create(name);
-      this.newProjectName.set('');
-      await this.reload();
-    } finally {
-      this.creating.set(false);
+      await action();
+    } catch (error) {
+      this.snackBar.open(failure(what, error), 'OK', { duration: 8000 });
     }
+    await this.reload();
   }
 }

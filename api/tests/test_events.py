@@ -1,6 +1,8 @@
+import json
+
 import seqcarto_api.blueprints.events as events_module
 
-from .conftest import register_and_login
+from .conftest import auth_headers, register_and_login
 
 
 class _FakePubSub:
@@ -24,7 +26,9 @@ def test_events_requires_auth(client):
 
 def test_events_stream_relays_messages_and_ignores_subscribe_frames(client, monkeypatch):
     token, _ = register_and_login(client)
-    fake = _FakePubSub([b'{"entityType": "analysis_run", "event": "updated", "payload": {}}'])
+    project_id = client.post("/api/projects", json={"name": "p"}, headers=auth_headers(token)).get_json()["id"]
+    message = {"entityType": "analysis_run", "event": "updated", "payload": {}, "projectId": project_id}
+    fake = _FakePubSub([json.dumps(message).encode()])
     monkeypatch.setattr(events_module, "subscribe", lambda: fake)
 
     resp = client.get(f"/api/events?token={token}")

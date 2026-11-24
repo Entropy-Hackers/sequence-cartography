@@ -80,7 +80,9 @@ def start_analysis(source_id: str):
     session.commit()
 
     enqueue_video_analysis(str(g.current_source.id), str(run.id))
-    publish("analysis_run", "created", {"id": str(run.id), "source_id": str(run.source_id)})
+    publish(
+        "analysis_run", "created", {"id": str(run.id), "source_id": str(run.source_id)}, project_id=g.current_project.id
+    )
 
     return jsonify(_run_dict(run)), 202
 
@@ -123,7 +125,9 @@ def _clip_edit(kind: str, at_ms: int):
     session.add(run)
     session.commit()
     enqueue_clip_edit(str(run.id))
-    publish("analysis_run", "created", {"id": str(run.id), "source_id": str(run.source_id)})
+    publish(
+        "analysis_run", "created", {"id": str(run.id), "source_id": str(run.source_id)}, project_id=g.current_project.id
+    )
     return jsonify(_run_dict(run)), 202
 
 
