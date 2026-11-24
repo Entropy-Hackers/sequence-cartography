@@ -885,29 +885,216 @@ export class SequenceViewerComponent {
         existing.el.hidden = false;
         continue;
       }
-      const clone = win.cloneNode(true) as HTMLElement;
-      clone.removeAttribute('id');
-      clone.classList.add('book-clone');
-      clone.setAttribute('inert', '');
-      clone.setAttribute('aria-hidden', 'true');
-      for (const el of Array.from(clone.querySelectorAll('[contenteditable]'))) {
-        el.setAttribute('contenteditable', 'false');
+      const own = this.bookRowClone(win, row);
+      const clone = own?.el ?? this.inertClone(win, true);
+      if (own) {
+        this.placeBookWindow(clone, row, own.column);
+      } else {
+        this.placeBookWindow(clone, row);
       }
-      this.placeBookWindow(clone, row);
       if (existing) {
         existing.el.replaceWith(clone);
       } else {
         host.append(clone);
       }
+      if (own && !own.settle()) {
+        // laid out differently on its own: the whole document after all
+        const whole = this.inertClone(win, true);
+        this.placeBookWindow(whole, row);
+        clone.replaceWith(whole);
+        this.bookClones.set(row, { el: whole, version: this.bookCloneVersion });
+        continue;
+      }
       this.bookClones.set(row, { el: clone, version: this.bookCloneVersion });
     }
   }
 
+  private inertClone(win: HTMLElement, deep: boolean): HTMLElement {
+    const clone = win.cloneNode(deep) as HTMLElement;
+    clone.removeAttribute('id');
+    clone.classList.add('book-clone');
+    clone.setAttribute('inert', '');
+    clone.setAttribute('aria-hidden', 'true');
+    for (const el of Array.from(clone.querySelectorAll('[contenteditable]'))) {
+      el.setAttribute('contenteditable', 'false');
+    }
+    return clone;
+  }
+
+  /** A copy of the page with only what one row shows: its two pages and
+   * the lines on them -- copying, laying out and repainting the whole
+   * document once per row added up for a long film. The kept lines are
+   * laid out from the top of the column the first of them is in (`column`,
+   * the first one of the copy); lines break as in the original since
+   * Blocksatz is already written into them. `settle`, once the copy is in
+   * the document, moves them to exactly where they are in the original --
+   * and is false if they are not where they should be, down to the last. */
+  private bookRowClone(win: HTMLElement, row: number): { el: HTMLElement; column: number; settle: () => boolean } | null {
+    const page = this.pageEl()?.nativeElement;
+    const root = this.flowRoot()?.nativeElement;
+    const frame = this.pageFrame();
+    if (!page || !root || !frame || page.parentElement !== win) {
+      return null;
+    }
+    const firstColumn = 2 * row - 1;
+    const lastColumn = 2 * row;
+    // (the page's right edge belongs to it: half a pixel inside)
+    const columnAt = (x: number) => Math.floor((x - frame.left) / frame.stride);
+    const span = (rects: DOMRect[]) => ({
+      from: Math.min(...rects.map((r) => columnAt(r.left + 0.5))),
+      to: Math.max(...rects.map((r) => columnAt(Math.max(r.left + 0.5, r.right - 0.5)))),
+    });
+    const shows = (s: { from: number; to: number }) => s.to >= firstColumn && s.from <= lastColumn;
+
+    /** What is copied, original and copy side by side, in reading order. */
+    const pairs: { original: HTMLElement; copy: HTMLElement }[] = [];
+    const copyWhole = (original: HTMLElement): HTMLElement => {
+      const copy = original.cloneNode(true) as HTMLElement;
+      pairs.push({ original, copy });
+      return copy;
+    };
+    const flow = root.cloneNode(false) as HTMLElement;
+    let column: number | null = null;
+    for (const para of Array.from(root.children) as HTMLElement[]) {
+      const paraSpan = span([para.getBoundingClientRect()]);
+      if (!shows(paraSpan)) {
+        if (paraSpan.from > lastColumn) {
+          break;
+        }
+        continue;
+      }
+      if (paraSpan.from >= firstColumn && paraSpan.to <= lastColumn) {
+        column ??= paraSpan.from;
+        flow.append(copyWhole(para));
+        continue;
+      }
+      // a paragraph running on from the row before or into the next
+      const children = Array.from(para.children) as HTMLElement[];
+      const pieces = children.flatMap((child) =>
+        child.classList.contains('splittable')
+          ? (Array.from(child.querySelectorAll('.clip-part')) as HTMLElement[]).map((el) => ({ el, child }))
+          : [{ el: child, child }],
+      );
+      const measured = pieces.map((piece) => {
+        const rects = Array.from(piece.el.getClientRects());
+        return { ...piece, rects, span: rects.length ? span(rects) : null };
+      });
+      let start = measured.findIndex((m) => m.span && shows(m.span));
+      if (start < 0) {
+        continue;
+      }
+      // a text begun further up: from the start of the line it begins in
+      const line = measured[start].rects[0];
+      while (start > 0) {
+        const before = measured[start - 1];
+        const rect = before.rects[before.rects.length - 1];
+        const sameLine = rect && before.span?.to === measured[start].span?.from && rect.left <= line.left && rect.bottom > line.top && rect.top < line.bottom;
+        if (!sameLine && before.rects.length) {
+          break;
+        }
+        start--;
+      }
+      const shell = para.cloneNode(false) as HTMLElement;
+      if (start > 0) {
+        shell.style.marginTop = '0';
+        shell.style.paddingTop = '0';
+        shell.style.breakBefore = '';
+        shell.classList.remove('page-break-before');
+      }
+      column ??= measured[start].span?.from ?? paraSpan.from;
+      const clips = new Map<HTMLElement, HTMLElement>();
+      for (const m of measured.slice(start)) {
+        if (m.span && m.span.from > lastColumn) {
+          break;
+        }
+        if (m.el === m.child) {
+          shell.append(copyWhole(m.el));
+          continue;
+        }
+        let clip = clips.get(m.child);
+        if (!clip) {
+          clip = m.child.cloneNode(false) as HTMLElement;
+          clips.set(m.child, clip);
+          shell.append(clip);
+        }
+        clip.append(copyWhole(m.el));
+      }
+      flow.append(shell);
+    }
+
+    const first = column ?? Math.max(0, firstColumn);
+    const pageWidth = this.pageGeometry().width + this.spreadGap;
+    const pageCopy = page.cloneNode(false) as HTMLElement;
+    let sheetCopy: { el: HTMLElement; index: number } | null = null;
+    let index = -1;
+    for (const child of Array.from(page.children) as HTMLElement[]) {
+      if (child === root) {
+        pageCopy.append(flow);
+      } else if (child.classList.contains('page-sheet')) {
+        index++;
+        if (index === firstColumn || index === lastColumn) {
+          const el = child.cloneNode(true) as HTMLElement;
+          el.style.left = `${(index + 1 - first) * pageWidth}px`;
+          pageCopy.append(el);
+          sheetCopy ??= { el, index };
+        }
+      } else {
+        pageCopy.append(child.cloneNode(true));
+      }
+    }
+    const sheet = sheetCopy;
+    if (!sheet) {
+      return null;
+    }
+    // only as many columns as it needs (WebKit lays out none with one)
+    const columns = lastColumn - first + 2;
+    pageCopy.style.columnCount = String(columns);
+    pageCopy.style.width = `${(columns + 1) * pageWidth - this.spreadGap}px`;
+    pageCopy.style.paddingRight = `${this.pageGeometry().right}px`;
+    const el = this.inertClone(win, false);
+    el.append(pageCopy);
+    flow.setAttribute('contenteditable', 'false');
+    for (const editable of Array.from(flow.querySelectorAll('[contenteditable]'))) {
+      editable.setAttribute('contenteditable', 'false');
+    }
+
+    const settle = (): boolean => {
+      const visible = pairs.filter((pair) => pair.original.getClientRects().length > 0);
+      if (!visible.length) {
+        return true;
+      }
+      const sheetBox = sheet.el.getBoundingClientRect();
+      const left = sheetBox.left - (sheet.index - first) * frame.stride;
+      /** How far a copy is from its place, at its start or end. */
+      const off = (pair: { original: HTMLElement; copy: HTMLElement }, end: boolean) => {
+        const corner = (e: HTMLElement) => {
+          const rects = e.getClientRects();
+          return rects.length ? rects[end ? rects.length - 1 : 0] : e.getBoundingClientRect();
+        };
+        const was = corner(pair.original);
+        const is = corner(pair.copy);
+        return {
+          x: is.left - left - (was.left - frame.left - first * frame.stride),
+          y: end ? is.bottom - sheetBox.top - (was.bottom - frame.top) : is.top - sheetBox.top - (was.top - frame.top),
+        };
+      };
+      flow.style.marginTop = `${-off(visible[0], false).y / frame.scale}px`;
+      const start = off(visible[0], false);
+      const last = visible[visible.length - 1];
+      const end = off(last, true);
+      // what runs on into the next row ends elsewhere in the original
+      const endsHere = span(Array.from(last.original.getClientRects())).to <= lastColumn;
+      return Math.hypot(start.x, start.y) < 1.5 && (!endsHere || Math.hypot(end.x, end.y) < 1.5);
+    };
+    return { el, column: first, settle };
+  }
+
   /** A row's window: moved down to its row and left by two pages a row,
-   * so pages 2r and 2r+1 (slot 0 is the empty one before page 1) show. */
-  private placeBookWindow(el: HTMLElement, row: number): void {
+   * so pages 2r and 2r+1 (slot 0 is the empty one before page 1) show.
+   * `column`: the column a copy of a single row starts with. */
+  private placeBookWindow(el: HTMLElement, row: number, column = 0): void {
     const zoom = this.zoom();
-    el.style.left = `${-row * 2 * (this.pageGeometry().width + this.spreadGap) * zoom}px`;
+    el.style.left = `${(column - row * 2) * (this.pageGeometry().width + this.spreadGap) * zoom}px`;
     el.style.top = `${row * this.bookRowStride()}px`;
   }
 
