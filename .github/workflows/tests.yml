@@ -1,0 +1,94 @@
+# The test suites (docs/testkonzept.md section 8). Nothing here needs a
+# secret; every job starts from a fresh checkout.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.10.9" # as in deploy/*.Dockerfile
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [core, api, workers/video]
+    defaults:
+      run:
+        working-directory: ${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install "uv==$UV_VERSION"
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1 libglib2.0-0
+        if: matrix.package == 'workers/video'
+      # what is declared has to be enough, without what the tests bring along
+      - run: uv sync --frozen --no-dev --python 3.12
+      - run: uv run --no-sync python -c "import kombu.transport.redis, seqcarto_api.app"
+        if: matrix.package == 'api'
+      - run: uv run --no-sync python -c "import kombu.transport.redis, seqcarto_video.tasks"
+        if: matrix.package == 'workers/video'
+      - run: uv sync --frozen --python 3.12
+      - run: uv run --no-sync pytest -q -m "not media"
+
+  api-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: seqcarto_test
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 30
+    defaults:
+      run:
+        working-directory: api
+    env:
+      SEQCARTO_TEST_DATABASE_URL: postgresql+psycopg2://postgres:test@127.0.0.1:5432/seqcarto_test
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install "uv==$UV_VERSION"
+      - run: uv sync --frozen --python 3.12
+      - run: uv run --no-sync pytest -q
+
+  media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: workers/video
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install "uv==$UV_VERSION"
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg libgl1 libglib2.0-0
+      - run: uv sync --frozen --python 3.12
+      - run: uv run --no-sync pytest -q -m media
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npx ng test
+      - run: npx ng build

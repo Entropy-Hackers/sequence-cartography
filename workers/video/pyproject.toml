@@ -35,3 +35,6 @@ seqcarto-api = { path = "../../api", editable = true }
 
 [tool.uv.build-backend]
 module-name = "seqcarto_video"
+
+[tool.pytest.ini_options]
+markers = ["media: needs ffmpeg and renders real video (a few seconds)"]
