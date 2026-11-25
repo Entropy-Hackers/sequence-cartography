@@ -1,0 +1,23 @@
+# tools/werkstatt, in its own environment:
+#   uv venv -p 3.12 .venv && uv pip install -p .venv/bin/python -r requirements.txt
+#   uv pip install -p .venv/bin/python --no-deps basic-pitch==0.4.0
+# (basic-pitch pins a TensorFlow; its ONNX model is all that is used)
+--extra-index-url https://download.pytorch.org/whl/cpu
+numpy==2.5.5
+scipy==1.18.1
+librosa==1.0.1
+matplotlib==3.11.2
+opencv-python-headless==5.1.0.95
+pillow==13.0.0
+astropy==8.0.3
+scikit-learn==1.9.1
+onnxruntime==1.32.0
+mir-eval==0.8.2
+pretty-midi==0.2.11.post0
+resampy==0.4.3
+setuptools==80.10.2
+torch==2.15.0+cpu
+torchaudio==2.11.1+cpu
+beat-this==1.1.0
+transformers==5.24.1
+safetensors==0.8.0

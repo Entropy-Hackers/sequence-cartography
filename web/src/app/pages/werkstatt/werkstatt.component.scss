@@ -1,0 +1,530 @@
+// The pictures are drawn on paper, so the sheet and the side column are
+// paper in both themes.
+$paper: #fbf8f3;
+$ink: #1c1917;
+$muted: #6b645d;
+
+.workshop {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 64px);
+  min-height: 420px;
+}
+
+.tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px 16px 0;
+}
+
+.back,
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  text-decoration: none;
+  color: var(--mat-sys-on-surface-variant);
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover {
+    background: var(--mat-sys-surface-container);
+  }
+}
+
+.tab.on {
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
+.pieces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  padding: 4px 16px 0;
+
+  a {
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    text-decoration: none;
+    color: var(--mat-sys-on-surface-variant);
+
+    &:hover {
+      background: var(--mat-sys-surface-container);
+    }
+
+    &.on {
+      background: var(--mat-sys-secondary-container);
+      color: var(--mat-sys-on-secondary-container);
+    }
+  }
+}
+
+.error {
+  padding: 0 16px;
+  color: var(--mat-sys-error);
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 10px 16px 12px;
+
+  h1 {
+    margin: 0;
+    font-size: 20px;
+  }
+
+  p {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 13px;
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  input[type='range'] {
+    width: 110px;
+  }
+
+  select {
+    font: inherit;
+    padding: 4px 6px;
+    border-radius: 8px;
+  }
+}
+
+.layers button,
+.spirals button,
+.single {
+  font: inherit;
+  font-size: 13px;
+  padding: 5px 10px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  &.on {
+    background: var(--mat-sys-secondary-container);
+    color: var(--mat-sys-on-secondary-container);
+  }
+}
+
+.layers,
+.spirals {
+  display: inline-flex;
+
+  button + button {
+    border-left: none;
+  }
+
+  button:first-child {
+    border-radius: 8px 0 0 8px;
+  }
+
+  button:last-child {
+    border-radius: 0 8px 8px 0;
+  }
+}
+
+.single {
+  border-radius: 8px;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  background: $paper;
+  color: $ink;
+}
+
+// The whole piece at a glance: which theme when, and who plays.
+.form {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  gap: 10px;
+  max-height: 34vh;
+  overflow-y: auto;
+  padding: 8px 20px 8px 16px;
+  background: #f5f0e8;
+  color: $ink;
+  border-bottom: 1px solid #e3ddd3;
+}
+
+.form-names {
+  display: flex;
+  flex-direction: column;
+  font-size: 11px;
+  line-height: 14px;
+  text-align: right;
+  color: $muted;
+
+  .form-themes {
+    height: 74px;
+    line-height: 124px;
+  }
+}
+
+.form-picture {
+  position: relative;
+  cursor: crosshair;
+}
+
+.form-arcs {
+  display: block;
+  width: 100%;
+  height: 50px;
+  overflow: hidden;
+
+  .arc {
+    fill: none;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+    opacity: 0.75;
+  }
+
+  .arc.dim {
+    opacity: 0.08;
+  }
+}
+
+.form-blocks {
+  position: relative;
+  height: 20px;
+  margin-bottom: 4px;
+}
+
+.block {
+  position: absolute;
+  top: 0;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid #f5f0e8;
+  border-radius: 0;
+  overflow: hidden;
+  font: 500 12px/20px Roboto, sans-serif;
+  color: $ink;
+  cursor: pointer;
+
+  &.free {
+    background: #e3dbcf;
+  }
+
+  &.dim {
+    opacity: 0.25;
+  }
+}
+
+.chapter-line {
+  position: absolute;
+  top: -8px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  background: $ink;
+}
+
+.lane {
+  display: block;
+  width: 100%;
+  height: 12px;
+  margin-bottom: 2px;
+  background: #ece5da;
+
+  path {
+    fill: #57504a;
+  }
+}
+
+.form-head {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #dc2626;
+  pointer-events: none;
+}
+
+.scroller,
+.side {
+  overflow-y: auto;
+}
+
+.sheet {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 40px 80px;
+
+  h2 {
+    margin: 26px 0 10px;
+    font-size: 17px;
+
+    &:first-child {
+      margin-top: 0;
+    }
+
+    small {
+      margin-left: 14px;
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      color: $muted;
+    }
+  }
+
+  &.justify .text {
+    text-align: justify;
+  }
+}
+
+.label {
+  margin: 6px 0 4px;
+  font-size: 12px;
+  color: $muted;
+}
+
+// A theme begins: its letter, as tall as the words.
+.initial {
+  display: inline-block;
+  vertical-align: top;
+  width: 22px;
+  margin: 0 4px 16px 0;
+  padding: 4px 0 0;
+  border: 0;
+  border-radius: 5px 0 0 5px;
+  font: 500 15px/20px Roboto, sans-serif;
+  text-align: center;
+  color: $ink;
+  cursor: pointer;
+}
+
+.initial,
+.word {
+  &.dim {
+    opacity: 0.2;
+  }
+}
+
+.text {
+  // room for the division marks: content-visibility clips at the edge
+  margin: 0 -12px 16px 0;
+  padding-right: 12px;
+  line-height: 0;
+  // spaces between the words, whatever their height
+  font-size: 34px;
+  // long sequences: what is out of sight is neither drawn nor loaded
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}
+
+.column {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  margin-bottom: 16px;
+  cursor: pointer;
+
+  &.divided::after {
+    content: '';
+    position: absolute;
+    left: calc(100% + 2px);
+    top: 50%;
+    width: 7px;
+    height: 2px;
+    background: $ink;
+  }
+}
+
+.band {
+  display: block;
+  background-repeat: no-repeat;
+}
+
+.word.selected .column,
+.word.current .column {
+  box-shadow: 0 3px 0 #dc2626;
+}
+
+.head-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #dc2626;
+  pointer-events: none;
+}
+
+.side {
+  padding: 16px 20px 40px;
+  border-left: 1px solid #e3ddd3;
+  font-size: 13px;
+
+  h3 {
+    margin: 0;
+    font-size: 15px;
+  }
+}
+
+.where {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+
+  button {
+    color: $ink;
+  }
+}
+
+.picture {
+  position: relative;
+
+  img {
+    display: block;
+    width: 100%;
+  }
+
+  &.seekable {
+    cursor: crosshair;
+  }
+}
+
+.ring {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  border: 2px solid #dc2626;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px #fff, inset 0 0 0 1.5px #fff;
+  pointer-events: none;
+}
+
+.spirals {
+  margin-top: 10px;
+
+  button {
+    border-color: #cfc5b6;
+
+    &.on {
+      background: #e9e1d5;
+      color: $ink;
+    }
+  }
+}
+
+.lens {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #e3ddd3;
+
+  p {
+    margin: 2px 0 8px;
+    color: $muted;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  input {
+    flex: 1;
+  }
+}
+
+.lens-picture {
+  overflow-x: auto;
+  margin-bottom: 8px;
+
+  img {
+    display: block;
+    max-width: none;
+  }
+}
+
+.key {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 18px 0 0;
+  padding: 0;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  i {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+  }
+}
+
+.legend {
+  margin: 16px 0 0;
+
+  dt {
+    font-weight: 500;
+  }
+
+  dd {
+    margin: 0 0 8px;
+    color: $muted;
+  }
+}
+
+@media (max-width: 900px) {
+  .workshop {
+    height: auto;
+  }
+
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    order: -1;
+    border-left: none;
+    border-bottom: 1px solid #e3ddd3;
+  }
+
+  .sheet {
+    padding: 20px 16px 60px;
+  }
+}

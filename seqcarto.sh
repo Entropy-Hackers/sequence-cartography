@@ -3,7 +3,7 @@
 #
 #   ./seqcarto.sh start [--build]   start everything and wait until it answers
 #   ./seqcarto.sh stop              stop everything (no data is touched)
-#   ./seqcarto.sh restart [name]    restart everything, or one of: db redis api worker web
+#   ./seqcarto.sh restart [name]    restart everything, or one of: db redis api worker web werkstatt
 #   ./seqcarto.sh status            what runs, what is in the database
 #   ./seqcarto.sh logs [name]       follow the logs (Ctrl+C to leave)
 #   ./seqcarto.sh backup            dump the database to data/seqcarto/backups

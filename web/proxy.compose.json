@@ -1,3 +1,4 @@
 {
-  "/api": { "target": "http://api:5551", "changeOrigin": true }
+  "/api": { "target": "http://api:5551", "changeOrigin": true },
+  "/werkstatt-daten": { "target": "http://werkstatt", "changeOrigin": true }
 }

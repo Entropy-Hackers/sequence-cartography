@@ -1,0 +1,188 @@
+<div class="workshop">
+  <nav class="tabs" aria-label="Datenarten">
+    <a class="back" routerLink="/projects"><mat-icon>arrow_back</mat-icon>Projekte</a>
+    @for (entry of tabs(); track entry.group) {
+      <a class="tab" [class.on]="entry.group === group()" [routerLink]="['/werkstatt', entry.id]" [title]="entry.group === 'musik' ? 'Musik' : entry.title">
+        <mat-icon>{{ entry.icon }}</mat-icon>{{ entry.group === 'musik' ? 'Musik' : entry.short }}
+      </a>
+    }
+  </nav>
+
+  @if (failed()) {
+    <p class="error">Die Werkstatt-Daten fehlen. Sie entstehen mit tools/werkstatt/export.py.</p>
+  }
+
+  @if (siblings().length > 1) {
+    <nav class="pieces" aria-label="Stücke">
+      @for (entry of siblings(); track entry.id) {
+        <a [class.on]="entry.id === currentId()" [routerLink]="['/werkstatt', entry.id]">{{ entry.short }}</a>
+      }
+    </nav>
+  }
+
+  @if (work(); as w) {
+    <header class="head">
+      <div>
+        <h1>{{ w.title }}</h1>
+        <p>{{ w.subtitle }}</p>
+      </div>
+      <div class="controls">
+        <label>Größe <input type="range" min="50" max="256" [value]="height()" (input)="height.set(+$any($event.target).value)" /></label>
+        <label>Dehnung <input type="range" min="0.3" max="3" step="0.05" [value]="stretch()" (input)="stretch.set(+$any($event.target).value)" /></label>
+        @for (band of choices(); track band.id) {
+          <label>{{ band.name }}
+            <select (change)="choose(band, $any($event.target).value)">
+              @for (o of band.options; track o.id) {
+                <option [value]="o.id" [selected]="o.id === (options()[band.id] ?? band.options[0].id)">{{ o.label }}</option>
+              }
+            </select>
+          </label>
+        }
+        <span class="layers" role="group" aria-label="Ebenen">
+          @for (band of w.bands; track band.id) {
+            <button type="button" [class.on]="!hidden().has(band.id)" [attr.aria-pressed]="!hidden().has(band.id)" (click)="toggleBand(band)">{{ band.name }}</button>
+          }
+        </span>
+        @if (w.form) {
+          <button class="single" type="button" [class.on]="evenBars()" [attr.aria-pressed]="evenBars()" (click)="evenBars.set(!evenBars())">Takte gleich breit</button>
+          <button class="single" type="button" [class.on]="verse()" [attr.aria-pressed]="verse()" (click)="verse.set(!verse())">Zeile je Thema</button>
+        }
+        <button class="single" type="button" [class.on]="justify()" [attr.aria-pressed]="justify()" (click)="justify.set(!justify())">Blocksatz</button>
+      </div>
+    </header>
+
+    @if (w.form; as form) {
+      <section class="form" aria-label="Form des ganzen Stücks">
+        <div class="form-names">
+          <span class="form-themes">Themen</span>
+          <span>Lautstärke</span>
+          @for (lane of form.lanes; track lane.name) {
+            <span>{{ lane.name }}</span>
+          }
+        </div>
+        <div class="form-picture" (click)="onForm($event)">
+          <svg class="form-arcs" viewBox="0 0 1000 50" preserveAspectRatio="none">
+            @for (a of arcs(); track $index) {
+              <path class="arc" [class.dim]="stepsBack(a.theme)" [attr.d]="arc(a.from, a.to)" [attr.stroke]="a.theme.color" />
+            }
+          </svg>
+          <div class="form-blocks">
+            @for (t of form.themes; track $index) {
+              <button type="button" class="block" [class.free]="!t.letter" [class.dim]="stepsBack(t)" [style.left.%]="(t.start / w.length) * 100" [style.width.%]="((t.end - t.start) / w.length) * 100" [style.background]="t.color"
+                [title]="(t.letter ? 'Thema ' + t.letter : 'kommt nicht wieder') + ' · ' + at(t.start) + ' bis ' + at(t.end)" (click)="onTheme(t); $event.stopPropagation()">{{ (t.end - t.start) / w.length > 0.012 ? t.letter : '' }}</button>
+            }
+            @for (s of sections(); track s.tag_id) {
+              @if (s.start > 0) {
+                <i class="chapter-line" [style.left.%]="(s.start / w.length) * 100"></i>
+              }
+            }
+          </div>
+          <svg class="lane" viewBox="0 0 1000 12" preserveAspectRatio="none"><path [attr.d]="lanePath(form.loudness)" /></svg>
+          @for (lane of form.lanes; track lane.name) {
+            <svg class="lane" viewBox="0 0 1000 12" preserveAspectRatio="none"><path [attr.d]="lanePath(lane.values)" /></svg>
+          }
+          <i class="form-head" [style.left.%]="(position() / w.length) * 100"></i>
+        </div>
+      </section>
+    }
+
+    <div class="body">
+      <div class="scroller">
+        <article #sheet class="sheet" [class.justify]="justify()">
+          @for (p of paragraphs(); track p.index) {
+            @if (p.chapter) {
+              <h2>{{ p.chapter }}@if (p.form) { <small>{{ p.form }}</small> }</h2>
+            }
+            @if (!w.form && p.parts[0].paragraph.label) {
+              <div class="label">{{ p.parts[0].paragraph.label }}</div>
+            }
+            <p class="text">
+              @for (part of p.parts; track part.paragraph.start) {
+                @if (part.paragraph.letter) {
+                  <button type="button" class="initial" [class.dim]="stepsBack(part.paragraph)" [style.background]="part.paragraph.color" [style.height.px]="wordHeight()"
+                    [title]="'Thema ' + part.paragraph.letter + (part.paragraph.label ? ' · ' + part.paragraph.label : '')" (click)="lookAt(part.paragraph)">{{ part.paragraph.letter }}</button>
+                }
+                @for (shown of part.words; track shown.index) {
+                  <span class="word" [attr.data-index]="shown.index" [class.dim]="stepsBack(part.paragraph)" [class.selected]="shown.index === selected()" [class.current]="playing() && shown.index === currentWord()"
+                    [title]="shown.word.label + (shown.word.info ? ' · ' + shown.word.info : '') + ' · ' + at(shown.word.start)">@for (column of shown.columns; track column.x; let i = $index) {<span
+                      class="column" [class.divided]="divided().has(shown.index + ':' + i)" [style.width.px]="column.width * scaleX(shown.index, shown.word, column)" [style.height.px]="wordHeight()" (click)="pick(shown, column, $event)">
+                      @for (band of shownBands(); track band.key) {
+                        <i class="band" [style.height.px]="band.height" [style.background-image]="background(shown.word, band.key)"
+                          [style.background-size]="shown.word.width * scaleX(shown.index, shown.word, column) + 'px ' + band.height + 'px'"
+                          [style.background-position]="-column.x * scaleX(shown.index, shown.word, column) + 'px 0'"></i>
+                      }
+                      @if (headIn(shown, column) !== null) {
+                        <i class="head-line" [style.left.%]="headIn(shown, column)! * 100"></i>
+                      }
+                    </span>}</span>{{ ' ' }}
+                }
+              }
+            </p>
+          }
+        </article>
+      </div>
+
+      <aside class="side">
+        <div class="where">
+          @if (w.audio.length) {
+            <button mat-icon-button type="button" (click)="togglePlay()" [attr.aria-label]="playing() ? 'Anhalten' : 'Abspielen'">
+              <mat-icon>{{ playing() ? 'pause' : 'play_arrow' }}</mat-icon>
+            </button>
+          }
+          <span><strong>{{ at(position()) }}</strong>@if (sections()[chapterIndex()]; as s) { · {{ s.title }} }</span>
+        </div>
+        @if (spiral(); as s) {
+          @if (s.kind === 'equal') {
+            <app-spiral-roll [sections]="s.bare ? [] : sections()" [paragraphs]="s.bare ? [] : paragraphStarts()" [length]="w.length" [pictureUrl]="url(s.file)" [label]="s.label" [position]="position()" [activeIndex]="sections().length > 1 ? chapterIndex() : -1" [seekable]="true" (seek)="goTo($event)" />
+          } @else {
+            <div class="picture" [class.seekable]="s.kind === 'period'" (click)="onPeriodClick($event)">
+              <img [src]="url(s.file)" [alt]="s.label" />
+              @if (periodMark(); as m) {
+                <i class="ring" [style.left.%]="m.x * 100" [style.top.%]="m.y * 100"></i>
+              }
+            </div>
+          }
+        }
+        @if (w.spirals.length > 1) {
+          <div class="spirals" role="group" aria-label="Spirale">
+            @for (s of w.spirals; track s.id) {
+              <button type="button" [class.on]="s.id === spiralId()" [attr.aria-pressed]="s.id === spiralId()" (click)="spiralId.set(s.id)">{{ s.label }}</button>
+            }
+          </div>
+        }
+
+        @if (selectedWord(); as word) {
+          <section class="lens">
+            <h3>{{ word.label || 'Wort ' + (selected() + 1) }}</h3>
+            <p>{{ at(word.start) }} bis {{ at(word.end) }}@if (word.info) { · {{ word.info }} }</p>
+            <div class="lens-picture">
+              @for (band of shownBands(); track band.key) {
+                <img [src]="url(word.files[band.key])" [alt]="word.label" />
+              }
+            </div>
+            <label>Dehnung dieses Worts {{ (ownStretch().get(selected()) ?? word.stretch).toLocaleString('de') }}
+              <input type="range" min="0.05" max="2" step="0.01" [value]="ownStretch().get(selected()) ?? word.stretch" (input)="setOwnStretch(+$any($event.target).value)" />
+            </label>
+          </section>
+        }
+
+        @if (w.key.length) {
+          <ul class="key">
+            @for (k of w.key; track k[1]) {
+              <li><i [style.background]="k[0]"></i>{{ k[1] }}</li>
+            }
+          </ul>
+        }
+        <dl class="legend">
+          @for (l of w.legend; track l[0]) {
+            <dt>{{ l[0] }}</dt>
+            <dd>{{ l[1] }}</dd>
+          }
+        </dl>
+      </aside>
+    </div>
+    @if (w.audio.length) {
+      <audio #player preload="metadata" (play)="playing.set(true)" (pause)="playing.set(false)" (timeupdate)="onTime()" (ended)="onEnded()"></audio>
+    }
+  }
+</div>
