@@ -1,0 +1,38 @@
+\section{Introduction}
+\label{sec:introduction}
+
+A film is watched frame after frame, a genome is read base after base, a score is played bar after bar. In each case an \emph{order} is given with the material, and most of what we want to understand about the material is not the order itself but what it carries: scenes, genes, themes. And in each case the material is far too long to be laid out as one line. A two-hour film has about 170\,000 frames; the human mitochondrial genome, among the shortest there is, has 16\,569 bases; a performance of Bach's \emph{Goldberg Variations} lasts about eighty minutes. To be seen as a whole, an ordered thing has to be folded.
+
+Folding has consequences that are easy to overlook because they are everywhere. A page of text places the end of one line far from the beginning of the next and puts words of neighbouring lines directly above one another. Nobody reads them as related, because long habit has taught us not to. A spiral keeps the order unbroken but makes every element a neighbour of two others one winding away. A Hilbert curve keeps near things near and makes it hard to say where one is. The central question of this paper is therefore not how to draw a long sequence in some shape, but
+
+\begin{quote}
+\emph{how the intrinsic order of information, its semantic structure and its spatial representation interact, and what can be said about this interaction before any particular picture is drawn.}
+\end{quote}
+
+\subsection{From Movie Maps to a general question}
+The question goes back to work on film. \citet{uray1998visualizing} visualized film quality by \emph{time sections}, in which one pixel column of every frame becomes one column of a long image, shown on a non-linear time scale so that a shot of interest appears in full and the others compressed. \emph{Movie Maps} \cite{mueller1999moviemaps} and its sequel \cite{mueller2000semantic} added OM-Images and a hierarchy of four description levels (physical, image, object, discourse), distinguished the \emph{deep structure} of what a film tells from the \emph{surface structure} in which it is told, and produced a printed ``movie book'' and an interactive browser. The authors compared a movie map to ``a visual script, similar to a score''. \Cref{sec:own} establishes what exactly was already there. The present work asks whether the idea holds for ordered information in general, and what would have to be shown for that claim to have content.
+
+\subsection{What is claimed, and what is not}
+We distinguish throughout between \established{} results of others, \original{} theoretical results of this paper, \hypothesis{} (claims that need evidence), \implemented{} functionality of our demonstrators, and \planned{} work. A fourth mark, \transferred{}, is used for facts that are known in another field and are applied to maps of sequences here. Most of the mathematics of this paper is of this last kind, and we have tried to say from where it comes. \emph{Original} means that we did not find the statement in the literature search of \cref{sec:search}.
+
+The paper makes three contributions.
+\begin{enumerate}[label=\textbf{C\arabic*},leftmargin=*]
+\item \textbf{A three-space model with explicit reference} (\cref{sec:model,sec:transformations}). Sequence, Semantic and Cartographic Space, with a grounding of semantic entities in sets of intervals and a reference of marks to the same sets. The distinction as such is a specialization of known ones (\cref{sec:positioning}). What the formulation adds is a statement of \emph{when} inverse referencing is unique, ambiguous or impossible, and of which properties of a map are invariants, which are invariants of its shape only, and which are merely obligations of an implementation.
+\item \textbf{Limits of what a map can show by adjacency} (\cref{sec:topology}). For finite material, neighbourhood is a closure structure. In a connected map the number of non-sequential adjacencies is $\beta_1+t$, the first Betti number of the adjacency graph plus the number of tears. Parity, degree, bandwidth and planarity limit what can be shown. The single facts are known, some from graph theory and some from lattice models of folded molecules; the contribution is to bring them together as a theory of maps of ordered information, and to show what it predicts on real annotated sequences.
+\item \textbf{Semantically adaptive layout as budget allocation} (\cref{sec:projections,sec:evaluation}). The balance turns a multi-objective layout problem into a trade between tears and useful adjacencies. We give an exact dynamic programme for semantic line breaks and computational results on real annotated sequences, including an unfavourable one for the layout used in our own system.
+\end{enumerate}
+
+The framework does not depend on how semantic structure is obtained. Whether a heading was set by a reader, copied from a critical edition or computed is recorded as provenance and plays no further part in the theory; automatic extraction is outside the scope of this paper.
+
+We do not claim that maps of sequences are better than timelines, that spirals are good, or that users benefit. The one controlled comparison of timeline shapes we know of found linear shapes faster to read on average \cite{dibartolomeo2020shape}. No user study has been made for this paper.
+
+\subsection{Research questions}
+\label{sec:rq}
+\begin{description}[leftmargin=2.2em,style=nextline]
+\item[RQ1] Can structurally different ordered information be described by one model that separates reference order, interpretation and representation, and what does the separation buy beyond existing models?
+\item[RQ2] How much of the sequential and of the semantic neighbourhood can a map realise by adjacency, independently of the layout algorithm?
+\item[RQ3] Which properties are invariant under a change of map, and what has to be stored for a selection to survive it?
+\item[RQ4] Can semantic structure determine the geometry of a layout in a principled and computable way, and how much does this change on real material?
+\item[RQ5] \planned{} Do people find, recognise and return to passages better with semantically adaptive maps than with fixed layouts of the same material?
+\end{description}
+RQ1--RQ4 are addressed here by analysis and computation. RQ5 is an experiment that remains to be done (\cref{sec:study}).

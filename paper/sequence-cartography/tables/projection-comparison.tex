@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering\footnotesize
+\caption{Layouts of one order. Lags at $N=4096$ where computed (\cref{tab:balance}). Judgements without a reference are hypotheses.}
+\label{tab:projections}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{17mm}>{\raggedright\arraybackslash}p{27mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Layout & Tears & Lag of neighbours & Direction and reading & Semantics and tasks\\
+\midrule
+single line & 0 & none & constant; scrolling \cite{dibartolomeo2020shape} & all lags by links only\\
+row by row & $a-1$ & constant $b$ & constant, familiar from text & shows period $b$ completely\\
+serpentine & 0 & $1$ to $2b-1$, all odd & alternates; mirror effect & hides even periods (\cref{thm:parity})\\
+Hilbert, Peano & 0 & mean 78, maximum 3413 & turns often; hard to follow & regions and clusters \cite{anders2009hilbert}\\
+Morton & about $N/2$ & mean 43, maximum 1366 & jumps & nested quadrants\\
+rectangular spiral & 0 & grows outwards & turns at corners & overview; focus on one end\\
+equal-angle spiral & 0 & constant $p$ & rotates; elements shrink inwards & shows period $p$ completely (\cref{prop:periodic})\\
+equal-arc spiral & 0 & grows outwards & rotates; durations comparable & overview, durations; recurrences not (\cref{sec:equalarc})\\
+logarithmic spiral & 0 & constant ratio & self-similar & focus and context towards one end\\
+concentric rings & one per ring & chosen per ring & rotates & cycles, parts as rings\\
+semantic lines & chosen & line lengths & constant & exact optimum (\cref{prop:dp})\\
+score & one per system & varies & constant; parallel voices & several channels synchronised\\
+recursive, treemap-like & per level & within regions & varies & containment; order weak \cite{wattenberg2005note}\\
+\bottomrule
+\end{tabularx}
+\end{table}

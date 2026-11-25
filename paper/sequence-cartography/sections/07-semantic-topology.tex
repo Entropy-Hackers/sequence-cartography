@@ -1,0 +1,125 @@
+\section{Three neighbourhoods}
+\label{sec:topology}
+\input{figures/sequence-topology}
+
+\subsection{Which structure is a neighbourhood?}
+\label{sec:whichtop}
+``Topology'' is easily said. The following elementary facts show why it is the wrong word for finite material.
+
+\begin{proposition}[\established]
+\label{prop:discrete}
+Every finite $T_1$ space is discrete; in particular every finite metric space induces the discrete topology. Every map from a discrete space is continuous.
+\end{proposition}
+
+On a film of 170\,000 frames, then, any layout whatsoever is a homeomorphism onto its image, and continuity tells nothing. Finite topologies that are not $T_1$ correspond to preorders \cite{stong1966finite,barmak2011finite}; they are the right structure for \emph{containment} (the sections above a given one), not for ``next to''. What we mean by neighbourhood of an element is the set of elements adjacent to it, and the neighbours of neighbours are not neighbours. This is a closure operator that is not idempotent.
+
+\begin{definition}[Closure space \cite{cech1966topological}]
+A \emph{closure space} is a set $Z$ with $c:\Pow(Z)\to\Pow(Z)$ such that $c(\emptyset)=\emptyset$, $A\subseteq c(A)$, and $c(A\cup B)=c(A)\cup c(B)$. A map $f$ between closure spaces is \emph{continuous} if $f(c(A))\subseteq c'(f(A))$.
+\end{definition}
+
+A symmetric graph $\Gamma$ on a finite set defines $c_\Gamma(A)=A\cup N(A)$ and every symmetric closure on a finite set arises in this way; $c_\Gamma$ is a topology iff every component of $\Gamma$ is complete. A bijection of vertices is continuous iff it sends edges to edges. Closure spaces support a homotopy theory for finite metric spaces \cite{rieser2021cech}, and the related digital topology was developed for images \cite{rosenfeld1979digital}. We use only the elementary part: graphs, and the first Betti number.
+
+\begin{definition}[Three neighbourhoods]
+\label{def:three}
+Let $I=\{1,\dots,N\}$. The \emph{sequential} graph is the path $P=\{\{i,i+1\}\}$. A \emph{semantic} graph is any symmetric relation $R$ on $I$ derived from a Semantic Space, for instance ``next occurrence of the same theme''. A positional map induces the \emph{cartographic} graph $G$: $\{i,j\}\in G$ iff the cells of $i$ and $j$ share a side.
+\end{definition}
+Distances are the graph distances $d_P(i,j)=|i-j|$, $d_R$, $d_G$ (with $\infty$ between components); they are extended metrics. $d_R$ alone is rarely connected, and the distance of interest is that of $P\cup R$: going on, or following a relation.
+
+\subsection{The adjacency balance}
+\label{sec:balance}
+For a positional map let
+\[t=|P\setminus G|\ \text{(tears)},\quad f=|G\setminus P|\ \text{(non-sequential adjacencies)},\quad u=|(G\setminus P)\cap R|,\quad s=f-u\]
+be the numbers of tears, of adjacencies that are not steps of the order, of those that the semantic relation justifies (\emph{useful}), and of the rest (\emph{spurious}). Let $\beta_0$ and $\beta_1=|G|-N+\beta_0$ be the numbers of components and of independent cycles of $G$.
+
+\begin{theorem}[Adjacency balance; \transferred]
+\label{thm:balance}
+For every positional map of $N$ elements,
+\[ f=\beta_1-(\beta_0-1)+t . \]
+In particular, if $G$ is connected, $f=\beta_1+t$ and $s=\beta_1+t-u$.
+\end{theorem}
+\begin{proof}
+$|G\cap P|=|P|-t=N-1-t$. Hence $f=|G|-|G\cap P|=(N-\beta_0+\beta_1)-(N-1-t)$.
+\end{proof}
+
+This is textbook graph theory \cite{bondy2008graph}: a tear-free order is a spanning tree of $G$, the non-sequential adjacencies are its co-tree edges, and their number is the cyclomatic number; with tears the order is a spanning forest. What is ours is only the reading. $\beta_1$ is a property of the \emph{shape} of the map and not of the order placed in it, a fact that discussions of space-filling layouts do not use.
+
+\begin{corollary}
+\label{cor:grid}
+On an $a\times b$ grid $\beta_1=(a-1)(b-1)$. All tear-free layouts (serpentine, Hilbert, rectangular spiral, or any other Hamiltonian path) have the same number $(a-1)(b-1)$ of non-sequential adjacencies. Row by row, with $a-1$ tears, there are $(a-1)b$.
+\end{corollary}
+
+\begin{corollary}[Each tear costs one]
+\label{cor:trade}
+Among layouts of the same connected shape, the number of spurious adjacencies is $\beta_1-(u-t)$. A change of layout reduces it if and only if the useful adjacencies gained outnumber the tears added.
+\end{corollary}
+
+\begin{corollary}[No faithful fold]
+\label{cor:nofold}
+A positional map is tear-free without any non-sequential adjacency, that is, the identity is a homeomorphism of the closure spaces $P$ and $G$, iff $G=P$. If $G$ is connected, a tear-free map has none iff $\beta_1=0$.
+\end{corollary}
+
+We call $\beta_1$ the \emph{adjacency budget} of a shape. It cannot be saved, only spent: on relations that mean something or on accidents. For the planar maps in question it is the number of bounded faces of $G$, so square cells offer about one unit per element, hexagonal ones about two. More neighbours are more opportunity and more noise. The identity was checked numerically on 25 regular layouts with up to $16\,384$ elements and on 200 random arrangements (\cref{sec:results}).
+
+\subsection{Obstructions}
+\label{sec:obstructions}
+How much of a given relation can be bought with the budget?
+
+\begin{theorem}[Parity; \transferred]
+\label{thm:parity}
+Let $G$ be bipartite (square grids are) and the map tear-free. Then $\{i,j\}\in G$ implies that $|i-j|$ is odd. Consequently $u=0$ for every relation all of whose lags are even.
+\end{theorem}
+\begin{proof}
+Along the order, consecutive elements are adjacent, so the two colours alternate and the colour of $i$ is determined by the parity of $i$. Adjacent elements have different colours.
+\end{proof}
+
+In the lattice models of \cref{sec:lattice} this is the well-known restriction of contacts to opposite parities. A tear-free layout on square cells therefore shows \emph{nothing} of a recurrence at an even distance, and musical and poetic periods are mostly even. A row-by-row layout whose line length equals the period shows all of it.
+
+\begin{proposition}[Degree]
+\label{prop:degree}
+Let $\Delta$ be the maximal degree of $G$, the map tear-free, and let $k\geq 2$ elements, no two consecutive, be pairwise related. At most $\frac12\bigl(k(\Delta-2)+2\bigr)$ of the $\binom k2$ pairs are adjacent.
+\end{proposition}
+\begin{proof}
+An inner element of the order has at most $\Delta-2$ non-sequential neighbours, the two end elements at most $\Delta-1$.
+\end{proof}
+
+This is the degree argument behind the contact bounds of the hydrophobic--polar model. For square cells the share of shown pairs is at most about $2/(k-1)$. Adjacency cannot show a class of recurrences as a class, only as a chain; the class needs another channel, such as colour.
+
+\begin{theorem}[Bandwidth \cite{chvatalova1975bandwidth}; \established]
+\label{thm:bandwidth}
+On an $a\times b$ grid every bijective layout has two adjacent cells whose elements differ by at least $\min(a,b)$.
+\end{theorem}
+The sum of all lags, too, has a known minimum for square grids \cite{mitchison1986numberings,fishburn2000linear}. Some neighbours are always far apart, about as far as a line is long. Conversely, for discrete space-filling curves the distance in the plane is bounded by a constant times the square root of the lag \cite{gotsman1996metric,niedermeier2002locality}; near elements stay near, at the cost of a few adjacent pairs with enormous lags (\cref{tab:balance}).
+
+\subsection{When order and meaning can both be neighbours}
+\label{sec:simultaneous}
+The strongest demand is that two elements touch if and only if they are consecutive or related: $G=P\cup R$.
+
+\begin{theorem}[Simultaneous realisation; \transferred]
+\label{thm:planar}
+There is a map with disks as cells whose contact graph is exactly $P\cup R$ if and only if $P\cup R$ is planar. Hence, for $N\ge3$, at most $2N-5$ non-sequential relations can be realised as adjacencies in any planar map with disk-like cells meeting along sides or in contact points of at most two cells. Planarity can be decided in linear time.
+\end{theorem}
+\begin{proof}
+The first statement is the circle packing theorem (Koebe--Andreev--Thurston; see \cite{stephenson2005circle}) applied to $P\cup R$. A planar graph has at most $3N-6$ edges, of which $N-1$ belong to $P$. Contact graphs of interior-disjoint disk-like cells of the stated kind are planar. The last statement is \cite{hopcroft1974planarity}.
+\end{proof}
+
+A sufficient condition visible in an arc diagram \cite{wattenberg2002arc}: if the arcs of $R$ over the line of the order can be drawn on two sides without crossing, $P\cup R$ is planar (a two-page book embedding with the given spine \cite{bernhart1979book}; for RNA, a bi-secondary structure \cite{haslinger1999pseudoknots}). It is not necessary, since an arc may leave one side and return on the other around an end of the line.
+
+The theorem answers a question that can be put to any annotated sequence before drawing anything: \emph{can a flat map show both completely?} For the material of \cref{sec:results} the answer is no. Neither the \emph{Goldberg Variations} nor either movement of the \emph{Eroica}, with each element related to its next recurrence only, gives a planar graph, although all three are far below the bound $2N-5$ (\cref{tab:both}). A map of such a work has to choose. Choosing well is hard in general. If the shape is free and the relation is ``both belong to one class'', maximising the useful adjacencies of a tear-free map on square cells \emph{is} the folding problem of the hydrophobic--polar model and hence NP-complete \cite{crescenzi1998complexity}. For an arbitrary shape of map, deciding whether a tear-free layout exists at all is the Hamiltonian path problem in grid graphs, which is NP-complete \cite{itai1982hamilton}; finding a largest planar subgraph is NP-hard as well. The restriction to lines makes the problem polynomial (\cref{prop:dp}).
+
+\subsection{Spirals}
+\label{sec:spirals}
+\begin{proposition}[Equal angle]
+\label{prop:periodic}
+Let $R=\{\{i,i+p\}\}$. A spiral with $p$ elements in every winding has $G=P\cup R$: $t=0$, $u=f=N-p$, $s=0$. A row-by-row layout with lines of length $p$, $p\mid N$, has $t=N/p-1$, $u=f=N-p$, $s=0$.
+\end{proposition}
+\begin{proof}
+Cells of the spiral touch their predecessor, successor and the cells one winding in and out. The second statement is \cref{cor:grid}.
+\end{proof}
+This is the formal content of the argument for spirals in the literature \cite{carlis1998spiral,weber2001spirals}: of the two, the spiral needs no tears.
+
+\label{sec:equalarc}
+\paragraph{Equal arc length.} The spiral used in our demonstrators gives equal durations equal lengths. Then the number of elements per winding grows linearly outwards, the lag between neighbours in adjacent windings changes by a constant from winding to winding, and a relation of constant lag $p$ is met only near one radius: $u=O(p)$, independent of $N$, while $f$ grows with $N$. Equal length is right for seeing \emph{how long} things are and wrong for seeing what recurs. No choice of the number of windings repairs it. Where recurrence matters it has to be shown by other means (colour, as in our system), or the spiral has to be cut at semantic joints.
+
+\subsection{Distances}
+\label{sec:distances}
+Beyond adjacency, distances cannot be kept either, for a simple reason of room. If $N$ cells of unit area lie in a compact display, its diameter is $O(\sqrt N)$, while $d_P$ reaches $N-1$: the ratio of cartographic to sequential distance between the ends is $O(1/\sqrt N)$ for every compact layout. All maps of long sequences contract; what differs is how evenly. Rank-based measures of intrusion and extrusion from dimensionality reduction \cite{venna2006local,lee2009quality} apply with $d_P$ or $d_{P\cup R}$ in the place of the high-dimensional distance; the balance gives their first term, neighbourhoods of size one, in closed form.

@@ -1,0 +1,67 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,longtable,array,pdflscape,multirow}
+\usepackage{enumitem,xcolor,graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,decorations.pathreplacing,shapes.geometric}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\DeclareUnicodeCharacter{0301}{}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Seq}{\mathcal{S}}
+\newcommand{\Sem}{\mathcal{M}}
+\newcommand{\Car}{\mathcal{C}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\Pow}{\mathcal{P}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+% what kind of statement this is
+\newcommand{\status}[1]{\textsf{\footnotesize[#1]}}
+\newcommand{\established}{\status{established}}
+\newcommand{\original}{\status{original}}
+\newcommand{\transferred}{\status{known, transferred}}
+\newcommand{\hypothesis}{\status{hypothesis}}
+\newcommand{\implemented}{\status{implemented}}
+\newcommand{\planned}{\status{planned}}
+
+\title{Sequence Cartography:\\ A Three-Space Model and the Adjacency Budget\\ of Maps of Ordered Information}
+\author{Heimo M\"uller\and Andreas Holzinger\and Peter Ferschin}
+% affiliations, order and consent of all authors to be confirmed
+\date{Working manuscript, 25 November 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Films, scores, genomes, texts and patient records are ordered: what comes after what is part of what they mean. Shown on a page or a screen they must be folded, and the fold puts things side by side that are far apart in the order. We study maps of ordered information through three structures: a \emph{Sequence Space} (a reference order with observations), one or more \emph{Semantic Spaces} (interpretations grounded in that order) and \emph{Cartographic Spaces} (marks in a display that refer back to it). The separation itself is not new; we show which parts are found in annotation graphs, in visualization reference models, in algebraic accounts of visualization and in recent work on musical timelines, and keep it as a precise vocabulary. The contribution lies in what follows when the three are given neighbourhood structures. We argue that for finite material the right structure is a closure space rather than a topological space, and read a textbook fact of graph theory as an \emph{adjacency balance}: in a connected map the number of non-sequential adjacencies equals the first Betti number of the map's adjacency graph plus the number of breaks in the order. No ordering of a given map shape can reduce it; layouts differ only in where this budget is spent. A map of a sequence is a folded chain, and what is known about chains on lattices in biophysics transfers: parity and degree bound how much semantic recurrence can be shown by adjacency at all, and explain why tear-free grid layouts show none of an even-period recurrence, and why equal-length spirals show little. The balance reduces layout choice to a trade between breaks and useful adjacencies, for which we give an exact dynamic programme for lines of variable length. Computational experiments on the complete \emph{Goldberg Variations} and on published theme annotations of Beethoven's \emph{Eroica} confirm the results: on 2016 half-measure slots, serpentine and Hilbert layouts realise none of the recurrences, our own demonstrator's spiral 3.4\,\%, and semantically chosen line breaks 99--100\,\%. No user study has been carried out; a study design that separates the model from any one layout is given.
+\end{abstract}
+\tableofcontents
+\clearpage
+\input{sections/01-introduction}
+\input{sections/02-historical-foundations}
+\input{sections/03-related-work}
+\input{sections/04-three-space-model}
+\input{sections/05-formal-transformations}
+\input{sections/06-cartographic-projections}
+\input{sections/07-semantic-topology}
+\input{sections/08-demonstrators}
+\input{sections/09-evaluation}
+\input{sections/10-discussion}
+\input{sections/11-conclusion}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,502 @@
+{
+ "bertin1983semiology": {
+  "title": "Sémiologie graphique",
+  "subtitle": null,
+  "author": [
+   "Jacques Bertin",
+   "Georg Jensch",
+   "Dieter Schade",
+   "Wolfgang Scharfe"
+  ],
+  "year": 1900,
+  "publisher": [
+   "de Gruyter GmbH, Walter",
+   "University of Wisconsin Press",
+   "La Haye, Mouton",
+   "De Gruyter, Inc."
+  ],
+  "isbn": [
+   "3111749797"
+  ],
+  "key": "/works/OL4520539W"
+ },
+ "card1999readings": {
+  "title": "Readings in information visualization",
+  "subtitle": null,
+  "author": [
+   "Stuart K. Card"
+  ],
+  "year": 1999,
+  "publisher": [
+   "Elsevier Science & Technology Books",
+   "Morgan Kaufmann Publishers"
+  ],
+  "isbn": [
+   "9781558605336"
+  ],
+  "key": "/works/OL5911099W"
+ },
+ "maceachren1995how": {
+  "title": "How maps work",
+  "subtitle": null,
+  "author": [
+   "Alan M. MacEachren"
+  ],
+  "year": 1995,
+  "publisher": [
+   "Guilford Press",
+   "The Guilford Press"
+  ],
+  "isbn": [
+   "0898625890"
+  ],
+  "key": "/works/OL3502929W"
+ },
+ "goodman1968languages": {
+  "title": "Languages of Art",
+  "subtitle": null,
+  "author": [
+   "Nelson Goodman"
+  ],
+  "year": 1976,
+  "publisher": [],
+  "isbn": [
+   "1350928542"
+  ],
+  "key": "/works/OL38053118W"
+ },
+ "genette1980narrative": {
+  "title": "Narrative Discourse",
+  "subtitle": "An Essay in Method",
+  "author": [
+   "Gérard Genette"
+  ],
+  "year": 1979,
+  "publisher": [
+   "Blackwell",
+   "Cornell University Press",
+   "Blackwell Publishers",
+   "WILEYBLACKWELL"
+  ],
+  "isbn": [
+   "0631152962"
+  ],
+  "key": "/works/OL8222857W"
+ },
+ "genette1997paratexts": {
+  "title": "Paratexts",
+  "subtitle": null,
+  "author": [
+   "Gérard Genette",
+   "Gerard Genette",
+   "Richard Macksey",
+   "Jane E. Lewin"
+  ],
+  "year": 1987,
+  "publisher": [
+   "Suhrkamp",
+   "Éditions du Seuil",
+   "Seuil",
+   "Cambridge University Press"
+  ],
+  "isbn": [
+   "9780511879999"
+  ],
+  "key": "/works/OL2880742W"
+ },
+ "roberts1983codex": {
+  "title": "Birth of the Codex",
+  "subtitle": null,
+  "author": [
+   "Colin H. Roberts",
+   "T. C. Skeat"
+  ],
+  "year": 1987,
+  "publisher": [
+   "British Academy"
+  ],
+  "isbn": [
+   "0197260616"
+  ],
+  "key": "/works/OL20985246W"
+ },
+ "saenger1997space": {
+  "title": "Space Between Words: The Origins of Silent Reading (Figurae: Reading Medieval Culture)",
+  "subtitle": null,
+  "author": [
+   "Paul Saenger"
+  ],
+  "year": 2000,
+  "publisher": [
+   "Stanford University Press"
+  ],
+  "isbn": [
+   "9780804740166"
+  ],
+  "key": "/works/OL8352707W"
+ },
+ "illich1993vineyard": {
+  "title": "In the Vineyard of the Text",
+  "subtitle": "A Commentary to Hugh's Didascalicon",
+  "author": [
+   "Ivan Illich"
+  ],
+  "year": 1991,
+  "publisher": [
+   "Éditions du Cerf",
+   "University of Chicago Press",
+   "University Of Chicago Press"
+  ],
+  "isbn": [
+   "2204043346"
+  ],
+  "key": "/works/OL2848888W"
+ },
+ "small1997wax": {
+  "title": "Wax Tablets of the Mind",
+  "subtitle": null,
+  "author": [
+   "Jocelyn Penny Small"
+  ],
+  "year": 2003,
+  "publisher": [
+   "Taylor & Francis Group",
+   "Routledge"
+  ],
+  "isbn": [
+   "9781134750023"
+  ],
+  "key": "/works/OL21282190W"
+ },
+ "blair2010toomuch": {
+  "title": "Too much to know",
+  "subtitle": null,
+  "author": [
+   "Ann Blair"
+  ],
+  "year": 2010,
+  "publisher": [
+   "Yale University Press"
+  ],
+  "isbn": [
+   "9780300112511"
+  ],
+  "key": "/works/OL15455353W"
+ },
+ "duncan2021index": {
+  "title": "Index, A History of the",
+  "subtitle": null,
+  "author": [
+   "Dennis Duncan"
+  ],
+  "year": 2021,
+  "publisher": [
+   "Penguin Books, Limited",
+   "Norton & Company, Incorporated, W. W.",
+   "Norton & Company Limited, W. W.",
+   "W. W. Norton & Company"
+  ],
+  "isbn": [
+   "9781324002550"
+  ],
+  "key": "/works/OL25004491W"
+ },
+ "dames2023chapter": {
+  "title": null,
+  "subtitle": null,
+  "author": null,
+  "year": null,
+  "publisher": [],
+  "isbn": [],
+  "key": null
+ },
+ "drucker2014graphesis": {
+  "title": "Graphesis",
+  "subtitle": null,
+  "author": [
+   "Johanna Drucker"
+  ],
+  "year": 2014,
+  "publisher": [
+   "Harvard University Press"
+  ],
+  "isbn": [
+   "9780674724938"
+  ],
+  "key": "/works/OL20002788W"
+ },
+ "rosenberg2010cartographies": {
+  "title": null,
+  "subtitle": null,
+  "author": null,
+  "year": null,
+  "publisher": [],
+  "isbn": [],
+  "key": null
+ },
+ "moretti2005graphs": {
+  "title": "Graphs, Maps, Trees",
+  "subtitle": null,
+  "author": [
+   "Franco Moretti"
+  ],
+  "year": 2007,
+  "publisher": [
+   "Verso"
+  ],
+  "isbn": [
+   "9781844671854"
+  ],
+  "key": "/works/OL27065402W"
+ },
+ "pfister1988drama": {
+  "title": "The Theory and Analysis of Drama (European Studies in English Literature)",
+  "subtitle": null,
+  "author": [
+   "Manfred Pfister"
+  ],
+  "year": 1991,
+  "publisher": [
+   "Cambridge University Press"
+  ],
+  "isbn": [
+   "9780521423830"
+  ],
+  "key": "/works/OL4983602W"
+ },
+ "apel1953notation": {
+  "title": "The notation of polyphonic music, 900-1600",
+  "subtitle": null,
+  "author": [
+   "Willi Apel"
+  ],
+  "year": 1942,
+  "publisher": [
+   "The Mediaeval Academy of America",
+   "The Mediaeval academy of America",
+   "Mediaeval Academy of America"
+  ],
+  "isbn": [],
+  "key": "/works/OL1206418W"
+ },
+ "kelly2015capturing": {
+  "title": "Capturing music : the story of notation",
+  "subtitle": null,
+  "author": [
+   "Thomas Forrest Kelly"
+  ],
+  "year": 2015,
+  "publisher": [
+   "W. W. Norton"
+  ],
+  "isbn": [
+   "9780393064964"
+  ],
+  "key": "/works/OL17800080W"
+ },
+ "karkoschka1972notation": {
+  "title": "Notation in new music",
+  "subtitle": null,
+  "author": [
+   "E. Karkoschka"
+  ],
+  "year": 1972,
+  "publisher": [
+   "Universal"
+  ],
+  "isbn": [],
+  "key": "/works/OL13085829W"
+ },
+ "lerdahl1983gttm": {
+  "title": "A Generative theory of tonal music",
+  "subtitle": null,
+  "author": [
+   "Fred Lerdahl",
+   "Ray Jackendoff"
+  ],
+  "year": 1983,
+  "publisher": [
+   "The MIT Press",
+   "MIT Press"
+  ],
+  "isbn": [
+   "026262107X"
+  ],
+  "key": "/works/OL5907548W"
+ },
+ "cech1966topological": {
+  "title": "Topological spaces",
+  "subtitle": null,
+  "author": [
+   "Eduard Čech"
+  ],
+  "year": 1966,
+  "publisher": [
+   "Pub. House of the Czechoslovak Academy of Sciences",
+   "Interscience",
+   "Academia"
+  ],
+  "isbn": [],
+  "key": "/works/OL6521782W"
+ },
+ "davey2002lattices": {
+  "title": "Introduction to lattices and order",
+  "subtitle": null,
+  "author": [
+   "B. A. Davey"
+  ],
+  "year": 1990,
+  "publisher": [
+   "Cambridge University Press"
+  ],
+  "isbn": [
+   "9780521784511"
+  ],
+  "key": "/works/OL4778593W"
+ },
+ "lynch1960image": {
+  "title": "The Image of the City",
+  "subtitle": null,
+  "author": [
+   "Kevin Lynch"
+  ],
+  "year": 1960,
+  "publisher": [
+   "The MIT Press",
+   "M.I.T. Press",
+   "de Gruyter GmbH, Walter",
+   "Стройиздат"
+  ],
+  "isbn": [
+   "9944889482"
+  ],
+  "key": "/works/OL4477193W"
+ },
+ "bordwell1985narration": {
+  "title": "Narration in the Fiction Film",
+  "subtitle": null,
+  "author": [
+   "David Bordwell"
+  ],
+  "year": 1986,
+  "publisher": [
+   "Taylor & Francis Group"
+  ],
+  "isbn": [
+   "9781315002163"
+  ],
+  "key": "/works/OL21282044W"
+ },
+ "parkes1992pause": {
+  "title": "Pause and effect",
+  "subtitle": null,
+  "author": [
+   "M. B. Parkes"
+  ],
+  "year": 1992,
+  "publisher": [
+   "Taylor & Francis Group",
+   "Scolar Press",
+   "University of California Press"
+  ],
+  "isbn": [
+   "9781351912471"
+  ],
+  "key": "/works/OL4118939W"
+ },
+ "grafton1997footnote": {
+  "title": "The Footnote",
+  "subtitle": null,
+  "author": [
+   "Anthony Grafton"
+  ],
+  "year": 1997,
+  "publisher": [
+   "Faber and Faber",
+   "Harvard University Press",
+   "Faber"
+  ],
+  "isbn": [
+   "0571176682"
+  ],
+  "key": "/works/OL2669199W"
+ },
+ "johnson2004bookrolls": {
+  "title": "Bookrolls and scribes in Oxyrhynchus",
+  "subtitle": null,
+  "author": [
+   "Johnson, William A."
+  ],
+  "year": 2004,
+  "publisher": [
+   "University of Toronto Press"
+  ],
+  "isbn": [
+   "0802037348"
+  ],
+  "key": "/works/OL5796503W"
+ },
+ "fishburn1985interval": {
+  "title": "Interval orders and interval graphs",
+  "subtitle": null,
+  "author": [
+   "Peter C. Fishburn"
+  ],
+  "year": 1985,
+  "publisher": [
+   "Wiley"
+  ],
+  "isbn": [
+   "9780471812845"
+  ],
+  "key": "/works/OL4980687W"
+ },
+ "vandijk1980macro": {
+  "title": "Macrostructures",
+  "subtitle": null,
+  "author": [
+   "Teun A. van Dijk"
+  ],
+  "year": 1980,
+  "publisher": [
+   "L. Erlbaum Associates"
+  ],
+  "isbn": [
+   "9780898590395"
+  ],
+  "key": "/works/OL2143035W"
+ },
+ "freytag1863technik": {
+  "title": "Die Technik des Dramas",
+  "subtitle": null,
+  "author": [
+   "Gustav Freytag"
+  ],
+  "year": 1863,
+  "publisher": [
+   "S. Hirzel",
+   "Hirzel",
+   "Wissenschaftliche Buchgesellschaft",
+   "Reclam"
+  ],
+  "isbn": [
+   "9783150079225"
+  ],
+  "key": "/works/OL1437815W"
+ },
+ "snyder1993flattening": {
+  "title": "Flattening the earth",
+  "subtitle": null,
+  "author": [
+   "John Parr Snyder"
+  ],
+  "year": 1993,
+  "publisher": [
+   "University of Chicago Press"
+  ],
+  "isbn": [
+   "9780226767468"
+  ],
+  "key": "/works/OL4308599W"
+ }
+}

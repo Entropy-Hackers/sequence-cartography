@@ -1,0 +1,4038 @@
+{
+ "dibartolomeo2020shape": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1145/3313831.3376237",
+   "type": "proceedings-article",
+   "title": [
+    "Evaluating the Effect of Timeline Shape on Visualization Task Performance"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Sara",
+     "family": "Di Bartolomeo",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Northeastern University, Boston, MA, USA"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Aditeya",
+     "family": "Pandey",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Northeastern University, Boston, MA, USA"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Aristotelis",
+     "family": "Leventidis",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Northeastern University, Boston, MA, USA"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "David",
+     "family": "Saffo",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Northeastern University, Boston, MA, USA"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Uzma Haque",
+     "family": "Syeda",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Northeastern University, Boston, MA, USA"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Elin",
+     "family": "Carstensdottir",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Northeastern University, Boston, MA, USA"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Magy",
+     "family": "Seif El-Nasr",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Northeastern University, Boston, MA, USA"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Michelle A.",
+     "family": "Borkin",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Northeastern University, Boston, MA, USA"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Cody",
+     "family": "Dunne",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Northeastern University, Boston, MA, USA"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Proceedings of the 2020 CHI Conference on Human Factors in Computing Systems"
+   ],
+   "event": {
+    "name": "CHI '20: CHI Conference on Human Factors in Computing Systems",
+    "location": "Honolulu HI USA",
+    "acronym": "CHI '20",
+    "sponsor": [
+     "SIGCHI ACM Special Interest Group on Computer-Human Interaction"
+    ]
+   },
+   "volume": null,
+   "issue": null,
+   "page": "1-12",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2020,
+      4,
+      21
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2020,
+      4,
+      21
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2020,
+      4,
+      23
+     ]
+    ]
+   },
+   "publisher": "ACM",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1145/3313831.3376237"
+  }
+ },
+ "gotham2023measuremap": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1145/3625135.3625136",
+   "type": "proceedings-article",
+   "title": [
+    "The ‘Measure Map’: an inter-operable standard for aligning symbolic music"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "ORCID": "https://orcid.org/0000-0003-0722-3074",
+     "authenticated-orcid": false,
+     "given": "Mark",
+     "family": "Gotham",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Computer Science, Durham University, United Kingdom and Computer Science, University of Cambridge, United Kingdom"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-1986-9545",
+     "authenticated-orcid": false,
+     "given": "Johannes",
+     "family": "Hentschel",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "École Polytechnique Fédérale de Lausanne, Switzerland"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0009-0000-5226-9157",
+     "authenticated-orcid": false,
+     "given": "Louis",
+     "family": "Couturier",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Univ. Picardie Jules Verne, MIS, France"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0009-0008-9521-7558",
+     "authenticated-orcid": false,
+     "given": "Nathan",
+     "family": "Dykeaylen",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Computer Science, University of Cambridge, United Kingdom"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-4323-7257",
+     "authenticated-orcid": false,
+     "given": "Martin",
+     "family": "Rohrmeier",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "École Polytechnique Fédérale de Lausanne, Switzerland"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0003-2741-8047",
+     "authenticated-orcid": false,
+     "given": "Mathieu",
+     "family": "Giraud",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Univ. Lille, CNRS, UMR 9189 CRIStAL, France"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Proceedings of the 10th International Conference on Digital Libraries for Musicology"
+   ],
+   "event": {
+    "name": "DLfM 2023: 10th International Conference on Digital Libraries for Musicology",
+    "location": "Milan Italy",
+    "acronym": "DLfM 2023"
+   },
+   "volume": null,
+   "issue": null,
+   "page": "91-99",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2023,
+      11,
+      10
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2023,
+      11,
+      10
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2023,
+      11,
+      10
+     ]
+    ]
+   },
+   "publisher": "ACM",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1145/3625135.3625136"
+  }
+ },
+ "hentschel2026align": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.5334/tismir.296",
+   "type": "journal-article",
+   "title": [
+    "Time to Align! Modelling Musical Timelines for Music Information Retrieval and Digital Musicology"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "ORCID": "https://orcid.org/0000-0002-1986-9545",
+     "authenticated-orcid": false,
+     "given": "Johannes",
+     "family": "Hentschel",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0009-0006-2807-592X",
+     "authenticated-orcid": false,
+     "given": "Axel",
+     "family": "Berndt",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0001-5770-7005",
+     "authenticated-orcid": false,
+     "given": "Carlos",
+     "family": "Cancino-Chacón",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-6098-481X",
+     "authenticated-orcid": false,
+     "given": "Simon",
+     "family": "Dixon",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0009-0003-9839-473X",
+     "authenticated-orcid": false,
+     "given": "Anne",
+     "family": "Foo",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0003-0722-3074",
+     "authenticated-orcid": false,
+     "given": "Mark",
+     "family": "Gotham",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0009-0006-8057-3993",
+     "authenticated-orcid": false,
+     "given": "Patricia",
+     "family": "Hu",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0009-0009-0236-408X",
+     "authenticated-orcid": false,
+     "given": "Maik",
+     "family": "Köster",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-9965-042X",
+     "authenticated-orcid": false,
+     "given": "Felipe D.",
+     "family": "Martins",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0001-8437-4517",
+     "authenticated-orcid": false,
+     "given": "Davide A.",
+     "family": "Mauro",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0001-6062-7524",
+     "authenticated-orcid": false,
+     "given": "Meinard",
+     "family": "Müller",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0003-1990-052X",
+     "authenticated-orcid": false,
+     "given": "Markus",
+     "family": "Neuwirth",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-6064-7696",
+     "authenticated-orcid": false,
+     "given": "Alexander",
+     "family": "Pacha",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-1668-6540",
+     "authenticated-orcid": false,
+     "given": "Kevin R.",
+     "family": "Page",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0009-0000-8328-291X",
+     "authenticated-orcid": false,
+     "given": "Silvan",
+     "family": "Peter",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0003-0913-0429",
+     "authenticated-orcid": false,
+     "given": "Egor",
+     "family": "Polyakov",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-9525-4331",
+     "authenticated-orcid": false,
+     "given": "Laurent",
+     "family": "Pugin",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0003-1502-1528",
+     "authenticated-orcid": false,
+     "given": "David M.",
+     "family": "Weigl",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0003-2143-4679",
+     "authenticated-orcid": false,
+     "given": "Christof",
+     "family": "Weiß",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0003-3531-1282",
+     "authenticated-orcid": false,
+     "given": "Gerhard",
+     "family": "Widmer",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Transactions of the International Society for Music Information Retrieval"
+   ],
+   "event": null,
+   "volume": "9",
+   "issue": "1",
+   "page": "384-404",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2026
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2026,
+      7,
+      23
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Ubiquity Press, Ltd.",
+   "ISBN": null,
+   "URL": "https://doi.org/10.5334/tismir.296"
+  }
+ },
+ "yeshchenko2024esevis": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1016/j.is.2023.102283",
+   "type": "journal-article",
+   "title": [
+    "A survey of approaches for event sequence analysis and visualization"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "ORCID": "https://orcid.org/0000-0002-5346-8358",
+     "authenticated-orcid": false,
+     "given": "Anton",
+     "family": "Yeshchenko",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-7260-524X",
+     "authenticated-orcid": false,
+     "given": "Jan",
+     "family": "Mendling",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Information Systems"
+   ],
+   "event": null,
+   "volume": "120",
+   "issue": null,
+   "page": "102283",
+   "article-number": "102283",
+   "issued": {
+    "date-parts": [
+     [
+      2024,
+      2
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2024,
+      2
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Elsevier BV",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1016/j.is.2023.102283"
+  }
+ },
+ "gschwandtner2016uncertain": {
+  "ok": false,
+  "why": "HTTP Error 429: Too Many Requests"
+ },
+ "muelder2008rapid": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1109/tvcg.2008.158",
+   "type": "journal-article",
+   "title": [
+    "Rapid Graph Layout Using Space Filling Curves"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "C.",
+     "family": "Muelder",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "family": "Kwan-Liu Ma",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "IEEE Transactions on Visualization and Computer Graphics"
+   ],
+   "event": null,
+   "volume": "14",
+   "issue": "6",
+   "page": "1301-1308",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2008,
+      11
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2008,
+      11
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1109/tvcg.2008.158"
+  }
+ },
+ "tak2013hilbert": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1109/tvcg.2012.108",
+   "type": "journal-article",
+   "title": [
+    "Enhanced Spatial Stability with Hilbert and Moore Treemaps"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "S.",
+     "family": "Tak",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "A.",
+     "family": "Cockburn",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "IEEE Transactions on Visualization and Computer Graphics"
+   ],
+   "event": null,
+   "volume": "19",
+   "issue": "1",
+   "page": "141-148",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2013,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2013,
+      1
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1109/tvcg.2012.108"
+  }
+ },
+ "chvatalova1975bandwidth": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1016/0012-365x(75)90039-4",
+   "type": "journal-article",
+   "title": [
+    "Optimal labelling of a product of two paths"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Jarmila",
+     "family": "Chvátalová",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Discrete Mathematics"
+   ],
+   "event": null,
+   "volume": "11",
+   "issue": "3",
+   "page": "249-253",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1975
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1975
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Elsevier BV",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1016/0012-365x(75)90039-4"
+  }
+ },
+ "cech1966topological": {
+  "ok": false,
+  "sim": 1.0,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.21136/cpmf.1937.123380",
+   "type": "journal-article",
+   "title": [
+    "Topological spaces"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Eduard",
+     "family": "Čech",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Časopis pro pěstování matematiky a fysiky"
+   ],
+   "event": null,
+   "volume": "066",
+   "issue": "4",
+   "page": "D225-D264",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1937
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1937
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2008
+     ]
+    ]
+   },
+   "publisher": "Institute of Mathematics, Czech Academy of Sciences",
+   "ISBN": null,
+   "URL": "https://doi.org/10.21136/cpmf.1937.123380"
+  }
+ },
+ "hearst1997texttiling": {
+  "ok": false,
+  "sim": 0.39,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.18653/v1/2021.acl-long.498",
+   "type": "proceedings-article",
+   "title": [
+    "Keep It Simple: Unsupervised Simplification of Multi-Paragraph Text"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Philippe",
+     "family": "Laban",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Tobias",
+     "family": "Schnabel",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Paul",
+     "family": "Bennett",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Marti A.",
+     "family": "Hearst",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics and the 11th International Joint Conference on Natural Language Processing (Volume 1: Long Papers)"
+   ],
+   "event": {
+    "name": "Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics and the 11th International Joint Conference on Natural Language Processing (Volume 1: Long Papers)",
+    "location": "Online",
+    "start": {
+     "date-parts": [
+      [
+       2021,
+       8
+      ]
+     ]
+    },
+    "end": {
+     "date-parts": [
+      [
+       2021,
+       8
+      ]
+     ]
+    }
+   },
+   "volume": null,
+   "issue": null,
+   "page": "6365-6378",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2021
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2021
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Association for Computational Linguistics",
+   "ISBN": null,
+   "URL": "https://doi.org/10.18653/v1/2021.acl-long.498"
+  }
+ },
+ "lerdahl1983gttm": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.2307/3679778",
+   "type": "journal-article",
+   "title": [
+    "A Generative Theory of Tonal Music"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Peter",
+     "family": "Child",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    },
+    {
+     "given": "Fred",
+     "family": "Lerdahl",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    },
+    {
+     "given": "Ray",
+     "family": "Jackendoff",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Computer Music Journal"
+   ],
+   "event": null,
+   "volume": "8",
+   "issue": "4",
+   "page": "56",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1984
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1984
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "JSTOR",
+   "ISBN": null,
+   "URL": "https://doi.org/10.2307/3679778"
+  }
+ },
+ "goodman1968languages": {
+  "ok": false,
+  "sim": 1.0,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.5040/9781350928541",
+   "type": "book",
+   "title": [
+    "Languages of Art"
+   ],
+   "subtitle": [
+    "An Approach to a Theory of Symbols"
+   ],
+   "author": [
+    {
+     "given": "Nelson",
+     "family": "Goodman",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": null,
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1976
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1976
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Bloomsbury Publishing Plc",
+   "ISBN": [
+    "9781350928541",
+    "9780915144341"
+   ],
+   "URL": "https://doi.org/10.5040/9781350928541"
+  }
+ },
+ "robinson2011igv": {
+  "ok": false,
+  "sim": 0.61,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.1158/0008-5472.c.6510294",
+   "type": "posted-content",
+   "title": [
+    "Data from Variant Review with the Integrative Genomics Viewer"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "James T.",
+     "family": "Robinson",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    },
+    {
+     "given": "Helga",
+     "family": "Thorvaldsdóttir",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    },
+    {
+     "given": "Aaron M.",
+     "family": "Wenger",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    },
+    {
+     "given": "Ahmet",
+     "family": "Zehir",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    },
+    {
+     "given": "Jill P.",
+     "family": "Mesirov",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": null,
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2023,
+      3,
+      31
+     ]
+    ]
+   },
+   "published-print": null,
+   "published-online": null,
+   "publisher": "American Association for Cancer Research (AACR)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1158/0008-5472.c.6510294"
+  }
+ },
+ "liu2017coreflow": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1111/cgf.13208",
+   "type": "journal-article",
+   "title": [
+    "CoreFlow: Extracting and Visualizing Branching Patterns from Event Sequences"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Zhicheng",
+     "family": "Liu",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Adobe Research"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Bernard",
+     "family": "Kerr",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Adobe Systems Inc."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Mira",
+     "family": "Dontcheva",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Adobe Research"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Justin",
+     "family": "Grover",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Adobe Systems Inc."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Matthew",
+     "family": "Hoffman",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Adobe Research"
+      },
+      {
+       "name": "Google Research"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Alan",
+     "family": "Wilson",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Adobe Systems Inc."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Computer Graphics Forum"
+   ],
+   "event": null,
+   "volume": "36",
+   "issue": "3",
+   "page": "527-538",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2017,
+      6
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2017,
+      6
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2017,
+      7,
+      4
+     ]
+    ]
+   },
+   "publisher": "Wiley",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1111/cgf.13208"
+  }
+ },
+ "gotsman1996metric": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1109/83.499920",
+   "type": "journal-article",
+   "title": [
+    "On the metric properties of discrete space-filling curves"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "C.",
+     "family": "Gotsman",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "M.",
+     "family": "Lindenbaum",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "IEEE Transactions on Image Processing"
+   ],
+   "event": null,
+   "volume": "5",
+   "issue": "5",
+   "page": "794-797",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1996,
+      5
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1996,
+      5
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1109/83.499920"
+  }
+ },
+ "vickers2013category": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1109/tvcg.2012.294",
+   "type": "journal-article",
+   "title": [
+    "Understanding Visualization: A Formal Approach Using Category Theory and Semiotics"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "P.",
+     "family": "Vickers",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "J.",
+     "family": "Faith",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "N.",
+     "family": "Rossiter",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "IEEE Transactions on Visualization and Computer Graphics"
+   ],
+   "event": null,
+   "volume": "19",
+   "issue": "6",
+   "page": "1048-1061",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2013,
+      6
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2013,
+      6
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1109/tvcg.2012.294"
+  }
+ },
+ "kraisnikovic2025embeddings": {
+  "ok": false,
+  "sim": 0.62,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1016/j.engappai.2024.109561",
+   "type": "journal-article",
+   "title": [
+    "Fine-tuning language model embeddings to reveal domain knowledge: An explainable artificial intelligence perspective on medical decision making"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "ORCID": "https://orcid.org/0000-0003-0906-920X",
+     "authenticated-orcid": false,
+     "given": "Ceca",
+     "family": "Kraišniković",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0009-0001-3427-7054",
+     "authenticated-orcid": false,
+     "given": "Robert",
+     "family": "Harb",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0003-2718-7648",
+     "authenticated-orcid": false,
+     "given": "Markus",
+     "family": "Plass",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-0684-1180",
+     "authenticated-orcid": false,
+     "given": "Wael Al",
+     "family": "Zoughbi",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-6786-5194",
+     "authenticated-orcid": false,
+     "given": "Andreas",
+     "family": "Holzinger",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-9691-4872",
+     "authenticated-orcid": false,
+     "given": "Heimo",
+     "family": "Müller",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Engineering Applications of Artificial Intelligence"
+   ],
+   "event": null,
+   "volume": "139",
+   "issue": null,
+   "page": "109561",
+   "article-number": "109561",
+   "issued": {
+    "date-parts": [
+     [
+      2025,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2025,
+      1
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Elsevier BV",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1016/j.engappai.2024.109561"
+  }
+ },
+ "rosenfeld1979digital": {
+  "ok": false,
+  "sim": 0.84,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1016/s0019-9958(79)90353-x",
+   "type": "journal-article",
+   "title": [
+    "Fuzzy digital topology"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Azriel",
+     "family": "Rosenfeld",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Information and Control"
+   ],
+   "event": null,
+   "volume": "40",
+   "issue": "1",
+   "page": "76-87",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1979,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1979,
+      1
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Elsevier BV",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1016/s0019-9958(79)90353-x"
+  }
+ },
+ "bader2013sfc": {
+  "ok": true,
+  "sim": 0.86,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1007/978-3-642-31046-1_8",
+   "type": "book-chapter",
+   "title": [
+    "Space-Filling Curves in 3D"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Michael",
+     "family": "Bader",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Texts in Computational Science and Engineering",
+    "Space-Filling Curves"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": "109-127",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2012,
+      8,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2013
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2012,
+      8,
+      1
+     ]
+    ]
+   },
+   "publisher": "Springer Berlin Heidelberg",
+   "ISBN": [
+    "9783642310454",
+    "9783642310461"
+   ],
+   "URL": "https://doi.org/10.1007/978-3-642-31046-1_8"
+  }
+ },
+ "thomas2012linking": {
+  "ok": false,
+  "sim": 0.61,
+  "author": false,
+  "year": false,
+  "item": {
+   "DOI": "10.1093/gmo/9781561592630.article.j406000",
+   "type": "reference-entry",
+   "title": [
+    "Sheet music (jazz)"
+   ],
+   "subtitle": null,
+   "author": null,
+   "editor": null,
+   "container-title": [
+    "Oxford Music Online"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2003
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2003
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Oxford University Press",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1093/gmo/9781561592630.article.j406000"
+  }
+ },
+ "hankinson2011mei": {
+  "ok": false,
+  "sim": 0.56,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.1093/em/cau098",
+   "type": "journal-article",
+   "title": [
+    "Early music and the Music Encoding Initiative"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "P.",
+     "family": "Roland",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "A.",
+     "family": "Hankinson",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "L.",
+     "family": "Pugin",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Early Music"
+   ],
+   "event": null,
+   "volume": "42",
+   "issue": "4",
+   "page": "605-611",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2014,
+      10,
+      8
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2014,
+      11,
+      1
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2014,
+      10,
+      8
+     ]
+    ]
+   },
+   "publisher": "Oxford University Press (OUP)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1093/em/cau098"
+  }
+ },
+ "tominski2008spiral": {
+  "ok": false,
+  "sim": 0.57,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.1201/9781315152707",
+   "type": "book",
+   "title": [
+    "Interactive Visual Data Analysis"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Christian",
+     "family": "Tominski",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Heidrun",
+     "family": "Schumann",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": null,
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2020,
+      4,
+      1
+     ]
+    ]
+   },
+   "published-print": null,
+   "published-online": {
+    "date-parts": [
+     [
+      2020,
+      4,
+      1
+     ]
+    ]
+   },
+   "publisher": "A K Peters/CRC Press",
+   "ISBN": [
+    "9781315152707"
+   ],
+   "URL": "https://doi.org/10.1201/9781315152707"
+  }
+ },
+ "drucker2014graphesis": {
+  "ok": false,
+  "sim": 1.0,
+  "author": false,
+  "year": true,
+  "item": {
+   "DOI": "10.1080/10253866.2015.1046639",
+   "type": "journal-article",
+   "title": [
+    "Graphesis: visual forms of knowledge production"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Daniel",
+     "family": "Gallagher",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "School of Communication, Rochester Institute of Technology, Rochester, NY, USA"
+      }
+     ],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Consumption Markets &amp; Culture"
+   ],
+   "event": null,
+   "volume": "19",
+   "issue": "4",
+   "page": "393-396",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2015,
+      6,
+      16
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2016,
+      7,
+      3
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2015,
+      6,
+      16
+     ]
+    ]
+   },
+   "publisher": "Informa UK Limited",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1080/10253866.2015.1046639"
+  }
+ },
+ "wu2025database": {
+  "ok": false,
+  "sim": 0.56,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.1109/visual.1993.398855",
+   "type": "proceedings-article",
+   "title": [
+    "Tioga: A database-oriented visualization tool"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "M.",
+     "family": "Stonebraker",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "J.",
+     "family": "Chen",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "N.",
+     "family": "Nathan",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "C.",
+     "family": "Paxson",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "A.",
+     "family": "Su",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "J.",
+     "family": "Wu",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Proceedings Visualization '93"
+   ],
+   "event": {
+    "name": "Proceedings Visualization '93",
+    "location": "San Jose, CA, USA",
+    "acronym": "VISUAL-93"
+   },
+   "volume": null,
+   "issue": null,
+   "page": "86-93",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      null
+     ]
+    ]
+   },
+   "published-print": null,
+   "published-online": null,
+   "publisher": "IEEE Comput. Soc. Press",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1109/visual.1993.398855"
+  }
+ },
+ "jonge2015hilbert": {
+  "ok": false,
+  "sim": 1.0,
+  "author": false,
+  "year": true,
+  "item": {
+   "DOI": "10.1016/j.cpc.2015.08.019",
+   "type": "journal-article",
+   "title": [
+    "Visualizing long vectors of measurements by use of the Hilbert curve"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "E.",
+     "family": "Estevez-Rams",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "C.",
+     "family": "Perez-Demydenko",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "B.",
+     "family": "Aragón Fernández",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "R.",
+     "family": "Lora-Serrano",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Computer Physics Communications"
+   ],
+   "event": null,
+   "volume": "197",
+   "issue": null,
+   "page": "118-127",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2015,
+      12
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2015,
+      12
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Elsevier BV",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1016/j.cpc.2015.08.019"
+  }
+ },
+ "yeung1998stg": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1006/cviu.1997.0628",
+   "type": "journal-article",
+   "title": [
+    "Segmentation of Video by Clustering and Graph Analysis"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Minerva",
+     "family": "Yeung",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Boon-Lock",
+     "family": "Yeo",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Bede",
+     "family": "Liu",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Computer Vision and Image Understanding"
+   ],
+   "event": null,
+   "volume": "71",
+   "issue": "1",
+   "page": "94-109",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1998,
+      7
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1998,
+      7
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Elsevier BV",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1006/cviu.1997.0628"
+  }
+ },
+ "paulus2010structure": {
+  "ok": false,
+  "sim": 0.56,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.1145/1178723.1178733",
+   "type": "proceedings-article",
+   "title": [
+    "Music structure analysis by finding repeated parts"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Jouni",
+     "family": "Paulus",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Tampere University of Technology, Tampere, Finland"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Anssi",
+     "family": "Klapuri",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Tampere University of Technology, Tampere, Finland"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Proceedings of the 1st ACM workshop on Audio and music computing multimedia"
+   ],
+   "event": {
+    "name": "MM06: The 14th ACM International Conference on Multimedia 2006",
+    "location": "Santa Barbara California USA",
+    "acronym": "MM06",
+    "sponsor": [
+     "SIGGRAPH ACM Special Interest Group on Computer Graphics and Interactive Techniques",
+     "ACM Association for Computing Machinery",
+     "SIGMM ACM Special Interest Group on Multimedia"
+    ]
+   },
+   "volume": null,
+   "issue": null,
+   "page": "59-68",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2006,
+      10,
+      27
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2006,
+      10,
+      27
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2006,
+      10,
+      27
+     ]
+    ]
+   },
+   "publisher": "ACM",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1145/1178723.1178733"
+  }
+ },
+ "huang2022music": {
+  "ok": false,
+  "sim": 0.54,
+  "author": false,
+  "year": false,
+  "item": {
+   "DOI": "10.1023/a:1008648428060",
+   "type": "journal-article",
+   "title": [
+    "Categorical Properties of Probabilistic Convergence Spaces"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Horst",
+     "family": "Herrlich",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    },
+    {
+     "given": "Dexue",
+     "family": "Zhang",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Applied Categorical Structures"
+   ],
+   "event": null,
+   "volume": "6",
+   "issue": "4",
+   "page": "495-513",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1998,
+      12
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1998,
+      12
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Springer Science and Business Media LLC",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1023/a:1008648428060"
+  }
+ },
+ "lawvere1973metric": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1007/bf02924844",
+   "type": "journal-article",
+   "title": [
+    "Metric spaces, generalized logic, and closed categories"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "F. William",
+     "family": "Lawvere",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Rendiconti del Seminario Matematico e Fisico di Milano"
+   ],
+   "event": null,
+   "volume": "43",
+   "issue": "1",
+   "page": "135-166",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1973,
+      12
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1973,
+      12
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Springer Science and Business Media LLC",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1007/bf02924844"
+  }
+ },
+ "wilkinson2005grammar": {
+  "ok": false,
+  "sim": 1.0,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.1007/978-1-4757-3100-2",
+   "type": "book",
+   "title": [
+    "The Grammar of Graphics"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Leland",
+     "family": "Wilkinson",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Statistics and Computing"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1999
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1999
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Springer New York",
+   "ISBN": [
+    "9781475731026",
+    "9781475731002"
+   ],
+   "URL": "https://doi.org/10.1007/978-1-4757-3100-2"
+  }
+ },
+ "macEachren1995how": {
+  "ok": false,
+  "sim": 1.0,
+  "author": false,
+  "year": true,
+  "item": {
+   "DOI": "10.14714/cp24.757",
+   "type": "journal-article",
+   "title": [
+    "How Maps Work: Representation, Visualization, and Design"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Elisabeth S.",
+     "family": "Nelson",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Cartographic Perspectives"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": "24",
+   "page": "27-30",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1996,
+      6,
+      1
+     ]
+    ]
+   },
+   "published-print": null,
+   "published-online": {
+    "date-parts": [
+     [
+      1996,
+      6,
+      1
+     ]
+    ]
+   },
+   "publisher": "North American Cartographic Information Society",
+   "ISBN": null,
+   "URL": "https://doi.org/10.14714/cp24.757"
+  }
+ },
+ "renear1996refining": {
+  "ok": false,
+  "sim": 0.34,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1145/264842.264843",
+   "type": "journal-article",
+   "title": [
+    "What is text, really?"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Steven J.",
+     "family": "DeRose",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "praXis"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "David G.",
+     "family": "Durand",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Brandeis University"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Elli",
+     "family": "Mylonas",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Harvard University"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Allen H.",
+     "family": "Renear",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Brown University"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "ACM SIGDOC Asterisk Journal of Computer Documentation"
+   ],
+   "event": null,
+   "volume": "21",
+   "issue": "3",
+   "page": "1-24",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1997,
+      8
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1997,
+      8
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      1997,
+      8
+     ]
+    ]
+   },
+   "publisher": "Association for Computing Machinery (ACM)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1145/264842.264843"
+  }
+ },
+ "sperberg2000goddag": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1007/978-3-540-39916-2_12",
+   "type": "book-chapter",
+   "title": [
+    "GODDAG: A Data Structure for Overlapping Hierarchies"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "C. M.",
+     "family": "Sperberg-McQueen",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Claus",
+     "family": "Huitfeldt",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Lecture Notes in Computer Science",
+    "Digital Documents: Systems and Principles"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": "139-160",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2004
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2004
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Springer Berlin Heidelberg",
+   "ISBN": [
+    "9783540210702",
+    "9783540399162"
+   ],
+   "URL": "https://doi.org/10.1007/978-3-540-39916-2_12"
+  }
+ },
+ "moreau2015prov": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1016/j.websem.2015.04.001",
+   "type": "journal-article",
+   "title": [
+    "The rationale of PROV"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Luc",
+     "family": "Moreau",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0003-0183-6910",
+     "authenticated-orcid": false,
+     "given": "Paul",
+     "family": "Groth",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "James",
+     "family": "Cheney",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-8042-7359",
+     "authenticated-orcid": false,
+     "given": "Timothy",
+     "family": "Lebo",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0001-9956-4217",
+     "authenticated-orcid": false,
+     "given": "Simon",
+     "family": "Miles",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Journal of Web Semantics"
+   ],
+   "event": null,
+   "volume": "35",
+   "issue": null,
+   "page": "235-257",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2015,
+      12
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2015,
+      12
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Elsevier BV",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1016/j.websem.2015.04.001"
+  }
+ },
+ "genette1980narrative": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.2307/429825",
+   "type": "journal-article",
+   "title": [
+    "Narrative Discourse"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Seymour",
+     "family": "Chatman",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    },
+    {
+     "given": "Gerard",
+     "family": "Genette",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "The Journal of Aesthetics and Art Criticism"
+   ],
+   "event": null,
+   "volume": "39",
+   "issue": "2",
+   "page": "221",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1980
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1980
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "JSTOR",
+   "ISBN": null,
+   "URL": "https://doi.org/10.2307/429825"
+  }
+ },
+ "roberts1983codex": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.2307/1583677",
+   "type": "journal-article",
+   "title": [
+    "The Birth of the Codex"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "G. D.",
+     "family": "Kilpatrick",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Colin H.",
+     "family": "Roberts",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "T. C.",
+     "family": "Skeat",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Vigiliae Christianae"
+   ],
+   "event": null,
+   "volume": "38",
+   "issue": "4",
+   "page": "409",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1984,
+      12
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1984,
+      12
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "JSTOR",
+   "ISBN": null,
+   "URL": "https://doi.org/10.2307/1583677"
+  }
+ },
+ "parkes1976ordinatio": {
+  "ok": false,
+  "sim": 0.55,
+  "author": false,
+  "year": false,
+  "item": {
+   "DOI": "10.1515/9781846156502-004",
+   "type": "book-chapter",
+   "title": [
+    "1 Ordinatio and Compilatio and the Revelation’s Apparatus"
+   ],
+   "subtitle": null,
+   "author": null,
+   "editor": null,
+   "container-title": [
+    "Julian of Norwich"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": "25-51",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2008,
+      12,
+      31
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2008,
+      12,
+      31
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Boydell and Brewer",
+   "ISBN": [
+    "9781846156502"
+   ],
+   "URL": "https://doi.org/10.1515/9781846156502-004"
+  }
+ },
+ "rouse1982statim": {
+  "ok": false,
+  "sim": 0.42,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.2307/1868895",
+   "type": "journal-article",
+   "title": [
+    "Preachers, Florilegia and Sermons: Studies on the Manipulus Florum of Thomas of Ireland"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Phyllis B.",
+     "family": "Roberts",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    },
+    {
+     "given": "Richard H.",
+     "family": "Rouse",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    },
+    {
+     "given": "Mary A.",
+     "family": "Rouse",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "The American Historical Review"
+   ],
+   "event": null,
+   "volume": "85",
+   "issue": "4",
+   "page": "870",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1980,
+      10
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1980,
+      10
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "JSTOR",
+   "ISBN": null,
+   "URL": "https://doi.org/10.2307/1868895"
+  }
+ },
+ "rosenberg2010cartographies": {
+  "ok": false,
+  "sim": 0.39,
+  "author": false,
+  "year": true,
+  "item": {
+   "DOI": "10.2752/175470811x13002771868328",
+   "type": "journal-article",
+   "title": [
+    "<i>Cartographies of Time: A History of the Timeline</i> by Anthony Grafton and Daniel Rosenberg"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Angela",
+     "family": "Riechers",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Angela Riechers, New York University, Department of Art History."
+      }
+     ],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Design and Culture"
+   ],
+   "event": null,
+   "volume": "3",
+   "issue": "2",
+   "page": "267-269",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2011,
+      7
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2011,
+      7
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2015,
+      4,
+      21
+     ]
+    ]
+   },
+   "publisher": "Informa UK Limited",
+   "ISBN": null,
+   "URL": "https://doi.org/10.2752/175470811x13002771868328"
+  }
+ },
+ "bertin1983semiology": {
+  "ok": false,
+  "sim": 1.0,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.2307/143508",
+   "type": "journal-article",
+   "title": [
+    "Semiology of Graphics"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "J. Ronald",
+     "family": "Eastman",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    },
+    {
+     "given": "Jacques",
+     "family": "Bertin",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Economic Geography"
+   ],
+   "event": null,
+   "volume": "62",
+   "issue": "1",
+   "page": "104",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1986,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1986,
+      1
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "JSTOR",
+   "ISBN": null,
+   "URL": "https://doi.org/10.2307/143508"
+  }
+ },
+ "card1999readings": {
+  "ok": false,
+  "sim": 0.6,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.1109/infvis.1997.636792",
+   "type": "proceedings-article",
+   "title": [
+    "The structure of the information visualization design space"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "S.K.",
+     "family": "Card",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "J.",
+     "family": "Mackinlay",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Proceedings of VIZ '97: Visualization Conference, Information Visualization Symposium and Parallel Rendering Symposium"
+   ],
+   "event": {
+    "name": "VIZ '97: Visualization Conference, Information Visualization Symposium and Parallel Rendering Symposium",
+    "location": "Phoenix, AZ, USA",
+    "acronym": "INFVIS-97"
+   },
+   "volume": null,
+   "issue": null,
+   "page": "92-99,",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      null
+     ]
+    ]
+   },
+   "published-print": null,
+   "published-online": null,
+   "publisher": "IEEE Comput. Soc",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1109/infvis.1997.636792"
+  }
+ },
+ "moretti2005graphs": {
+  "ok": true,
+  "sim": 0.92,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.64590/mmp",
+   "type": "journal-article",
+   "title": [
+    "Graphs, Maps, Trees - 3"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Franco",
+     "family": "Moretti",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "New Left Review"
+   ],
+   "event": null,
+   "volume": "2",
+   "issue": "28",
+   "page": "43-63",
+   "article-number": "2517",
+   "issued": {
+    "date-parts": [
+     [
+      2004,
+      7,
+      31
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2004,
+      7,
+      31
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2004,
+      8,
+      1
+     ]
+    ]
+   },
+   "publisher": "New Left Review",
+   "ISBN": null,
+   "URL": "https://doi.org/10.64590/mmp"
+  }
+ },
+ "pfister1988drama": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1017/cbo9780511553998",
+   "type": "monograph",
+   "title": [
+    "The Theory and Analysis of Drama"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Manfred",
+     "family": "Pfister",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": null,
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1988,
+      9,
+      30
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1988,
+      9,
+      30
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2011,
+      6,
+      1
+     ]
+    ]
+   },
+   "publisher": "Cambridge University Press",
+   "ISBN": [
+    "9780521320603",
+    "9780521423830",
+    "9780511553998"
+   ],
+   "URL": "https://doi.org/10.1017/cbo9780511553998"
+  }
+ },
+ "elmqvist2011fluid": {
+  "ok": false,
+  "sim": 0.79,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1177/1473871611413180",
+   "type": "journal-article",
+   "title": [
+    "Fluid interaction for information visualization"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Niklas",
+     "family": "Elmqvist",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Purdue University, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Andrew Vande",
+     "family": "Moere",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "K. U. Leuven University, Belgium."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Hans-Christian",
+     "family": "Jetter",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "University of Konstanz, Germany."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Daniel",
+     "family": "Cernea",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "University of Kaiserslautern, Germany."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Harald",
+     "family": "Reiterer",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "University of Konstanz, Germany."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "TJ",
+     "family": "Jankun-Kelly",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Mississippi State University, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Information Visualization"
+   ],
+   "event": null,
+   "volume": "10",
+   "issue": "4",
+   "page": "327-340",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2011,
+      8,
+      22
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2011,
+      10
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2011,
+      8,
+      22
+     ]
+    ]
+   },
+   "publisher": "SAGE Publications",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1177/1473871611413180"
+  }
+ },
+ "jul1998critical": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1145/288392.288578",
+   "type": "proceedings-article",
+   "title": [
+    "Critical zones in desert fog"
+   ],
+   "subtitle": [
+    "aids to multiscale navigation"
+   ],
+   "author": [
+    {
+     "given": "Susanne",
+     "family": "Jul",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Computer Science and Engineering, University of Michigan, 1101 Beal Av., Ann Arbor MI"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "George W.",
+     "family": "Furnas",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "School of Information, University of Michigan, 3080 West Hall, Ann Arbor MI"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Proceedings of the 11th annual ACM symposium on User interface software and technology"
+   ],
+   "event": {
+    "name": "UIST98: Eleventh Annual Symposium on User Interface Software and Technology",
+    "location": "San Francisco California USA",
+    "acronym": "UIST98",
+    "sponsor": [
+     "SIGGRAPH ACM Special Interest Group on Computer Graphics and Interactive Techniques",
+     "SIGCHI ACM Special Interest Group on Computer-Human Interaction"
+    ]
+   },
+   "volume": null,
+   "issue": null,
+   "page": "97-106",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1998,
+      11
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1998,
+      11
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      1998,
+      11
+     ]
+    ]
+   },
+   "publisher": "ACM",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1145/288392.288578"
+  }
+ },
+ "brooke1996sus": {
+  "ok": false,
+  "sim": 1.0,
+  "author": false,
+  "year": true,
+  "item": {
+   "DOI": "10.1201/9781498710411-35",
+   "type": "book-chapter",
+   "title": [
+    "SUS: A 'Quick and Dirty' Usability Scale"
+   ],
+   "subtitle": null,
+   "author": null,
+   "editor": null,
+   "container-title": [
+    "Usability Evaluation In Industry"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": "207-212",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1996,
+      6,
+      11
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1996,
+      6,
+      11
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "CRC Press",
+   "ISBN": [
+    "9780429157011"
+   ],
+   "URL": "https://doi.org/10.1201/9781498710411-35"
+  }
+ }
+}

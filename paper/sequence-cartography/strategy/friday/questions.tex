@@ -1,0 +1,46 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,enumitem,tikz}
+\usepackage[margin=24mm]{geometry}
+\newtheorem*{fact}{Fact}
+\pagestyle{empty}
+\begin{document}
+\begin{center}{\Large\bfseries Maps of sequences: is this known?}\\[3pt]
+{\small Questions to graph theorists. Heimo M\"uller, Andreas Holzinger, Peter Ferschin. November 2026}\end{center}
+
+\paragraph{Setting.} A long sequence $1,\dots,N$ (frames of a film, bars of a piece, bases of a genome) is laid out in the plane, one cell per element. Three graphs on the vertex set $\{1,\dots,N\}$: the path $P=\{\{i,i+1\}\}$; a relation $R$ (``the same theme again''); and $G$, the adjacency of cells. Let
+\[t=|P\setminus G|\ (\text{tears}),\qquad f=|G\setminus P|,\qquad u=|(G\setminus P)\cap R|\ (\text{useful}),\qquad s=f-u .\]
+
+\begin{center}
+\begin{tikzpicture}[x=9mm,y=7mm,font=\footnotesize]
+\begin{scope}\foreach \i/\x/\y in {1/0/2,2/1/2,3/2/2,4/3/2,5/3/1,6/2/1,7/1/1,8/0/1,9/0/0,10/1/0,11/2/0,12/3/0} \node[draw,minimum size=5.4mm] at (\x,\y) {\i};
+\foreach \x/\y in {0/1.5,1/1.5,2/1.5,1/.5,2/.5,3/.5} \draw[red,very thick] (\x-.14,\y)--(\x+.14,\y); \node at (1.5,-.9){$t=0,\ f=6$};\end{scope}
+\begin{scope}[shift={(6,0)}]\foreach \i/\x/\y in {1/0/2,2/1/2,3/2/2,4/3/2,5/0/1,6/1/1,7/2/1,8/3/1,9/0/0,10/1/0,11/2/0,12/3/0} \node[draw,minimum size=5.4mm] at (\x,\y) {\i};
+\foreach \x in {0,1,2,3} {\draw[red,very thick] (\x-.14,1.5)--(\x+.14,1.5); \draw[red,very thick] (\x-.14,.5)--(\x+.14,.5);} \node at (1.5,-.9){$t=2,\ f=8$};\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\paragraph{What we know to be known.}
+\begin{itemize}[nosep,leftmargin=*]
+\item $f=\beta_1(G)-(\beta_0(G)-1)+t$, since $P\cap G$ is a spanning forest. So for a fixed shape $s=\mathrm{const}+t-u$: each tear has to buy more than one useful adjacency.
+\item $G$ bipartite, $t=0$: adjacent elements differ by an odd number (contacts of lattice chains, HP model of protein folding). Free shape, $R$ a clique on a class, $t=0$: maximising $u$ is HP folding, NP-complete (Crescenzi et al.\ 1998).
+\item Some planar contact map has $G=P\cup R$ iff $P\cup R$ is planar (Koebe). Two pages with $P$ as spine suffice (bi-secondary structures of RNA).
+\item Existence of a tear-free layout on a given grid graph: NP-complete (Itai et al.\ 1982).
+\end{itemize}
+
+\paragraph{Question 1: tearing number.} Given $P$ and $R$, let $\tau(R)$ be the smallest number of edges of $P$ whose removal makes the rest of $P\cup R$ planar. All of $R$ has to stay; only the path may be cut.
+\begin{enumerate}[nosep,label=(\alph*),leftmargin=2em]
+\item Has this been studied, under any name? (Planar edge deletion with a set of undeletable edges; skewness relative to $R$.) If $R$ itself is not planar, $\tau$ is undefined.
+\item Is it NP-hard when $R$ is a \emph{linear forest} (each element joined to its next occurrence)? Then every vertex has degree at most 4 in $P\cup R$. Fixed-parameter in $\tau$?
+\item $\tau=0$ for nested $R$ and for $R=\{\{i,i+p\}\}$. Any bound in terms of the crossings of the chord diagram?
+\end{enumerate}
+
+\paragraph{Question 2: fixed shape.} Given a grid $a\times b$ and $R$, maximise $u-\kappa t$ over all bijections. With $R=\emptyset$ this is trivial. Is it a named problem (maximum common edge subgraph with a grid)? Approximation for strips of constant width?
+
+\paragraph{Question 3: lines.} Rows of free lengths, left-aligned; only consecutive rows touch. We maximise $u-\kappa t$ exactly by dynamic programming over (end, length of the last row) in $O(NL^2)$ for rows up to $L$. Is this in the literature (typesetting, dot plots, multiple alignment, matrix wrapping)? Can it be done in $O(NL)$ when $R$ is an equivalence relation?
+
+\paragraph{Question 4: wider neighbourhoods.} The identity counts pairs at distance 1 in $G$. Is there a useful analogue for pairs at distance at most $r$, or for maps in which a cell stands for an interval?
+
+\paragraph{Data.} $R$ = next occurrence. \emph{Goldberg Variations}: $N=2016$, $|R|=1984$, not planar; \emph{Eroica} I: $N=695$, $|R|=335$, not planar; II: $N=248$, $|R|=118$, not planar. Greedy insertion by lag keeps 1008, 164 and 74 relations.
+
+\vfill\noindent{\footnotesize \textbf{Most useful answers:} ``This is Theorem \dots\ in \dots''; a name for Question~1; or ``this is easy, because \dots''.}
+\end{document}

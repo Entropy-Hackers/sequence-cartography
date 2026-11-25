@@ -1,0 +1,13 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=Latex,m/.style={draw,rounded corners,minimum width=27mm,minimum height=13mm,align=center,fill=green!6}]
+\node[draw,thick,fill=blue!6,minimum width=120mm,minimum height=7mm] (I) at (0,0) {one reference order $I$, one selection $J\in\G(I)$};
+\node[m] (a) at (-4.8,2.4) {dramatic map\\acts, scenes};
+\node[m] (b) at (-1.6,2.4) {thematic map\\recurrences};
+\node[m] (c) at (1.6,2.4) {harmonic map\\keys};
+\node[m] (d) at (4.8,2.4) {performance map\\tempo, dynamics};
+\foreach \n/\x in {a/-4.8,b/-1.6,c/1.6,d/4.8} {\draw[->] (\n.250) -- node[left]{$\rho$} (\x-.25,.36); \draw[->,dashed] (\x+.25,.36) -- node[right]{$\rho^\sharp(J)$} (\n.290);}
+\end{tikzpicture}
+\caption{A Sequence Atlas. Maps do not talk to each other; each shows the common selection in its own marks and writes selections back as positions.}
+\label{fig:atlas}
+\end{figure}

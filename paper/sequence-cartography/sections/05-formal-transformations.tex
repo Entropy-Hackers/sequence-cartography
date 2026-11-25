@@ -1,0 +1,96 @@
+\section{Transformations, reference and operators}
+\label{sec:transformations}
+
+\subsection{Three transformations}
+\input{figures/semantic-enrichment}
+\emph{Enrichment} leads from a sequence to Semantic Spaces. It is not a function of $\Seq$: the same film has as many segmentations as analysts. We write $\alpha_{p}:\Seq\mapsto\Sem$ with the agent and activity $p$ as parameter and keep $p$ as provenance. \emph{Projection} $\pi_\theta:(\Seq,(\Sem_k))\mapsto\Car$ is a function once layout, scale and task parameters $\theta$ are fixed. \emph{Reference} $\rho$ is part of the map. The three close up in the condition of referential faithfulness $\rho=\gamma\circ\eta$ of \cref{def:map}: going from a mark to the sequence directly, or by way of what the mark denotes, gives the same place.
+
+\subsection{Inverse referencing}
+\label{sec:inverse}
+For $i\in I$ let $K_i=\{m\in K: i\in\rho(m)\}$. Referencing from the sequence to the map is \emph{impossible} at $i$ if $K_i=\emptyset$ (the map omits $i$), \emph{unique} if $|K_i|=1$, and \emph{ambiguous} if $|K_i|>1$ (several layers show it). Referencing from the map to the sequence is always defined; it is \emph{exact} for $m$ if $\rho(m)$ is a single element, \emph{convex} if it is an interval, and \emph{scattered} otherwise. A spiral with one mark per element is unique and exact; a page of a score with a heading is ambiguous at the heading; a table of contents is convex and unique at each level; an index is scattered.
+
+\subsection{Transfer of selections}
+\label{sec:transfer}
+A selection $A\subseteq K$ has an extent $\rho_*(A)=\bigcup_{m\in A}\rho(m)$. A set $J\subseteq I$ is shown in a map cautiously by $\rho^*(J)=\{m:\rho(m)\subseteq J\}$ or generously by $\rho^\sharp(J)=\{m:\rho(m)\cap J\neq\emptyset\}$.
+
+\begin{proposition}[Adjunction; elementary instance of \cite{perera2022galois}]
+\label{prop:adjunction}
+$\rho_*(A)\subseteq J\iff A\subseteq\rho^*(J)$. Hence $\rho_*\dashv\rho^*$ between the power sets of $K$ and $I$; $\rho^*\rho_*$ is a closure operator and $\rho_*\rho^*$ an interior operator.
+\end{proposition}
+\begin{proof}
+$\bigcup_{m\in A}\rho(m)\subseteq J$ iff $\rho(m)\subseteq J$ for all $m\in A$. The rest is the standard theory of Galois connections \cite{davey2002lattices}.
+\end{proof}
+
+\begin{proposition}[Lossless transfer]
+\label{prop:transfer}
+Let $\Car$ be a map with $\bigcup_m\rho(m)=I$. For every $J\subseteq I$,
+\[\rho_*\rho^*(J)\;\subseteq\;J\;\subseteq\;\rho_*\rho^\sharp(J).\]
+The first inclusion is an equality iff $J$ is a union of references $\rho(m)$. If the references are pairwise disjoint, the same condition is necessary and sufficient for the second.
+\end{proposition}
+\begin{proof}
+The inclusions are clear, the second by the covering assumption. $\rho_*\rho^*(J)$ is the union of all references contained in $J$, hence equals $J$ iff $J$ is a union of references. If the references partition $I$ and $J=\bigcup_{m\in A}\rho(m)$, then $\rho^\sharp(J)=A$. Conversely $J=\rho_*\rho^\sharp(J)$ exhibits $J$ as a union of references.
+\end{proof}
+
+So a selection survives a passage through a coarser map exactly when it is expressible there, and what is lost is bounded on both sides. The consequence for software is a rule rather than a theorem: \emph{keep the selection as a set $J\in\G(I)$ and derive its appearance in every map}. Then a change of map, however coarse, loses nothing, because nothing is ever read back. A system that stores selected marks loses on every passage.
+
+\subsection{What is invariant}
+\label{sec:invariants}
+Candidate invariants fall into three classes.
+\begin{description}[leftmargin=1.2em,style=nextline]
+\item[Invariants of the model] depend on $\Seq$ and $(\Sem_k)$ only and are the same for all maps because maps do not enter: coordinates and charts, identity of entities, groundings and their Boolean relations, containment, typed relations, provenance. To say that they are invariant is to say that projection is a function \emph{of} them; it becomes a checkable property of an implementation, not of the mathematics.
+\item[Invariants of a map's shape] are properties of the map that do not depend on which element sits where: the first Betti number of its adjacency graph and the resulting balance (\cref{thm:balance}), its bipartiteness (\cref{thm:parity}), its bandwidth (\cref{thm:bandwidth}). These are theorems.
+\item[Obligations of identity] are kept by construction or not at all: the current selection, the position of the reader, annotations made in one map and expected in another. \Cref{prop:transfer} states under which discipline they hold.
+\end{description}
+
+\subsection{Operators}
+\label{sec:operators}
+\Cref{tab:operators} gives the candidate operators a type. Those in the first block change which sequence is meant, the second block changes interpretations, the third only maps. The distinction is what matters in practice: the first block produces a \emph{new} sequence with an itinerary back to the old one.
+
+\begin{table}[t]
+\centering\small
+\caption{Operators. $\mathbf S,\mathbf M,\mathbf C$: sequences, Semantic Spaces, maps. ``Inverse'': what undoes it, and at what price.}
+\label{tab:operators}
+\begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Operator & Type & Definition & Inverse\\
+\midrule
+reorder, filter, navigate & $\mathbf S\to\mathbf S$ & $\varphi^*$ for a bijective, injective, arbitrary itinerary & $(\varphi^{-1})^*$ for bijections; otherwise kept by remembering $\varphi$\\
+align, synchronise & $\mathbf S\times\mathbf S\to$ bundle & add a monotone relation & forget it\\
+\midrule
+segment & $\mathbf S\to\mathbf M$ & a partition of $I$ into convex sets & forget it\\
+split, merge & $\mathbf M\to\mathbf M$ & refine, coarsen a partition & merge undoes split; split undoes merge only with the old boundary kept as provenance\\
+annotate, link & $\mathbf M\to\mathbf M$ & add entity with grounding, add relation & remove\\
+aggregate & $\mathbf M\to\mathbf M$ & quotient by an equivalence on $V$, union of groundings & none without the equivalence\\
+compare & $\mathbf M\times\mathbf M\to\mathbf M$ & common refinement with two provenances & the two projections\\
+\midrule
+project & $\mathbf S\times\mathbf M\to\mathbf C$ & $\pi_\theta$ & $\rho$, up to \cref{prop:transfer}\\
+generalise & $\mathbf C\to\mathbf C$ & replace marks by one with the union of their references & none without the finer map\\
+fold, unfold & $\mathbf C\to\mathbf C$ & change $\lambda$ with $K,\rho,\eta$ fixed & each other\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A few laws hold and are easily checked: $\varphi^*$ is contravariantly functorial (\cref{prop:closure}); partitions of $I$ into convex sets form a lattice in which \emph{compare} is the meet; \emph{fold} and \emph{unfold} generate a groupoid of maps with the same $(K,\rho,\eta)$, on which selections act trivially. We do not call this an algebra of sequence cartography. The operators are of different types, the interesting ones are not invertible, and no normal form or completeness result is known to us. Their use is to say precisely what an action in a system changes. In particular, ``fold'' changes nothing but the layout, which is why a map can be rolled and unrolled without loss while ``generalise'' cannot be undone from the map alone.
+\input{figures/map-to-score-transformation}
+
+\subsection{From map to score and back}
+\label{sec:mapscore}
+A rolled map shows the whole and lets nobody read; an unrolled, multi-line map can be read and shows a small part. Let $\Car_0$ be the overview with references the cells of a partition $Q_0$ of $I$ and $\Car_1$ the detail with a finer partition $Q_1$. The passage is continuous in the sense of identity if there is a family $\Car_t$ with constant $(K,\rho,\eta)$, where $K=Q_1$, and only the layout depends on $t$: marks of the overview are then \emph{groups} of marks of the detail, not other marks. Three consequences: the selection $J$ is constant; the reader's place, an element $i_0$, has exactly one mark at every $t$ if the family is positional; and orientation can be kept by requiring that the display position of the mark of $i_0$ be constant (a condition on $\lambda_t$, satisfiable by translation). Whether readers keep their orientation is an empirical matter \hypothesis.
+
+\subsection{Navigation as a derived sequence}
+\label{sec:navigation}
+A navigation history is a map $\varphi:\{1,\dots,r\}\to I$, hence an itinerary, and $\varphi^*\Seq$ is a sequence which can itself be segmented, annotated and mapped (\cref{prop:closure}). Kinds of navigation differ in the graph they walk on: \emph{sequential} reading uses the covering relation of $I$; \emph{hierarchical} navigation the graph of headings; \emph{semantic} navigation the relations $E$ between groundings; \emph{cartographic} navigation the adjacency of marks in the display. Exploratory navigation mixes them, and a reading path is the result that is kept. For an itinerary define
+\begin{align*}
+\text{coverage}&=|\varphi(J)|/|I|, & \text{redundancy}&=1-|\varphi(J)|/|J|, & \text{continuity}&=\frac{\#\text{ sequential steps}}{|J|-1}.
+\end{align*}
+Continuity measures how much of the context given by order is preserved. The three are not independent.
+
+\begin{proposition}
+\label{prop:context}
+Let $I$ be finite with $N$ elements and let $\varphi$ visit exactly the elements of $U\subseteq I$, $|U|=n$, where $U$ consists of $c$ maximal intervals. Without redundancy, $\varphi$ has at most $n-c$ sequential steps, and this is attained by reading the intervals one after the other, in any of $c!$ orders.
+\end{proposition}
+\begin{proof}
+A sequential step joins two consecutive elements of $U$ in the same interval. Without redundancy each of the $n-c$ such pairs is used at most once.
+\end{proof}
+
+So the price in context of reading a theme that occurs in $c$ places is exactly $c-1$ breaks, whatever the path; a map can make the breaks short, but not fewer. That recurrence links shorten the way is quantified in \cref{tab:both}: on the \emph{Goldberg Variations} the mean distance between two of the 2016 elements is 672 steps in the order, 35 with headings and a table of contents, 27 with links to the next recurrence, and 14 with both. Such numbers concern the graph, not people; whether a user \emph{finds} the short way depends on what is visible locally \cite{furnas1997navigation}.

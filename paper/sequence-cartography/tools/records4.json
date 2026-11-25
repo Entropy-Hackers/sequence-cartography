@@ -1,0 +1,1200 @@
+{
+ "marchionini2006exploratory": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1145/1121949.1121979",
+   "type": "journal-article",
+   "title": [
+    "Exploratory search"
+   ],
+   "subtitle": [
+    "from finding to understanding"
+   ],
+   "author": [
+    {
+     "given": "Gary",
+     "family": "Marchionini",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "University of North Carolina at Chapel Hill"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Communications of the ACM"
+   ],
+   "event": null,
+   "volume": "49",
+   "issue": "4",
+   "page": "41-46",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2006,
+      4
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2006,
+      4
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2006,
+      4
+     ]
+    ]
+   },
+   "publisher": "Association for Computing Machinery (ACM)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1145/1121949.1121979"
+  }
+ },
+ "bates1989berrypicking": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1108/eb024320",
+   "type": "journal-article",
+   "title": [
+    "The design of browsing and berrypicking techniques for the online search interface"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Marcia J.",
+     "family": "Bates",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Online Review"
+   ],
+   "event": null,
+   "volume": "13",
+   "issue": "5",
+   "page": "407-424",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1989,
+      5,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1989,
+      5,
+      1
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Emerald",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1108/eb024320"
+  }
+ },
+ "pirolli1999foraging": {
+  "ok": false,
+  "sim": 0.85,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.1093/acprof:oso/9780195173321.003.0001",
+   "type": "book-chapter",
+   "title": [
+    "Information Foraging Theory"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Peter",
+     "family": "Pirolli",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Information Foraging Theory"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": "3-29",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2007,
+      5,
+      3
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2007,
+      5,
+      3
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Oxford University Press",
+   "ISBN": [
+    "9780195173321"
+   ],
+   "URL": "https://doi.org/10.1093/acprof:oso/9780195173321.003.0001"
+  }
+ },
+ "furnas1997navigation": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1145/258549.258800",
+   "type": "proceedings-article",
+   "title": [
+    "Effective view navigation"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "George W.",
+     "family": "Furnas",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "School of Information, University of Michigan"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Proceedings of the ACM SIGCHI Conference on Human factors in computing systems"
+   ],
+   "event": {
+    "name": "CHI97: ACM Conference on Human Factors & Computing Systems",
+    "location": "Atlanta Georgia USA",
+    "acronym": "CHI97",
+    "sponsor": [
+     "SIGCHI ACM Special Interest Group on Computer-Human Interaction"
+    ]
+   },
+   "volume": null,
+   "issue": null,
+   "page": "367-374",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1997,
+      3,
+      27
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1997,
+      3,
+      27
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      1997,
+      3,
+      27
+     ]
+    ]
+   },
+   "publisher": "ACM",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1145/258549.258800"
+  }
+ },
+ "conklin1987hypertext": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1109/mc.1987.1663693",
+   "type": "journal-article",
+   "title": [
+    "Hypertext: An Introduction and Survey"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "family": "Conklin",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Computer"
+   ],
+   "event": null,
+   "volume": "20",
+   "issue": "9",
+   "page": "17-41",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1987,
+      9
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1987,
+      9
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1109/mc.1987.1663693"
+  }
+ },
+ "callan1994passage": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1007/978-1-4471-2099-5_31",
+   "type": "book-chapter",
+   "title": [
+    "Passage-Level Evidence in Document Retrieval"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "James P.",
+     "family": "Callan",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "SIGIR ’94"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": "302-310",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1994
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1994
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Springer London",
+   "ISBN": [
+    "9783540198895",
+    "9781447120995"
+   ],
+   "URL": "https://doi.org/10.1007/978-1-4471-2099-5_31"
+  }
+ },
+ "zellweger1989scripted": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1145/74224.74225",
+   "type": "proceedings-article",
+   "title": [
+    "Scripted documents: a hypermedia path mechanism"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "P. T.",
+     "family": "Zellweger",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Proceedings of the second annual ACM conference on Hypertext  - HYPERTEXT '89"
+   ],
+   "event": {
+    "name": "the second annual ACM conference",
+    "location": "Pittsburgh, Pennsylvania, United States",
+    "acronym": "HYPERTEXT '89",
+    "number": "2",
+    "sponsor": [
+     "SIGGROUP, ACM Special Interest Group on Supporting Group Work",
+     "SIGCHI, ACM Special Interest Group on Computer-Human Interaction",
+     "SIGIR, ACM Special Interest Group on Information Retrieval"
+    ],
+    "start": {
+     "date-parts": [
+      [
+       1989
+      ]
+     ]
+    }
+   },
+   "volume": null,
+   "issue": null,
+   "page": "1-14",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1989
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1989
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "ACM Press",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1145/74224.74225"
+  }
+ },
+ "hopcroft1974planarity": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1145/321850.321852",
+   "type": "journal-article",
+   "title": [
+    "Efficient Planarity Testing"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "John",
+     "family": "Hopcroft",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Department of Computer Science, Cornell University, Ithaca, New York"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Robert",
+     "family": "Tarjan",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Department of Electrical Engineering, University of California, Berkeley, CA and Cornell University, Ithaca, New York"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Journal of the ACM"
+   ],
+   "event": null,
+   "volume": "21",
+   "issue": "4",
+   "page": "549-568",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1974,
+      10
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1974,
+      10
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      1974,
+      10
+     ]
+    ]
+   },
+   "publisher": "Association for Computing Machinery (ACM)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1145/321850.321852"
+  }
+ },
+ "bernhart1979book": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1016/0095-8956(79)90021-2",
+   "type": "journal-article",
+   "title": [
+    "The book thickness of a graph"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Frank",
+     "family": "Bernhart",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Paul C",
+     "family": "Kainen",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Journal of Combinatorial Theory, Series B"
+   ],
+   "event": null,
+   "volume": "27",
+   "issue": "3",
+   "page": "320-331",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1979,
+      12
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1979,
+      12
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Elsevier BV",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1016/0095-8956(79)90021-2"
+  }
+ },
+ "halasz1994dexter": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1145/175235.175237",
+   "type": "journal-article",
+   "title": [
+    "The Dexter hypertext reference model"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Frank",
+     "family": "Halasz",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Xerox, Palo Alto, CA"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Mayer",
+     "family": "Schwartz",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Tektronix, Inc., Beaverton, OR"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": [
+    {
+     "given": "Kaj",
+     "family": "Grønbæk",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "editor"
+      }
+     ]
+    },
+    {
+     "given": "Randall H.",
+     "family": "Trigg",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "editor"
+      }
+     ]
+    }
+   ],
+   "container-title": [
+    "Communications of the ACM"
+   ],
+   "event": null,
+   "volume": "37",
+   "issue": "2",
+   "page": "30-39",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1994,
+      2
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1994,
+      2
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      1994,
+      2
+     ]
+    ]
+   },
+   "publisher": "Association for Computing Machinery (ACM)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1145/175235.175237"
+  }
+ },
+ "white2009exploratory": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1007/978-3-031-02260-9",
+   "type": "book",
+   "title": [
+    "Exploratory Search"
+   ],
+   "subtitle": [
+    "Beyond the Query—Response Paradigm"
+   ],
+   "author": [
+    {
+     "given": "Ryen W.",
+     "family": "White",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Resa A.",
+     "family": "Roth",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Synthesis Lectures on Information Concepts, Retrieval, and Services"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2009
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2009
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2022,
+      3,
+      10
+     ]
+    ]
+   },
+   "publisher": "Springer International Publishing",
+   "ISBN": [
+    "9783031011320",
+    "9783031022609"
+   ],
+   "URL": "https://doi.org/10.1007/978-3-031-02260-9"
+  }
+ },
+ "woods1984visual": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1016/s0020-7373(84)80043-7",
+   "type": "journal-article",
+   "title": [
+    "Visual momentum: a concept to improve the cognitive coupling of person and computer"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "David D.",
+     "family": "Woods",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "International Journal of Man-Machine Studies"
+   ],
+   "event": null,
+   "volume": "21",
+   "issue": "3",
+   "page": "229-244",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1984,
+      9
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1984,
+      9
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Elsevier BV",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1016/s0020-7373(84)80043-7"
+  }
+ },
+ "hearst1995tilebars": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1145/223904.223912",
+   "type": "proceedings-article",
+   "title": [
+    "TileBars"
+   ],
+   "subtitle": [
+    "visualization of term distribution information in full text information access"
+   ],
+   "author": [
+    {
+     "given": "Marti A.",
+     "family": "Hearst",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Proceedings of the SIGCHI conference on Human factors in computing systems - CHI '95"
+   ],
+   "event": {
+    "name": "the SIGCHI conference",
+    "location": "Denver, Colorado, United States",
+    "acronym": "CHI '95",
+    "sponsor": [
+     "SIGCHI, ACM Special Interest Group on Computer-Human Interaction"
+    ],
+    "start": {
+     "date-parts": [
+      [
+       1995,
+       5,
+       7
+      ]
+     ]
+    },
+    "end": {
+     "date-parts": [
+      [
+       1995,
+       5,
+       11
+      ]
+     ]
+    }
+   },
+   "volume": null,
+   "issue": null,
+   "page": "59-66",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1995
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1995
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "ACM Press",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1145/223904.223912"
+  }
+ },
+ "gonzalez1985treemap": {
+  "ok": false,
+  "sim": 0.55,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1016/0012-365x(93)90340-y",
+   "type": "journal-article",
+   "title": [
+    "A polynomial time circle packing algorithm"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Bojan",
+     "family": "Mohar",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Discrete Mathematics"
+   ],
+   "event": null,
+   "volume": "117",
+   "issue": "1-3",
+   "page": "257-263",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1993,
+      7
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1993,
+      7
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Elsevier BV",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1016/0012-365x(93)90340-y"
+  }
+ },
+ "stephenson2005circle": {
+  "ok": false,
+  "sim": 0.64,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.1090/clrm/040/06",
+   "type": "book-chapter",
+   "title": [
+    "Circle Packing"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "family": "Ken Stephenson (text and software)",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Classroom Resource Materials",
+    "Explorations in Complex Analysis"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": "317-344",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2012
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2012
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "American Mathematical Society",
+   "ISBN": [
+    "9781614441083",
+    "9781470462260",
+    "9780883857786"
+   ],
+   "URL": "https://doi.org/10.1090/clrm/040/06"
+  }
+ },
+ "baeza1997toward": {
+  "ok": false,
+  "sim": 0.57,
+  "author": false,
+  "year": false,
+  "item": {
+   "DOI": "10.1145/122974.123011",
+   "type": "proceedings-article",
+   "title": [
+    "Structure, navigation, and hypertext"
+   ],
+   "subtitle": [
+    "the status of the navigation problem"
+   ],
+   "author": [
+    {
+     "given": "Mark",
+     "family": "Bernstein",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    },
+    {
+     "given": "Peter J.",
+     "family": "Brown",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    },
+    {
+     "given": "Mark",
+     "family": "Frisse",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    },
+    {
+     "given": "Robert",
+     "family": "Glushko",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    },
+    {
+     "given": "Polle",
+     "family": "Zellweger",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    },
+    {
+     "given": "George",
+     "family": "Landow",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Proceedings of the third annual ACM conference on Hypertext  - HYPERTEXT '91"
+   ],
+   "event": {
+    "name": "the third annual ACM conference",
+    "location": "San Antonio, Texas, United States",
+    "acronym": "HYPERTEXT '91",
+    "number": "3",
+    "sponsor": [
+     "SIGCHI, ACM Special Interest Group on Computer-Human Interaction",
+     "SIGIR, ACM Special Interest Group on Information Retrieval",
+     "SIGLINK, Hypertext, Hypermedia, and Web",
+     "SIGWEB, ACM Special Interest Group on Hypertext, Hypermedia, and Web",
+     "SIGGROUP, ACM Special Interest Group on Supporting Group Work"
+    ],
+    "start": {
+     "date-parts": [
+      [
+       1991,
+       12,
+       15
+      ]
+     ]
+    },
+    "end": {
+     "date-parts": [
+      [
+       1991,
+       12,
+       18
+      ]
+     ]
+    }
+   },
+   "volume": null,
+   "issue": null,
+   "page": "363-366",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1991
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1991
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "ACM Press",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1145/122974.123011"
+  }
+ }
+}

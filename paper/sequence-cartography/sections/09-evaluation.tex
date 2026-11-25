@@ -1,0 +1,92 @@
+\section{Evaluation}
+\label{sec:evaluation}
+
+\subsection{Measures}
+\begin{table}[t]
+\centering\small
+\caption{Measures of a positional map. Those above the line are reported in this paper.}
+\label{tab:metrics}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Measure & Definition\\
+\midrule
+tears & $t=|P\setminus G|$\\
+non-sequential adjacency & $f=|G\setminus P|$; by \cref{thm:balance} equal to $\beta_1+t$ for connected $G$\\
+useful, spurious & $u=|(G\setminus P)\cap R|$, $s=f-u$\\
+lag of neighbours & mean and maximum of $|i-j|$ over $G\setminus P$\\
+realisability & planarity of $P\cup R$; number of relations kept\\
+walking distance & mean of $d_{P\cup R}$, with and without headings\\
+\midrule
+crowding & area per element; smallest mark in display units\\
+stability & share of elements that move by more than $\delta$ when one is inserted\\
+neighbourhood ranks & trustworthiness and continuity \cite{venna2006local} with $d_P$ and $d_{P\cup R}$\\
+landmark access & distance from an element to the nearest heading visible at a given scale\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Computational results}
+\label{sec:results}
+All numbers in this section were computed by the scripts in \texttt{experiments/}, which regenerate the tables. Adjacency on grids means a common side; for the Archimedean spiral it means a common side of Voronoi cells no longer than 1.75 times the median distance of neighbours, so its budget is that of a triangulation and about twice that of a grid.
+
+\paragraph{The balance.} It holds on 25 layouts (raster, serpentine, Hilbert, Morton, rectangular spiral, $8^2$ to $128^2$ cells) and on 200 random arrangements on grids of random size. \Cref{tab:balance} gives two sizes. The tear-free layouts have the same $f$; they differ in the lags. At $N=4096$ the mean lag of neighbours is 65 for the serpentine, 78 for the Hilbert curve and 168 for the rectangular spiral, and the maximum 127, 3413 and 251.
+
+\begin{table}[t]\centering\small
+\caption{Tears, non-sequential adjacencies and lags on $m\times m$ cells.}
+\label{tab:balance}
+\input{tables/generated-balance}
+\end{table}
+
+\paragraph{Goldberg Variations.} The performed order of the aria, thirty variations and the aria da capo has 126 halves; each is divided into 16 slots, one per bar of the ground in the aria's counting, so that $N=2016$. Two slots are related if they have the same half (A or B) and the same place in it; this follows from the score and was not fitted. \Cref{tab:goldberg}: \emph{no} fixed layout near the shape of a square shows any of it, as \cref{thm:parity} predicts for the tear-free ones. The spiral of our demonstrator shows 131 of 3871 (3.4\,\%). Breaking the line at every movement, 31 tears, makes 1936 of 1952 adjacencies useful (99.2\,\%). The dynamic programme, knowing nothing of movements, returns lines of 64 slots, which is the length of one variation with its repeats, and spends the whole budget. This is a positive control: the period is there by construction of the work.
+
+\begin{table}[t]\centering\small
+\caption{\emph{Goldberg Variations}, $N=2016$ slots.}
+\label{tab:goldberg}
+\input{tables/generated-goldberg}
+\end{table}
+
+\paragraph{Eroica.} For the first two movements the published theme labels \cite{gotham2025hauptstimme} are taken per bar (695 and 248 bars). Two bars are related if they carry the same label in different runs. Here the structure is irregular, and a label says which theme is present, not where in it one is. \Cref{tab:eroica1,tab:eroica2}: fixed layouts realise between 15 and 87 relations in the first movement, the spiral with equal arcs 128, at twice the budget; the best constant width 135 with 5 tears, and optimal line breaks 172 with 9. In the second movement the optimum makes 91 of 130 adjacencies useful. Breaking at \emph{every} change of theme shows nothing, because consecutive lines then carry different themes by construction. Semantic line breaks are not breaks at semantic boundaries; they are breaks at the boundaries that bring related things together.
+
+\begin{table}[t]\centering\small
+\caption{\emph{Eroica}, first movement, $N=695$ bars; related: same theme label in different runs.}
+\label{tab:eroica1}
+\input{tables/generated-eroica1}
+\end{table}
+\begin{table}[t]\centering\small
+\caption{\emph{Eroica}, second movement, $N=248$ bars.}
+\label{tab:eroica2}
+\input{tables/generated-eroica2}
+\end{table}
+
+\paragraph{Planted recurrence.} For a relation of constant lag $p$ repeated 24 times, \cref{tab:synthetic} shows the parity effect: $p=16$ gives nothing for serpentine and Hilbert layouts, $p=17$ a little. Rows or equal-angle windings of length $p$ give everything.
+
+\begin{table}[t]\centering\small
+\caption{Planted recurrence of period $p$, 24 repetitions.}
+\label{tab:synthetic}
+\input{tables/generated-synthetic}
+\end{table}
+
+\paragraph{Both at once.} \Cref{tab:both}: relating each element to its next recurrence only, order and recurrence together are not planar in any of the three works. A greedy insertion by increasing lag keeps between one half and two thirds of the relations in the plane, a lower bound for the best possible.
+
+\begin{table}[t]\centering\small
+\caption{Order and next recurrence together: planarity, number of relations kept by greedy insertion, and mean number of steps between two elements in the order ($P$), with headings and a table of contents, with recurrence links, and with all.}
+\label{tab:both}
+\input{tables/generated-both}
+\end{table}
+
+\paragraph{Cost.} The programme of \cref{prop:dp} with $L=300$ takes a few seconds for $N=2016$; complexity is linear in $N$ for fixed $L$. Planarity testing is linear; the greedy insertion is not.
+
+\paragraph{Limits of these results.} Three works by two composers are not a sample. The relations are defined by us or by annotators, and a different relation gives different numbers. Adjacency counts treat all neighbours as equal. A useful adjacency is useful only if a reader sees it.
+
+\subsection{Planned study with people}
+\label{sec:study}
+\planned{} The design must separate the benefit of the model from that of a layout. It crosses two factors.
+\begin{description}[leftmargin=1.2em,style=nextline]
+\item[Layout] (between participants to limit transfer): single scrolling line; equal-width lines; equal-arc spiral; semantic lines by \cref{prop:dp}.
+\item[Semantics and reference] (within): none; headings only; headings and recurrence links with selections carried between overview and detail.
+\end{description}
+Every layout shows the same marks; only $\lambda$ changes. Materials: matched pairs of pieces and films not used before, with recurrences placed by the experimenter at even and odd lags. Tasks: find a position; name the segment at a position; decide whether two marked passages are the same theme; count recurrences; describe the order of parts; return to a passage seen earlier; find the same passage after a change of map. Dependent measures: time, accuracy, number of steps (an itinerary, so continuity and redundancy of \cref{sec:navigation} apply), orientation by pointing to the place in the overview, and a written summary scored blind for coverage of the work's parts \cite{north2006insight}. Workload by NASA-TLX \cite{hart1988tlx}; SUS \cite{brooke1996sus} only for the system as a whole, not for comparing layouts.
+
+Predictions, stated in advance: (H1) recurrence tasks improve with $u/f$, whatever the layout; (H2) position tasks do not, and may be worse with lines of unequal length; (H3) return after a change of map depends on the reference factor and not on the layout; (H4) equal-arc spirals do not beat lines on any task except comparing durations. H4 is a prediction against our own demonstrator, consistent with \cite{dibartolomeo2020shape}. Sample size is to be fixed by a power analysis from a pilot; analysis by mixed models with participants and pieces as random effects; preregistration before data collection. Which kind of evaluation answers which question is discussed by \citet{lam2012evaluation}.
+
+\paragraph{Ablations.} Without headings; without links; with links as arcs but no adjacency; with adjacency but no colour; with coordinated selection stored as marks instead of reference sets (the discipline that \cref{prop:transfer} warns against).

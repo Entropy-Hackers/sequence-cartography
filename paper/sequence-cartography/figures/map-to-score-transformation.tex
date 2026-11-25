@@ -1,0 +1,21 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=Latex]
+\begin{scope}
+\draw[line width=3pt,gray!50,domain=2:24,samples=260,variable=\t,smooth] plot ({.06*\t*cos(\t r)},{.06*\t*sin(\t r)});
+\draw[line width=3pt,orange,domain=15:17.2,samples=60,variable=\t,smooth] plot ({.06*\t*cos(\t r)},{.06*\t*sin(\t r)});
+\fill[red] ({.06*16*cos(16 r)},{.06*16*sin(16 r)}) circle (2pt);
+\node at (0,-1.9){$\Car_0$: rolled, the whole};
+\end{scope}
+\draw[->,thick] (2,0)--node[above]{$\lambda_t$}node[below]{$K,\rho,\eta$ fixed}(4,0);
+\begin{scope}[shift={(4.6,-1.2)}]
+\foreach \y in {2.4,1.6,.8,0} \draw[line width=5pt,gray!50] (0,\y)--(6,\y);
+\draw[line width=5pt,orange] (2.2,1.6)--(6,1.6) (0,.8)--(1.4,.8);
+\fill[red] (4.4,1.6) circle (2.4pt);
+\foreach \y in {2.4,1.6,.8,0} \foreach \x in {0,.5,...,6} \draw (\x,\y-.12)--(\x,\y+.12);
+\node at (3,-.7){$\Car_1$: unrolled, a part that can be read};
+\end{scope}
+\end{tikzpicture}
+\caption{From map to score. The selection (orange) and the place of the reader (red) are sets of positions and stay what they are; only the layout changes.}
+\label{fig:mapscore}
+\end{figure}

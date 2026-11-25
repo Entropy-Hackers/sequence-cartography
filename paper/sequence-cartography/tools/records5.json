@@ -1,0 +1,587 @@
+{
+ "dill1985folding": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1021/bi00327a032",
+   "type": "journal-article",
+   "title": [
+    "Theory for the folding and stability of globular proteins"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Ken A.",
+     "family": "Dill",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Biochemistry"
+   ],
+   "event": null,
+   "volume": "24",
+   "issue": "6",
+   "page": "1501-1509",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1985,
+      3,
+      12
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1985,
+      3,
+      12
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2002,
+      5,
+      1
+     ]
+    ]
+   },
+   "publisher": "American Chemical Society (ACS)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1021/bi00327a032"
+  }
+ },
+ "lau1989lattice": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1021/ma00200a030",
+   "type": "journal-article",
+   "title": [
+    "A lattice statistical mechanics model of the conformational and sequence spaces of proteins"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Kit Fun",
+     "family": "Lau",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Ken A.",
+     "family": "Dill",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Macromolecules"
+   ],
+   "event": null,
+   "volume": "22",
+   "issue": "10",
+   "page": "3986-3997",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1989,
+      10
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1989,
+      10
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2002,
+      5,
+      1
+     ]
+    ]
+   },
+   "publisher": "American Chemical Society (ACS)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1021/ma00200a030"
+  }
+ },
+ "hart1996threeeighths": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1145/225058.225106",
+   "type": "proceedings-article",
+   "title": [
+    "Fast protein folding in the hydrophobic-hydrophilic model within three-eights of optimal"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "William E.",
+     "family": "Hart",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Sorin",
+     "family": "Istrail",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Proceedings of the twenty-seventh annual ACM symposium on Theory of computing  - STOC '95"
+   ],
+   "event": {
+    "name": "the twenty-seventh annual ACM symposium",
+    "location": "Las Vegas, Nevada, United States",
+    "acronym": "STOC '95",
+    "number": "27",
+    "sponsor": [
+     "SIGACT, ACM Special Interest Group on Algorithms and Computation Theory"
+    ],
+    "start": {
+     "date-parts": [
+      [
+       1995,
+       5,
+       29
+      ]
+     ]
+    },
+    "end": {
+     "date-parts": [
+      [
+       1995,
+       6,
+       1
+      ]
+     ]
+    }
+   },
+   "volume": null,
+   "issue": null,
+   "page": "157-168",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1995
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1995
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "ACM Press",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1145/225058.225106"
+  }
+ },
+ "berger1998hp": {
+  "ok": true,
+  "sim": 0.95,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1145/279069.279080",
+   "type": "proceedings-article",
+   "title": [
+    "Protein folding in the hydrophobic-hydrophilic (<i>HP</i>) is NP-complete"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Bonnie",
+     "family": "Berger",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Tom",
+     "family": "Leighton",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Proceedings of the second annual international conference on Computational molecular biology  - RECOMB '98"
+   ],
+   "event": {
+    "name": "the second annual international conference",
+    "location": "New York, New York, United States",
+    "acronym": "RECOMB '98",
+    "number": "2",
+    "sponsor": [
+     "SIGACT, ACM Special Interest Group on Algorithms and Computation Theory"
+    ],
+    "start": {
+     "date-parts": [
+      [
+       1998,
+       3,
+       22
+      ]
+     ]
+    },
+    "end": {
+     "date-parts": [
+      [
+       1998,
+       3,
+       25
+      ]
+     ]
+    }
+   },
+   "volume": null,
+   "issue": null,
+   "page": "30-39",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1998
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1998
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "ACM Press",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1145/279069.279080"
+  }
+ },
+ "crescenzi1998complexity": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1089/cmb.1998.5.423",
+   "type": "journal-article",
+   "title": [
+    "On the Complexity of Protein Folding"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "PIERLUIGI",
+     "family": "CRESCENZI",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "DEBORAH",
+     "family": "GOLDMAN",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "CHRISTOS",
+     "family": "PAPADIMITRIOU",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "ANTONIO",
+     "family": "PICCOLBONI",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "MIHALIS",
+     "family": "YANNAKAKIS",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Journal of Computational Biology"
+   ],
+   "event": null,
+   "volume": "5",
+   "issue": "3",
+   "page": "423-465",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1998,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1998,
+      1
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "SAGE Publications",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1089/cmb.1998.5.423"
+  }
+ },
+ "haslinger1999pseudoknots": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1006/bulm.1998.0085",
+   "type": "journal-article",
+   "title": [
+    "RNA Structures with Pseudo-knots: Graph-theoretical, Combinatorial, and Statistical Properties"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "C",
+     "family": "Haslinger",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Bulletin of Mathematical Biology"
+   ],
+   "event": null,
+   "volume": "61",
+   "issue": "3",
+   "page": "437-467",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1999,
+      5
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1999,
+      5
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Springer Science and Business Media LLC",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1006/bulm.1998.0085"
+  }
+ },
+ "newman2002square": {
+  "ok": false,
+  "sim": 0.91,
+  "author": false,
+  "year": false,
+  "item": {
+   "DOI": "10.1089/cmb.2016.0015",
+   "type": "journal-article",
+   "title": [
+    "A New Heuristic Algorithm for Protein Folding in the HP Model"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Metodi",
+     "family": "Traykov",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Department of Informatics, Center for Advanced Bioinformatics Research, South-West University Neofit Rilski, Blagoevgrad, Bulgaria."
+      }
+     ],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    },
+    {
+     "given": "Slav",
+     "family": "Angelov",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Department of Informatics, New Bulgarian University, Sofia, Bulgaria."
+      }
+     ],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    },
+    {
+     "given": "Nicola",
+     "family": "Yanev",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Institute of Mathematics and Informatics, Bulgarian Academy of Sciences, Sofia, Bulgaria."
+      }
+     ],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Journal of Computational Biology"
+   ],
+   "event": null,
+   "volume": "23",
+   "issue": "8",
+   "page": "662-668",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2016,
+      8
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2016,
+      8
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "SAGE Publications",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1089/cmb.2016.0015"
+  }
+ }
+}

@@ -1,0 +1,97 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern,microtype}
+\usepackage[margin=18mm,columnsep=7mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,xcolor,tikz,enumitem,graphicx}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\Seq}{\mathcal S}\newcommand{\Sem}{\mathcal M}\newcommand{\Car}{\mathcal C}\newcommand{\G}{\mathcal G}
+\title{\bfseries Sequence Cartography: Semantic and Geometric Projections of Complex Sequential Information}
+\author{Heimo M\"uller\and Andreas Holzinger\and Peter Ferschin}
+% affiliations, order and consent to be confirmed
+\date{\small Draft for IV 2027 (InfVis). Venue, format and deadline to be verified.}
+\begin{document}
+\maketitle
+\begin{abstract}
+Films, scores, genomes and recordings are long and ordered, and what we look for in them, scenes, themes, genes, is not in the order itself. We present Sequence Cartography, a way of building maps of such material that keeps three things apart: the reference order, any number of interpretations grounded in it, and any number of maps that refer back to it. The model generalises Movie Maps (IV '99) from film to ordered information and has been implemented in one system for film, music, a genome and measured signals. We describe its maps, from a rolled overview to score-like lines, the rule by which selections survive a change of map, and layouts whose line breaks are chosen by the material. In a computation on the complete \emph{Goldberg Variations}, breaking lines at movements places 99\,\% of vertically adjacent passages so that they correspond, against none for square row-by-row, serpentine and Hilbert layouts and 3\,\% for the spiral overview. A study with users remains to be done.
+\end{abstract}
+
+\section{Introduction}
+At this conference in 1999, \emph{Movie Maps} \cite{mueller1999moviemaps} described a film on four levels, physical, image, object and discourse, and drew the descriptions over screen time: OM-images for movement, rows for persons, places and sounds, arcs for the plot. A film became a book with an overview page, and a browser. The authors compared the map to ``a visual script, similar to a score''. A later version appeared in \cite{mueller2000semantic}; the time section, one pixel column per frame, is older \cite{uray1998visualizing}.
+
+A score, however, is not only a comparison. It is itself a map of something ordered, with synchronous voices, a reference grid and instructions to leave the written order. So is a book with chapters and an index, and so is a genome browser with its tracks \cite{kent2002browser}. This paper asks what these have in common and whether one system can serve them. The contributions are (1) a model that separates order, interpretation and map, (2) an implementation across four domains, (3) semantically adaptive lines, with a first computational comparison. The distinction of the three layers has precedents, above all in annotation graphs \cite{bird2001annotation}, in the reference model of visualization \cite{card1999readings} and in the recent model of musical timelines \cite{hentschel2026align}. Nor is the system dependent on how interpretations come about.
+
+\section{Related work}
+Timelines \cite{brehmer2017timelines,aigner2011book} and event sequences \cite{guo2022survey,plaisant1996lifelines,wongsuphasawat2011lifeflow} are well surveyed; temporal visualizations can be described as operations on a space-time cube \cite{bach2017cubes}. Spirals \cite{carlis1998spiral,weber2001spirals} fold at a period; a controlled comparison found linear timelines faster to read on average \cite{dibartolomeo2020shape}. Arc diagrams \cite{wattenberg2002arc} show recurrence by links, Time Curves \cite{bach2016timecurves} by proximity, Story Curves \cite{kim2018storycurves} relate two orders of one film. Space-filling curves serve genomes \cite{anders2009hilbert} and treemaps \cite{wattenberg2005note}, and can be fitted to data on a grid \cite{zhou2021datadriven}. For film see \cite{kurzhals2016movie,halter2019vian}, for music \cite{khulusi2020music}, for maps of abstract information \cite{skupin2003spatialization,hogrfe2020maplike}. Linked selections have a formal account \cite{perera2022galois}.
+
+\section{Three spaces}
+\begin{figure}[t]\centering
+\begin{tikzpicture}[>=Latex,font=\scriptsize,box/.style={draw,rounded corners,align=center,minimum width=21mm,minimum height=10mm}]
+\node[box,fill=blue!6](S){Sequence\\Space};\node[box,fill=orange!10,above right=9mm and 4mm of S](M){Semantic\\Spaces};\node[box,fill=green!8,below right=9mm and 4mm of M](C){Cartographic\\Spaces};
+\draw[->,thick](S)--(M);\draw[->,thick](M)--(C);\draw[->,thick](S.12)--node[above]{projection}(C.168);\draw[->,dashed](C.192)--node[below]{reference}(S.348);
+\end{tikzpicture}
+\caption{Order, interpretations, maps. Every mark refers back to positions.}
+\end{figure}
+\textbf{Sequence Space} holds a reference order $I$ with observations: frames, bars, bases, samples. The order belongs to an edition and has no canonical metric; seconds, bar numbers and page numbers are coordinates on it. Several channels (score and recording) are aligned monotonically. A performance with repeats, a plot, and a user's path are \emph{itineraries}: they run through $I$ and are sequences themselves.
+
+\textbf{Semantic Spaces}, in the plural, hold entities with types and relations. Each entity is grounded in a set of intervals of $I$: a scene in one, a motif in many. Interpretations may overlap and need not fit into one tree; acts and musical numbers of an opera do not. Every assertion carries its provenance.
+
+\textbf{Cartographic Spaces} hold marks with a layout, an encoding, and a \emph{reference} to the same sets of intervals. The reference makes a picture a map. A table of contents, an index, a spiral and a page of score are maps of one order. A \emph{Sequence Atlas} is a set of maps with the same reference order. Its working rule is simple: \emph{a selection is stored as a set of positions, never as a set of marks}, and every map shows it in its own way. Then folding, unfolding and changing the map lose nothing, however coarse a map is.
+
+\section{One system, several domains}
+The system is web-based. A raw sequence is processed once (key images, slit-scan strips, notes and beats, gene features); documents use parts of it, set headings with styles and levels, and may cut differently.
+\begin{itemize}[nosep,leftmargin=*]
+\item \textbf{Film.} Shots as words of a running text in three bands: key frames, thumbnails, slit-scan strip. Six heading levels.
+\item \textbf{Music.} Bars as divisible words; notes with voice lines; attacks by energy; loudness (EBU R\,128); tempo; the key on the circle of fifths. For the \emph{Goldberg Variations} a score \cite{snortum2025goldberg} is aligned with a recording (median 9 to 21\,ms per movement against an independent note detector); for the \emph{Eroica}, themes and leading instruments come from a published data set \cite{gotham2025hauptstimme}; in other works bars were counted in scanned scores. Headings such as Introduction, Theme A, Transition, Reprise are set at bar lines.
+\item \textbf{Genome.} Mitochondrial DNA, 16\,569 bases; genes as words divided between codons; no time anywhere.
+\item \textbf{Signals.} ECG, gravitational wave, transit light curve with one winding per period.
+\end{itemize}
+All have the same two main maps: lines that can be read, and a spiral roll of the whole in which gaps mark paragraphs and headings. A click on either goes to the same position (\autoref{fig:goldberg}, \autoref{fig:eroica}).
+
+Three decisions follow from the model. Headings are not properties of a map and not of the raw sequence; they belong to a document and to a person, so that two readers may structure the same recording differently. Proposals from scores and from the literature enter as headings whose source is named and which the reader may replace; an earlier attempt to segment pieces without a source was dropped because its user found it wrong. And a circular genome is cut at a place that is part of the edition and not of the molecule.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\linewidth]{figures/goldberg.jpg}
+\caption{The \emph{Goldberg Variations} in the system. Top: structure (halves A and B), key, loudness and tempo of the whole work. Left: bars as words of a text, with notes and voice lines from the aligned score, attacks by energy, dynamics, tempo and the circle of fifths. Right: the same work rolled up, outer band coloured by key; the three variations in G minor are the violet stretches.}
+\label{fig:goldberg}
+\end{figure*}
+
+\section{Projections}
+\begin{figure}[t]\centering
+\begin{tikzpicture}[font=\scriptsize,scale=.62,line cap=round]
+\draw[thick](0,2.4)--(2.4,2.4)--(2.4,1.8)--(0,1.8)--(0,1.2)--(2.4,1.2)--(2.4,.6)--(0,.6)--(0,0)--(2.4,0);\node at(1.2,-.6){serpentine};
+\begin{scope}[shift={(4.6,1.2)}]\draw[thick,domain=.6:22,samples=200,variable=\t,smooth]plot({.058*\t*cos(\t r)},{.058*\t*sin(\t r)});\node at(0,-1.8){spiral roll};\end{scope}
+\begin{scope}[shift={(7.4,0)}]\foreach\y/\l in{2.4/1.6,1.8/2.2,1.2/1.6,.6/2.2,0/1.0}\draw[thick](0,\y)--(\l,\y);\draw[orange!90!black,very thick](0,2.4)--(.8,2.4)(0,1.2)--(.8,1.2);\node at(1.1,-.6){semantic lines};\end{scope}
+\end{tikzpicture}
+\caption{Fold where the geometry wants it, or where the material wants it.}
+\end{figure}
+Every fold puts things side by side. Let a \emph{non-sequential adjacency} be a pair of neighbouring cells that are not consecutive, and call it \emph{useful} if the semantic relation in question holds between the two. A layout can be judged by the share of useful ones, at the price of \emph{tears}, places where consecutive elements are not neighbours. Lines of variable length allow the tears to be placed: a break is made where the next line then stands under passages it corresponds to. Optimal breaks for a given relation can be computed by dynamic programming over line ends and lengths; details are left to a longer paper.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=.92\linewidth]{figures/musik.jpg}
+\caption{Beethoven's \emph{Eroica}. Two Semantic Spaces are shown as rows of the overview: large parts after the literature, themes after a published annotation \cite{gotham2025hauptstimme}. They overlap and do not nest. Keys are an independent third row. Headings are proposals that the reader can move, rename and replace at bar lines.}
+\label{fig:eroica}
+\end{figure*}
+
+\section{Navigation}
+Paths follow the order, the headings, relations between passages, or neighbourhood in a map. Since a path is an itinerary, histories can be stored, replayed and mapped like any sequence. On the graph of the 2016 half-bar slots of the \emph{Goldberg Variations} the mean distance between two slots is 672 steps in the order, 35 with headings and a table of contents, 27 with links to the next recurrence and 14 with both. The numbers describe the graph, not users \cite{furnas1997navigation}.
+
+\section{Preliminary computational evaluation}
+Sequence: the performed order of aria, variations and aria da capo, 126 halves of 16 slots. Relation: same half and same place in it, as given by the score. \begin{table}[t]\centering\footnotesize
+\caption{Goldberg Variations, 2016 slots: tears, non-sequential adjacencies, useful ones.}\label{tab:g}
+\begin{tabular}{@{}lrrrr@{}}\toprule Layout&tears&adjac.&useful&share\\\midrule
+row by row, square&44&1971&0&0\,\%\\ serpentine&0&1927&0&0\,\%\\ Hilbert&0&1917&0&0\,\%\\ spiral, equal length&0&3871&131&3\,\%\\ spiral, equal angle (64)&0&1952&1936&99\,\%\\ lines per movement&31&1952&1936&99\,\%\\\bottomrule\end{tabular}\end{table}
+Table~\ref{tab:g} shows that layouts of square outline realise none of the correspondences. The spiral of our own overview realises few: it gives equal durations equal lengths, so the number of slots per winding changes and corresponding passages do not come to lie beside each other. It shows how long things are; it does not show what recurs. A spiral with equal angles per variation, or one line per movement, shows nearly all. The case is a favourable one, since the work is strictly periodic; on movements of the \emph{Eroica}, with irregular recurrence, gains are smaller.
+
+\section{Design of the planned study}
+The study has to separate the model from any one layout. Layout (scrolling line, equal lines, equal-length spiral, semantic lines) varies between participants; what is shown on it (nothing, headings, headings with recurrence links and a selection carried between overview and detail) varies within. All layouts show the same marks. Tasks are finding a position, naming a segment, deciding whether two passages correspond, counting recurrences, describing the order of parts, returning to a passage, and finding it again after a change of map. Beside time and accuracy we record the path as an itinerary and evaluate coverage and the share of steps that follow the order. We expect recurrence tasks to improve with the share of useful adjacencies whatever the layout, position tasks not to improve, and the equal-length spiral not to beat lines except in comparing durations. Workload is measured by NASA-TLX \cite{hart1988tlx}.
+
+\section{Discussion}
+What is general here is modest and useful: a common type for groundings and references, and the discipline that follows from it. Orders that are only partial, works without any reference order, and spatial references are outside. The comparison concerns geometry only; whether readers notice and use correspondence by adjacency must be tested. A design with layout between and semantics within participants, with recurrences at controlled distances, is prepared. Film and genome have not been evaluated.
+
+\section{Conclusion}
+Movie Maps drew descriptions over the time of a film. Kept apart from the film's time and from any one drawing, the idea carries to other ordered things, and the fold of the map becomes a choice that the material can make.
+
+\bibliographystyle{plainnat}
+{\footnotesize\bibliography{../references}}
+\end{document}

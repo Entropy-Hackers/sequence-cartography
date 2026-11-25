@@ -1,0 +1,47 @@
+\section{Cartographic projections}
+\label{sec:projections}
+\input{figures/cartographic-projections}
+
+\subsection{What is being chosen}
+A continuous injective map of an interval onto a square does not exist, and a continuous surjective one cannot be injective \cite{sagan1994sfc}. Peano's and Hilbert's curves \cite{peano1890courbe,hilbert1891abbildung} give up injectivity in the limit; what visualization uses are their finite approximations, bijections between $N$ elements and $N$ cells. It is worth keeping apart
+\begin{itemize}[leftmargin=*,nosep]
+\item \emph{space-filling curves}: limits, statements about continuity and measure;
+\item \emph{discrete curves and indexings}: bijections $\{0,\dots,N-1\}\to$ cells, with statements about locality;
+\item \emph{interval mappings}: segments to regions (lines, rows, sectors, treemap cells);
+\item \emph{space-efficient curves}: thick curves that use a region well without filling it, such as an Archimedean spiral with a band.
+\end{itemize}
+The spiral of our demonstrators belongs to the last kind. It is not a space-filling curve.
+
+\subsection{A library of layouts}
+\Cref{tab:projections} compares the layouts under discussion. The columns ``tears'' and ``lag of neighbours'' are computed or follow from \cref{sec:topology}; judgements on reading are hypotheses unless a reference is given.
+\input{tables/projection-comparison}
+
+\subsection{Semantically adaptive layouts}
+\label{sec:adaptive}
+In a fixed layout the folds fall where the geometry wants them: at the end of a line, after a winding, at the corner of a quadrant. They can be put where the material has joints instead. Let the display show the sequence in left-aligned lines of variable length, with breaks after elements $b_1<\dots<b_r$. Elements in the same column of consecutive lines are neighbours. Given a relation $R$ of elements that belong together (recurrences of a theme, equal positions in repeated parts), let $u$ be the number of vertical adjacencies in $R$ and $t=r$ the number of breaks. By \cref{cor:trade} below it is reasonable to maximise $u-\kappa t$ for a price $\kappa>0$ of a break.
+
+\begin{proposition}[Optimal semantic line breaks; \original]
+\label{prop:dp}
+For lines of at most $L$ elements, line breaks maximising $u-\kappa t$ can be computed in time $O(NL^2)$ and space $O(NL)$, given the relation as an oracle for pairs at lag at most $L$.
+\end{proposition}
+\begin{proof}
+Let $G(e,l)$ be the best value of a layout of the first $e$ elements whose last line has length $l$. A next line of length $m$ touches the last one in its first $\min(l,m)$ columns; the pairs are $(a+k,\,a+k+l)$ with $a=e-l$, all of lag $l$. With $R_l(j)$ the number of $i<j$ such that $i$ and $i+l$ are related,
+\[G(e+m,m)=\max_{l}\ \bigl\{G(e,l)+R_l(a+\min(l,m))-R_l(a)\bigr\}-\kappa .\]
+There are $O(NL)$ states, $O(L)$ predecessors each, and every increment is a difference of two table entries. The tables $R_l$ need $O(NL)$ space and time.
+\end{proof}
+
+The scheme is that of optimal line breaking in typesetting \cite{knuth1981breaking}, with a gain between consecutive lines in the place of a badness of single ones. The optimum is taken over all line lengths up to $L$, with no candidate breaks given. On a strictly periodic relation it returns lines of the length of the period. On the two movements of the \emph{Eroica} it gives results that no fixed width reaches (\cref{tab:eroica1,tab:eroica2}). The objective contains no term for equal line lengths or for the area of the display; both can be added to the increments without changing the complexity.
+
+\subsection{Choosing a projection}
+\label{sec:moo}
+Let a layout of a given shape be judged by tears $t$, spurious adjacencies $s$ and useful ones $u$ with weights $w_t,w_s,w_u\ge0$:
+\begin{equation}
+\label{eq:objective}
+F=w_t\,t+w_s\,s-w_u\,u .
+\end{equation}
+By the balance $s=\beta_1-(\beta_0-1)+t-u$, so
+\begin{equation}
+\label{eq:reduced}
+F=(w_t+w_s)\,t-(w_s+w_u)\,u+w_s(\beta_1-\beta_0+1).
+\end{equation}
+The last term is a constant of the shape. Three criteria are thus two: for a fixed shape every choice of weights amounts to maximising $u-\kappa t$ with the single ratio $\kappa=(w_t+w_s)/(w_s+w_u)$ (if $w_s+w_u>0$). Further criteria that are not functions of adjacency stay independent: use of area, size of marks, stability under insertion, and the work of finding a given position. We list operational definitions in \cref{tab:metrics} (\cref{sec:evaluation}).

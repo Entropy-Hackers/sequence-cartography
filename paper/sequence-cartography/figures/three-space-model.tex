@@ -1,0 +1,16 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=Latex,font=\small,box/.style={draw,rounded corners,align=center,minimum width=42mm,minimum height=15mm},lab/.style={font=\footnotesize,fill=white,inner sep=1.5pt}]
+\node[box,fill=blue!6] (S) {Sequence Space\\$\Seq=(I,\le,X,s)$};
+\node[box,fill=orange!10,above right=22mm and 12mm of S] (M) {Semantic Spaces\\$\Sem_1,\Sem_2,\dots$ with $\gamma$};
+\node[box,fill=green!8,below right=22mm and 12mm of M] (C) {Cartographic Spaces\\$\Car_1,\Car_2,\dots$ with $\rho$};
+\draw[->,thick] (S) -- node[lab]{enrichment $\alpha_p$} (M);
+\draw[->,thick] (M) -- node[lab]{projection $\pi_\theta$} (C);
+\draw[->,thick] (S.10) -- node[lab,above]{projection $\pi_\theta$} (C.170);
+\draw[->,dashed] (C.190) -- node[lab,below]{reference $\rho:K\to\G(I)$} (S.350);
+\draw[->,dashed] (M.190) to[bend right=32] node[lab,left]{grounding $\gamma$} (S.100);
+\draw[->,dashed] (C.80) to[bend right=32] node[lab,right]{denotation $\eta$} (M.350);
+\end{tikzpicture}
+\caption{The three spaces. Solid: transformations that produce. Dashed: references back. A map is faithful if $\rho=\gamma\circ\eta$ where $\eta$ is defined.}
+\label{fig:three}
+\end{figure}

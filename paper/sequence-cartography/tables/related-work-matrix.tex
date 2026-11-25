@@ -1,0 +1,37 @@
+\begin{landscape}
+\begin{scriptsize}
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{.93}\setlength{\LTcapwidth}{230mm}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{40mm}>{\raggedright\arraybackslash}p{28mm}>{\raggedright\arraybackslash}p{30mm}>{\raggedright\arraybackslash}p{34mm}cccccc>{\raggedright\arraybackslash}p{48mm}@{}}
+\caption{Approaches compared. T: temporal order assumed; H: hierarchical segmentation; O: overlapping interpretations; N: non-local relations shown; L: several alternative layouts of the same sequence; Z: semantic zoom or multiscale; M: several synchronised channels; P: provenance or uncertainty. $\bullet$ yes, $\circ$ partly, -- no or not described. Entries follow the cited publications as far as consulted (see research notes); last column: which of the spaces are explicit.}\label{tab:matrix}\\
+\toprule
+Approach & Sequence & Semantics & Projection & T & H & O & N & L & Z & M / P; spaces\\
+\midrule\endfirsthead
+\toprule
+Approach & Sequence & Semantics & Projection & T & H & O & N & L & Z & M / P; spaces\\
+\midrule\endhead
+\bottomrule\endlastfoot
+Movie Maps \cite{mueller1999moviemaps} & film & four description levels & rows over screen time, book & $\bullet$ & $\bullet$ & $\circ$ & -- & $\circ$ & $\circ$ & M $\bullet$ P --; S, M, C informal\\
+Annotation graphs \cite{bird2001annotation} & signal, text & labelled arcs & none & $\circ$ & $\circ$ & $\bullet$ & $\circ$ & -- & -- & M $\bullet$ P --; S, M formal\\
+Knowledge-based abstraction \cite{shahar1997kbta} & time-stamped data & derived intervals & none & $\bullet$ & $\bullet$ & $\circ$ & -- & -- & -- & M $\bullet$ P --; S, M formal\\
+LifeLines \cite{plaisant1996lifelines} & events, intervals & facets, colour & parallel lines & $\bullet$ & $\circ$ & $\circ$ & $\circ$ & -- & $\bullet$ & M $\bullet$ P --; S, C\\
+LifeFlow, EventFlow \cite{wongsuphasawat2011lifeflow,monroe2013simplification} & many event sequences & event types & aggregated tree & $\bullet$ & $\circ$ & -- & -- & $\circ$ & $\circ$ & M -- P --; S, C\\
+Arc diagrams \cite{wattenberg2002arc} & symbol string & repeated substrings & line with arcs & -- & -- & $\circ$ & $\bullet$ & -- & -- & M -- P --; S, M computed, C\\
+Spirals \cite{carlis1998spiral,weber2001spirals} & serial data & period & equal-angle spiral & $\bullet$ & -- & -- & $\circ$ & $\circ$ & -- & M $\circ$ P --; S, C\\
+Time Curves \cite{bach2016timecurves} & snapshots & similarity & MDS with curve & $\bullet$ & -- & -- & $\bullet$ & -- & -- & M -- P --; S, M as metric, C\\
+Story Curves \cite{kim2018storycurves} & film scenes & characters, places & narrated against story order & $\bullet$ & -- & $\circ$ & $\bullet$ & -- & $\circ$ & M $\circ$ P --; two orders, C\\
+Space-time cubes \cite{bach2017cubes} & 2D data over time & -- & operations on a cube & $\bullet$ & -- & -- & -- & $\bullet$ & -- & M $\circ$ P --; C descriptive\\
+Timeline design space \cite{brehmer2017timelines} & events & narrative points & representation, scale, layout & $\bullet$ & -- & -- & -- & $\bullet$ & $\circ$ & M -- P --; C descriptive; transitions\\
+Data-driven curves \cite{zhou2021datadriven} & grid data & values & adapted Hamiltonian path & -- & -- & -- & $\circ$ & -- & $\bullet$ & M -- P --; inverse problem\\
+Hilbert genomes \cite{anders2009hilbert} & genome & tracks & Hilbert curve & -- & -- & $\circ$ & -- & -- & $\circ$ & M $\circ$ P --; S, C\\
+Genome browsers \cite{kent2002browser,robinson2011igv} & genome & annotation tracks & line with tracks & -- & $\circ$ & $\bullet$ & $\circ$ & -- & $\bullet$ & M $\bullet$ P $\bullet$; S, M, C\\
+Circos \cite{krzywinski2009circos} & genome & relations & circle with ribbons & -- & $\circ$ & $\bullet$ & $\bullet$ & -- & -- & M $\bullet$ P --; S, M, C\\
+Visual movie analytics \cite{kurzhals2016movie} & film, script & scenes, persons & coordinated views & $\bullet$ & $\circ$ & $\circ$ & $\circ$ & $\circ$ & $\circ$ & M $\bullet$ P --; S, M, C\\
+Measure map, TimeToAlign! \cite{gotham2023measuremap,hentschel2026align} & music & match claims & graphical timelines & $\circ$ & -- & $\bullet$ & $\circ$ & $\circ$ & -- & M $\bullet$ P $\bullet$; S, C formal (domains)\\
+Algebraic design \cite{kindlmann2014algebraic} & any data & -- & any & -- & -- & -- & -- & -- & -- & formal principles for S$\to$C\\
+Category theory \cite{vickers2013category} & any system & sign and reading & any & -- & -- & -- & -- & -- & -- & formal, incl.\ reader\\
+Galois dependencies \cite{perera2022galois} & any data & -- & linked charts & -- & -- & -- & -- & $\bullet$ & -- & formal linking; provenance by slicing\\
+Map-like visualization \cite{skupin2003spatialization,hogrfe2020maplike} & none & similarity & spatialisation & -- & $\circ$ & -- & $\bullet$ & $\circ$ & $\bullet$ & M, C\\
+This paper & any total order & several grounded spaces & any positional map & -- & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\circ$ & M $\bullet$ P $\bullet$; formal\\
+\end{longtable}
+\end{scriptsize}\renewcommand{\arraystretch}{1}
+\end{landscape}

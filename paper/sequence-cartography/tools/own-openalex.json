@@ -1,0 +1,1164 @@
+{
+"results": [
+{
+"id": "https://openalex.org/W2927351257",
+"title": "Causability and explainability of artificial intelligence in medicine",
+"publication_year": 2019,
+"doi": "https://doi.org/10.1002/widm.1312",
+"type": "review",
+"cited_by_count": 2704
+},
+{
+"id": "https://openalex.org/W4319304408",
+"title": "AI for life: Trends in artificial intelligence for biotechnology",
+"publication_year": 2023,
+"doi": "https://doi.org/10.1016/j.nbt.2023.02.001",
+"type": "article",
+"cited_by_count": 564
+},
+{
+"id": "https://openalex.org/W3000965188",
+"title": "Measuring the Quality of Explanations: The System Causability Scale (SCS)",
+"publication_year": 2020,
+"doi": "https://doi.org/10.1007/s13218-020-00636-z",
+"type": "article",
+"cited_by_count": 535
+},
+{
+"id": "https://openalex.org/W4396668454",
+"title": "Post-hoc vs ante-hoc explanations: xAI design guidelines for data scientists",
+"publication_year": 2024,
+"doi": "https://doi.org/10.1016/j.cogsys.2024.101243",
+"type": "article",
+"cited_by_count": 287
+},
+{
+"id": "https://openalex.org/W3098789188",
+"title": "Interpretable survival prediction for colorectal cancer using deep learning",
+"publication_year": 2021,
+"doi": "https://doi.org/10.1038/s41746-021-00427-2",
+"type": "article",
+"cited_by_count": 270
+},
+{
+"id": "https://openalex.org/W4401953659",
+"title": "Ethical ChatGPT: Concerns, Challenges, and Commandments",
+"publication_year": 2024,
+"doi": "https://doi.org/10.3390/electronics13173417",
+"type": "article",
+"cited_by_count": 224
+},
+{
+"id": "https://openalex.org/W2886173545",
+"title": "Recommendations for Improving the Quality of Rare Disease Registries",
+"publication_year": 2018,
+"doi": "https://doi.org/10.3390/ijerph15081644",
+"type": "article",
+"cited_by_count": 210
+},
+{
+"id": "https://openalex.org/W4221089269",
+"title": "The explainability paradox: Challenges for xAI in digital pathology",
+"publication_year": 2022,
+"doi": "https://doi.org/10.1016/j.future.2022.03.009",
+"type": "article",
+"cited_by_count": 169
+},
+{
+"id": "https://openalex.org/W4214677181",
+"title": "Personas for Artificial Intelligence (AI) an Open Source Toolbox",
+"publication_year": 2022,
+"doi": "https://doi.org/10.1109/access.2022.3154776",
+"type": "article",
+"cited_by_count": 132
+},
+{
+"id": "https://openalex.org/W4365137055",
+"title": "Explainability and causability in digital pathology",
+"publication_year": 2023,
+"doi": "https://doi.org/10.1002/cjp2.322",
+"type": "review",
+"cited_by_count": 128
+},
+{
+"id": "https://openalex.org/W3180293735",
+"title": "The Ten Commandments of Ethical Medical AI",
+"publication_year": 2021,
+"doi": "https://doi.org/10.1109/mc.2021.3074263",
+"type": "article",
+"cited_by_count": 123
+},
+{
+"id": "https://openalex.org/W3202835744",
+"title": "Toward Human–AI Interfaces to Support Explainability and Causability in Medical AI",
+"publication_year": 2021,
+"doi": "https://doi.org/10.1109/mc.2021.3092610",
+"type": "article",
+"cited_by_count": 106
+},
+{
+"id": "https://openalex.org/W4229065849",
+"title": "Explainability and causability for artificial intelligence-supported medical image analysis in the context of the European In Vitro Diagnostic Regulation",
+"publication_year": 2022,
+"doi": "https://doi.org/10.1016/j.nbt.2022.05.002",
+"type": "article",
+"cited_by_count": 105
+},
+{
+"id": "https://openalex.org/W3008940713",
+"title": "Biobanks for life sciences and personalized medicine: importance of standardization, biosafety, biosecurity, and data management",
+"publication_year": 2019,
+"doi": "https://doi.org/10.1016/j.copbio.2019.12.004",
+"type": "review",
+"cited_by_count": 101
+},
+{
+"id": "https://openalex.org/W4225328445",
+"title": "Recommendations on compiling test datasets for evaluating artificial intelligence solutions in pathology",
+"publication_year": 2022,
+"doi": "https://doi.org/10.1038/s41379-022-01147-y",
+"type": "review",
+"cited_by_count": 97
+},
+{
+"id": "https://openalex.org/W4404396281",
+"title": "Fine-tuning language model embeddings to reveal domain knowledge: An explainable artificial intelligence perspective on medical decision making",
+"publication_year": 2024,
+"doi": "https://doi.org/10.1016/j.engappai.2024.109561",
+"type": "article",
+"cited_by_count": 69
+},
+{
+"id": "https://openalex.org/W4368364795",
+"title": "Privacy risks of whole-slide image sharing in digital pathology",
+"publication_year": 2023,
+"doi": "https://doi.org/10.1038/s41467-023-37991-y",
+"type": "article",
+"cited_by_count": 63
+},
+{
+"id": "https://openalex.org/W4324129113",
+"title": "Pathologist Validation of a Machine Learning–Derived Feature for Colon Cancer Risk Stratification",
+"publication_year": 2023,
+"doi": "https://doi.org/10.1001/jamanetworkopen.2022.54891",
+"type": "article",
+"cited_by_count": 61
+},
+{
+"id": "https://openalex.org/W4383998801",
+"title": "The FeatureCloud Platform for Federated Learning in Biomedicine: Unified Approach",
+"publication_year": 2023,
+"doi": "https://doi.org/10.2196/42621",
+"type": "article",
+"cited_by_count": 50
+},
+{
+"id": "https://openalex.org/W4415752064",
+"title": "Assessing the carbon footprint of language models: Towards sustainability in AI",
+"publication_year": 2025,
+"doi": "https://doi.org/10.1016/j.resconrec.2025.108670",
+"type": "article",
+"cited_by_count": 41
+},
+{
+"id": "https://openalex.org/W4394597784",
+"title": "Diffusion-based generation of Histopathological Whole Slide Images at a Gigapixel scale",
+"publication_year": 2024,
+"doi": "https://doi.org/10.1109/wacv57701.2024.00505",
+"type": "conference-paper",
+"cited_by_count": 37
+},
+{
+"id": "https://openalex.org/W2560094353",
+"title": "BBMRI-ERIC Directory: 515 Biobanks with Over 60 Million Biological Samples",
+"publication_year": 2016,
+"doi": "https://doi.org/10.1089/bio.2016.0088",
+"type": "article",
+"cited_by_count": 107
+},
+{
+"id": "https://openalex.org/W3016675806",
+"title": "Extending the Minimum Information About BIobank Data Sharing Terminology to Describe Samples, Sample Donors, and Events",
+"publication_year": 2020,
+"doi": "https://doi.org/10.1089/bio.2019.0129",
+"type": "article",
+"cited_by_count": 61
+},
+{
+"id": "https://openalex.org/W3111148299",
+"title": "Predicting prostate cancer specific-mortality with artificial intelligence-based Gleason grading",
+"publication_year": 2021,
+"doi": "https://doi.org/10.1038/s43856-021-00005-3",
+"type": "article",
+"cited_by_count": 60
+},
+{
+"id": "https://openalex.org/W4311281298",
+"title": "A Literature Review on Ethics for AI in Biomedical Research and Biobanking",
+"publication_year": 2022,
+"doi": "https://doi.org/10.1055/s-0042-1742516",
+"type": "review",
+"cited_by_count": 50
+},
+{
+"id": "https://openalex.org/W1545519276",
+"title": "Serum albumin, subjective global assessment, body mass index and the bioimpedance analysis in the assessment of malnutrition in patients up to 15 years after liver transplantation",
+"publication_year": 2011,
+"doi": "https://doi.org/10.1111/j.1399-0012.2011.01442.x",
+"type": "article",
+"cited_by_count": 46
+},
+{
+"id": "https://openalex.org/W2947113669",
+"title": "Kandinsky Patterns",
+"publication_year": 2021,
+"doi": "https://doi.org/10.1016/j.artint.2021.103546",
+"type": "article",
+"cited_by_count": 44
+},
+{
+"id": "https://openalex.org/W2085525635",
+"title": "Genetic background effects of keratin 8 and 18 in a DDC-induced hepatotoxicity and Mallory-Denk body formation mouse model",
+"publication_year": 2012,
+"doi": "https://doi.org/10.1038/labinvest.2012.49",
+"type": "article",
+"cited_by_count": 43
+},
+{
+"id": "https://openalex.org/W2169088693",
+"title": "Analysis of biomedical data with multilevel glyphs",
+"publication_year": 2014,
+"doi": "https://doi.org/10.1186/1471-2105-15-s6-s5",
+"type": "article",
+"cited_by_count": 41
+},
+{
+"id": "https://openalex.org/W2901630960",
+"title": "High Keratin 8/18 Ratio Predicts Aggressive Hepatocellular Cancer Phenotype",
+"publication_year": 2018,
+"doi": "https://doi.org/10.1016/j.tranon.2018.10.010",
+"type": "article",
+"cited_by_count": 39
+},
+{
+"id": "https://openalex.org/W2969646415",
+"title": "KANDINSKY Patterns as IQ-Test for Machine Learning",
+"publication_year": 2019,
+"doi": "https://doi.org/10.1007/978-3-030-29726-8_1",
+"type": "conference-paper",
+"cited_by_count": 36
+},
+{
+"id": "https://openalex.org/W4366823058",
+"title": "Predicting lymph node metastasis from primary tumor histology and clinicopathologic factors in colorectal cancer using deep learning",
+"publication_year": 2023,
+"doi": "https://doi.org/10.1038/s43856-023-00282-0",
+"type": "article",
+"cited_by_count": 34
+},
+{
+"id": "https://openalex.org/W4366393490",
+"title": "Toward a common standard for data and specimen provenance in life sciences",
+"publication_year": 2023,
+"doi": "https://doi.org/10.1002/lrh2.10365",
+"type": "article",
+"cited_by_count": 31
+},
+{
+"id": "https://openalex.org/W4392927262",
+"title": "Update of the Minimum Information About BIobank Data Sharing (MIABIS) Core Terminology to the 3 rd Version",
+"publication_year": 2024,
+"doi": "https://doi.org/10.1089/bio.2023.0074",
+"type": "article",
+"cited_by_count": 25
+},
+{
+"id": "https://openalex.org/W4396935494",
+"title": "Artificial intelligence based data curation: enabling a patient-centric European health data space",
+"publication_year": 2024,
+"doi": "https://doi.org/10.3389/fmed.2024.1365501",
+"type": "article",
+"cited_by_count": 24
+},
+{
+"id": "https://openalex.org/W2158039500",
+"title": "ITFoM – The IT Future of Medicine",
+"publication_year": 2011,
+"doi": "https://doi.org/10.1016/j.procs.2011.12.012",
+"type": "conference-paper",
+"cited_by_count": 21
+},
+{
+"id": "https://openalex.org/W4387052783",
+"title": "Colorectal cancer risk stratification on histological slides based on survival curves predicted by deep learning",
+"publication_year": 2023,
+"doi": "https://doi.org/10.1038/s41698-023-00451-3",
+"type": "article",
+"cited_by_count": 21
+},
+{
+"id": "https://openalex.org/W3175666616",
+"title": "BBMRI-ERIC Negotiator: Implementing Efficient Access to Biobanks",
+"publication_year": 2021,
+"doi": "https://doi.org/10.1089/bio.2020.0144",
+"type": "article",
+"cited_by_count": 20
+},
+{
+"id": "https://openalex.org/W4392949018",
+"title": "3-Dimensional Reconstruction From Histopathological Sections: A Systematic Review",
+"publication_year": 2024,
+"doi": "https://doi.org/10.1016/j.labinv.2024.102049",
+"type": "review",
+"cited_by_count": 20
+},
+{
+"id": "https://openalex.org/W4401616745",
+"title": "Converging deep learning and human-observed tumor-adipocyte interaction as a biomarker in colorectal cancer",
+"publication_year": 2024,
+"doi": "https://doi.org/10.1038/s43856-024-00589-6",
+"type": "article",
+"cited_by_count": 19
+},
+{
+"id": "https://openalex.org/W4414977269",
+"title": "Ethical AI for sustainable development: User perceptions across the United Nations Sustainable Development Goals",
+"publication_year": 2025,
+"doi": "https://doi.org/10.1016/j.spc.2025.09.014",
+"type": "article",
+"cited_by_count": 10
+},
+{
+"id": "https://openalex.org/W7141875978",
+"title": "Integrating AI into clinical practice: Human-centered design requirements for next-generation sequencing workflows",
+"publication_year": 2026,
+"doi": "https://doi.org/10.1016/j.compmedimag.2026.102758",
+"type": "article",
+"cited_by_count": 8
+},
+{
+"id": "https://openalex.org/W2767082884",
+"title": "Machine Learning and Knowledge Extraction in Digital Pathology Needs an Integrative Approach",
+"publication_year": 2017,
+"doi": "https://doi.org/10.1007/978-3-319-69775-8_2",
+"type": "conference-paper",
+"cited_by_count": 42
+},
+{
+"id": "https://openalex.org/W1966901595",
+"title": "Overexpression of eIF3a in Squamous Cell Carcinoma of the Oral Cavity and Its Putative Relation to Chemotherapy Response",
+"publication_year": 2012,
+"doi": "https://doi.org/10.1155/2012/901956",
+"type": "article",
+"cited_by_count": 33
+},
+{
+"id": "https://openalex.org/W2510563737",
+"title": "Supporting the development of biobanks in low and medium income countries",
+"publication_year": 2016,
+"doi": "https://doi.org/10.1109/istafrica.2016.7530672",
+"type": "conference-paper",
+"cited_by_count": 30
+},
+{
+"id": "https://openalex.org/W148924540",
+"title": "State-of-the-Art and Future Challenges in the Integration of Biobank Catalogues",
+"publication_year": 2015,
+"doi": "https://doi.org/10.1007/978-3-319-16226-3_11",
+"type": "conference-paper",
+"cited_by_count": 24
+},
+{
+"id": "https://openalex.org/W2576602937",
+"title": "From the evaluation of existing solutions to an all-inclusive package for biobanks",
+"publication_year": 2017,
+"doi": "https://doi.org/10.1007/s12553-016-0175-x",
+"type": "article",
+"cited_by_count": 23
+},
+{
+"id": "https://openalex.org/W4386038678",
+"title": "The Tower of Babel in Explainable Artificial Intelligence (XAI)",
+"publication_year": 2023,
+"doi": "https://doi.org/10.1007/978-3-031-40837-3_5",
+"type": "conference-paper",
+"cited_by_count": 19
+},
+{
+"id": "https://openalex.org/W4381331682",
+"title": "Three dimensional computed tomography texture analysis of pulmonary lesions: Does radiomics allow differentiation between carcinoma, neuroendocrine tumor and organizing pneumonia?",
+"publication_year": 2023,
+"doi": "https://doi.org/10.1016/j.ejrad.2023.110931",
+"type": "article",
+"cited_by_count": 18
+},
+{
+"id": "https://openalex.org/W3003451231",
+"title": "Towards a Deeper Understanding of How a Pathologist Makes a Diagnosis: Visualization of the Diagnostic Process in Histopathology",
+"publication_year": 2019,
+"doi": "https://doi.org/10.1109/iscc47284.2019.8969598",
+"type": "conference-paper",
+"cited_by_count": 17
+},
+{
+"id": "https://openalex.org/W4293093458",
+"title": "Understanding and Explaining Diagnostic Paths: Toward Augmented Decision Making",
+"publication_year": 2022,
+"doi": "https://doi.org/10.1109/mcg.2022.3197957",
+"type": "article",
+"cited_by_count": 16
+},
+{
+"id": "https://openalex.org/W3170769669",
+"title": "Integration of Biobanks in National eHealth Ecosystems Facilitating Long-Term Longitudinal Clinical-Omics Studies and Citizens' Engagement in Research Through eHealthBioR",
+"publication_year": 2021,
+"doi": "https://doi.org/10.3389/fdgth.2021.628646",
+"type": "article",
+"cited_by_count": 15
+},
+{
+"id": "https://openalex.org/W4387007506",
+"title": "Provenance of specimen and data – A prerequisite for AI development in computational pathology",
+"publication_year": 2023,
+"doi": "https://doi.org/10.1016/j.nbt.2023.09.006",
+"type": "article",
+"cited_by_count": 13
+},
+{
+"id": "https://openalex.org/W4415534265",
+"title": "Transformer-powered precision: A DETR-based approach for robust detection in medical ultrasound with cholelithiasis as a case study",
+"publication_year": 2025,
+"doi": "https://doi.org/10.1016/j.csbj.2025.10.037",
+"type": "article",
+"cited_by_count": 7
+},
+{
+"id": "https://openalex.org/W2510509111",
+"title": "Data Driven GUI Design and Visualization for a NGS Based Clinical Decision Support System",
+"publication_year": 2016,
+"doi": "https://doi.org/10.1109/iv.2016.79",
+"type": "conference-paper",
+"cited_by_count": 14
+},
+{
+"id": "https://openalex.org/W3038030788",
+"title": "Towards a Better Understanding of the Workflows: Modeling Pathology Processes in View of Future AI Integration",
+"publication_year": 2020,
+"doi": "https://doi.org/10.1007/978-3-030-50402-1_7",
+"type": "conference-paper",
+"cited_by_count": 13
+},
+{
+"id": "https://openalex.org/W2607400281",
+"title": "Conception and Implementation of an Austrian Biobank Directory Integration Framework",
+"publication_year": 2017,
+"doi": "https://doi.org/10.1089/bio.2016.0113",
+"type": "article",
+"cited_by_count": 12
+},
+{
+"id": "https://openalex.org/W3179292387",
+"title": "ISO 23494: Biotechnology – Provenance Information Model for Biological Specimen And Data",
+"publication_year": 2021,
+"doi": "https://doi.org/10.1007/978-3-030-80960-7_16",
+"type": "conference-paper",
+"cited_by_count": 11
+},
+{
+"id": "https://openalex.org/W2970100957",
+"title": "Visualization of Histopathological Decision Making Using a Roadbook Metaphor",
+"publication_year": 2019,
+"doi": "https://doi.org/10.1109/iv.2019.00073",
+"type": "conference-paper",
+"cited_by_count": 10
+},
+{
+"id": "https://openalex.org/W3217585259",
+"title": "Towards a Taxonomy for Explainable AI in Computational Pathology",
+"publication_year": 2021,
+"doi": "https://doi.org/10.1007/978-3-030-72188-6_15",
+"type": "book-chapter",
+"cited_by_count": 9
+},
+{
+"id": "https://openalex.org/W4295706236",
+"title": "Non-contrast-enhanced CT texture analysis of primary and metastatic pancreatic ductal adenocarcinomas: value in assessment of histopathological grade and differences between primary and metastatic lesions",
+"publication_year": 2022,
+"doi": "https://doi.org/10.1007/s00261-022-03646-7",
+"type": "article",
+"cited_by_count": 8
+},
+{
+"id": "https://openalex.org/W4389440466",
+"title": "Assessing household lifestyle exposures from consumer purchases, the My Purchases cohort",
+"publication_year": 2023,
+"doi": "https://doi.org/10.1038/s41598-023-47534-6",
+"type": "article",
+"cited_by_count": 8
+},
+{
+"id": "https://openalex.org/W3004265342",
+"title": "Verbinden von Natürlicher und Künstlicher Intelligenz: eine experimentelle Testumgebung für Explainable AI (xAI)",
+"publication_year": 2020,
+"doi": "https://doi.org/10.1365/s40702-020-00586-y",
+"type": "article",
+"cited_by_count": 7
+},
+{
+"id": "https://openalex.org/W7140179919",
+"title": "Conformal Prediction for Counterfactual Detection in Concept Learning from Synthetic Visual Patterns",
+"publication_year": 2026,
+"doi": "https://doi.org/10.3390/electronics15071346",
+"type": "article",
+"cited_by_count": 4
+},
+{
+"id": "https://openalex.org/W7154455711",
+"title": "Seven deadly sins in artificial intelligence for digital medicine",
+"publication_year": 2026,
+"doi": "https://doi.org/10.1038/s41746-026-02607-4",
+"type": "article",
+"cited_by_count": 4
+},
+{
+"id": "https://openalex.org/W4415990060",
+"title": "From slides to AI-ready maps: Standardized multi-layer tissue maps as metadata for artificial intelligence in digital pathology",
+"publication_year": 2026,
+"doi": "https://doi.org/10.1016/j.artmed.2026.103368",
+"type": "article",
+"cited_by_count": 3
+},
+{
+"id": "https://openalex.org/W2149437470",
+"title": "Interactive Patient Records",
+"publication_year": 2010,
+"doi": "https://doi.org/10.1109/iv.2010.45",
+"type": "conference-paper",
+"cited_by_count": 11
+},
+{
+"id": "https://openalex.org/W3203691971",
+"title": "OpenQKD Use-case for Securing Sensitive Medical Data at rest and in transit",
+"publication_year": 2021,
+"doi": "https://doi.org/10.1109/cleo/europe-eqec52157.2021.9542590",
+"type": "conference-paper",
+"cited_by_count": 8
+},
+{
+"id": "https://openalex.org/W4244871908",
+"title": "Movie maps",
+"publication_year": 2003,
+"doi": "https://doi.org/10.1109/iv.1999.781581",
+"type": "conference-paper",
+"cited_by_count": 8
+},
+{
+"id": "https://openalex.org/W4300593683",
+"title": "EOSC-Life Common Provenance Model",
+"publication_year": 2021,
+"doi": "https://doi.org/10.5281/zenodo.4705073",
+"type": "article",
+"cited_by_count": 7
+},
+{
+"id": "https://openalex.org/W6424216",
+"title": "Adaptive Knowledge Transfer in E-Learning Settings on the Basis of Eye Tracking and Dynamic Background Library",
+"publication_year": 2004,
+"doi": null,
+"type": "article",
+"cited_by_count": 7
+},
+{
+"id": "https://openalex.org/W3003339282",
+"title": "NLP for the Generation of Training Data Sets for Ontology-Guided Weakly-Supervised Machine Learning in Digital Pathology",
+"publication_year": 2019,
+"doi": "https://doi.org/10.1109/iscc47284.2019.8969703",
+"type": "conference-paper",
+"cited_by_count": 5
+},
+{
+"id": "https://openalex.org/W4306763995",
+"title": "Human-AI Interfaces are a Central Component of Trustworthy AI",
+"publication_year": 2022,
+"doi": "https://doi.org/10.1007/978-3-031-12807-3_11",
+"type": "book-chapter",
+"cited_by_count": 5
+},
+{
+"id": "https://openalex.org/W4379879050",
+"title": "BIBBOX, a FAIR toolbox and App Store for life science research",
+"publication_year": 2023,
+"doi": "https://doi.org/10.1016/j.nbt.2023.06.001",
+"type": "article",
+"cited_by_count": 4
+},
+{
+"id": "https://openalex.org/W4226105312",
+"title": "Biobanks for Enabling Research and Development by Trusted Patient Data Environment",
+"publication_year": 2022,
+"doi": "https://doi.org/10.1007/978-3-030-87637-1_27",
+"type": "book-chapter",
+"cited_by_count": 3
+},
+{
+"id": "https://openalex.org/W7167326837",
+"title": "Human-Centric, AI-Enabled Concurrent Engineering: Towards a cross-domain framework",
+"publication_year": 2026,
+"doi": "https://doi.org/10.1016/j.jii.2026.101192",
+"type": "article",
+"cited_by_count": 2
+},
+{
+"id": "https://openalex.org/W2119479835",
+"title": "Adaptive Visual Symbols for Personal Health Records",
+"publication_year": 2011,
+"doi": "https://doi.org/10.1109/iv.2011.87",
+"type": "conference-paper",
+"cited_by_count": 10
+},
+{
+"id": "https://openalex.org/W2361165047",
+"title": "Ventral incisional hernia (VIH) repair after liver transplantation (OLT) with a biological mesh: experience in 3 cases",
+"publication_year": 2016,
+"doi": "https://doi.org/10.1055/s-0042-103249",
+"type": "article",
+"cited_by_count": 8
+},
+{
+"id": "https://openalex.org/W1603339986",
+"title": "A Generic Annotation Model for Video Databases",
+"publication_year": 1999,
+"doi": "https://doi.org/10.1007/3-540-48762-x_48",
+"type": "conference-paper",
+"cited_by_count": 7
+},
+{
+"id": "https://openalex.org/W2034417077",
+"title": "How to carry over historic books into social networks",
+"publication_year": 2011,
+"doi": "https://doi.org/10.1145/2064058.2064065",
+"type": "conference-paper",
+"cited_by_count": 6
+},
+{
+"id": "https://openalex.org/W2166236332",
+"title": "Information Visualization in Research Reporting: Guidelines for Representing Quantitative Data",
+"publication_year": 2012,
+"doi": null,
+"type": "conference-paper",
+"cited_by_count": 4
+},
+{
+"id": "https://openalex.org/W4404467023",
+"title": "biobank.cy: the Biobank of Cyprus past, present and future",
+"publication_year": 2024,
+"doi": "https://doi.org/10.1038/s41598-024-78644-4",
+"type": "article",
+"cited_by_count": 3
+},
+{
+"id": "https://openalex.org/W2616537323",
+"title": "Accuracy Assessment of Satellite Image Classification Depending on Training Sample",
+"publication_year": 2016,
+"doi": "https://doi.org/10.17713/ajs.v28i4.522",
+"type": "article",
+"cited_by_count": 8
+},
+{
+"id": "https://openalex.org/W3037045747",
+"title": "Expectations of Artificial Intelligence for Pathology",
+"publication_year": 2020,
+"doi": "https://doi.org/10.1007/978-3-030-50402-1_1",
+"type": "conference-paper",
+"cited_by_count": 8
+},
+{
+"id": "https://openalex.org/W4206229405",
+"title": "2020 24th International Conference Information Visualisation (IV)",
+"publication_year": 2020,
+"doi": "https://doi.org/10.1109/iv51561.2020",
+"type": "book",
+"cited_by_count": 4
+},
+{
+"id": "https://openalex.org/W3136048729",
+"title": "Reconstruct and Visualise Hierarchical Relationships in Whole Slide Images",
+"publication_year": 2020,
+"doi": "https://doi.org/10.1109/iv51561.2020.00057",
+"type": "conference-paper",
+"cited_by_count": 1
+},
+{
+"id": "https://openalex.org/W7135064358",
+"title": "The System Hallucination Scale (SHS): A Human-Centered Instrument for Assessing Perceived Reliability of Large Language Models",
+"publication_year": 2026,
+"doi": "https://doi.org/10.1080/10447318.2026.2739758",
+"type": "article",
+"cited_by_count": 1
+},
+{
+"id": "https://openalex.org/W2103819200",
+"title": "Connecting Genes with Diseases",
+"publication_year": 2009,
+"doi": "https://doi.org/10.1109/iv.2009.86",
+"type": "conference-paper",
+"cited_by_count": 5
+},
+{
+"id": "https://openalex.org/W2144291572",
+"title": "Interactive Exploration of Medical Data Sets",
+"publication_year": 2008,
+"doi": "https://doi.org/10.1109/medivis.2008.13",
+"type": "conference-paper",
+"cited_by_count": 4
+},
+{
+"id": "https://openalex.org/W4281551887",
+"title": "The Common Provenance Model: Capturing Distributed Provenance in Life Sciences Processes",
+"publication_year": 2022,
+"doi": "https://doi.org/10.3233/shti220489",
+"type": "book-chapter",
+"cited_by_count": 4
+},
+{
+"id": "https://openalex.org/W2506455652",
+"title": "Design, User Experience and Usability Requirements for NGS Workflows in Clinical Applications",
+"publication_year": 2016,
+"doi": "https://doi.org/10.1007/978-3-319-32703-7_106",
+"type": "conference-paper",
+"cited_by_count": 1
+},
+{
+"id": "https://openalex.org/W2802426104",
+"title": "Web Books: The Fusion of Paper and Pixels",
+"publication_year": 2014,
+"doi": null,
+"type": "article",
+"cited_by_count": 1
+},
+{
+"id": "https://openalex.org/W7162329720",
+"title": "Explainable Conversational Agents for Mobile Health Coaching Systems: Trust Factors, Progress and Opportunities",
+"publication_year": 2026,
+"doi": "https://doi.org/10.3390/make8060144",
+"type": "article",
+"cited_by_count": 1
+},
+{
+"id": "https://openalex.org/W7212264337",
+"title": "Artificial intelligence for weather and climate: a survey of methods, benchmarks, and scientific machine learning challenges",
+"publication_year": 2026,
+"doi": "https://doi.org/10.1007/s10462-026-11690-8",
+"type": "article",
+"cited_by_count": 1
+},
+{
+"id": "https://openalex.org/W2565528957",
+"title": "Automatic classification of histopathological diagnoses for building a large scale tissue catalogue",
+"publication_year": 2016,
+"doi": "https://doi.org/10.1007/s12553-016-0169-8",
+"type": "article",
+"cited_by_count": 2
+},
+{
+"id": "https://openalex.org/W3117208391",
+"title": "Acceptance of Virtual Health Avatars",
+"publication_year": 2019,
+"doi": "https://doi.org/10.1109/icssa48308.2019.00016",
+"type": "conference-paper",
+"cited_by_count": 2
+},
+{
+"id": "https://openalex.org/W3136968425",
+"title": "Visualization of Decision Making in Digital Pathology as Educational Tool",
+"publication_year": 2020,
+"doi": "https://doi.org/10.1109/iv51561.2020.00112",
+"type": "conference-paper",
+"cited_by_count": 2
+},
+{
+"id": "https://openalex.org/W3139169334",
+"title": "Classification and Visualization of Patterns in Medical Images",
+"publication_year": 2020,
+"doi": "https://doi.org/10.1109/iv51561.2020.00110",
+"type": "conference-paper",
+"cited_by_count": 2
+},
+{
+"id": "https://openalex.org/W4319437802",
+"title": "Creating personas for exposome research: the experience from the HEAP project",
+"publication_year": 2023,
+"doi": "https://doi.org/10.12688/openreseurope.15474.1",
+"type": "article",
+"cited_by_count": 2
+},
+{
+"id": "https://openalex.org/W3003920933",
+"title": "KANDINSKY Patterns: A Swiss-Knife for the Study of Explainable AI.",
+"publication_year": 2020,
+"doi": null,
+"type": "article",
+"cited_by_count": 1
+},
+{
+"id": "https://openalex.org/W3129047383",
+"title": "Towards Visual Concept Learning and Reasoning: On Insights into Representative Approaches",
+"publication_year": 2021,
+"doi": "https://doi.org/10.1007/978-3-030-67148-8_5",
+"type": "conference-paper",
+"cited_by_count": 1
+},
+{
+"id": "https://openalex.org/W3208366374",
+"title": "Consolidated Registry Of Bbmri-Eric Biobanks",
+"publication_year": 2016,
+"doi": "https://doi.org/10.5281/zenodo.273550",
+"type": "article",
+"cited_by_count": 1
+},
+{
+"id": "https://openalex.org/W4225773287",
+"title": "Software Tools for Biobanking in LMICs",
+"publication_year": 2022,
+"doi": "https://doi.org/10.1007/978-3-030-87637-1_20",
+"type": "book-chapter",
+"cited_by_count": 1
+},
+{
+"id": "https://openalex.org/W4405356889",
+"title": "Is human oversight to AI systems still possible?",
+"publication_year": 2024,
+"doi": "https://doi.org/10.1016/j.nbt.2024.12.003",
+"type": "editorial",
+"cited_by_count": 228
+},
+{
+"id": "https://openalex.org/W2778263079",
+"title": "Towards the Augmented Pathologist: Challenges of Explainable-AI in Digital Pathology",
+"publication_year": 2017,
+"doi": "https://doi.org/10.48550/arxiv.1712.06657",
+"type": "preprint",
+"cited_by_count": 113
+},
+{
+"id": "https://openalex.org/W4292104178",
+"title": "Lightweight Distributed Provenance Model for Complex Real–world Environments",
+"publication_year": 2022,
+"doi": "https://doi.org/10.1038/s41597-022-01537-6",
+"type": "data-paper",
+"cited_by_count": 29
+},
+{
+"id": "https://openalex.org/W4414902947",
+"title": "World Models in Artificial Intelligence: Sensing, Learning, and Reasoning Like a Child",
+"publication_year": 2025,
+"doi": "https://doi.org/10.48550/arxiv.2503.15168",
+"type": "preprint",
+"cited_by_count": 22
+},
+{
+"id": "https://openalex.org/W3160789781",
+"title": "The FeatureCloud AI Store for Federated Learning in Biomedicine and Beyond",
+"publication_year": 2021,
+"doi": "https://doi.org/10.48550/arxiv.2105.05734",
+"type": "preprint",
+"cited_by_count": 15
+},
+{
+"id": "https://openalex.org/W4396736647",
+"title": "Getting your DUCs in a row - standardising the representation of Digital Use Conditions",
+"publication_year": 2024,
+"doi": "https://doi.org/10.1038/s41597-024-03280-6",
+"type": "data-paper",
+"cited_by_count": 12
+},
+{
+"id": "https://openalex.org/W3022034994",
+"title": "GAZE-BASED FOCUS ADAPTION IN AN INFORMATION VISUALIZATION SYSTEM",
+"publication_year": null,
+"doi": null,
+"type": "article",
+"cited_by_count": 6
+},
+{
+"id": "https://openalex.org/W4287080075",
+"title": "Towards a Common Standard for Data and Specimen Provenance in Life Sciences",
+"publication_year": 2021,
+"doi": "https://doi.org/10.5281/zenodo.5093124",
+"type": "preprint",
+"cited_by_count": 3
+},
+{
+"id": "https://openalex.org/W4297003151",
+"title": "Publisher Correction to: Recommendations on compiling test datasets for evaluating artificial intelligence solutions in pathology",
+"publication_year": 2022,
+"doi": "https://doi.org/10.1038/s41379-022-01163-y",
+"type": "erratum",
+"cited_by_count": 3
+},
+{
+"id": "https://openalex.org/W4413904323",
+"title": "Multi-modal atlas of lifestyle interventions reveals malleability of ageing-linked molecular features",
+"publication_year": 2025,
+"doi": "https://doi.org/10.1101/2025.08.30.673115",
+"type": "preprint",
+"cited_by_count": 3
+},
+{
+"id": "https://openalex.org/W2126556525",
+"title": "Reaction Pattern in Vertebrate Cells (RiV): Studies of the Course of Tumor Therapy using an anti‐RiV ELISA (Initial Results)",
+"publication_year": 2008,
+"doi": "https://doi.org/10.1002/elsc.200720234",
+"type": "article",
+"cited_by_count": 2
+},
+{
+"id": "https://openalex.org/W4386115441",
+"title": "EOSC-Life Common provenance model for processing biological material, data generation and computational workflows",
+"publication_year": 2023,
+"doi": "https://doi.org/10.5281/zenodo.8279524",
+"type": "report",
+"cited_by_count": 1
+},
+{
+"id": "https://openalex.org/W7135093263",
+"title": "A comprehensive European Colorectal Cancer Cohort dataset",
+"publication_year": 2026,
+"doi": "https://doi.org/10.1038/s41597-026-06822-2",
+"type": "data-paper",
+"cited_by_count": 1
+},
+{
+"id": "https://openalex.org/W1561685255",
+"title": "ASN.1 Based Exchange of Graphical and Application Specific Data",
+"publication_year": 1993,
+"doi": null,
+"type": "conference-paper",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W2087527155",
+"title": "Identifizierung neuer diabetesbezogener Biomarker mithilfe massenspektrometrischer Techniken",
+"publication_year": 2006,
+"doi": "https://doi.org/10.1055/s-2006-944178",
+"type": "article",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W2147744505",
+"title": "Modelling \"user understanding\" in simple communication tasks",
+"publication_year": 2006,
+"doi": "https://doi.org/10.1145/1145706.1145714",
+"type": "conference-paper",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W2286155522",
+"title": "Co-Annotated Mouse--Human Datasets",
+"publication_year": 2015,
+"doi": "https://doi.org/10.5281/zenodo.14130",
+"type": "report",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W2297828046",
+"title": "Establishing a Learning Community of Media Design and Art Schools",
+"publication_year": 2002,
+"doi": null,
+"type": "conference-paper",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W2315121921",
+"title": "Contribution of Keratin-18 on steatohepatitis and liver cancer",
+"publication_year": 2012,
+"doi": "https://doi.org/10.1055/s-0032-1313844",
+"type": "article",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W2488115023",
+"title": "Das Austria-Forum und die Informationswissenschaft",
+"publication_year": 2012,
+"doi": "https://doi.org/10.7767/boehlau.9783205791935.237",
+"type": "book-chapter",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W2947792219",
+"title": "Computer Modelling for better Health: Projektbericht",
+"publication_year": 2018,
+"doi": null,
+"type": "article",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W3014114521",
+"title": "Corrigendum to High Keratin 8/18 Ratio Predicts Aggressive Hepatocellular Cancer Phenotype12 [Translational Oncology Volume 12, Issue 2, February 2019, Pages 256-268]",
+"publication_year": 2020,
+"doi": "https://doi.org/10.1016/j.tranon.2019.08.001",
+"type": "erratum",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W3188663408",
+"title": "A.I.-based Gleason Grading for Stratification of Prostate Cancer Outcomes",
+"publication_year": 2021,
+"doi": null,
+"type": "article",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W3193868732",
+"title": "Correction to: ISO 23494: Biotechnology – Provenance Information Model for Biological Specimen And Data",
+"publication_year": 2021,
+"doi": "https://doi.org/10.1007/978-3-030-80960-7_24",
+"type": "erratum",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W4310842366",
+"title": "HEAP Informatics Platform and Knowledge Engine. Public deliverable 6.1",
+"publication_year": 2021,
+"doi": "https://doi.org/10.5281/zenodo.7410627",
+"type": "article",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W4310844687",
+"title": "FAIR toolbox and Bring Your Own Data workshops. Public deliverable 7.2",
+"publication_year": 2022,
+"doi": "https://doi.org/10.5281/zenodo.7410290",
+"type": "report",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W7128449036",
+"title": "Construction of personal health knowledge graphs for clinical data harmonization in breast cancer",
+"publication_year": 2026,
+"doi": "https://doi.org/10.1038/s41523-026-01068-y",
+"type": "article",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W7128527279",
+"title": "When Excellence Stops Producing Knowledge: A Practitioner's Observation on Research Funding",
+"publication_year": 2026,
+"doi": "https://doi.org/10.48550/arxiv.2602.07039",
+"type": "preprint",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W7129590924",
+"title": "Six Dialogues on Science: Volume I – On the Sign, Uncertainty, Magnitude, and the Machine",
+"publication_year": 2026,
+"doi": "https://doi.org/10.5281/zenodo.18673057",
+"type": "book",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W7131381428",
+"title": "Data and analysis code for: \"Beyond True/False in Generative AI: Toward Contextual Agreement States for Reliable Statements\"",
+"publication_year": 2026,
+"doi": "https://doi.org/10.5281/zenodo.18770732",
+"type": "dataset",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W7131867500",
+"title": "PRIVAGAMS - project poster 2nd OSCARS AGM 2026",
+"publication_year": 2026,
+"doi": "https://doi.org/10.5281/zenodo.18804192",
+"type": "conference-abstract",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W7133214072",
+"title": "RI-SCALE_D5.3_First DEP Release",
+"publication_year": 2026,
+"doi": "https://doi.org/10.5281/zenodo.18839895",
+"type": "article",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W7140217218",
+"title": "When Truth Misleads -- Phase-Aware Coherence Detection for Misinformation Correction Across Epistemic Communities",
+"publication_year": 2026,
+"doi": "https://doi.org/10.48550/arxiv.2603.20221",
+"type": "preprint",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W7154490568",
+"title": "A comprehensive European Colorectal Cancer Cohort dataset.",
+"publication_year": 2026,
+"doi": "https://doi.org/10.48620/96958",
+"type": "article",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W7155093534",
+"title": "Privacy Preserving Generative AI and Model Sanitization",
+"publication_year": 2026,
+"doi": "https://doi.org/10.5281/zenodo.19681974",
+"type": "conference-abstract",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W7167462435",
+"title": "D5.12 Causability Report and Impact on Explainability",
+"publication_year": 2026,
+"doi": "https://doi.org/10.5281/zenodo.21220925",
+"type": "article",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W7171706174",
+"title": "The Cultural Person A Conceptual Framework for Understanding LLM-Based Artificial Intelligence as the Communicative Mediator of Humanity's Aggregated Cultural Knowledge",
+"publication_year": 2026,
+"doi": "https://doi.org/10.13140/rg.2.2.25522.57288",
+"type": "article",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W7207846160",
+"title": "Why collective AI assurance cannot target agents or networks in isolation",
+"publication_year": 2026,
+"doi": "https://doi.org/10.21203/rs.3.rs-10740716/v1",
+"type": "preprint",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W7221117329",
+"title": "The System Hallucination Scale (SHS): A Human-Centered Instrument for Assessing Perceived Reliability of Large Language Models",
+"publication_year": 2026,
+"doi": "https://doi.org/10.6084/m9.figshare.34293342",
+"type": "article",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W7225340213",
+"title": "Artificial Intelligence-Assisted Semi-automated Personal Health Data Curation and Reuse for Myocardial Infarction",
+"publication_year": 2026,
+"doi": "https://doi.org/10.1093/ehjdh/ztag176",
+"type": "article",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W7232010535",
+"title": "Beyond true/false in generative AI: Contextual agreement states for reliable statements in human–AI software work",
+"publication_year": 2026,
+"doi": "https://doi.org/10.1016/j.infsof.2026.108387",
+"type": "article",
+"cited_by_count": 0
+},
+{
+"id": "https://openalex.org/W809533226",
+"title": "Report of the 2 nd Dagstuhl Seminar on Scientific Visualization",
+"publication_year": 1994,
+"doi": null,
+"type": "article",
+"cited_by_count": 0
+}
+]
+}

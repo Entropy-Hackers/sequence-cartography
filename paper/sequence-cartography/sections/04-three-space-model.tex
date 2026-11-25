@@ -1,0 +1,94 @@
+\section{The three-space model}
+\label{sec:model}
+\input{figures/three-space-model}
+
+\subsection{Sequence Space}
+\label{sec:seqspace}
+
+\begin{definition}[Sequence]
+\label{def:sequence}
+A \emph{sequence} is a quadruple $\Seq=(I,\le,X,s)$ with a non-empty set $I$ (the \emph{reference index}), a total order $\le$ on $I$, a set $X$ of observations and a map $s:I\to X$. It is \emph{finite} or \emph{discrete} if $(I,\le)$ is finite or isomorphic to an interval of $\mathbb Z$, and \emph{continuous} if it is isomorphic to a real interval. A \emph{chart} is a strictly increasing $x:I\to\R$.
+\end{definition}
+
+The candidate formulation is adopted with two changes of emphasis. First, the order is primary and no metric is part of the definition. A time coordinate is a chart, and so is a base position or a bar number; a text has charts (character offset, line number of a given edition) none of which is canonical. Irregular sampling is a property of a chart. Second, $I$ belongs to an \emph{edition}: a transfer of a film, an assembly of a genome, an edition of a score. That $s$ is ``primary'' means only that the model does not look behind it; tokenisation, sampling and editing precede it and are interpretations too.
+
+\paragraph{Several channels.}
+Film has image and sound, opera has text, score and recording, and their indices differ.
+
+\begin{definition}[Bundle, alignment]
+\label{def:bundle}
+A \emph{bundle} is a finite family $(\Seq_c)_{c\in Ch}$ of sequences with, for some pairs $c,d$, an \emph{alignment} $A_{cd}\subseteq I_c\times I_d$ that is monotone: $(i,j),(i',j')\in A_{cd}$ and $i<i'$ imply $j\le j'$. It is \emph{synchronous} if all $I_c$ are equal and all alignments are the identity.
+\end{definition}
+
+Monotone alignments compose to monotone alignments (if $i<i'$ are related through $j\le j'$; equal $j$ may lose the implication, so the composition is monotone when the second alignment is functional). What is \emph{not} an alignment is the relation between a score and a performance with repeats, or between plot and story. For these:
+
+\begin{definition}[Itinerary, derived sequence]
+\label{def:itinerary}
+An \emph{itinerary} through $\Seq$ is a map $\varphi:J\to I$ from a totally ordered set $J$. The \emph{derived sequence} is $\varphi^*\Seq=(J,\le,X,s\circ\varphi)$. A step $j\lessdot j'$ is \emph{sequential} if $\varphi(j)\lessdot\varphi(j')$, a \emph{return} if $\varphi(j')\le\varphi(j)$, and a \emph{leap} otherwise.
+\end{definition}
+
+\begin{proposition}[Closure]
+\label{prop:closure}
+A derived sequence is a sequence, and $\psi^*(\varphi^*\Seq)=(\varphi\circ\psi)^*\Seq$. Hence everything defined below for sequences applies to performances, reading orders and navigation histories, and a trail through a trail is a trail.
+\end{proposition}
+\begin{proof}
+Immediate from the definition; the identity is associativity of composition.
+\end{proof}
+
+A performance of a score with its repeats, the order in which a film tells its story, the second order of \emph{Rayuela}, a user's path through a map, and a guided tour are all itineraries. \Cref{sec:navigation} uses this.
+
+\paragraph{Partial orders.}
+Clinical events with imprecise dates are not totally ordered: if each event $v$ has a possible interval $[a_v,b_v]$, the order known is the interval order $u<v:\iff b_u<a_v$ \cite{fishburn1970intransitive,fishburn1985interval}. One could define sequences over partial orders throughout. We do not, for a reason that is substantive and not technical: every map we consider places marks in positions, and to place two incomparable events is to choose. The choice of a linear extension is therefore made explicit as an interpretation with provenance. \emph{Partially ordered material enters Sequence Space through one or several linear extensions, and a map that depends on which one was chosen has to say so.}
+
+\subsection{Semantic Space}
+\label{sec:semspace}
+
+Let $\G(I)$ be the set of finite unions of convex subsets (intervals, points) of $I$, including $\emptyset$.
+
+\begin{proposition}
+\label{prop:boolean}
+For a total order, $\G(I)$ is a Boolean algebra under union, intersection and complement.
+\end{proposition}
+\begin{proof}
+The intersection of two convex sets is convex, so $\G(I)$ is closed under finite intersections by distributivity. The complement of a non-empty convex set is the union of the set of its strict lower bounds and the set of its strict upper bounds, both convex because the order is total; complements of finite unions are finite intersections of such.
+\end{proof}
+
+\begin{definition}[Semantic Space]
+\label{def:semantic}
+A \emph{Semantic Space} over $\Seq$ is $\Sem=(V,T,E,\gamma,P)$ with a set $V$ of entities, a set $T$ of relation types, typed relations $E\subseteq V\times T\times V$, a \emph{grounding} $\gamma:V\to\G(I)$ and a \emph{provenance} $P$ that assigns to every assertion $a\in V\cup E\cup\gamma$ an agent, an activity, its sources, a time, optionally a degree of confidence, and the assertions it replaces.
+\end{definition}
+
+Compared with the candidate $(V,E,H,A,P)$: hierarchy $H$ is a relation type with axioms (a strict partial order \emph{part of}), attributes $A$ are relations to values, and the grounding, which had been separate, becomes part of the space because an entity without its relation to the reference is not yet an entity \emph{of this sequence}. An entity may be grounded in a point, an interval, several intervals, everything, or, as $\emptyset$, in nothing (a character who is only spoken of). Provenance attaches to assertions and not to the space, so that one entity may have two groundings by two agents; it can be expressed in PROV \cite{moreau2013prov,w3c2013provdm}.
+
+\paragraph{Containment.} One might require that \emph{part of} implies inclusion of groundings. This is false in cases of interest: a flashback is part of the first act as a dramatic unit, yet the events it contains may be grounded elsewhere in the story order. \emph{Grounded containment} $v\sqsubseteq w\Rightarrow\gamma(v)\subseteq\gamma(w)$ is therefore a property that a hierarchy may or may not have.
+
+\begin{proposition}[Laminarity]
+\label{prop:laminar}
+Let $F$ be a finite family of distinct non-empty groundings. The inclusion order on $F$ is a forest if and only if for any $A,B\in F$ with a common \emph{lower bound in $F$}, $A\subseteq B$ or $B\subseteq A$. If $F$ is laminar, that is, any two members are disjoint or nested, it is a forest; the converse fails.
+\end{proposition}
+\begin{proof}
+An order is a forest iff the elements above any given element form a chain, which is the stated condition. In a laminar family two members with a common non-empty lower bound intersect and are thus nested. For the failure of the converse take two overlapping intervals without a member below both.
+\end{proof}
+
+The practical form: two segmentations that overlap do not fit into one tree of intervals as soon as a finer segment lies in the overlap, and all overlapping hierarchies of \cref{sec:drama} are of this kind.
+
+\paragraph{Plurality.}
+\label{sec:plurality}
+A sequence has a family $(\Sem_k)_{k\in K}$ of Semantic Spaces. Nothing requires them to be consistent, and none is distinguished. Their union, with provenance, is again a Semantic Space, so plurality costs nothing formally; keeping them apart is a decision of the agent, not of the mathematics. Two segmentations can be compared by their boundary sets, two groundings of the same entity by the measure of their symmetric difference in a chart.
+
+\subsection{Cartographic Space}
+\label{sec:carspace}
+
+\begin{definition}[Map]
+\label{def:map}
+Let $D$ be a display (a subset of the plane). A \emph{map} of $(\Seq,(\Sem_k))$ is $\Car=(K,\lambda,\varepsilon,\rho,\eta,\mathit{Nav})$ with a finite set $K$ of marks, a \emph{layout} $\lambda$ assigning to every mark a region of $D$, a visual encoding $\varepsilon$, a \emph{reference} $\rho:K\to\G(I)$, a partial \emph{denotation} $\eta:K\rightharpoonup\bigcup_kV_k$, and a set $\mathit{Nav}$ of operations that take maps and gestures to maps. It is \emph{referentially faithful} if $\rho(m)=\gamma(\eta(m))$ wherever $\eta$ is defined. It is \emph{positional} if it has one mark per element and $\rho(m)$ is a single element.
+\end{definition}
+
+The candidate $(G,L,V,N)$ lacked the reference, and with it what distinguishes a map from a picture. Geometry $G$ and layout $L$ are merged because no statement below separates them; navigation is kept as a set of operations, of which only their effect on references matters here. Nothing is unique: timeline, spiral, book page, score, table of contents and index are maps of the same sequence with different $K$ and $\rho$.
+
+\begin{definition}[Sequence Atlas]
+\label{def:atlas}
+A \emph{Sequence Atlas} is a family of maps of the same $\Seq$ (the same edition) whose references take values in the same $\G(I)$.
+\end{definition}
+The condition is small and everything depends on it: it is what allows a selection to pass from one map to another (\cref{sec:transfer}). An atlas is a set of coordinated views whose coordination is guaranteed by construction rather than programmed pairwise.
+\input{figures/sequence-atlas}

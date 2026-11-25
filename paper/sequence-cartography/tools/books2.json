@@ -1,0 +1,133 @@
+{
+ "sterne1759tristram": {
+  "title": "The Life and Opinions of Tristram Shandy, Gentleman",
+  "subtitle": null,
+  "author": [
+   "Laurence Sterne"
+  ],
+  "year": 1760,
+  "publisher": [
+   "INAPRESS",
+   "Collins",
+   "Blackwell",
+   "Brentano's"
+  ],
+  "isbn": [
+   "9780460016179"
+  ],
+  "key": "/works/OL679230W"
+ },
+ "mallarme1914coup": {
+  "title": "Un coup de dés jamais n'abolira le hasard",
+  "subtitle": null,
+  "author": [
+   "Stéphane Mallarmé"
+  ],
+  "year": 1914,
+  "publisher": [
+   "Nouvelle Revue Français",
+   "Edizioni Ampersand",
+   "Editions Virgile"
+  ],
+  "isbn": [
+   "2914481713"
+  ],
+  "key": "/works/OL23034883W"
+ },
+ "queneau1961cent": {
+  "title": "Cent mille milliards de poèmes",
+  "subtitle": null,
+  "author": [
+   "Raymond Queneau"
+  ],
+  "year": 1961,
+  "publisher": [
+   "Gallimard",
+   "Kickshaws"
+  ],
+  "isbn": [
+   "2070104672"
+  ],
+  "key": "/works/OL1364456W"
+ },
+ "borges1941jardin": {
+  "title": "El jardín de senderos que se bifurcan",
+  "subtitle": null,
+  "author": [
+   "Jorge Luis Borges"
+  ],
+  "year": 1942,
+  "publisher": [
+   "SUR",
+   "Zhe jiang wen yi chu ban she"
+  ],
+  "isbn": [
+   "9787533911454"
+  ],
+  "key": "/works/OL444760W"
+ },
+ "cortazar1963rayuela": {
+  "title": "Rayuela",
+  "subtitle": null,
+  "author": [
+   "Julio Cortázar"
+  ],
+  "year": 1963,
+  "publisher": [
+   "Collins",
+   "Kitos knygos",
+   "Loki-kirjat",
+   "Planeta"
+  ],
+  "isbn": [
+   "9788432221552"
+  ],
+  "key": "/works/OL14860424W"
+ },
+ "perec1978vie": {
+  "title": "George Perec. Autobiografische Elemente in la Vie Mode D'Emploi",
+  "subtitle": null,
+  "author": [
+   "Maria Betsch"
+  ],
+  "year": 2014,
+  "publisher": [
+   "GRIN Verlag GmbH"
+  ],
+  "isbn": [
+   "9783656630371"
+  ],
+  "key": "/works/OL36641795W"
+ },
+ "aarseth1997cybertext": {
+  "title": "Cybertext",
+  "subtitle": null,
+  "author": [
+   "Espen J. Aarseth"
+  ],
+  "year": 1997,
+  "publisher": [
+   "The Johns Hopkins University Press"
+  ],
+  "isbn": [
+   "9780801855788"
+  ],
+  "key": "/works/OL2627822W"
+ },
+ "stephenson2005circle": {
+  "title": "Introduction to Circle Packing",
+  "subtitle": null,
+  "author": [
+   "Kenneth Stephenson"
+  ],
+  "year": 2005,
+  "publisher": [
+   "University of Cambridge ESOL Examinations",
+   "Cambridge University Press"
+  ],
+  "isbn": [
+   "0511614322"
+  ],
+  "key": "/works/OL8331781W"
+ }
+}

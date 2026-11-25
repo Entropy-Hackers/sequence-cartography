@@ -1,0 +1,148 @@
+mueller1999moviemaps	Movie maps	Müller	1999
+mueller2000semantic	Visualizing the semantic structure of film and video	Müller	2000
+uray1998visualizing	Visualizing artifacts, meta information, and quality parameters of image sequences	Uray	1998
+mueller2009connecting	Connecting genes with diseases	Müller	2009
+mueller2010patient	Interactive patient records	Müller	2010
+mueller2011adaptive	Adaptive visual symbols for personal health records	Müller	2011
+mueller2014glyphs	Analysis of biomedical data with multilevel glyphs	Müller	2014
+pohn2019roadbook	Visualization of histopathological decision making using a roadbook metaphor	Pohn	2019
+mueller2020classification	Classification and visualization of patterns in medical images	Müller	2020
+plass2022paths	Understanding and explaining diagnostic paths: toward augmented decision making	Plass	2022
+fiala2026maps	From slides to AI-ready maps: standardized multi-layer tissue maps as metadata for artificial intelligence in digital pathology	Fiala	2026
+plass2026ngs	Integrating AI into clinical practice: human-centered design requirements for next-generation sequencing workflows	Plass	2026
+holzinger2019causability	Causability and explainability of artificial intelligence in medicine	Holzinger	2019
+holzinger2020scs	Measuring the quality of explanations: the system causability scale (SCS)	Holzinger	2020
+holzinger2021interfaces	Toward human-AI interfaces to support explainability and causability in medical AI	Holzinger	2021
+holzinger2022personas	Personas for artificial intelligence (AI) an open source toolbox	Holzinger	2022
+evans2022paradox	The explainability paradox: Challenges for xAI in digital pathology	Evans	2022
+mueller2022ivdr	Explainability and causability for artificial intelligence-supported medical image analysis in the context of the European In Vitro Diagnostic Regulation	Müller	2022
+plass2023explainability	Explainability and causability in digital pathology	Plass	2023
+retzlaff2024posthoc	Post-hoc vs ante-hoc explanations: xAI design guidelines for data scientists	Retzlaff	2024
+kraisnikovic2025embeddings	Fine-tuning language model embeddings to reveal domain knowledge: An explainable artificial intelligence perspective on medical decision making	Kraišniković	2025
+holzinger2025oversight	Is human oversight to AI systems still possible?	Holzinger	2025
+chi2000taxonomy	A taxonomy of visualization techniques using the data state reference model	Chi	2000
+card1997structure	The structure of the information visualization design space	Card	1997
+munzner2009nested	A nested model for visualization design and validation	Munzner	2009
+brehmer2013typology	A multi-level typology of abstract visualization tasks	Brehmer	2013
+shneiderman1996eyes	The eyes have it: a task by data type taxonomy for information visualizations	Shneiderman	1996
+mackinlay1986automating	Automating the design of graphical presentations of relational information	Mackinlay	1986
+satyanarayan2017vegalite	Vega-Lite: A grammar of interactive graphics	Satyanarayan	2017
+kindlmann2014algebraic	An algebraic process for visualization design	Kindlmann	2014
+vickers2013category	Understanding visualization: A formal approach using category theory and semiotics	Vickers	2013
+demiralp2014embedding	Visual embedding: A model for visualization	Demiralp	2014
+hibbard1994lattice	A lattice model for data display	Hibbard	1994
+tory2004rethinking	Rethinking visualization: A high-level taxonomy	Tory	2004
+jansen2013interaction	An interaction model for visualizations beyond the desktop	Jansen	2013
+chen2016optimize	What may visualization processes optimize?	Chen	2016
+wijk2005value	The value of visualization	van Wijk	2005
+ziemkiewicz2009embedding	Embedding information visualization within visual representation	Ziemkiewicz	2009
+aigner2007systematic	Visualizing time-oriented data—A systematic view	Aigner	2007
+aigner2011book	Visualization of time-oriented data	Aigner	2011
+bach2017cubes	A descriptive framework for temporal data visualizations based on generalized space-time cubes	Bach	2017
+brehmer2017timelines	Timelines revisited: A design space and considerations for expressive storytelling	Brehmer	2017
+bach2016timecurves	Time curves: folding time to visualize patterns of temporal evolution in data	Bach	2016
+kim2018storycurves	Visualizing nonlinear narratives with story curves	Kim	2018
+wattenberg2002arc	Arc diagrams: visualizing structure in strings	Wattenberg	2002
+carlis1998spiral	Interactive visualization of serial periodic data	Carlis	1998
+weber2001spirals	Visualizing time-series on spirals	Weber	2001
+tominski2008spiral	Enhanced interactive spiral display	Tominski	2008
+hewagamage1999spirals	Interactive visualization of spatiotemporal patterns using spirals on a geographical map	Hewagamage	1999
+wijk1999calendar	Cluster and calendar based visualization of time series data	Van Wijk	1999
+guo2022survey	Survey on visual analysis of event sequence data	Guo	2022
+plaisant1996lifelines	LifeLines: visualizing personal histories	Plaisant	1996
+wongsuphasawat2011lifeflow	LifeFlow: visualizing an overview of event sequences	Wongsuphasawat	2011
+monroe2013simplification	Temporal event sequence simplification	Monroe	2013
+wongsuphasawat2012outflow	Exploring flow, factors, and outcomes of temporal event sequences with the Outflow visualization	Wongsuphasawat	2012
+gotz2014decisionflow	DecisionFlow: Visual analytics for high-dimensional temporal event sequence data	Gotz	2014
+liu2017coreflow	CoreFlow: Extracting and visualizing branching patterns from event sequences	Liu	2017
+dibartolomeo2021braiding	Sequence Braiding: Visual overviews of temporal event sequences and attributes	Di Bartolomeo	2021
+du2017coping	Coping with volume and variety in temporal event sequences: Strategies for sharpening analytic focus	Du	2017
+shahar1997kbta	A framework for knowledge-based temporal abstraction	Shahar	1997
+rind2013ehr	Interactive information visualization to explore and query electronic health records	Rind	2013
+allen1983intervals	Maintaining knowledge about temporal intervals	Allen	1983
+furnas1986fisheye	Generalized fisheye views	Furnas	1986
+perlin1993pad	Pad: an alternative approach to the computer interface	Perlin	1993
+bederson1994padpp	Pad++: a zooming graphical interface for exploring alternate interface physics	Bederson	1994
+furnas1995spacescale	Space-scale diagrams: understanding multiscale interfaces	Furnas	1995
+cockburn2009review	A review of overview+detail, zooming, and focus+context interfaces	Cockburn	2009
+roberts2007cmv	State of the art: Coordinated & multiple views in exploratory visualization	Roberts	2007
+baldonado2000guidelines	Guidelines for using multiple views in information visualization	Wang Baldonado	2000
+elmqvist2010aggregation	Hierarchical aggregation for information visualization: Overview, techniques, and design guidelines	Elmqvist	2010
+elmqvist2010melange	Mélange: Space folding for visual exploration	Elmqvist	2010
+heer2007transitions	Animated transitions in statistical data graphics	Heer	2007
+segel2010narrative	Narrative visualization: Telling stories with data	Segel	2010
+peano1890courbe	Sur une courbe, qui remplit toute une aire plane	Peano	1890
+hilbert1891abbildung	Ueber die stetige Abbildung einer Linie auf ein Flächenstück	Hilbert	1891
+sagan1994sfc	Space-filling curves	Sagan	1994
+bader2013sfc	Space-filling curves: an introduction with applications in scientific computing	Bader	2013
+moon2001hilbert	Analysis of the clustering properties of the Hilbert space-filling curve	Moon	2001
+gotsman1996metric	On the metric properties of discrete space-filling curves	Gotsman	1996
+mitchison1986numberings	Optimal numberings of an N × N array	Mitchison	1986
+niedermeier2002locality	Towards optimal locality in mesh-indexings	Niedermeier	2002
+keim1995recursive	Recursive pattern: a technique for visualizing very large amounts of data	Keim	1995
+keim2000pixel	Designing pixel-oriented visualization techniques: theory and applications	Keim	2000
+wattenberg2005note	A note on space-filling visualizations and space-filling curves	Wattenberg	2005
+anders2009hilbert	Visualization of genomic data with the Hilbert curve	Anders	2009
+auber2013gosper	GosperMap: Using a Gosper curve for laying out hierarchical data	Auber	2013
+zhou2021datadriven	Data-driven space-filling curves	Zhou	2021
+dafner2000context	Context-based space filling curves	Dafner	2000
+buchmuller2019motionrugs	MotionRugs: Visualizing collective trends in space and time	Buchmüller	2019
+diaz2002layout	A survey of graph layout problems	Díaz	2002
+venna2006local	Local multidimensional scaling	Venna	2006
+lee2009quality	Quality assessment of dimensionality reduction: Rank-based criteria	Lee	2009
+lespinats2011checkviz	CheckViz: Sanity check and topological clues for linear and non-linear mappings	Lespinats	2011
+nonato2019projection	Multidimensional projection for visual analytics: Linking techniques with distortions, tasks, and layout enrichment	Nonato	2019
+stong1966finite	Finite topological spaces	Stong	1966
+barmak2011finite	Algebraic topology of finite topological spaces and applications	Barmak	2011
+rosenfeld1979digital	Digital topology	Rosenfeld	1979
+ganter1999fca	Formal concept analysis: mathematical foundations	Ganter	1999
+bird2001annotation	A formal framework for linguistic annotation	Bird	2001
+derose1990text	What is text, really?	DeRose	1990
+schmidt2009mvd	A data structure for representing multi-version texts online	Schmidt	2009
+clarke1995algebra	An algebra for structured text search and a framework for its implementation	Clarke	1995
+fishburn1970intransitive	Intransitive indifference with unequal indifference intervals	Fishburn	1970
+buneman2001why	Why and where: A characterization of data provenance	Buneman	2001
+ragan2016provenance	Characterizing provenance in visualization and data analysis: An organizational framework of provenance types and purposes	Ragan	2016
+maceachren2012uncertainty	Visual semiotics & uncertainty visualization: An empirical study	MacEachren	2012
+hearst1997texttiling	TextTiling: Segmenting text into multi-paragraph subtopic passages	Hearst	1997
+foote1999selfsimilarity	Visualizing music and audio using self-similarity	Foote	1999
+mueller2015fmp	Fundamentals of music processing	Müller	2015
+sapp2005keyscapes	Visual hierarchical key analysis	Sapp	2005
+khulusi2020music	A survey on visualizations for musical data	Khulusi	2020
+thomas2012linking	Linking sheet music and audio - challenges and new approaches	Thomas	2012
+hankinson2011mei	The Music Encoding Initiative as a document-encoding framework	Hankinson	2011
+barnes2010tapestries	Video tapestries with continuous temporal zoom	Barnes	2010
+daniel2003video	Video visualization	Daniel	2003
+borgo2012survey	State of the art report on video-based graphics and video visualization	Borgo	2012
+kurzhals2016movie	Visual movie analytics	Kurzhals	2016
+halter2019vian	VIAN: A visual annotation tool for film analysis	Halter	2019
+tanahashi2012storyline	Design considerations for optimizing storyline visualizations	Tanahashi	2012
+kent2002browser	The human genome browser at UCSC	Kent	2002
+robinson2011igv	Integrative genomics viewer	Robinson	2011
+krzywinski2009circos	Circos: An information aesthetic for comparative genomics	Krzywinski	2009
+nusrat2019genomic	Tasks, techniques, and tools for genomic data visualization	Nusrat	2019
+pagel2020opencravat	Integrated informatics analysis of cancer-related variants	Pagel	2020
+lyi2022gosling	Gosling: A grammar-based toolkit for scalable and interactive genomics data visualization	L'Yi	2022
+kerpedjiev2018higlass	HiGlass: web-based visual exploration and analysis of genome interaction maps	Kerpedjiev	2018
+eilbeck2005so	The Sequence Ontology: a tool for the unification of genome annotations	Eilbeck	2005
+aalst2016process	Process mining: data science in action	van der Aalst	2016
+brassel1988generalization	A review and conceptual framework of automated map generalization	Brassel	1988
+topfer1966selection	The principles of selection	Töpfer	1966
+skupin2000metaphor	From metaphor to method: cartographic perspectives on information visualization	Skupin	2000
+skupin2003spatialization	Spatialization methods: A cartographic research agenda for non-geographic information visualization	Skupin	2003
+fabrikant2004distance	The distance-similarity metaphor in network-display spatializations	Fabrikant	2004
+hogrfe2020maplike	The state of the art in map-like visualization	Hogräfe	2020
+snyder1987projections	Map projections: A working manual	Snyder	1987
+koylacny1969information	Cartographic information—a fundamental concept and term in modern cartography	Koláčný	1969
+bush1945aswe	As we may think	Bush	1945
+nelson1965file	Complex information processing: a file structure for the complex, the changing and the indeterminate	Nelson	1965
+hart1988tlx	Development of NASA-TLX (Task Load Index): Results of empirical and theoretical research	Hart	1988
+lam2012evaluation	Empirical studies in information visualization: Seven scenarios	Lam	2012
+north2006insight	Toward measuring visualization insight	North	2006
+palmer1978fundamental	Fundamental aspects of cognitive representation	Palmer	1978
+moreau2013prov	The rationale of PROV	Moreau	2015
+keith2012timestampuncertain	Visualizing time-oriented data with uncertainty temporal	Gschwandtner	2016
+jaeckle2016tmds	Temporal MDS plots for analysis of multivariate data	Jäckle	2016
+haroz2015connected	The connected scatterplot for presenting paired time series	Haroz	2015
+meyer2009mizbee	MizBee: A multiscale synteny browser	Meyer	2009
+waskom2019scrollytelling	Comparing layouts of timelines linear circular spiral	Di Bartolomeo	2020

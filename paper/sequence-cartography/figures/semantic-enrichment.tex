@@ -1,0 +1,17 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,x=1mm,y=1mm]
+\draw[thick,->] (0,0)--(128,0) node[right]{$I$};
+\foreach \x in {0,4,...,124} \draw (\x,0)--(\x,1.5);
+\foreach \a/\b/\n in {0/40/Act I,40/92/Act II,92/124/Act III} {\draw[fill=orange!20] (\a,8) rectangle (\b,13); \node at ({(\a+\b)/2},10.5){\n};}
+\foreach \a/\b in {0/16,16/52,52/76,76/100,100/124} \draw[fill=blue!12] (\a,16) rectangle (\b,21);
+\node at (34,18.5){number 2};
+\foreach \a/\b in {8/20,44/60,96/112} \draw[fill=green!30] (\a,24) rectangle (\b,29);
+\node[anchor=west] at (113,26.5){motif $v$};
+\node[anchor=east] at (-2,10.5){$\Sem_1$: acts}; \node[anchor=east] at (-2,18.5){$\Sem_2$: numbers}; \node[anchor=east] at (-2,26.5){$\Sem_3$: motifs};
+\draw[dashed] (40,-2)--(40,31); \draw[dashed] (52,-2)--(52,31);
+\draw[decorate,decoration={brace,mirror,amplitude=3pt}] (40,-2)--(52,-2) node[midway,below=3pt]{overlap: no common tree};
+\end{tikzpicture}
+\caption{Several Semantic Spaces over one reference order. The number running across the change of act and a finer segment in the overlap make a single hierarchy impossible (\cref{prop:laminar}); the motif is grounded in three intervals.}
+\label{fig:enrichment}
+\end{figure}
