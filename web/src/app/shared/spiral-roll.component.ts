@@ -4,6 +4,9 @@ import { ROLL_GEOMETRY, spiralFraction, spiralGaps, spiralPath, spiralPoint } fr
 
 let instances = 0;
 
+/** How much of the track's height marks take up. */
+const MARK_SHARE = 20 / 72;
+
 /** The Kreiskarte: the whole sequence as one track, from outside to the
  * middle, showing the source's precomputed motion image (the lower part of
  * the OM images). Paragraphs and chapters are cut into it as spaces -- a
@@ -33,6 +36,9 @@ let instances = 0;
         } @else {
           <path class="track" [attr.d]="track" [attr.stroke-width]="band" />
         }
+        @for (m of markPaths(); track $index) {
+          <path class="mark" [class.dim]="m.dim" [attr.d]="m.d" [attr.stroke]="m.color" [attr.stroke-width]="markHeight" />
+        }
       </g>
       @if (active(); as d) {
         <path class="active" [attr.d]="d" />
@@ -54,6 +60,7 @@ let instances = 0;
     .track { stroke: #c9c1b4; }
     .active { stroke: #dc2626; stroke-width: 1.8; pointer-events: none; }
     .area { stroke: transparent; }
+    .mark.dim { opacity: 0.2; }
     .position-halo, .position { fill: none; pointer-events: none; }
     .position-halo { stroke: #fff; stroke-width: 4.6; opacity: 0.85; }
     .position { stroke: #dc2626; stroke-width: 2.4; }
@@ -72,6 +79,8 @@ export class SpiralRollComponent {
   /** The section to underline, by index. */
   readonly activeIndex = input(-1);
   readonly sectionLabel = input<(s: HierarchySection) => string>((s) => `${s.address} ${s.title}`);
+  /** Stretches marked in colour along the outer edge of the track. */
+  readonly marks = input<{ start: number; end: number; color: string; dim?: boolean }[]>([]);
   readonly seekable = input(false);
   readonly seek = output<number>();
 
@@ -100,6 +109,12 @@ export class SpiralRollComponent {
           .map(({ s, index }) => ({ index, d: spiralPath(this.fraction(s.start), this.fraction(s.end)), label: this.sectionLabel()(s) }))
       : [],
   );
+
+  protected readonly markHeight = ROLL_GEOMETRY.band * MARK_SHARE;
+  protected readonly markPaths = computed(() => {
+    const outwards = (ROLL_GEOMETRY.band * (1 - MARK_SHARE)) / 2;
+    return this.marks().map((m) => ({ d: spiralPath(this.fraction(m.start), this.fraction(m.end), outwards), color: m.color, dim: m.dim }));
+  });
 
   private fraction(at: number): number {
     const length = this.length();

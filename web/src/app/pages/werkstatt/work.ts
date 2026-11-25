@@ -1,4 +1,5 @@
 import { HierarchySection } from '../../core/models';
+import { Heading } from './form';
 
 /** A sequence of other data than film, as tools/werkstatt/export.py writes
  * it. Positions run from 0 to `length` in the sequence's own unit. */
@@ -15,7 +16,7 @@ export interface Work {
   height: number;
   /** The bands of every word, from top to bottom. */
   bands: Band[];
-  chapters: { title: string; start: number; end: number }[];
+  chapters: { title: string; start: number; end: number; /** Music: key, metre, basic tempo. */ about?: string }[];
   paragraphs: WorkParagraph[];
   words: WorkWord[];
   spirals: WorkSpiral[];
@@ -37,29 +38,19 @@ export interface Band {
 export interface WorkParagraph {
   start: number;
   label: string;
-  /** Music: the theme it is. */
-  letter?: string | null;
-  color?: string | null;
-  chapter?: number;
 }
 
 export interface Form {
-  themes: FormTheme[];
+  /** To begin with: from the literature or the score. Set by hand here. */
+  headings: Heading[];
   leading: { start: number; end: number; name: string; sure: number; solo: boolean; chapter: number }[];
+  keys: { start: number; end: number; name: string; color: string }[];
   /** 0..1, evenly over the whole piece. */
   loudness: number[];
+  tempo: number[];
+  /** "88–132" */
+  tempoRange: string;
   lanes: { name: string; values: number[] }[];
-}
-
-export interface FormTheme {
-  start: number;
-  end: number;
-  letter: string | null;
-  color: string | null;
-  chapter: number;
-  /** Semitones above its first appearance. */
-  shift: number;
-  sure: number;
 }
 
 export interface WorkWord {
@@ -68,7 +59,7 @@ export interface WorkWord {
   width: number;
   /** x of every place a line may divide the word, 0 and the width included. */
   breaks: number[];
-  /** Picture per band and option, "key-melodie". */
+  /** Picture per band and option, "noten-stimmen". */
   files: Record<string, string>;
   paragraph: number;
   label: string;
@@ -84,6 +75,8 @@ export interface WorkSpiral {
   file: string;
   /** Without spaces for paragraphs and chapters. */
   bare?: boolean;
+  /** Leaves room on the outside for the headings. */
+  themes?: boolean;
   turns?: number;
   inner?: number;
   outer?: number;
@@ -94,33 +87,6 @@ export interface WorkSpiral {
 export function bandHeights(bands: readonly Band[], hidden: ReadonlySet<string>, height: number): number[] {
   const scale = height / bands.reduce((sum, b) => sum + b.height, 0);
   return bands.map((b) => (hidden.has(b.id) ? 0 : b.height * scale));
-}
-
-/** Arcs from every appearance of a theme to its next one, within a chapter
- * (after Wattenberg's "Shape of Song"). */
-export function themeArcs(themes: readonly FormTheme[]): { from: number; to: number; theme: FormTheme }[] {
-  const last = new Map<string, FormTheme>();
-  const arcs: { from: number; to: number; theme: FormTheme }[] = [];
-  for (const theme of themes) {
-    if (!theme.letter) {
-      continue;
-    }
-    const key = `${theme.chapter}${theme.letter}`;
-    const before = last.get(key);
-    if (before) {
-      arcs.push({ from: (before.start + before.end) / 2, to: (theme.start + theme.end) / 2, theme });
-    }
-    last.set(key, theme);
-  }
-  return arcs;
-}
-
-/** "A A B C A" per chapter; what never comes back is left out. */
-export function formText(themes: readonly FormTheme[], chapter: number): string {
-  return themes
-    .filter((t) => t.chapter === chapter && t.letter)
-    .map((t) => t.letter)
-    .join(' ');
 }
 
 /** The word at a position: the last one that starts at or before it. */
@@ -186,4 +152,16 @@ export function periodPosition(s: WorkSpiral, x: number, y: number): number | nu
   const angle = turn - Math.floor(turn);
   const k = Math.floor(((s.outer ?? 1) - 2 * Math.hypot(dx, dy)) / pitch - angle);
   return k >= 0 && k < (s.turns ?? 1) ? k + angle : null;
+}
+
+/** Dark or white letters on a colour, whichever reads better (WCAG). */
+export function inkOn(color: string): string {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const v = parseInt(color.slice(i, i + 2), 16) / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  const light = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const onDark = 1.05 / (light + 0.05);
+  const onLight = (light + 0.05) / 0.0607; // #1c1917
+  return onDark > onLight ? '#ffffff' : '#1c1917';
 }

@@ -1,0 +1,51 @@
+%% Every note of a score as one line of text: what a Voice draws, with the
+%% repeats written out. Read by score.py.
+\version "2.24.0"
+#(define out-port (open-output-file "notes.tsv"))
+#(define (num m) (ly:moment-main m))
+#(define (grace m) (ly:moment-grace m))
+#(define voice-numbers (make-hash-table))
+#(define voice-count 0)
+#(define (voice-number ctx)
+   (or (hashq-ref voice-numbers ctx #f)
+       (begin (set! voice-count (+ voice-count 1))
+              (hashq-set! voice-numbers ctx voice-count)
+              voice-count)))
+#(define (staff-of ctx)
+   (let ((s (ly:context-find ctx 'Staff))) (if s (ly:context-id s) "")))
+#(define (art-names event)
+   (string-join (map (lambda (a) (format #f "~a"
+        (or (ly:event-property a 'articulation-type #f) (ly:event-property a 'class)))) 
+     (ly:event-property event 'articulations '())) ","))
+#(define notes-engraver
+   (lambda (context)
+     (let ((heads '()) (tie #f))
+       (make-engraver
+        (listeners ((tie-event engraver event) (set! tie #t)))
+        (acknowledgers
+         ((note-head-interface engraver grob source)
+          (set! heads (cons grob heads))))
+        ((stop-translation-timestep engraver)
+         (for-each
+          (lambda (g)
+            (let* ((ev (event-cause g)))
+              (if (and ev (ly:event-property ev 'pitch #f))
+                  (let* ((p (ly:event-property ev 'pitch))
+                         (d (ly:event-property ev 'duration))
+                         (o (ly:input-file-line-char-column (ly:event-property ev 'origin)))
+                         (now (ly:context-current-moment context))
+                         (pos (ly:context-property context 'measurePosition))
+                         (own-tie (any (lambda (a) (memq 'tie-event (ly:event-property a 'class))) (ly:event-property ev 'articulations '()))))
+                    (format out-port "~a\t~a\t~a\t~a\t~a\t~a\t~a\t~a\t~a\t~a\t~a\t~a\t~a\t~a\t~a\t~a\n"
+                            (num now) (grace now)
+                            (ly:pitch-octave p) (ly:pitch-notename p) (ly:pitch-alteration p)
+                            (ly:duration-log d) (ly:duration-dot-count d) (ly:duration-scale d)
+                            (staff-of context) (voice-number context) (ly:context-id context)
+                            (ly:context-property context 'currentBarNumber)
+                            (if (ly:moment? pos) (num pos) 0)
+                            (if (or (eq? #t (ly:grob-property g 'transparent)) (not (ly:grob-property-data g 'stencil))) 1 0)
+                            (if (or tie own-tie) 1 0)
+                            (string-append (basename (car o)) ":" (number->string (cadr o)) ":" (number->string (caddr o)) "|" (art-names ev)))))))
+          heads)
+         (force-output out-port)
+         (set! heads '()) (set! tie #f))))))

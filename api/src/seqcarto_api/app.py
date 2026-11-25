@@ -12,6 +12,7 @@ from .blueprints.projects import bp as projects_bp
 from .blueprints.sequences import bp as sequences_bp
 from .blueprints.sources import bp as sources_bp
 from .blueprints.usage import bp as usage_bp
+from .blueprints.workshop import bp as workshop_bp
 from .database import init_engine
 from .extensions import jwt
 
@@ -40,6 +41,7 @@ def create_app(database_url: str | None = None) -> Flask:
     app.register_blueprint(sequences_bp)
     app.register_blueprint(events_bp)
     app.register_blueprint(usage_bp)
+    app.register_blueprint(workshop_bp)
 
     @app.get("/api/healthz")
     def healthz():

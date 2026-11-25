@@ -5,8 +5,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { StoredForm, WorkshopService } from '../../core/workshop.service';
+import { DialogsService } from '../../shared/dialogs';
 import { SpiralRollComponent } from '../../shared/spiral-roll.component';
-import { Band, bandHeights, formatPosition, formText, FormTheme, periodPoint, periodPosition, positionOf, sectionsOf, themeArcs, Work, wordAt, WorkParagraph, WorkWord, xOf } from './work';
+import { barAt, barLines, fitting, formText, Heading, headingText, linesAt, moveHeading, moveRange, nudgeHeading, removeHeading, renameHeading, sameHeadings, Section, sectionAt, sectionsFrom, setHeading, STYLES } from './form';
+import { Column, paragraphsOf, ShownWord, timeOf } from './layout';
+import { Band, bandHeights, formatPosition, inkOn, periodPoint, periodPosition, positionOf, sectionsOf, Work, wordAt, WorkWord, xOf } from './work';
 
 /** The results of `tools/werkstatt/export.py`, on the dev server only
  * (deploy/compose.dev.yaml, proxy.compose.json). */
@@ -21,34 +25,6 @@ interface Entry {
   title: string;
 }
 
-interface Column {
-  /** Its place in the word's picture. */
-  x: number;
-  width: number;
-}
-
-interface ShownWord {
-  index: number;
-  word: WorkWord;
-  columns: Column[];
-}
-
-interface ShownPart {
-  paragraph: WorkParagraph;
-  words: ShownWord[];
-}
-
-interface ShownParagraph {
-  index: number;
-  chapter: string | null;
-  form: string;
-  /** One, or in running text several themes after each other. */
-  parts: ShownPart[];
-}
-
-/** Running text: how long a paragraph of several themes becomes, s. */
-const RUNNING = 50;
-
 /** The workshop: first pictures of other data than film -- music, genome,
  * ECG, ... -- set as text and wound as a spiral, to look at and work on. */
 @Component({
@@ -62,6 +38,8 @@ const RUNNING = 50;
 })
 export class WerkstattComponent {
   private readonly http = inject(HttpClient);
+  private readonly workshop = inject(WorkshopService);
+  private readonly dialogs = inject(DialogsService);
   private readonly params = toSignal(inject(ActivatedRoute).paramMap);
 
   protected readonly entries = signal<Entry[]>([]);
@@ -74,10 +52,8 @@ export class WerkstattComponent {
   protected readonly options = signal<Readonly<Record<string, string>>>({});
   /** Every bar the same width, so that rhythms stand under each other. */
   protected readonly evenBars = signal(false);
-  /** Music: every theme on a line of its own, instead of running text. */
-  protected readonly verse = signal(false);
-  /** The theme looked at ("0A": chapter and letter); the rest steps back. */
-  protected readonly theme = signal<string | null>(null);
+  /** The heading style looked at; the rest steps back. */
+  protected readonly looked = signal<string | null>(null);
   protected readonly justify = signal(true);
   protected readonly spiralId = signal('');
   protected readonly position = signal(0);
@@ -88,6 +64,20 @@ export class WerkstattComponent {
   /** Columns after which a line divides a word ("word:column"). */
   protected readonly divided = signal<ReadonlySet<string>>(new Set());
 
+  /** Music: the headings, as the piece brings them or as set by hand. */
+  protected readonly headings = signal<Heading[] | null>(null);
+  protected readonly editing = signal(false);
+  protected readonly saved = signal<'' | 'saving' | 'saved' | 'failed'>('');
+  /** What was set by hand could not be read: nothing may be written over it. */
+  protected readonly locked = signal(false);
+  /** The heading chosen, by its place in the list; -1: none. */
+  protected readonly chosen = signal(-1);
+  protected readonly styles = STYLES;
+  protected readonly inkOn = inkOn;
+  private readonly undoStack = signal<Heading[][]>([]);
+  private grabbed: { index: number; before: Heading[] } | null = null;
+  private lastSave: Promise<void> = Promise.resolve();
+
   private readonly sheet = viewChild<ElementRef<HTMLElement>>('sheet');
   private readonly player = viewChild<ElementRef<HTMLAudioElement>>('player');
   /** What the sheet's width was last laid out for. */
@@ -96,7 +86,11 @@ export class WerkstattComponent {
 
   protected readonly currentId = computed(() => this.params()?.get('id') ?? this.entries()[0]?.id ?? null);
   protected readonly sections = computed(() => (this.work() ? sectionsOf(this.work()!) : []));
-  protected readonly paragraphStarts = computed(() => this.work()?.paragraphs.map((p) => p.start) ?? []);
+  /** Music: what the headings head. */
+  protected readonly parts = computed(() => (this.work() && this.headings() ? sectionsFrom(this.headings()!, this.work()!) : []));
+  protected readonly largeParts = computed(() => this.parts().filter((s) => s.level === 1));
+  protected readonly smallParts = computed(() => this.parts().filter((s) => s.level === 2));
+  protected readonly paragraphStarts = computed(() => [...new Set((this.headings() ?? this.work()?.paragraphs ?? []).map((p) => p.start))]);
   protected readonly tabs = computed(() => {
     const seen = new Set<string>();
     return this.entries().filter((e) => !seen.has(e.group) && seen.add(e.group));
@@ -108,7 +102,23 @@ export class WerkstattComponent {
   /** The bands shown, with the option chosen. */
   protected readonly shownBands = computed(() => (this.work()?.bands ?? []).map((band, i) => ({ key: `${band.id}-${this.options()[band.id] ?? band.options[0].id}`, height: this.bands()[i] })).filter((b) => b.height > 0));
   protected readonly choices = computed(() => (this.work()?.bands ?? []).filter((b) => b.options.length > 1 && !this.hidden().has(b.id)));
-  protected readonly arcs = computed(() => themeArcs(this.work()?.form?.themes ?? []));
+  /** As the piece brings them. */
+  private readonly brought = computed(() => {
+    const work = this.work();
+    return work?.form ? fitting(work.form.headings, work) : [];
+  });
+  protected readonly corrected = computed(() => !!this.headings() && !sameHeadings(this.headings()!, this.brought()));
+  protected readonly canUndo = computed(() => this.undoStack().length > 0);
+  private readonly lines = computed(() => (this.work() ? barLines(this.work()!) : []));
+  /** The bar at the position: where a heading would be set. */
+  protected readonly bar = computed<[number, number]>(() => {
+    const work = this.work();
+    const lines = work ? linesAt(this.lines(), work, this.position()) : [];
+    return lines.length > 1 ? barAt(lines, this.position()) : [0, 0];
+  });
+  protected readonly chosenHeading = computed(() => this.headings()?.[this.chosen()] ?? null);
+  protected readonly here = computed(() => sectionAt(this.parts(), this.position()));
+  protected readonly marks = computed(() => this.smallParts().map((s) => ({ start: s.start, end: s.end, color: s.color, dim: this.stepsBack(s.style) })));
   /** A bar's usual width in the pictures. */
   protected readonly barWidth = computed(() => {
     const widths = (this.work()?.words ?? []).flatMap((w) => w.breaks.slice(1).map((x, i) => x - w.breaks[i])).sort((a, b) => a - b);
@@ -124,28 +134,9 @@ export class WerkstattComponent {
     return s?.kind === 'period' ? periodPoint(s, this.position()) : null;
   });
 
-  protected readonly paragraphs = computed<ShownParagraph[]>(() => {
+  protected readonly paragraphs = computed(() => {
     const work = this.work();
-    if (!work) {
-      return [];
-    }
-    const starts = new Map(work.chapters.map((c) => [c.start, c.title]));
-    const running = !!work.form && !this.verse();
-    const parts: ShownPart[] = work.paragraphs.map((paragraph) => ({ paragraph, words: [] }));
-    work.words.forEach((word, index) => {
-      parts[word.paragraph]?.words.push({ index, word, columns: word.breaks.slice(0, -1).map((x, i) => ({ x, width: word.breaks[i + 1] - x })) });
-    });
-    const out: ShownParagraph[] = [];
-    parts.forEach((part, index) => {
-      const chapter = starts.get(part.paragraph.start) ?? null;
-      const last = out[out.length - 1];
-      if (running && last && chapter === null && part.paragraph.start - last.parts[0].paragraph.start < RUNNING) {
-        last.parts.push(part);
-      } else {
-        out.push({ index, chapter, form: work.form ? formText(work.form.themes, part.paragraph.chapter ?? 0) : '', parts: [part] });
-      }
-    });
-    return out;
+    return work ? paragraphsOf(work, this.headings() ? this.parts() : null) : [];
   });
 
   constructor() {
@@ -161,7 +152,6 @@ export class WerkstattComponent {
       this.stretch();
       this.ownStretch();
       this.evenBars();
-      this.verse();
       this.sheetWidth();
       const sheet = this.sheet()?.nativeElement;
       if (!sheet) {
@@ -172,7 +162,7 @@ export class WerkstattComponent {
         const columns = word.querySelectorAll<HTMLElement>('.column');
         for (let i = 0; i + 1 < columns.length; i++) {
           if (columns[i + 1].offsetTop > columns[i].offsetTop + 4) {
-            divided.add(`${word.dataset['index']}:${i}`);
+            divided.add(`${word.dataset['index']}:${columns[i].dataset['x']}`);
           }
         }
       });
@@ -200,6 +190,7 @@ export class WerkstattComponent {
   private async loadWork(id: string | null): Promise<void> {
     this.player()?.nativeElement.pause();
     this.work.set(null);
+    this.headings.set(null);
     this.playing.set(false);
     this.playingPart = -1;
     if (!id) {
@@ -210,14 +201,22 @@ export class WerkstattComponent {
       if (this.currentId() !== id) {
         return; // another one was opened meanwhile
       }
+      const headings = work.form ? await this.loadHeadings(work) : null;
+      if (this.currentId() !== id) {
+        return;
+      }
       this.failed.set(false);
+      this.headings.set(headings);
+      this.chosen.set(-1);
+      this.editing.set(false);
+      this.saved.set('');
+      this.undoStack.set([]);
       this.height.set(work.height);
       this.stretch.set(1);
       this.hidden.set(new Set());
       this.options.set({});
       this.evenBars.set(false);
-      this.verse.set(false);
-      this.theme.set(null);
+      this.looked.set(null);
       this.ownStretch.set(new Map());
       this.spiralId.set(work.spirals[0].id);
       this.position.set(0);
@@ -226,6 +225,17 @@ export class WerkstattComponent {
     } catch {
       this.failed.set(true);
     }
+  }
+
+  private async loadHeadings(work: Work): Promise<Heading[]> {
+    let stored: StoredForm | null = null;
+    try {
+      stored = await this.workshop.form(work.id);
+      this.locked.set(false);
+    } catch {
+      this.locked.set(true);
+    }
+    return fitting(stored?.headings ?? work.form!.headings, work);
   }
 
   protected url(file: string): string {
@@ -260,34 +270,201 @@ export class WerkstattComponent {
     this.options.set({ ...this.options(), [band.id]: option });
   }
 
-  protected themeKey(t: { chapter?: number; letter?: string | null }): string | null {
-    return t.letter ? `${t.chapter ?? 0}${t.letter}` : null;
+  protected about(s: Section): string {
+    return `${headingText(s)} · ${this.at(s.start)} bis ${this.at(s.end)}`;
   }
 
-  /** Look at one theme, or (again) at everything. */
-  protected lookAt(t: { chapter?: number; letter?: string | null }): void {
-    const key = this.themeKey(t);
-    this.theme.set(key === this.theme() ? null : key);
+  protected formOf(chapter: number): string {
+    return formText(this.parts(), chapter);
   }
 
-  protected stepsBack(t: { chapter?: number; letter?: string | null }): boolean {
-    return this.theme() !== null && this.themeKey(t) !== this.theme();
+  protected title(shown: ShownWord): string {
+    const part = this.headings() ? sectionAt(this.parts(), timeOf(shown.word, shown.columns[0].x)) : null;
+    return [part ? headingText(part) : '', shown.word.label, shown.word.info, this.at(shown.word.start)].filter(Boolean).join(' · ');
   }
 
-  protected onTheme(t: FormTheme): void {
-    this.lookAt(t);
-    this.goTo(t.start);
+  /** Look at everything with one heading style, or (again) at everything. */
+  protected lookAt(style: string): void {
+    this.looked.set(style === this.looked() ? null : style);
   }
 
-  protected arc(from: number, to: number): string {
-    const k = 1000 / (this.work()?.length ?? 1);
-    const height = Math.min(46, 8 + (to - from) * k * 0.28);
-    return `M${from * k} 50C${from * k} ${50 - height * 1.3} ${to * k} ${50 - height * 1.3} ${to * k} 50`;
+  protected stepsBack(style: string | null): boolean {
+    return this.looked() !== null && style !== this.looked();
+  }
+
+  protected onPart(s: Section): void {
+    if (this.editing()) {
+      this.chosen.set(s.index);
+    } else {
+      this.lookAt(s.style);
+    }
+    this.goTo(s.start);
+  }
+
+  // ------------------------------------------------------------ headings
+
+  protected toggleEditing(): void {
+    this.editing.set(!this.editing());
+    this.looked.set(null);
+    this.chosen.set(-1);
+  }
+
+  private linesOf(h: Heading): readonly number[] {
+    return this.work() ? linesAt(this.lines(), this.work()!, h.start) : [];
+  }
+
+  /** A heading of this style where the bar chosen begins. */
+  protected set(style: string): void {
+    const headings = this.headings();
+    if (headings && this.bar()[1] > this.bar()[0]) {
+      const at = this.bar()[0];
+      const next = setHeading(headings, at, style);
+      if (this.change(next)) {
+        this.chosen.set(next.findIndex((h) => h.style === style && Math.abs(h.start - at) < 0.05));
+      }
+    }
+  }
+
+  /** The style of the heading chosen becomes another. */
+  protected restyle(style: string): void {
+    const h = this.chosenHeading();
+    if (h) {
+      const i = this.chosen();
+      const without = removeHeading(this.headings()!, i);
+      const next = setHeading(without, h.start, style).map((x) => (x.start === h.start && x.style === style ? { ...x, title: h.title || x.title } : x));
+      if (this.change(next)) {
+        this.chosen.set(next.findIndex((x) => x.start === h.start && x.style === style));
+      }
+    }
+  }
+
+  protected remove(): void {
+    if (this.chosenHeading()) {
+      this.change(removeHeading(this.headings()!, this.chosen()));
+      this.chosen.set(-1);
+    }
+  }
+
+  protected nudge(bars: number): void {
+    const h = this.chosenHeading();
+    if (h) {
+      const moved = nudgeHeading(this.headings()!, this.chosen(), bars, this.linesOf(h));
+      if (this.change(moved.headings)) {
+        this.chosen.set(moved.index);
+        this.position.set(moved.headings[moved.index].start);
+      }
+    }
+  }
+
+  protected rename(index: number, title: string): void {
+    this.change(renameHeading(this.headings()!, index, title));
+  }
+
+  private change(next: Heading[]): boolean {
+    const now = this.headings();
+    if (!now || this.locked() || sameHeadings(next, now)) {
+      return false;
+    }
+    this.undoStack.set([...this.undoStack(), now]);
+    this.headings.set(next);
+    this.save();
+    return true;
+  }
+
+  protected undo(): void {
+    const stack = this.undoStack();
+    if (stack.length) {
+      this.headings.set(stack[stack.length - 1]);
+      this.undoStack.set(stack.slice(0, -1));
+      this.chosen.set(-1);
+      this.save();
+    }
+  }
+
+  protected async backToBrought(): Promise<void> {
+    const ok = await this.dialogs.confirm({ title: 'Vorschlag wiederherstellen?', message: 'Deine Überschriften in diesem Stück werden durch den Vorschlag ersetzt.', action: 'Wiederherstellen' });
+    if (ok && this.headings()) {
+      this.change(this.brought());
+      this.chosen.set(-1);
+    }
+  }
+
+  /** One after the other, and only the newest. */
+  private save(): void {
+    const work = this.work();
+    const headings = this.headings();
+    if (!work || !headings) {
+      return;
+    }
+    const corrected = this.corrected();
+    this.saved.set('saving');
+    this.lastSave = this.lastSave.then(async () => {
+      if (this.work() === work && this.headings() !== headings) {
+        return; // a newer one waits
+      }
+      try {
+        await (corrected ? this.workshop.save(work.id, { headings }) : this.workshop.reset(work.id));
+        this.setSaved(work, headings, 'saved');
+      } catch {
+        this.setSaved(work, headings, 'failed');
+      }
+    });
+  }
+
+  private setSaved(work: Work, headings: Heading[], state: 'saved' | 'failed'): void {
+    if (this.work() === work && this.headings() === headings) {
+      this.saved.set(state);
+    }
+  }
+
+  protected grab(event: PointerEvent, s: Section): void {
+    if (!this.locked()) {
+      (event.target as Element).setPointerCapture(event.pointerId);
+      this.grabbed = { index: s.index, before: this.headings()! };
+      this.chosen.set(s.index);
+    }
+  }
+
+  protected drag(event: PointerEvent): void {
+    const box = (event.target as Element).closest('.form-picture')?.getBoundingClientRect();
+    if (!this.grabbed || !box) {
+      return;
+    }
+    const { index, before } = this.grabbed;
+    const to = ((event.clientX - box.left) / box.width) * (this.work()?.length ?? 0);
+    const moved = moveHeading(before, index, to, this.linesOf(before[index]));
+    this.headings.set(moved.headings);
+    this.chosen.set(moved.index);
+    this.position.set(moved.headings[moved.index].start);
+  }
+
+  protected drop(): void {
+    const before = this.grabbed?.before;
+    this.grabbed = null;
+    if (before && !sameHeadings(before, this.headings()!)) {
+      this.undoStack.set([...this.undoStack(), before]);
+      this.save();
+    }
+  }
+
+  protected movable(index: number): boolean {
+    const h = this.headings()?.[index];
+    return !!h && moveRange(this.headings()!, index, this.linesOf(h)).length > 1;
+  }
+
+  protected isBar(shown: ShownWord, column: Column): boolean {
+    return Math.abs(timeOf(shown.word, column.x) - this.bar()[0]) < 0.05;
   }
 
   protected lanePath(values: readonly number[]): string {
     const w = 1000 / values.length;
     return values.map((v, i) => (v > 0.02 ? `M${(i * w).toFixed(2)} ${(6 - 5.5 * v).toFixed(2)}h${w.toFixed(2)}v${(11 * v).toFixed(2)}h${(-w).toFixed(2)}z` : '')).join('');
+  }
+
+  /** A line through values 0..1, evenly spaced. */
+  protected curve(values: readonly number[]): string {
+    const w = 1000 / Math.max(1, values.length - 1);
+    return values.map((v, i) => `${i ? 'L' : 'M'}${(i * w).toFixed(2)} ${(11 - 10 * v).toFixed(2)}`).join('');
   }
 
   protected onForm(event: MouseEvent): void {
@@ -315,7 +492,9 @@ export class WerkstattComponent {
     const index = this.currentWord();
     if (scroll) {
       this.selected.set(index);
-      this.sheet()?.nativeElement.querySelector(`[data-index="${index}"]`)?.scrollIntoView({ block: 'center' });
+      const word = this.work()?.words[index];
+      const x = word?.breaks.filter((b) => b <= xOf(word, position) + 0.5 && b < word.width).pop() ?? 0;
+      this.sheet()?.nativeElement.querySelector(`[data-index="${index}"] [data-x="${x}"]`)?.scrollIntoView({ block: 'center' });
     }
     if (this.work()?.audio.length) {
       this.cue(position);
@@ -396,6 +575,22 @@ export class WerkstattComponent {
 
   protected onKey(event: KeyboardEvent): void {
     const target = event.target as HTMLElement;
+    if (this.editing() && !target.closest?.('input, select, textarea')) {
+      if ((event.ctrlKey || event.metaKey) && event.key === 'z') {
+        event.preventDefault();
+        this.undo();
+        return;
+      }
+      if (!event.ctrlKey && !event.metaKey && !event.altKey && /^[a-h]$/i.test(event.key)) {
+        this.set(`Thema ${event.key.toUpperCase()}`);
+        return;
+      }
+      if (event.key === 'Delete' && this.chosenHeading()) {
+        event.preventDefault();
+        this.remove();
+        return;
+      }
+    }
     if (event.key === ' ' && this.work()?.audio.length && !target.closest?.('button, input, select, a, textarea')) {
       event.preventDefault();
       void this.togglePlay();

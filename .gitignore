@@ -45,3 +45,6 @@ video-score-env/
 client/node_modules/
 client/yarn.lock
 nodejs-server/node_modules/
+
+# what the user drops in for sorting
+/inbox/

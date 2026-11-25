@@ -4,7 +4,8 @@ spiral and a manifest.json.
 
     python -I export.py DATA_DIR OUT_DIR [musik bergkoenig ... genom ekg gw kepler cern]
 
-DATA_DIR is data/beispiele, OUT_DIR data/beispiele/werkstatt (what the dev
+DATA_DIR is data/sequenzen: one folder per sequence (roh, noten, texte,
+abgeleitet). OUT_DIR is data/beispiele/werkstatt (what the dev
 server serves as /werkstatt-daten).
 Environment: requirements.txt. Music is listened to first (listen.py; minutes
 per piece, kept beside the recording).
@@ -14,12 +15,13 @@ manifest.json -- positions are in the sequence's own unit and run from 0 to
 
     words       start, end, width, breaks (x of every place a line may
                 divide it), picture per band and option, paragraph, label, stretch
-    paragraphs  start, label; music: letter, color of the theme
+    paragraphs  start, label
     chapters    start, end, title
     spirals     equal  = the app's own (equal time = equal length)
                 period = one winding per period
                 plain  = only a picture
-    form        music: themes, leading instruments, loudness over the whole piece
+    form        music: headings (style, title; set by hand in the app), keys,
+                 leading instruments, loudness and tempo over the whole piece
 """
 
 from __future__ import annotations
@@ -70,13 +72,13 @@ class Work:
     def paragraph(self, start, label=""):
         self.m["paragraphs"].append({"start": float(start), "label": label})
 
-    def word(self, start, end, picture, label="", info="", stretch=1.0):
+    def word(self, start, end, picture, label="", info="", stretch=1.0, key="key"):
         imgs, breaks = picture
         if not isinstance(imgs, dict):  # one picture with the three usual bands
             imgs = {"key": {"bild": imgs[:KEY]}, "glyph": {"bild": imgs[KEY:KEY + GLYPH]}, "strip": {"bild": imgs[KEY + GLYPH:]}}
         i = len(self.m["words"])
         files = {f"{band}-{option}": self.picture(f"w{i:04d}-{band}-{option}.webp", img) for band, options in imgs.items() for option, img in options.items()}
-        w = imgs["key"][next(iter(imgs["key"]))].shape[1]
+        w = imgs[key][next(iter(imgs[key]))].shape[1]
         cuts = sorted({round(float(b) / breaks[-1] * w) for b in breaks} | {0, w})
         self.m["words"].append({"start": float(start), "end": float(end), "width": w, "breaks": cuts, "files": files,
                                 "paragraph": len(self.m["paragraphs"]) - 1, "label": label, "info": info, "stretch": stretch})
@@ -100,7 +102,7 @@ KIND_NAME = {"CDS": "Protein-Gen", "rRNA": "rRNA", "tRNA": "tRNA", "D-loop": "Ko
 
 
 def genom(data: Path, out: Path):
-    gb = (data / "genom/mensch-mitochondrium-NC_012920.gb").read_text()
+    gb = (data / "genom/roh/mensch-mitochondrium-NC_012920.gb").read_text()
     head, origin = gb.split("ORIGIN", 1)
     seq = re.sub(r"[^acgtn]", "", origin).upper()
     N = len(seq)
@@ -156,7 +158,7 @@ def genom(data: Path, out: Path):
 def ekg(data: Path, out: Path):
     from scipy.ndimage import median_filter
     fs, px = 360, 150
-    sig, ann = read_mitdb(data / "ekg/mitdb-119")
+    sig, ann = read_mitdb(data / "ekg/roh/mitdb-119")
     total = sig.shape[1]
     sig = np.stack([s - median_filter(s[::6], 121).repeat(6)[:len(s)] for s in np.pad(sig, ((0, 0), (0, 6 - total % 6)), mode="edge")])
     beats = [(t, c) for t, c, _ in ann if c in (1, 5)]
@@ -222,7 +224,7 @@ def ekg(data: Path, out: Path):
 def gw(data: Path, out: Path):
     from scipy.io import wavfile
     from scipy.signal import resample, welch
-    with gzip.open(data / "gravitationswelle/GW150914-H1.txt.gz", "rt") as fh:
+    with gzip.open(data / "gravitationswelle/roh/GW150914-H1.txt.gz", "rt") as fh:
         x = np.array([float(ln) for ln in fh if ln.strip() and not ln.startswith("#")])
     fs, n = 4096, len(x)
     win, ramp = np.ones(n), np.hanning(fs)
@@ -278,7 +280,7 @@ def kepler(data: Path, out: Path):
     from astropy.io import fits
     period, t0 = 2.204735, 2454954.357462 - 2454833
     T, F, quarters = [], [], []
-    for p in sorted((data / "exoplanet").glob("*_llc.fits")):
+    for p in sorted((data / "exoplanet/roh").glob("*_llc.fits")):
         with fits.open(p) as h:
             t, fl = np.array(h[1].data["TIME"], float), np.array(h[1].data["PDCSAP_FLUX"], float)
         ok = np.isfinite(t) & np.isfinite(fl)
@@ -317,7 +319,7 @@ def kepler(data: Path, out: Path):
 # --------------------------------------------------------------------- CERN
 def cern(data: Path, out: Path):
     rows = []
-    with open(data / "cern/Dimuon_DoubleMu.csv") as fh:
+    with open(data / "cern/roh/Dimuon_DoubleMu.csv") as fh:
         for r in csv.DictReader(fh):
             try:
                 rows.append([float(r[k]) for k in ("M", "px1", "py1", "px2", "py2", "phi1", "phi2", "eta1", "eta2", "Run", "Event")])
@@ -360,14 +362,14 @@ def cern(data: Path, out: Path):
     return work.done()
 
 
-ALL = {**{i: (lambda data, out, i=i: music.piece(i, data, out, Work, hexa)) for i in music.PIECES}, "genom": genom, "ekg": ekg, "gw": gw, "kepler": kepler, "cern": cern}
+ALL = {**{i: (lambda data, out, i=i: music.piece(i, data, out, Work)) for i in music.ALL}, "genom": genom, "ekg": ekg, "gw": gw, "kepler": kepler, "cern": cern}
 
 if __name__ == "__main__":
     data_dir, out_dir = Path(sys.argv[1]), Path(sys.argv[2])
     out_dir.mkdir(parents=True, exist_ok=True)
     for which in sys.argv[3:] or ALL:
         ALL[which](data_dir, out_dir)
-    order = [*music.PIECES, "genom", "ekg", "gravitationswelle", "exoplanet", "cern"]
+    order = [*music.ALL, "genom", "ekg", "gravitationswelle", "exoplanet", "cern"]
     index = []
     for i in order:
         path = out_dir / i / "manifest.json"

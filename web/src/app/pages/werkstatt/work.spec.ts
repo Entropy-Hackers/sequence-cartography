@@ -1,5 +1,5 @@
 import fc from 'fast-check';
-import { Band, bandHeights, formatPosition, formText, FormTheme, periodPoint, periodPosition, positionOf, themeArcs, wordAt, WorkSpiral, WorkWord, xOf } from './work';
+import { Band, bandHeights, formatPosition, inkOn, periodPoint, periodPosition, positionOf, wordAt, WorkSpiral, WorkWord, xOf } from './work';
 
 const word = (start: number, end: number): WorkWord => ({ start, end, width: 200, breaks: [0, 200], files: {}, paragraph: 0, label: '', info: '', stretch: 1 });
 
@@ -10,18 +10,6 @@ describe('bandHeights', () => {
   });
   it('keeps the scale of the others when a band is off', () => {
     expect(bandHeights(bands, new Set(['glyph']), 128)).toEqual([75, 0, 23]);
-  });
-});
-
-describe('the form of a piece', () => {
-  const theme = (start: number, end: number, letter: string | null, chapter = 0): FormTheme => ({ start, end, letter, chapter, color: null, shift: 0, sure: 1 });
-  const piece = [theme(0, 10, 'A'), theme(10, 20, 'B'), theme(20, 24, null), theme(24, 34, 'A'), theme(40, 50, 'A', 1), theme(50, 60, 'A', 1), theme(60, 70, 'A', 1)];
-  it('is written as letters, chapter by chapter', () => {
-    expect(formText(piece, 0)).toBe('A B A');
-    expect(formText(piece, 1)).toBe('A A A');
-  });
-  it('joins every appearance to the next, never across chapters', () => {
-    expect(themeArcs(piece).map((a) => [a.from, a.to])).toEqual([[5, 29], [45, 55], [55, 65]]);
   });
 });
 
@@ -76,4 +64,8 @@ describe('the spiral with one winding per period', () => {
     expect(periodPosition(s, 0.5, 0.5)).toBeNull();
     expect(periodPosition(s, 0, 0)).toBeNull();
   });
+});
+
+describe('inkOn', () => {
+  it.each([['#008300', '#ffffff'], ['#6250d6', '#ffffff'], ['#eda100', '#1c1917'], ['#e3dbcf', '#1c1917']])('%s', (color, ink) => expect(inkOn(color)).toBe(ink));
 });

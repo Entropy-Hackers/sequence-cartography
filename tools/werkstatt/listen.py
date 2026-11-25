@@ -1,5 +1,6 @@
 """Listening to a recording: beats and bars, notes, instruments. Slow, so
-every result is kept beside the recording (`<name>.<what>.npz`).
+every result is kept (`<name>.<what>.npz`): beside the recording, or in abgeleitet/
+where the recording lies in the roh/ of a sequence.
 
     python -I listen.py RECORDING...
 
@@ -7,6 +8,7 @@ beats, bars   beat_this (CPJKU, MIT licence), models/beat_this/final0.ckpt
 notes         basic-pitch (Spotify, Apache 2.0): start, end, pitch, loudness
 instruments   AST trained on AudioSet (MIT, BSD-3), models/ast: how present
               each instrument is, every second
+who leads     winds.py, models/winds.npz, every second
 
 None of them knows the score. They guess.
 """
@@ -23,13 +25,16 @@ logging.disable(logging.WARNING)
 
 import numpy as np  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 HERE = Path(__file__).resolve().parent
 HOP_S = 1.0
 WINDOW_S = 4.0
 
 
 def kept(recording: Path, what: str, compute):
-    path = recording.with_suffix(f".{what}.npz")
+    folder = recording.parent.with_name("abgeleitet") if recording.parent.name == "roh" else recording.parent
+    path = folder / f"{recording.stem}.{what}.npz"
     if path.exists() and path.stat().st_mtime > recording.stat().st_mtime:
         return dict(np.load(path, allow_pickle=False))
     result = compute(recording)
@@ -87,8 +92,14 @@ def _instruments(recording):
     return {"presence": np.concatenate(out).astype(np.float32), "times": centres, "names": np.array(names)}
 
 
+def _leads(recording):
+    import winds
+    p, names = winds.lead(load(recording, winds.RATE))
+    return {"lead": p, "lead_names": np.array(names)}
+
+
 def listen(recording: Path) -> dict:
-    return {**kept(recording, "takt", _beats), **kept(recording, "noten2", _notes), **kept(recording, "instrumente", _instruments)}
+    return {**kept(recording, "takt", _beats), **kept(recording, "noten2", _notes), **kept(recording, "instrumente", _instruments), **kept(recording, "fuehrung", _leads)}
 
 
 if __name__ == "__main__":

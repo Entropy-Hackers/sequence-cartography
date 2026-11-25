@@ -64,6 +64,40 @@ def melody(notes: np.ndarray, duration: float, height: float = 0.013, rest: floa
     return stay(out) if clean else out
 
 
+def line(notes: np.ndarray, duration: float, height: float, rest: float, jump: float = .05) -> np.ndarray:
+    """One voice as rows of `notes` (index, start, end, pitch, loudness), in
+    time: among the notes that sound the loud ones, high (height > 0) or low
+    (height < 0), without jumping about."""
+    T = int(duration / FRAME) + 1
+    if len(notes) == 0:
+        return np.zeros((0, 5))
+    middle = float(np.median(notes[:, 2]))
+    lists = [[] for _ in range(T)]
+    for i, (s, e, p, a) in enumerate(notes):
+        for t in range(int(s / FRAME), min(T, max(int(s / FRAME) + 1, int(e / FRAME)))):
+            age = t * FRAME - s
+            lists[t].append((i, p, a * (0.75 + 0.25 * np.exp(-age / .6)) + height * float(np.clip(p - middle, -24, 24))))
+    K = min(24, max(len(x) for x in lists) + 1)
+    active, pitch, gain = np.full((T, K), -1, np.int32), np.zeros((T, K)), np.zeros((T, K))
+    count = np.ones(T, np.int32)
+    for t, x in enumerate(lists):
+        x = sorted(x, key=lambda v: -v[2])[:K - 1]
+        gain[t, 0] = rest
+        for k, (i, p, g) in enumerate(x, 1):
+            active[t, k], pitch[t, k], gain[t, k] = i, p, g
+        count[t] = len(x) + 1
+    path = _viterbi(active, count, pitch, gain, jump, 0.12)
+    ids = active[np.arange(T), path]
+    out = []
+    edges = np.r_[0, np.flatnonzero(np.diff(ids)) + 1, T]
+    for a, b in zip(edges[:-1], edges[1:]):
+        i = ids[a]
+        if i >= 0 and (b - a) * FRAME >= .07:
+            s, e, p, v = notes[i]
+            out.append((i, max(s, a * FRAME), max(s + .06, min(e, b * FRAME)), p, v))
+    return np.array(out).reshape(-1, 5)
+
+
 def stay(m: np.ndarray, reach=4.0, far=9.0, short=1.6) -> np.ndarray:
     """Without the short stretches far below (or above) the line around
     them: there another voice was taken for the melody."""

@@ -27,7 +27,7 @@
         <p>{{ w.subtitle }}</p>
       </div>
       <div class="controls">
-        <label>Größe <input type="range" min="50" max="256" [value]="height()" (input)="height.set(+$any($event.target).value)" /></label>
+        <label>Größe <input type="range" min="50" max="520" [value]="height()" (input)="height.set(+$any($event.target).value)" /></label>
         <label>Dehnung <input type="range" min="0.3" max="3" step="0.05" [value]="stretch()" (input)="stretch.set(+$any($event.target).value)" /></label>
         @for (band of choices(); track band.id) {
           <label>{{ band.name }}
@@ -45,77 +45,122 @@
         </span>
         @if (w.form) {
           <button class="single" type="button" [class.on]="evenBars()" [attr.aria-pressed]="evenBars()" (click)="evenBars.set(!evenBars())">Takte gleich breit</button>
-          <button class="single" type="button" [class.on]="verse()" [attr.aria-pressed]="verse()" (click)="verse.set(!verse())">Zeile je Thema</button>
+          <button class="single" type="button" [class.on]="editing()" [attr.aria-pressed]="editing()" [disabled]="locked()" [title]="locked() ? 'Deine Überschriften konnten nicht geladen werden. Bitte neu laden.' : ''" (click)="toggleEditing()">Überschriften setzen</button>
         }
         <button class="single" type="button" [class.on]="justify()" [attr.aria-pressed]="justify()" (click)="justify.set(!justify())">Blocksatz</button>
       </div>
     </header>
 
-    @if (w.form; as form) {
-      <section class="form" aria-label="Form des ganzen Stücks">
+    @if (w.form; as overview) {
+      <section class="form" aria-label="Das ganze Stück">
         <div class="form-names">
-          <span class="form-themes">Themen</span>
+          @if (largeParts().length) {
+            <span class="tall">Teile</span>
+          }
+          @if (smallParts().length) {
+            <span class="tall">Aufbau</span>
+          }
+          <span class="tall">Tonart</span>
           <span>Lautstärke</span>
-          @for (lane of form.lanes; track lane.name) {
+          <span>Tempo {{ overview.tempoRange }}</span>
+          @for (lane of overview.lanes; track lane.name) {
             <span>{{ lane.name }}</span>
           }
         </div>
         <div class="form-picture" (click)="onForm($event)">
-          <svg class="form-arcs" viewBox="0 0 1000 50" preserveAspectRatio="none">
-            @for (a of arcs(); track $index) {
-              <path class="arc" [class.dim]="stepsBack(a.theme)" [attr.d]="arc(a.from, a.to)" [attr.stroke]="a.theme.color" />
+          @for (row of [largeParts(), smallParts()]; track $index) {
+            @if (row.length) {
+              <div class="form-blocks">
+                @for (s of row; track s.index) {
+                  <button type="button" class="block" [class.dim]="stepsBack(s.style)" [class.chosen]="editing() && s.index === chosen()" [style.left.%]="(s.start / w.length) * 100" [style.width.%]="((s.end - s.start) / w.length) * 100" [style.background]="s.color" [style.color]="inkOn(s.color)"
+                    [title]="about(s)" (click)="onPart(s); $event.stopPropagation()">{{ (s.end - s.start) / w.length > 0.05 ? s.style : (s.end - s.start) / w.length > 0.012 && s.style.startsWith('Thema ') ? s.style.slice(6) : '' }}</button>
+                }
+                @if (editing()) {
+                  @for (s of row; track s.index) {
+                    @if (movable(s.index)) {
+                      <i class="edge" title="Überschrift verschieben" [style.left.%]="(s.start / w.length) * 100" (pointerdown)="grab($event, s)" (pointermove)="drag($event)" (pointerup)="drop()" (pointercancel)="drop()" (click)="$event.stopPropagation()"></i>
+                    }
+                  }
+                }
+              </div>
             }
-          </svg>
-          <div class="form-blocks">
-            @for (t of form.themes; track $index) {
-              <button type="button" class="block" [class.free]="!t.letter" [class.dim]="stepsBack(t)" [style.left.%]="(t.start / w.length) * 100" [style.width.%]="((t.end - t.start) / w.length) * 100" [style.background]="t.color"
-                [title]="(t.letter ? 'Thema ' + t.letter : 'kommt nicht wieder') + ' · ' + at(t.start) + ' bis ' + at(t.end)" (click)="onTheme(t); $event.stopPropagation()">{{ (t.end - t.start) / w.length > 0.012 ? t.letter : '' }}</button>
-            }
-            @for (s of sections(); track s.tag_id) {
-              @if (s.start > 0) {
-                <i class="chapter-line" [style.left.%]="(s.start / w.length) * 100"></i>
-              }
+          }
+          <div class="form-blocks keys">
+            @for (k of overview.keys; track $index) {
+              <i class="key-block" [style.left.%]="(k.start / w.length) * 100" [style.width.%]="((k.end - k.start) / w.length) * 100" [style.background]="k.color" [style.color]="inkOn(k.color)" [title]="k.name + ' · ' + at(k.start)">{{ (k.end - k.start) / w.length > 0.045 ? k.name : '' }}</i>
             }
           </div>
-          <svg class="lane" viewBox="0 0 1000 12" preserveAspectRatio="none"><path [attr.d]="lanePath(form.loudness)" /></svg>
-          @for (lane of form.lanes; track lane.name) {
+          <svg class="lane" viewBox="0 0 1000 12" preserveAspectRatio="none"><path [attr.d]="lanePath(overview.loudness)" /></svg>
+          <svg class="lane" viewBox="0 0 1000 12" preserveAspectRatio="none"><path class="curve" [attr.d]="curve(overview.tempo)" /></svg>
+          @for (lane of overview.lanes; track lane.name) {
             <svg class="lane" viewBox="0 0 1000 12" preserveAspectRatio="none"><path [attr.d]="lanePath(lane.values)" /></svg>
+          }
+          @for (s of sections(); track s.tag_id) {
+            @if (s.start > 0) {
+              <i class="chapter-line" [style.left.%]="(s.start / w.length) * 100"></i>
+            }
           }
           <i class="form-head" [style.left.%]="(position() / w.length) * 100"></i>
         </div>
       </section>
     }
+    @if (editing()) {
+      <div class="edit" role="toolbar" aria-label="Überschriften setzen">
+        <span>Überschrift am Takt bei <strong>{{ at(bar()[0]) }}</strong>:</span>
+        @for (s of styles; track s.name) {
+          <button type="button" class="pick" [class.large]="s.level === 1" [style.background]="s.color" [style.color]="inkOn(s.color)" (click)="set(s.name)">{{ s.name }}</button>
+        }
+        @if (chosenHeading(); as h) {
+          <span class="row">
+            <span>Gewählt: <strong>{{ h.style }}</strong> bei {{ at(h.start) }}</span>
+            <label>Stil
+              <select [value]="h.style" (change)="restyle($any($event.target).value)">
+                @for (s of styles; track s.name) {
+                  <option [value]="s.name" [selected]="s.name === h.style">{{ s.name }}</option>
+                }
+              </select>
+            </label>
+            <label>Titel <input [value]="h.title" maxlength="80" placeholder="eigener Titel" (change)="rename(chosen(), $any($event.target).value)" /></label>
+            <button type="button" class="pick new" [disabled]="!movable(chosen())" (click)="nudge(-1)" title="Einen Takt früher">◀ Takt</button>
+            <button type="button" class="pick new" [disabled]="!movable(chosen())" (click)="nudge(1)" title="Einen Takt später">Takt ▶</button>
+            <button type="button" class="pick new" (click)="remove()">Entfernen</button>
+          </span>
+        }
+        <span class="row">
+          <button type="button" class="pick new" [disabled]="!canUndo()" (click)="undo()">Rückgängig</button>
+          <button type="button" class="pick new" [disabled]="!corrected()" (click)="backToBrought()">Vorschlag wiederherstellen</button>
+          <span class="state" [class.error]="saved() === 'failed'" aria-live="polite">{{ saved() === 'saving' ? 'speichert …' : saved() === 'saved' ? 'gespeichert' : saved() === 'failed' ? 'Nicht gespeichert: der Server antwortet nicht.' : 'Takt im Text anklicken, dann einen Stil wählen (Tasten A bis H: Themen).' }}</span>
+        </span>
+      </div>
+    }
 
     <div class="body">
       <div class="scroller">
         <article #sheet class="sheet" [class.justify]="justify()">
-          @for (p of paragraphs(); track p.index) {
-            @if (p.chapter) {
-              <h2>{{ p.chapter }}@if (p.form) { <small>{{ p.form }}</small> }</h2>
+          @for (p of paragraphs(); track p.key) {
+            @if (p.chapter !== null) {
+              <h2>{{ w.chapters[p.chapter].title }}@if (w.chapters[p.chapter].about) { <small>{{ w.chapters[p.chapter].about }}</small> }@if (formOf(p.chapter)) { <small>{{ formOf(p.chapter) }}</small> }</h2>
             }
-            @if (!w.form && p.parts[0].paragraph.label) {
-              <div class="label">{{ p.parts[0].paragraph.label }}</div>
+            @for (s of p.headings; track s.index) {
+              <h3 [class.large]="s.level === 1" [class.dim]="stepsBack(s.style)" [class.chosen]="editing() && s.index === chosen()" (click)="onPart(s)" [title]="about(s)"><i [style.background]="s.color"></i>{{ s.style }}@if (s.title) { <span>{{ s.title }}</span> }</h3>
+            }
+            @if (p.label) {
+              <div class="label">{{ p.label }}</div>
             }
             <p class="text">
-              @for (part of p.parts; track part.paragraph.start) {
-                @if (part.paragraph.letter) {
-                  <button type="button" class="initial" [class.dim]="stepsBack(part.paragraph)" [style.background]="part.paragraph.color" [style.height.px]="wordHeight()"
-                    [title]="'Thema ' + part.paragraph.letter + (part.paragraph.label ? ' · ' + part.paragraph.label : '')" (click)="lookAt(part.paragraph)">{{ part.paragraph.letter }}</button>
-                }
-                @for (shown of part.words; track shown.index) {
-                  <span class="word" [attr.data-index]="shown.index" [class.dim]="stepsBack(part.paragraph)" [class.selected]="shown.index === selected()" [class.current]="playing() && shown.index === currentWord()"
-                    [title]="shown.word.label + (shown.word.info ? ' · ' + shown.word.info : '') + ' · ' + at(shown.word.start)">@for (column of shown.columns; track column.x; let i = $index) {<span
-                      class="column" [class.divided]="divided().has(shown.index + ':' + i)" [style.width.px]="column.width * scaleX(shown.index, shown.word, column)" [style.height.px]="wordHeight()" (click)="pick(shown, column, $event)">
-                      @for (band of shownBands(); track band.key) {
-                        <i class="band" [style.height.px]="band.height" [style.background-image]="background(shown.word, band.key)"
-                          [style.background-size]="shown.word.width * scaleX(shown.index, shown.word, column) + 'px ' + band.height + 'px'"
-                          [style.background-position]="-column.x * scaleX(shown.index, shown.word, column) + 'px 0'"></i>
-                      }
-                      @if (headIn(shown, column) !== null) {
-                        <i class="head-line" [style.left.%]="headIn(shown, column)! * 100"></i>
-                      }
-                    </span>}</span>{{ ' ' }}
-                }
+              @for (shown of p.words; track shown.key) {
+                <span class="word" [attr.data-index]="shown.index" [class.selected]="!editing() && shown.index === selected()" [class.current]="playing() && shown.index === currentWord()"
+                  [title]="title(shown)">@for (column of shown.columns; track column.x) {<span
+                    class="column" [attr.data-x]="column.x" [class.divided]="divided().has(shown.index + ':' + column.x)" [class.bar]="editing() && isBar(shown, column)" [style.width.px]="column.width * scaleX(shown.index, shown.word, column)" [style.height.px]="wordHeight()" (click)="pick(shown, column, $event)">
+                    @for (band of shownBands(); track band.key) {
+                      <i class="band" [style.height.px]="band.height" [style.background-image]="background(shown.word, band.key)"
+                        [style.background-size]="shown.word.width * scaleX(shown.index, shown.word, column) + 'px ' + band.height + 'px'"
+                        [style.background-position]="-column.x * scaleX(shown.index, shown.word, column) + 'px 0'"></i>
+                    }
+                    @if (headIn(shown, column) !== null) {
+                      <i class="head-line" [style.left.%]="headIn(shown, column)! * 100"></i>
+                    }
+                  </span>}</span>{{ ' ' }}
               }
             </p>
           }
@@ -133,7 +178,7 @@
         </div>
         @if (spiral(); as s) {
           @if (s.kind === 'equal') {
-            <app-spiral-roll [sections]="s.bare ? [] : sections()" [paragraphs]="s.bare ? [] : paragraphStarts()" [length]="w.length" [pictureUrl]="url(s.file)" [label]="s.label" [position]="position()" [activeIndex]="sections().length > 1 ? chapterIndex() : -1" [seekable]="true" (seek)="goTo($event)" />
+            <app-spiral-roll [sections]="s.bare ? [] : sections()" [paragraphs]="s.bare ? [] : paragraphStarts()" [length]="w.length" [pictureUrl]="url(s.file)" [label]="s.label" [position]="position()" [marks]="s.themes ? marks() : []" [activeIndex]="sections().length > 1 ? chapterIndex() : -1" [seekable]="true" (seek)="goTo($event)" />
           } @else {
             <div class="picture" [class.seekable]="s.kind === 'period'" (click)="onPeriodClick($event)">
               <img [src]="url(s.file)" [alt]="s.label" />
@@ -153,8 +198,8 @@
 
         @if (selectedWord(); as word) {
           <section class="lens">
-            <h3>{{ word.label || 'Wort ' + (selected() + 1) }}</h3>
-            <p>{{ at(word.start) }} bis {{ at(word.end) }}@if (word.info) { · {{ word.info }} }</p>
+            <h3>{{ here() ? here()!.style + (here()!.title ? ': ' + here()!.title : '') : word.label || 'Wort ' + (selected() + 1) }}</h3>
+            <p>{{ at(word.start) }} bis {{ at(word.end) }}@if (here() && word.label) { · {{ word.label }} }@if (word.info) { · {{ word.info }} }</p>
             <div class="lens-picture">
               @for (band of shownBands(); track band.key) {
                 <img [src]="url(word.files[band.key])" [alt]="word.label" />
