@@ -108,3 +108,34 @@ def test_heading_styles_get_their_level(migrated):
     }
     command.downgrade(config, "b8c9d0e1f2a3")
     assert stored() == rows
+
+
+def test_placements_get_the_cuts_their_document_shows(migrated):
+    """d0e1f2a3b4c5: every revision's placements, only boundaries inside
+    them, only of their own raw sequence."""
+    config, engine = migrated
+    command.upgrade(config, "c9d0e1f2a3b4")
+    new = lambda: str(uuid.uuid4())  # noqa: E731
+    with engine.begin() as connection:
+        def run(sql, **values):
+            connection.execute(text(sql), values)
+
+        sequence, revisions, sources = _a_sequence(connection), [new(), new()], [new(), new()]
+        project = connection.execute(text("SELECT project_id FROM sequences")).scalar()
+        for r in revisions:
+            run("INSERT INTO sequence_revisions (id, sequence_id) VALUES (:id, :s)", id=r, s=sequence)
+        for s, starts in zip(sources, ([0, 4000, 7000, 10_000], [0, 500])):
+            run("INSERT INTO source_assets (id, project_id, profile, status, original_filename, storage_key) VALUES (:id, :p, 'video', 'ready', 'f', 'k')", id=s, p=project)
+            for a, b in zip(starts, [*starts[1:], 20_000]):
+                run("INSERT INTO source_derivatives (id, source_id, kind, storage_key, extra) VALUES (:id, :s, 'om_tile', 'k', :e)", id=new(), s=s, e=json.dumps({"start_ms": a, "end_ms": b}))
+            run("INSERT INTO source_derivatives (id, source_id, kind, storage_key, extra) VALUES (:id, :s, 'stripe_tile', 'k', :e)", id=new(), s=s, e=json.dumps({"start_ms": 1234}))
+        for r, index, s, a, b in ((revisions[0], 0, sources[0], 0, 20_000), (revisions[1], 0, sources[0], 4000, 9000), (revisions[1], 1, sources[1], 0, 400), (revisions[1], 2, sources[0], 0, 20_000)):
+            run("INSERT INTO placements (id, revision_id, order_index, source_id, source_start, source_end) VALUES (:id, :r, :i, :s, :a, :b)", id=new(), r=r, i=index, s=s, a=a, b=b)
+
+    command.upgrade(config, "d0e1f2a3b4c5")
+    with engine.connect() as connection:
+        rows = connection.execute(text("SELECT revision_id::text, order_index, cuts FROM placements")).all()
+    assert {(revisions.index(r), i): c for r, i, c in rows} == {
+        (0, 0): [4000, 7000, 10_000], (1, 0): [7000], (1, 1): [], (1, 2): [4000, 7000, 10_000],
+    }
+    command.downgrade(config, "c9d0e1f2a3b4")

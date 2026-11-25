@@ -39,6 +39,8 @@ export interface SourceAsset {
   derivatives: SourceDerivative[];
   /** Overview only: the documents referring to it. Without any it can be deleted. */
   documents?: { id: string; title: string; project_id: string }[];
+  /** Overview only: the parts of it documents show today. */
+  used_ranges?: [number, number][];
 }
 
 export type AnalysisStatus = 'waiting' | 'running' | 'ready' | 'with_notes' | 'failed' | 'cancelled';
@@ -66,6 +68,8 @@ export interface Placement {
   source_id: string;
   source_start: number;
   source_end: number;
+  /** Where it is cut into clips: positions in the raw sequence. */
+  cuts: number[];
 }
 
 /** Two kinds of named styles, as in a word processor/layout program:
@@ -265,6 +269,8 @@ export interface Sequence {
   features: Feature[];
   /** Page layout; missing keys fall back to PAGE_DEFAULTS. */
   page: Partial<PageSetup>;
+  /** Only in answers to a change: analysis runs drawing clips' pictures. */
+  picture_runs?: string[];
   /** Names of the outline levels: {"1": "Akt", "2": "Szene", ...}. */
   hierarchy_profile: Record<string, string>;
 }
@@ -313,19 +319,6 @@ export interface OmTile {
   columns: number;
 }
 
-export function omTilesFromDerivatives(derivatives: SourceDerivative[]): OmTile[] {
-  return derivatives
-    .filter((d) => d.kind === 'om_tile')
-    .map((d) => ({
-      derivativeId: d.id,
-      sceneIndex: d.extra['scene_index'] as number,
-      startMs: d.extra['start_ms'] as number,
-      endMs: d.extra['end_ms'] as number,
-      columns: Math.max(1, ((d.extra['keyframes_ms'] as number[] | undefined) ?? []).length),
-    }))
-    .sort((a, b) => a.startMs - b.startMs);
-}
-
 /** GET /storage: what one's projects take up, in bytes. */
 export interface StorageReport {
   disk: { total: number; free: number };
@@ -349,4 +342,5 @@ export interface RawSequenceUsage {
   /** Another raw sequence has the same files: deleting one frees nothing. */
   shared: boolean;
   documents: { id: string; title: string; project_id: string }[];
+  used_ranges: [number, number][];
 }

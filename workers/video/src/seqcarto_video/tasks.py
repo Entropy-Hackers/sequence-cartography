@@ -19,6 +19,7 @@ import uuid
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
+from seqcarto_api.documents import create_document, free_title, ranges_ever_shown
 from seqcarto_api.events import publish
 from seqcarto_api.models import (
     AnalysisRun,
@@ -36,7 +37,7 @@ from .celery_app import celery_app
 from .detect import DEFAULT_MIN_SCENE_LEN, DEFAULT_THRESHOLD, detect_scenes
 from .icon import GEOMETRY, write_spiral
 from .omimage import render, render_ranges, video_fps
-from .plan import cut_positions, frame_to_ms, om_tile_extra, plan_clip_edit, scene_extras, stripe_extras
+from .plan import adjoining, cut_positions, frame_ranges, frame_to_ms, om_tile_extra, scene_extras, stripe_extras
 
 log = logging.getLogger(__name__)
 
@@ -95,14 +96,18 @@ def analyze_source(self, source_id: str, analysis_run_id: str) -> None:
         out_dir = storage_root() / "sources" / str(source.project_id) / str(source.id) / "analysis" / str(run.id)
         result = render(video_path, scenes, info.fps, out_dir)
 
-        # Re-analyzing a source is meant to be safe to repeat: without this,
-        # every re-run just appends a second (third, ...) full set of
-        # derivatives alongside the old ones, since scene detection is
-        # deterministic and produces the same scene_index/start_ms/end_ms
-        # again -- om_tile lookups would then return two tiles per scene.
-        stale_kinds = (DerivativeKind.OM_TILE, DerivativeKind.STRIPE_TILE, DerivativeKind.ICON)
+        # Re-analyzing a source is meant to be safe to repeat: what an earlier
+        # run produced goes, or every re-run would append a second set --
+        # except pictures of clips documents show (in any revision), which
+        # an analysis cutting differently doesn't draw again.
+        new_scenes = scene_extras(result.scenes, info.fps)
+        redrawn = {(e["start_ms"], e["end_ms"]) for e in new_scenes}
+        shown = ranges_ever_shown(session, source.id)
         for stale in list(source.derivatives):
-            if stale.kind in stale_kinds:
+            span = (stale.extra.get("start_ms"), stale.extra.get("end_ms"))
+            if stale.kind == DerivativeKind.OM_TILE and span in shown and span not in redrawn:
+                stale.extra = {**stale.extra, "on_demand": True}
+            elif stale.kind in (DerivativeKind.OM_TILE, DerivativeKind.STRIPE_TILE, DerivativeKind.ICON):
                 session.delete(stale)
         session.flush()
 
@@ -110,7 +115,7 @@ def analyze_source(self, source_id: str, analysis_run_id: str) -> None:
             key = path.relative_to(storage_root()).as_posix()
             session.add(SourceDerivative(source_id=source.id, kind=kind, storage_key=key, extra=extra))
 
-        for path, extra in zip(result.omimages, scene_extras(result.scenes, info.fps), strict=True):
+        for path, extra in zip(result.omimages, new_scenes, strict=True):
             add(DerivativeKind.OM_TILE, path, extra)
         stripes = stripe_extras(len(result.stripe_tiles), result.frames_read, info.fps)
         for path, extra in zip(result.stripe_tiles, stripes, strict=True):
@@ -118,11 +123,15 @@ def analyze_source(self, source_id: str, analysis_run_id: str) -> None:
         spiral_path = write_spiral(result.stripe_tiles, out_dir / "spiral.webp")
         add(DerivativeKind.ICON, spiral_path, {"geometry": GEOMETRY})
 
-        for position in cut_positions(result.scenes, info.fps):
+        cuts = cut_positions(result.scenes, info.fps)
+        for position in cuts:
             session.add(Suggestion(analysis_run_id=run.id, kind="cut_candidate", position=position))
 
         source.length = frame_to_ms(result.frames_read, info.fps)
         source.status = SourceStatus.READY
+        if run.params.get("create_document"):
+            title = free_title(session, source.project_id, source.original_filename)
+            create_document(session, source, title, cuts=cuts, title_paragraph=True)
         run.status = AnalysisStatus.READY
         run.progress = 1.0
         session.commit()
@@ -141,58 +150,42 @@ def analyze_source(self, source_id: str, analysis_run_id: str) -> None:
         session.close()
 
 
-@celery_app.task(name="seqcarto_video.edit_clips", bind=True)
-def edit_clips(self, analysis_run_id: str) -> None:
-    """Splits one clip in two at a position, or joins the two clips meeting
-    at a boundary into one -- the clip boundaries come from scene detection
-    but are editable ("Clip teilen" / "Clips verbinden" in the editor). The
-    affected clips get freshly rendered OM images; their outer boundaries
-    keep their exact stored positions so neighbours and structure tags
-    stay aligned."""
+@celery_app.task(name="seqcarto_video.render_clips", bind=True)
+def render_clips(self, analysis_run_id: str) -> None:
+    """Draws the OM images of the ranges a document's clips show and that
+    have none yet (cut or joined in the editor). They are added to the raw
+    sequence's pictures: every document showing the same range uses them."""
     session = _make_session()
     run_uuid = uuid.UUID(analysis_run_id)
     try:
         run = session.get(AnalysisRun, run_uuid)
         if run is None:
-            log.warning("clip edit run %s vanished", analysis_run_id)
+            log.warning("clip render run %s vanished", analysis_run_id)
             return
         source = run.source
         run.status = AnalysisStatus.RUNNING
         session.commit()
         _publish_run(run)
 
-        at_ms = int(run.params["at_ms"])
-        video_path = resolve_storage_key(source.storage_key)
-        fps = video_fps(video_path)
-        tiles = sorted(
-            (d for d in source.derivatives if d.kind == DerivativeKind.OM_TILE), key=lambda d: d.extra["start_ms"]
-        )
+        there = {
+            (d.extra["start_ms"], d.extra["end_ms"]) for d in source.derivatives if d.kind == DerivativeKind.OM_TILE
+        }
+        wanted = [(a, b) for a, b in map(tuple, run.params["ranges"]) if (a, b) not in there]
         out_dir = storage_root() / "sources" / str(source.project_id) / str(source.id) / "clips" / str(run.id)
-
-        edit = plan_clip_edit(run.kind, [(t.extra["start_ms"], t.extra["end_ms"]) for t in tiles], at_ms, fps)
-        paths = [out_dir / f"{i}.jpg" for i in range(len(edit.ranges))]
-        plans = render_ranges(video_path, edit.ranges, fps, paths)
-
-        for index in edit.replaced:
-            session.delete(tiles[index])
-        for (span_start, span_end), plan, path in zip(edit.spans, plans, paths, strict=True):
-            session.add(
-                SourceDerivative(
-                    source_id=source.id,
-                    kind=DerivativeKind.OM_TILE,
-                    storage_key=path.relative_to(storage_root()).as_posix(),
-                    extra=om_tile_extra(0, span_start, span_end, plan, fps),
+        video_path = resolve_storage_key(source.storage_key)
+        fps = video_fps(video_path) if wanted else 0
+        for group in adjoining(wanted):
+            paths = [out_dir / f"{a}-{b}.jpg" for a, b in group]
+            plans = render_ranges(video_path, frame_ranges(group, fps), fps, paths)
+            for (a, b), plan, path in zip(group, plans, paths, strict=True):
+                session.add(
+                    SourceDerivative(
+                        source_id=source.id,
+                        kind=DerivativeKind.OM_TILE,
+                        storage_key=path.relative_to(storage_root()).as_posix(),
+                        extra={**om_tile_extra(0, a, b, plan, fps), "on_demand": True},
+                    )
                 )
-            )
-        session.flush()
-        session.refresh(source)
-        ordered = sorted(
-            (d for d in source.derivatives if d.kind == DerivativeKind.OM_TILE), key=lambda d: d.extra["start_ms"]
-        )
-        for index, derivative in enumerate(ordered):
-            if derivative.extra.get("scene_index") != index:
-                derivative.extra = {**derivative.extra, "scene_index": index}
-
         run.status = AnalysisStatus.READY
         run.progress = 1.0
         session.commit()
@@ -205,7 +198,7 @@ def edit_clips(self, analysis_run_id: str) -> None:
             run.error = str(exc)[:2000]
             session.commit()
             _publish_run(run)
-        log.exception("clip edit run %s failed", analysis_run_id)
+        log.exception("clip render run %s failed", analysis_run_id)
         raise
     finally:
         session.close()

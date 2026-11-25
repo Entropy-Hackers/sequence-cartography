@@ -44,7 +44,7 @@
               @if (row.unused) {
                 <span class="unused">unbenutzt</span>
               } @else {
-                <span [title]="usedIn(row)">in {{ row.documents.length }} {{ row.documents.length === 1 ? 'Dokument' : 'Dokumenten' }}</span>
+                <span [title]="usedIn(row)">{{ row.share }} verwendet in {{ row.documents.length }} {{ row.documents.length === 1 ? 'Dokument' : 'Dokumenten' }}</span>
               }
               @if (!row.original) {
                 · <span class="error">Video fehlt</span>

@@ -64,8 +64,7 @@ ROUTES = {
     ("GET", "/api/sources/<source_id>/analysis-runs"): READER,
     ("POST", "/api/sources/<source_id>/analyze"): EDITOR,
     ("POST", "/api/sources/<source_id>/tidy"): EDITOR,
-    ("POST", "/api/sources/<source_id>/clips/split"): EDITOR,
-    ("POST", "/api/sources/<source_id>/clips/join"): EDITOR,
+    ("POST", "/api/sources/<source_id>/default-document"): EDITOR,
     ("GET", "/api/analysis-runs/<analysis_run_id>"): READER,
     ("GET", "/api/sequences/<sequence_id>"): READER,
     ("PATCH", "/api/sequences/<sequence_id>"): EDITOR,
@@ -76,6 +75,9 @@ ROUTES = {
     ("DELETE", "/api/sequences/<sequence_id>/tags/<tag_id>"): EDITOR,
     ("POST", "/api/sequences/<sequence_id>/tags/from-suggestions"): EDITOR,
     ("POST", "/api/sequences/<sequence_id>/revert"): EDITOR,
+    ("POST", "/api/sequences/<sequence_id>/clips/split"): EDITOR,
+    ("POST", "/api/sequences/<sequence_id>/clips/join"): EDITOR,
+    ("POST", "/api/sequences/<sequence_id>/clips/pictures"): EDITOR,
     ("GET", "/api/sequences/<sequence_id>/styles"): READER,
     ("POST", "/api/sequences/<sequence_id>/styles"): EDITOR,
     ("PATCH", "/api/sequences/<sequence_id>/styles/<style_id>"): EDITOR,
@@ -129,7 +131,7 @@ def _fill_project(session, storage, name, members):
     session.add_all([revision, style, feature])
     session.flush()
     tag = StructureTag(revision_id=revision.id, at=2000, level=1, title="Absatz")
-    session.add_all([tag, Placement(revision_id=revision.id, order_index=0, source_id=source.id, source_start=0, source_end=10_000)])
+    session.add_all([tag, Placement(revision_id=revision.id, order_index=0, source_id=source.id, source_start=0, source_end=10_000, cuts=[5000])])
     sequence.current_revision_id = revision.id
     session.flush()
     return {
@@ -179,7 +181,6 @@ class World:
 def world(app, tmp_path, monkeypatch):
     monkeypatch.setenv("SEQCARTO_STORAGE_ROOT", str(tmp_path))
     monkeypatch.setattr("seqcarto_api.blueprints.analysis.enqueue_video_analysis", lambda *a, **k: None)
-    monkeypatch.setattr("seqcarto_api.blueprints.analysis.enqueue_clip_edit", lambda *a, **k: None)
     monkeypatch.setattr("seqcarto_api.blueprints.analysis.publish", lambda *a, **k: None)
 
     class NoEvents:
@@ -204,8 +205,8 @@ def _bodies(ids, users):
         ("PATCH", "/api/projects/<project_id>/members/<member_user_id>"): {"role": "editor"},
         ("POST", "/api/projects/<project_id>/sequences"): {"title": "Neu", "source_id": ids["source_id"]},
         ("POST", "/api/sources/<source_id>/analyze"): {},
-        ("POST", "/api/sources/<source_id>/clips/split"): {"at_ms": 2500},
-        ("POST", "/api/sources/<source_id>/clips/join"): {"at_ms": 5000},
+        ("POST", "/api/sequences/<sequence_id>/clips/split"): {**expected, "at": 2500},
+        ("POST", "/api/sequences/<sequence_id>/clips/join"): {**expected, "at": 5000},
         ("PATCH", "/api/sequences/<sequence_id>"): {"title": "Anders"},
         ("POST", "/api/sequences/<sequence_id>/tags"): {**expected, "at": 3000, "level": 1, "title": "Neu"},
         ("PATCH", "/api/sequences/<sequence_id>/tags/<tag_id>"): {**expected, "title": "Anders"},

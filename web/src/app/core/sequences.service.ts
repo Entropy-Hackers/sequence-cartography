@@ -22,6 +22,29 @@ export class SequencesService {
     );
   }
 
+  /** The raw sequence as the automatic analysis suggests it: cut into
+   * clips where the analysis cuts. Not analysed yet, it is analysed first
+   * and the document made at the end (null). */
+  async createDefault(sourceId: string): Promise<Sequence | null> {
+    const answer = await firstValueFrom(this.http.post<Sequence | { analysis_run_id: string }>(`${API_BASE}/sources/${sourceId}/default-document`, {}));
+    return 'id' in answer ? answer : null;
+  }
+
+  /** Cuts the clip at a position in two -- in this document only. */
+  splitClip(sequenceId: string, expectedRevisionId: string, at: number): Promise<Sequence> {
+    return firstValueFrom(this.http.post<Sequence>(`${API_BASE}/sequences/${sequenceId}/clips/split`, { expected_revision_id: expectedRevisionId, at }));
+  }
+
+  /** Joins the two clips meeting at a position. */
+  joinClips(sequenceId: string, expectedRevisionId: string, at: number): Promise<Sequence> {
+    return firstValueFrom(this.http.post<Sequence>(`${API_BASE}/sequences/${sequenceId}/clips/join`, { expected_revision_id: expectedRevisionId, at }));
+  }
+
+  /** Has the pictures drawn this document's clips lack; the runs to wait for. */
+  async orderPictures(sequenceId: string): Promise<string[]> {
+    return (await firstValueFrom(this.http.post<{ picture_runs: string[] }>(`${API_BASE}/sequences/${sequenceId}/clips/pictures`, {}))).picture_runs;
+  }
+
   /** A second document with the same content, in the same project. */
   copy(sequenceId: string, title: string): Promise<Sequence> {
     return firstValueFrom(this.http.post<Sequence>(`${API_BASE}/sequences/${sequenceId}/copy`, { title }));

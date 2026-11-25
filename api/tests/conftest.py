@@ -72,6 +72,19 @@ def app(database_url):
     flask_app.extensions["db_engine"].dispose()
 
 
+@pytest.fixture(autouse=True)
+def queue(monkeypatch):
+    """What documents would have handed to the worker: ("clip_render", run
+    id) and ("video_analysis", run id); no broker in tests."""
+    from seqcarto_api.blueprints import sequences
+
+    sent = []
+    monkeypatch.setattr(sequences, "enqueue_clip_render", lambda run: sent.append(("clip_render", run)))
+    monkeypatch.setattr(sequences, "enqueue_video_analysis", lambda source, run: sent.append(("video_analysis", run)))
+    monkeypatch.setattr(sequences, "publish", lambda *a, **k: None)
+    return sent
+
+
 @pytest.fixture
 def client(app):
     return app.test_client()

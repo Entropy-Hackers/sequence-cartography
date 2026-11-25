@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from ..database import get_session
+from ..documents import used_ranges
 from ..deletion import delete_raw_sequence, documents_using, remove_unused_folders
 from ..models import (
     AnalysisRun,
@@ -104,11 +105,13 @@ def list_sources(project_id: str):
         select(SourceDerivative).where(SourceDerivative.source_id.in_(ids), SourceDerivative.kind == DerivativeKind.ICON)
     ).all()
     used = documents_using(session, ids)
+    shown = used_ranges(session, ids)
     return jsonify([
         {
             **_source_dict(s, include_derivatives=False),
             "derivatives": [_derivative_dict(d) for d in previews if d.source_id == s.id],
             "documents": used.get(s.id, []),
+            "used_ranges": shown.get(s.id, []),
         }
         for s in sources
     ])

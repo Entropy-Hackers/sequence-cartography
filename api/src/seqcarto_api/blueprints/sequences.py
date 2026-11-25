@@ -4,14 +4,17 @@ import uuid
 from datetime import timezone
 
 from flask import Blueprint, g, jsonify, request
-from seqcarto_core import Heading, build_outline, outline_level, sequence_length
+from seqcarto_core import Heading, add_cut, build_outline, clips, outline_level, remove_cut, sequence_length
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from ..database import get_session
 from ..deletion import delete_document
+from ..documents import create_document, free_title, order_pictures
+from ..events import publish
 from ..models import (
     AnalysisRun,
+    AnalysisStatus,
     Feature,
     ParagraphStyle,
     Placement,
@@ -31,48 +34,12 @@ from ..rules import (
     parse_runs,
     parse_style_patch,
 )
+from ..tasks_client import enqueue_clip_render, enqueue_video_analysis
+from .sources import _resolve_project_for_source
 
 bp = Blueprint("sequences", __name__)
 
 STYLE_TARGETS = ("paragraph", "character")
-
-# Seeded onto every new sequence (create_sequence) so the format editor
-# never starts empty: character styles for the heading scale, body text
-# and three clip sizes, and paragraph styles of the same names, each
-# linked to its character style (so "H1" as a paragraph brings its bold
-# 26 pt text along, like a word processor's heading).
-DEFAULT_CHARACTER_STYLES = (
-    ("Title", {"size": 32, "bold": True}),
-    ("H1", {"size": 26, "bold": True}),
-    ("H2", {"size": 22, "bold": True}),
-    ("H3", {"size": 19, "bold": True}),
-    ("H4", {"size": 16, "bold": True}),
-    ("Text", {"size": 16}),
-    ("Clip", {"clipView": "om", "clipSize": 42}),
-    ("Clip klein", {"clipView": "om", "clipSize": 24}),
-    ("Clip groß", {"clipView": "om", "clipSize": 78}),
-)
-DEFAULT_PARAGRAPH_STYLES = (
-    ("Title", {"spaceBefore": 0, "spaceAfter": 18}),
-    ("H1", {"spaceBefore": 18, "spaceAfter": 9, "outlineLevel": 1}),
-    ("H2", {"spaceBefore": 15, "spaceAfter": 6, "outlineLevel": 2}),
-    ("H3", {"spaceBefore": 12, "spaceAfter": 6, "outlineLevel": 3}),
-    ("H4", {"spaceBefore": 9, "spaceAfter": 3, "outlineLevel": 4}),
-    ("Text", {"spaceAfter": 15}),
-)
-
-
-def seed_default_styles(session, sequence: Sequence) -> None:
-    by_name = {}
-    for name, attributes in DEFAULT_CHARACTER_STYLES:
-        style = ParagraphStyle(sequence_id=sequence.id, target="character", name=name, attributes=dict(attributes))
-        session.add(style)
-        by_name[name] = style
-    session.flush()
-    for name, attributes in DEFAULT_PARAGRAPH_STYLES:
-        linked = {**attributes, "charStyleId": str(by_name[name].id)} if name in by_name else dict(attributes)
-        session.add(ParagraphStyle(sequence_id=sequence.id, target="paragraph", name=name, attributes=linked))
-
 
 def _style_dict(style: ParagraphStyle) -> dict:
     return {"id": str(style.id), "target": style.target, "name": style.name, "attributes": style.attributes}
@@ -161,6 +128,7 @@ def _revision_dict(revision: SequenceRevision) -> dict:
                 "source_id": str(p.source_id),
                 "source_start": p.source_start,
                 "source_end": p.source_end,
+                "cuts": p.cuts or [],
             }
             for p in revision.placements
         ],
@@ -195,7 +163,12 @@ def _revision_length(revision: SequenceRevision) -> int:
 
 
 def _fork_revision(
-    session, sequence: Sequence, base: SequenceRevision, tags: list[dict], placements_from: SequenceRevision | None = None
+    session,
+    sequence: Sequence,
+    base: SequenceRevision,
+    tags: list[dict],
+    placements_from: SequenceRevision | None = None,
+    placements: list | None = None,
 ) -> SequenceRevision:
     """Every structure edit creates a new revision cloning the base
     revision's placements, with a caller-computed final tag set --
@@ -207,14 +180,18 @@ def _fork_revision(
     session.add(new_revision)
     session.flush()
 
-    for placement in (placements_from or base).placements:
+    # `placements`: changed ones (core's), instead of the base's
+    if placements is None:
+        placements = [p.to_core() for p in (placements_from or base).placements]
+    for index, placement in enumerate(placements):
         session.add(
             Placement(
                 revision_id=new_revision.id,
-                order_index=placement.order_index,
-                source_id=placement.source_id,
+                order_index=index,
+                source_id=uuid.UUID(placement.source),
                 source_start=placement.source_start,
                 source_end=placement.source_end,
+                cuts=list(placement.cuts),
             )
         )
     for tag in tags:
@@ -315,34 +292,104 @@ def create_sequence(project_id: str):
     if source.status != SourceStatus.READY or source.length is None:
         return jsonify(error="source is not ready for use in a sequence yet"), 409
 
-    sequence = Sequence(project_id=g.current_project.id, title=title, profile=source.profile, hierarchy_profile={})
-    session.add(sequence)
-    session.flush()
+    sequence = create_document(session, source, title)
+    return _answer(session, sequence, 201)
 
-    revision = SequenceRevision(sequence_id=sequence.id)
-    session.add(revision)
-    session.flush()
 
-    session.add(
-        Placement(
-            revision_id=revision.id, order_index=0, source_id=source.id, source_start=0, source_end=source.length
-        )
-    )
-    # Every sequence starts with one real paragraph at position 0 -- without
-    # it, the leading stretch of tiles has no tag at all, so paragraphs()
-    # groups it under headingTag=null and the template renders no editable
-    # title there (found live: "ich kann den Text ganz am Anfang nicht
-    # editieren"). Blank and un-styled, same as any Return-created
-    # paragraph -- the caller types into it and assigns a style (e.g. a
-    # "Title" style) themselves, no special-casing elsewhere needed.
-    session.add(StructureTag(revision_id=revision.id, at=0, level=1, title="", origin="manual"))
-    seed_default_styles(session, sequence)
-    sequence.current_revision_id = revision.id
+@bp.post("/api/sources/<source_id>/default-document")
+@require_project_role(ProjectRole.EDITOR, resolve_project_id=_resolve_project_for_source)
+def create_default_document(source_id: str):
+    """A document as the automatic analysis suggests it: the raw sequence's
+    name as its title, cut into clips where the analysis cuts the film. A
+    raw sequence not analysed yet is analysed first (202), and the worker
+    makes the document at the end."""
+    session = get_session()
+    source = g.current_source
+    if source.status == SourceStatus.READY and source.length:
+        title = free_title(session, source.project_id, source.original_filename)
+        return _answer(session, create_document(session, source, title, title_paragraph=True), 201)
+    run = AnalysisRun(source_id=source.id, kind="video_analysis", params={"create_document": True}, status=AnalysisStatus.WAITING)
+    session.add(run)
     session.commit()
+    enqueue_video_analysis(str(source.id), str(run.id))
+    publish("analysis_run", "created", {"id": str(run.id), "source_id": str(source.id)}, project_id=source.project_id)
+    return jsonify(analysis_run_id=str(run.id)), 202
 
-    body = _sequence_dict(sequence)
-    body["current_revision"] = _revision_dict(revision)
-    return jsonify(body), 201
+
+def _order_pictures(session, revision: SequenceRevision) -> list[str]:
+    """Commits, and has the worker draw the clips that have no picture yet;
+    returns the runs to wait for."""
+    waiting_for, new = order_pictures(session, revision)
+    session.commit()
+    for run in new:
+        enqueue_clip_render(str(run.id))
+        publish(
+            "analysis_run", "created", {"id": str(run.id), "source_id": str(run.source_id)}, project_id=run.source.project_id
+        )
+    return [str(r.id) for r in waiting_for]
+
+
+def _answer(session, sequence: Sequence, status: int = 200):
+    revision = session.get(SequenceRevision, sequence.current_revision_id)
+    runs = _order_pictures(session, revision)
+    out = _sequence_dict(sequence)
+    out["current_revision"] = _revision_dict(revision)
+    out["picture_runs"] = runs
+    return jsonify(out), status
+
+
+# A cut leaves both clips at least this long (a clip needs frames to show).
+MIN_CLIP = 200
+
+
+@bp.post("/api/sequences/<sequence_id>/clips/split")
+@require_project_role(ProjectRole.EDITOR, resolve_project_id=_resolve_project_for_sequence)
+def split_clip(sequence_id: str):
+    """Cuts the clip at sequence position `at` in two, in this document
+    only, as a new revision."""
+    return _edit_clips(add_cut)
+
+
+@bp.post("/api/sequences/<sequence_id>/clips/join")
+@require_project_role(ProjectRole.EDITOR, resolve_project_id=_resolve_project_for_sequence)
+def join_clips(sequence_id: str):
+    """Joins the two clips meeting at `at`. Refused while a paragraph or
+    text sits there -- it would be in the middle of a clip."""
+    return _edit_clips(remove_cut)
+
+
+def _edit_clips(edit):
+    sequence = g.current_sequence
+    body = request.get_json(force=True, silent=True) or {}
+    revision, error = _check_expected_revision(sequence, body)
+    if error:
+        return error
+    at = body.get("at")
+    if isinstance(at, bool) or not isinstance(at, int):
+        return jsonify(error="at must be an integer"), 400
+    if edit is remove_cut and any(t.at == at for t in revision.tags):
+        return jsonify(error="a paragraph or text sits at this boundary"), 409
+    try:
+        placements = edit([p.to_core() for p in revision.placements], at)
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
+    if edit is add_cut and any(c.end - c.start < MIN_CLIP for c in clips(placements) if at in (c.start, c.end)):
+        return jsonify(error="too close to the clip's edge"), 400
+    session = get_session()
+    _fork_revision(session, sequence, revision, [_tag_copy(t) for t in revision.tags], placements=placements)
+    return _answer(session, sequence)
+
+
+@bp.post("/api/sequences/<sequence_id>/clips/pictures")
+@require_project_role(ProjectRole.EDITOR, resolve_project_id=_resolve_project_for_sequence)
+def order_clip_pictures(sequence_id: str):
+    """Has the pictures drawn this document's clips lack (e.g. after an
+    undo, or made from an analysis whose clips were edited since)."""
+    session = get_session()
+    sequence = g.current_sequence
+    if sequence.current_revision_id is None:
+        return jsonify(picture_runs=[])
+    return jsonify(picture_runs=_order_pictures(session, session.get(SequenceRevision, sequence.current_revision_id)))
 
 
 @bp.get("/api/projects/<project_id>/sequences")
@@ -444,7 +491,7 @@ def copy_sequence(sequence_id: str):
         for p in base.placements:
             session.add(Placement(
                 revision_id=revision.id, order_index=p.order_index, source_id=p.source_id,
-                source_start=p.source_start, source_end=p.source_end,
+                source_start=p.source_start, source_end=p.source_end, cuts=list(p.cuts or []),
             ))
         for t in base.tags:
             tag = {**_tag_copy(t), "style_id": own(t.style_id), "char_style_id": own(t.char_style_id)}

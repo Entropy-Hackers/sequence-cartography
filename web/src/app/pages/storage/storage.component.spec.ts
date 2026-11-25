@@ -12,7 +12,7 @@ describe('bytes', () => {
 });
 
 const raw = (id: string, over: Partial<RawSequenceUsage> = {}): RawSequenceUsage => ({
-  id, project_id: 'p', filename: `${id}.mp4`, length: 1, status: 'ready', original: 1000, pictures: 100, leftovers: 0, shared: false, documents: [], ...over,
+  id, project_id: 'p', filename: `${id}.mp4`, length: 1, status: 'ready', original: 1000, pictures: 100, leftovers: 0, shared: false, documents: [], used_ranges: [], ...over,
 });
 const used = [{ id: 'd', title: 'Dok', project_id: 'p' }];
 

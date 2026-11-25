@@ -213,6 +213,7 @@
                       class="flow-clip"
                       contenteditable="false"
                       [class.splittable]="clipParts(item.tile).length > 1"
+                      [class.pending]="isPending(item.tile)"
                       [class.active]="isActiveTile(item.tile)"
                       [class.clip-selected]="isClipSelected(item.tile)"
                       [attr.data-derivative-id]="item.tile.derivativeId"
@@ -257,6 +258,7 @@
                           loading="lazy"
                           [alt]="'Szene ' + (item.tile.sceneIndex + 1)"
                           [style.height.px]="sizeForTile(item.tile)"
+                          [style.width.px]="isPending(item.tile) ? columnWidthPx(item.tile) * item.tile.columns : null"
                           (load)="onClipImageLoad(item.tile, $event)"
                         />
                         @if (isActiveTile(item.tile)) {

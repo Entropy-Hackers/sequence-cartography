@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_BASE } from './api-base';
 import { AuthService } from './auth.service';
-import { AnalysisRun, SourceAsset, StorageReport } from './models';
+import { SourceAsset, StorageReport } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class SourcesService {
@@ -38,17 +38,6 @@ export class SourcesService {
     const form = new FormData();
     form.append('file', file, file.name);
     return firstValueFrom(this.http.post<SourceAsset>(`${API_BASE}/projects/${projectId}/sources`, form));
-  }
-
-  /** Splits the clip containing `atMs` in two; the worker re-renders both
-   * halves' OM images. Returns the queued AnalysisRun to poll. */
-  splitClip(sourceId: string, atMs: number): Promise<AnalysisRun> {
-    return firstValueFrom(this.http.post<AnalysisRun>(`${API_BASE}/sources/${sourceId}/clips/split`, { at_ms: atMs }));
-  }
-
-  /** Joins the two clips meeting exactly at `atMs` into one. */
-  joinClips(sourceId: string, atMs: number): Promise<AnalysisRun> {
-    return firstValueFrom(this.http.post<AnalysisRun>(`${API_BASE}/sources/${sourceId}/clips/join`, { at_ms: atMs }));
   }
 
   /** A <video>/<img> element can't send an Authorization header, so the

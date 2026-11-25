@@ -17,7 +17,7 @@ const doc = (id: string, over: Partial<DocumentSummary> = {}): DocumentSummary =
 });
 const raw = (id: string, used: string[] = [], over: Partial<SourceAsset> = {}): SourceAsset => ({
   id, project_id: 'p', profile: 'video', status: 'ready', original_filename: `${id}.mp4`, length: 60_000, checksum: null, derivatives: [],
-  documents: used.map((title) => ({ id: title, title, project_id: 'p' })), ...over,
+  documents: used.map((title) => ({ id: title, title, project_id: 'p' })), used_ranges: used.length ? [[0, 30_000]] : [], ...over,
 });
 
 describe('duration', () => {
@@ -27,7 +27,7 @@ describe('duration', () => {
 describe('AtlasComponent', () => {
   const projects = { get: vi.fn(), rename: vi.fn(), delete: vi.fn() };
   const sources = { list: vi.fn(), delete: vi.fn(), upload: vi.fn(), derivativeUrl: vi.fn() };
-  const sequences = { list: vi.fn(), createFromSource: vi.fn(), updateSequence: vi.fn(), copy: vi.fn(), delete: vi.fn() };
+  const sequences = { list: vi.fn(), createDefault: vi.fn(), createFromSource: vi.fn(), updateSequence: vi.fn(), copy: vi.fn(), delete: vi.fn() };
   const analysis = { start: vi.fn() };
   const dialogs = { text: vi.fn(), confirm: vi.fn(), newDocument: vi.fn() };
   const snackBar = { open: vi.fn() };
@@ -80,7 +80,8 @@ describe('AtlasComponent', () => {
     await show([doc('1'), doc('3'), doc('2')], [raw('s', ['A', 'B']), raw('t')]);
     expect(titles()).toEqual(['Dokument 3', 'Dokument 2', 'Dokument 1']);
     const meta = [...el.querySelectorAll('.raw .meta')].map((m) => m.textContent!.replace(/\s+/g, ' ').trim());
-    expect(meta).toEqual(['1:00 · in 2 Dokumenten', '1:00 · unbenutzt']);
+    expect(meta).toEqual(['1:00 · 50 % verwendet in 2 Dokumenten', '1:00 · unbenutzt']);
+    expect([...el.querySelectorAll<HTMLElement>('.used i')].map((i) => [i.style.left, i.style.width])).toEqual([['0%', '50%']]);
     expect(el.querySelector('a.document-link')!.getAttribute('href')).toBe('/projects/p/sequences/3');
   });
 
@@ -146,11 +147,34 @@ describe('AtlasComponent', () => {
   it('makes a new document from a raw sequence', async () => {
     await show([doc('1')], [raw('s', ['1']), raw('t'), raw('u', [], { status: 'uploaded' })]);
     dialogs.newDocument.mockResolvedValue({ title: 'Neu', sourceId: 't' });
-    el.querySelectorAll<HTMLButtonElement>('.raw button[mat-button]')[1].click();
+    el.querySelectorAll<HTMLButtonElement>('.raw button[mat-icon-button]')[1].click();
+    await settle();
+    [...document.querySelectorAll<HTMLButtonElement>('.mat-mdc-menu-panel button')].find((b) => b.textContent!.includes('Neues Dokument'))!.click();
     await settle();
     const asked = dialogs.newDocument.mock.calls[0][0];
     expect([asked.sources.map((s: SourceAsset) => s.id), asked.sourceId, asked.taken]).toEqual([['s', 't'], 't', ['Dokument 1']]);
     expect(sequences.createFromSource).toHaveBeenCalledWith('p', 'Neu', 't');
+  });
+
+  it('makes the default document in one click, or after the analysis', async () => {
+    await show([], [raw('s'), raw('t', [], { status: 'uploaded', length: null })]);
+    sequences.createDefault.mockResolvedValueOnce({ title: 's' }).mockResolvedValueOnce(null);
+    const buttons = el.querySelectorAll<HTMLButtonElement>('.raw .default');
+    buttons[0].click();
+    await settle();
+    expect(sequences.createDefault).toHaveBeenLastCalledWith('s');
+    expect(snackBar.open.mock.calls[0][0]).toBe('„s“ angelegt');
+    buttons[1].click();
+    await settle();
+    expect(sequences.createDefault).toHaveBeenLastCalledWith('t');
+    expect(el.querySelectorAll('.raw .meta')[1].textContent).toContain('wird analysiert');
+    // the document is there once the analysis is
+    sequences.list.mockResolvedValue([doc('9', { title: 't' })]);
+    sources.list.mockResolvedValue([raw('s'), raw('t', ['t'])]);
+    events.next({ entityType: 'analysis_run', payload: { source_id: 't', status: 'ready' } });
+    await settle();
+    await settle();
+    expect(titles()).toEqual(['t']);
   });
 
   it('offers a reader nothing to change', async () => {

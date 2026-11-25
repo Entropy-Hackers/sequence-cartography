@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { afterEveryRender, afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, HostListener, inject, Injector, NgZone, signal, viewChild } from '@angular/core';
+import { afterEveryRender, afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, HostListener, inject, Injector, NgZone, signal, untracked, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -8,6 +8,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { applyRunPatch, clearRunKeys, normalizeRuns, removeRange, runsEqual, sliceRuns, styleAt } from './text-runs';
 import { OutlinePanelComponent } from './outline-panel.component';
 import { UndoEntry, UndoHistory } from './undo-history';
+import { isPending, omTilesOf } from '../../shared/clips';
 import { paragraphStarts, spiralPictureId } from '../../shared/spiral';
 import {
   AnalysisRun,
@@ -21,7 +22,6 @@ import {
   Feature,
   HierarchySection,
   OmTile,
-  omTilesFromDerivatives,
   PAGE_DEFAULTS,
   PAGE_FORMAT_MM,
   PageFormat,
@@ -96,6 +96,8 @@ const MM_TO_PX = 96 / 25.4;
  * the right margin (Blocksatz without gaps) -- at most one column's
  * worth on a normal line, a few percent. */
 const MAX_COLUMN_STRETCH = 1.15;
+/** One transparent pixel: shown for a clip until its picture is drawn. */
+const NO_PICTURE = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const PAGE_GAP_PX = 24;
 
 interface TileLook {
@@ -500,7 +502,10 @@ export class SequenceViewerComponent {
   private readonly injector = inject(Injector);
   private dragging = false;
 
-  protected readonly omTiles = () => (this.source() ? omTilesFromDerivatives(this.source()!.derivatives) : []);
+  /** The document's clips, with the pictures drawn for them. */
+  protected readonly omTiles = computed<OmTile[]>(() =>
+    this.source() ? omTilesOf(this.sequence()?.current_revision?.placements ?? [], this.source()!.derivatives) : [],
+  );
   protected readonly videoUrl = () => (this.source() ? this.sourcesService.fileUrl(this.source()!.id) : '');
   protected readonly sortedTags = computed<StructureTag[]>(() =>
     [...(this.sequence()?.current_revision?.tags ?? [])].sort(
@@ -690,6 +695,11 @@ export class SequenceViewerComponent {
       document.addEventListener('pointerup', onUp, true);
       document.addEventListener('pointercancel', onUp, true);
       document.addEventListener('scroll', this.onBookScrollListener, true);
+    });
+    effect(() => {
+      if (this.omTiles().some(isPending)) {
+        untracked(() => void this.drawMissingClips());
+      }
     });
     inject(DestroyRef).onDestroy(() => {
       document.removeEventListener('pointermove', onMove);
@@ -1999,66 +2009,81 @@ export class SequenceViewerComponent {
   }
 
   protected async splitClipAtPlayhead(): Promise<void> {
-    const at = this.positionMs();
-    if (!this.canSplitClip()) {
-      return;
-    }
-    const split = () => this.runClipEdit('Clip wird geteilt …', (id) => this.sourcesService.splitClip(id, at), at);
-    const join = (boundary: number) => () => this.runClipEdit('Clips werden verbunden …', (id) => this.sourcesService.joinClips(id, boundary), boundary);
-    const before = new Set(this.omTiles().map((t) => t.startMs));
-    if (await split()) {
-      // the worker snaps the cut to a frame: undo joins at the new boundary
-      const boundary = this.omTiles().map((t) => t.startMs).find((ms) => !before.has(ms)) ?? at;
-      this.recordCustom('Clip teilen', async () => void (await join(boundary)()), async () => void (await split()));
+    const at = Math.round(this.positionMs());
+    if (this.canSplitClip()) {
+      await this.editClips('Clip teilen', (id, rev) => this.sequencesService.splitClip(id, rev, at), at);
     }
   }
 
   protected async joinClipsAtCaret(): Promise<void> {
     const at = this.joinBoundary();
-    if (at === null || !this.canJoinClips()) {
-      return;
-    }
-    const join = () => this.runClipEdit('Clips werden verbunden …', (id) => this.sourcesService.joinClips(id, at), at);
-    if (await join()) {
-      this.recordCustom(
-        'Clips verbinden',
-        async () => void (await this.runClipEdit('Clip wird geteilt …', (id) => this.sourcesService.splitClip(id, at), at)),
-        async () => void (await join()),
-      );
+    if (at !== null && this.canJoinClips()) {
+      await this.editClips('Clips verbinden', (id, rev) => this.sequencesService.joinClips(id, rev, at), at);
     }
   }
 
-  private async runClipEdit(busy: string, start: (sourceId: string) => Promise<AnalysisRun>, at: number): Promise<boolean> {
-    const sourceId = this.source()!.id;
-    this.error.set(null);
-    this.clipEditBusy.set(busy);
+  /** A change of the document like any other: a revision, undone by
+   * Cmd+Z, and of this document only. The pictures come after. */
+  private async editClips(label: string, edit: (id: string, rev: string) => Promise<Sequence>, at: number): Promise<void> {
+    const root = this.flowRoot()?.nativeElement;
+    const sel = document.getSelection();
+    const stop = root && sel ? this.currentStop(sel, root) : null;
+    const index = root && stop ? this.caretStops(root).indexOf(stop) : 0;
+    this.clipSelection.set([]);
+    await this.undoable(label, () => this.structuralEdit({ index: Math.max(0, index) }, edit));
+    this.seekTo(at);
+  }
+
+  /** Clips without a picture that were ordered already, so that a failing
+   * one isn't ordered over and over. */
+  private readonly ordered = new Set<string>();
+  private drawing = false;
+
+  /** Clips cut or joined here -- or brought back by undo, or never drawn
+   * -- have no picture yet: the worker draws them, meanwhile they hold
+   * their place. */
+  private async drawMissingClips(): Promise<void> {
+    const missing = this.omTiles().filter((t) => isPending(t) && !this.ordered.has(t.derivativeId));
+    const sequence = this.sequence();
+    const source = this.source();
+    if (!missing.length || !sequence || !source || this.drawing) {
+      return;
+    }
+    this.drawing = true;
+    missing.forEach((t) => this.ordered.add(t.derivativeId));
+    this.clipEditBusy.set('Clips werden gezeichnet …');
     try {
-      let run = await start(sourceId);
-      const deadline = Date.now() + 120_000;
-      while (run.status === 'waiting' || run.status === 'running') {
-        if (Date.now() > deadline) {
-          throw new Error('Zeitüberschreitung');
+      const deadline = Date.now() + 180_000;
+      for (const runId of await this.sequencesService.orderPictures(sequence.id)) {
+        let run = await this.analysisService.get(runId);
+        while (run.status === 'waiting' || run.status === 'running') {
+          if (Date.now() > deadline) {
+            throw new Error('Zeitüberschreitung');
+          }
+          await new Promise((resolve) => setTimeout(resolve, 500));
+          run = await this.analysisService.get(runId);
         }
-        await new Promise((resolve) => setTimeout(resolve, 600));
-        run = await this.analysisService.get(run.id);
+        if (run.status === 'failed' || run.status === 'cancelled') {
+          throw new Error(run.error ?? 'fehlgeschlagen');
+        }
       }
-      if (run.status === 'failed' || run.status === 'cancelled') {
-        throw new Error(run.error ?? 'fehlgeschlagen');
-      }
-      this.clipSelection.set([]);
-      this.source.set(await this.sourcesService.get(sourceId));
-      this.seekTo(at);
-      return true;
+      this.source.set(await this.sourcesService.get(source.id));
+      // drawn ones may be ordered again: an undo can bring them back after
+      // they were tidied away. One still missing is not, or it would be
+      // ordered for ever.
+      const still = new Set(this.omTiles().filter(isPending).map((t) => t.derivativeId));
+      missing.filter((t) => !still.has(t.derivativeId)).forEach((t) => this.ordered.delete(t.derivativeId));
     } catch (e) {
-      const apiError = (e as { error?: { error?: string } })?.error?.error;
-      this.error.set(`${busy.replace(' …', '')} fehlgeschlagen: ${apiError ?? (e as Error)?.message ?? e}`);
-      if (this.undoReplaying) {
-        throw e;
+      const status = (e as { status?: number })?.status;
+      if (status !== 403) {
+        this.error.set(`Clips konnten nicht gezeichnet werden: ${(e as Error)?.message ?? e}`);
       }
-      return false;
     } finally {
+      this.drawing = false;
       this.clipEditBusy.set(null);
     }
+    // what was cut meanwhile
+    void this.drawMissingClips();
   }
 
   /** The roll's precomputed picture (one per source). */
@@ -2076,6 +2101,9 @@ export class SequenceViewerComponent {
     const sourceId = this.source()?.id;
     if (!sourceId) {
       return '';
+    }
+    if (isPending(tile)) {
+      return NO_PICTURE;
     }
     const devicePixels = Math.ceil(this.sizeForTile(tile) * this.zoom() * (window.devicePixelRatio || 1));
     return this.sourcesService.derivativeUrl(sourceId, tile.derivativeId, devicePixels);
@@ -2123,10 +2151,12 @@ export class SequenceViewerComponent {
 
   protected onClipImageLoad(tile: OmTile, event: Event): void {
     const img = event.target as HTMLImageElement;
-    if (this.columnAspect() === null && img.naturalHeight > 0) {
+    if (this.columnAspect() === null && img.naturalHeight > 0 && !isPending(tile)) {
       this.columnAspect.set(img.naturalWidth / tile.columns / img.naturalHeight);
     }
   }
+
+  protected readonly isPending = isPending;
 
   protected columnWidthPx(tile: OmTile): number {
     return this.tileLook(tile).columnWidth;
@@ -3579,16 +3609,6 @@ export class SequenceViewerComponent {
         this.historyVersion.update((v) => v + 1);
       }
     }
-  }
-
-  /** A step that isn't stored in the sequence (e.g. splitting a clip):
-   * recorded with its own way back. */
-  private recordCustom(label: string, undo: () => Promise<void>, redo: () => Promise<void>): void {
-    if (this.undoReplaying) {
-      return;
-    }
-    this.history.record({ label, custom: { undo, redo }, time: Date.now() });
-    this.historyVersion.update((v) => v + 1);
   }
 
   protected undo(): Promise<void> {

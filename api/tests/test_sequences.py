@@ -40,8 +40,7 @@ def test_create_sequence_from_ready_source(client, app, tmp_path, monkeypatch):
         "id": revision["placements"][0]["id"],
         "source_id": source_id,
         "source_start": 0,
-        "source_end": 24000,
-    }
+        "source_end": 24000, "cuts": []}
     # every sequence starts with one real, blank, un-styled paragraph at
     # position 0 -- without it the leading stretch of tiles would have no
     # editable title at all (found live: the very start of a sequence

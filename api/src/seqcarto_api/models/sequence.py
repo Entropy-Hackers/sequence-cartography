@@ -71,6 +71,9 @@ class Placement(IdMixin, TimestampMixin, Base):
     source_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("source_assets.id"))
     source_start: Mapped[int] = mapped_column()
     source_end: Mapped[int] = mapped_column()
+    cuts: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
+    """Where this use of the source is cut into clips: source positions,
+    ascending, strictly inside. The document's own."""
 
     revision: Mapped[SequenceRevision] = relationship(back_populates="placements")
 
@@ -79,7 +82,7 @@ class Placement(IdMixin, TimestampMixin, Base):
 
         return CorePlacement(
             id=str(self.id), source=str(self.source_id),
-            source_start=self.source_start, source_end=self.source_end,
+            source_start=self.source_start, source_end=self.source_end, cuts=tuple(self.cuts or ()),
         )
 
 

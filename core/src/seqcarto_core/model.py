@@ -29,6 +29,11 @@ class Placement:
     source: str
     source_start: int
     source_end: int
+    cuts: tuple[int, ...] = ()
+    """Where this use of the source is cut into clips: source positions,
+    ascending, strictly inside it. They belong to the placement, so cutting
+    here changes nothing in another sequence showing the same source, and
+    they move along with it."""
 
     def __post_init__(self) -> None:
         if self.source_end <= self.source_start:
@@ -36,6 +41,10 @@ class Placement:
                 f"placement {self.id!r}: source_end ({self.source_end}) must be > "
                 f"source_start ({self.source_start}) -- a placement must have positive length"
             )
+        object.__setattr__(self, "cuts", tuple(self.cuts))
+        bounds = (self.source_start, *self.cuts, self.source_end)
+        if any(a >= b for a, b in zip(bounds, bounds[1:])):
+            raise ValueError(f"placement {self.id!r}: cuts {self.cuts} must ascend inside [{self.source_start}, {self.source_end})")
 
     @property
     def length(self) -> int:

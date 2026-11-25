@@ -1,6 +1,6 @@
 # Konzept: Rohsequenzen und Dokumente
 
-Stand 24.11.2026. Ausgangsfrage: Kann man zwischen zwei Dokumenten ausschneiden und einfügen, die in verschiedenen Projekten liegen? **Ja.** Voraussetzung ist, dass Dokumente auf Rohsequenzen nur verweisen. Das Datenmodell ist darauf schon angelegt; vier Dinge fehlen (§2).
+Stand 24.11.2026. Ausgangsfrage: Kann man zwischen zwei Dokumenten ausschneiden und einfügen, die in verschiedenen Projekten liegen? **Ja.** Voraussetzung ist, dass Dokumente auf Rohsequenzen nur verweisen. Das Datenmodell ist darauf schon angelegt; vier Dinge fehlten (§2); das erste ist seit Stufe 1 erledigt.
 
 ## 1. Begriffe
 
@@ -9,7 +9,7 @@ Stand 24.11.2026. Ausgangsfrage: Kann man zwischen zwei Dokumenten ausschneiden 
 | **Rohsequenz** | Das importierte Material (ein Film) mit allem, was daraus berechnet ist. Wird nie bearbeitet. | `SourceAsset`, `SourceDerivative` |
 | **Dokument** | Was man schreibt und montiert: Absätze, Texte, Gliederung, Formate und **Verweise** auf Rohsequenzen. | `Sequence`, `SequenceRevision` |
 | **Platzierung** | Ein Verweis: „Rohsequenz X von a bis b“. Die Position im Dokument ergibt sich aus den Längen davor. | `Placement` |
-| **Clip** | Das Wort auf der Seite: ein Stück einer Platzierung zwischen zwei Schnitten. | heute ein Bild der Rohsequenz, siehe §2 |
+| **Clip** | Das Wort auf der Seite: ein Stück einer Platzierung zwischen zwei Schnitten. | `Placement.cuts`, `core/clips.py`, `shared/clips.ts` |
 | **Projekt** | Der Ordner für Dokumente, mit Mitgliedern und Rechten. | `Project` |
 
 Ein Dokument enthält damit kein Material. Kopieren, Einfügen und Löschen im Dokument bewegen nur Verweise.
@@ -22,7 +22,7 @@ Ein Dokument enthält damit kein Material. Kopieren, Einfügen und Löschen im D
 
 | | Heute | Folge |
 |---|---|---|
-| A | **Clipgrenzen gehören der Rohsequenz.** „Clip teilen“ ändert deren Bilder. | Teilen in einem Dokument verändert alle anderen, die denselben Film zeigen |
+| A | ~~Clipgrenzen gehören der Rohsequenz.~~ **Erledigt (Stufe 1).** | Teilen wirkt nur noch im eigenen Dokument |
 | B | **Der Editor kennt nur eine Platzierung** (`placements[0]`). | Ein Dokument kann nicht zwei Filme zeigen |
 | C | **Clip-Formate liegen außerhalb der Revision** (`features`, nach Position). | Beim Einfügen verrutschen sie, und Undo erfasst sie nur über einen Umweg |
 | D | **Eine Rohsequenz gehört genau einem Projekt.** | Kein Verweis über Projektgrenzen |
@@ -78,20 +78,22 @@ Jede Stufe ist für sich nutzbar und wird mit Tests begonnen. Die Zeiten sind gr
 | Stufe | Inhalt | Aufwand |
 |---|---|---|
 | 0 | ✔ Oberfläche für Projekte, Dokumente, Rohsequenzen; Kopieren; Löschregeln aus §4 | — |
-| 1 | Schnitte an der Platzierung, OM-Bilder nach Bereich (A). Bestehende Dokumente übernehmen die heutigen Clipgrenzen ihrer Rohsequenz | 3–4 Tage |
+| 1 | ✔ Schnitte an der Platzierung, OM-Bilder nach Bereich (A). Bestehende Dokumente haben ihre Clipgrenzen übernommen. Dazu: Standard-Dokument aus der automatischen Analyse, Nutzungsanteil je Rohsequenz, Speicheransicht | — |
 | 2 | Clip-Formate in die Revision (C) | 1–2 Tage |
 | 3 | Editor mit mehreren Platzierungen und Rohsequenzen, Player springt an den Grenzen, Spirale je Dokument (B) | 3–4 Tage |
 | 4 | Bereich ausschneiden, löschen, einsetzen: Kern und API | 2 Tage |
 | 5 | Zwischenablage im Editor, innerhalb eines Projekts | 2 Tage |
 | 6 | Rohsequenzen in mehreren Projekten (D), Einfügen über Projektgrenzen | 2 Tage |
 
-Stufe 1 ist die Voraussetzung für alles Weitere und beseitigt zugleich einen heutigen Fehler: dass Teilen in einem Dokument andere mitverändert.
+Als Nächstes kommt Stufe 2; danach kann ein Dokument mehrere Rohsequenzen zeigen.
 
-## 7. Zu entscheiden
+## 7. Entschieden (24.11.2026)
 
-| | Frage | Vorschlag |
+| | Frage | Entscheidung |
 |---|---|---|
-| 1 | Soll „Clip teilen“ nur noch im eigenen Dokument wirken? | ja |
-| 2 | Darf Einfügen in ein anderes Projekt dort den ganzen Film sichtbar machen? | ja, mit Rückfrage, wenn andere Mitglieder da sind |
-| 3 | Sollen unbenutzte Rohsequenzen von selbst verschwinden? | nein, nur angeboten |
-| 4 | Zählen ältere Revisionen als Verweis? | ja; bei Platzbedarf später „Verlauf kürzen“ |
+| 1 | Wirkt „Clip teilen“ nur im eigenen Dokument? | ja |
+| 2 | Darf Einfügen in ein anderes Projekt dort den ganzen Film sichtbar machen? | ja |
+| 3 | Verschwinden unbenutzte Rohsequenzen von selbst? | nein; eine Ansicht zeigt den Speicherverbrauch und lässt aufräumen (gebaut: „Speicher“) |
+| 4 | Zählen ältere Fassungen als Verweis? | ja |
+
+Bilder, die nur noch ältere Fassungen zeigen, bleiben deshalb auch erhalten. Bilder, die keine Fassung mehr zeigt, erscheinen unter „Reste“.

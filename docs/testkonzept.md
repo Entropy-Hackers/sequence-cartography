@@ -13,11 +13,11 @@ Dieses Dokument regelt die **Unit-Tests**. End-to-End-Tests im Browser werden hi
 
 | Paket | Werkzeug | Tests | Lücke |
 |---|---|---|---|
-| `core/` | pytest | 57 (Hierarchie, Platzierungen, Gliederung, Textläufe; Gliederung und Textläufe gegen gemeinsame Vektoren) | keine Eigenschaftstests; Schnittoperationen und Gleichzeitigkeit fehlen noch im Code |
-| `api/` | pytest, Flask-Testclient; SQLite im Speicher oder PostgreSQL | 403 (SQLite), 407 (PostgreSQL): Routen, Dokumente und Rohsequenzen, Rollenmatrix über alle Routen, `rules.py`, Migrationen, gemeinsame Vektoren | kein Schema für beliebige JSON-Eingaben (falsche Typen einzelner Felder) |
-| `workers/video/` | pytest; Marker `media` für ffmpeg | 161 (davon 9 mit echtem Film): Planung, Teilen/Verbinden, Analyse von der Datei bis zur Datenbank, Spirale | variable Bildraten (Positionen werden aus der mittleren Rate berechnet) |
+| `core/` | pytest | 86 (Clips, Hierarchie, Platzierungen, Gliederung, Textläufe; Gliederung und Textläufe gegen gemeinsame Vektoren) | keine Eigenschaftstests; Schnittoperationen und Gleichzeitigkeit fehlen noch im Code |
+| `api/` | pytest, Flask-Testclient; SQLite im Speicher oder PostgreSQL | 461 (SQLite), 466 (PostgreSQL): Routen, Dokumente und Rohsequenzen, Rollenmatrix über alle Routen, `rules.py`, Migrationen, gemeinsame Vektoren | kein Schema für beliebige JSON-Eingaben (falsche Typen einzelner Felder) |
+| `workers/video/` | pytest; Marker `media` für ffmpeg | 152 (davon 12 mit echtem Film): Planung, Clips auf Abruf, Analyse von der Datei bis zur Datenbank, Spirale | variable Bildraten (Positionen werden aus der mittleren Rate berechnet) |
 | `src/seqcarto` (Altpaket) + `tests/` | pytest | 8 | wird mit dem Umzug in `workers/video` hinfällig |
-| `web/` | Vitest + jsdom | 9 Dateien, 165 Fälle | die Editor-Logik steckt noch in einer großen Komponente und ist so nicht einzeln testbar |
+| `web/` | Vitest + jsdom | 11 Dateien, 196 Fälle | die Editor-Logik steckt noch in einer großen Komponente und ist so nicht einzeln testbar |
 | CI | GitHub Actions (`.github/workflows/tests.yml`) | vier Aufträge | läuft erst nach dem ersten Push |
 
 Der Editor-Code enthält **67 Kommentare** der Art „found live: …“. Das sind Fehler, die erst im Browser aufgefallen sind. Jeder davon ist ein Kandidat für einen Regressionstest, und die meisten wären als Unit-Test billiger zu haben gewesen als im Live-Test.

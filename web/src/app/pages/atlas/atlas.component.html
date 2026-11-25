@@ -120,22 +120,37 @@
                 } @else if (source.status !== 'ready') {
                   noch nicht analysiert
                 } @else if (isUsed(source)) {
-                  <span [title]="usedIn(source)">in {{ source.documents!.length }} {{ source.documents!.length === 1 ? 'Dokument' : 'Dokumenten' }}</span>
+                  <span [title]="usedIn(source)">{{ usage(source) }} verwendet in {{ source.documents!.length }} {{ source.documents!.length === 1 ? 'Dokument' : 'Dokumenten' }}</span>
                 } @else {
                   <span class="unused">unbenutzt</span>
                 }
               </span>
+              @if (source.status === 'ready' && source.length) {
+                <span class="used" [title]="'verwendete Teile: ' + usage(source)" aria-hidden="true">
+                  @for (part of source.used_ranges; track part[0]) {
+                    <i [style.left.%]="(100 * part[0]) / source.length!" [style.width.%]="(100 * (part[1] - part[0])) / source.length!"></i>
+                  }
+                </span>
+              }
               @if (isBusy(source)) {
                 <mat-progress-bar [mode]="progress()[source.id] ? 'determinate' : 'indeterminate'" [value]="100 * (progress()[source.id] || 0)" />
               }
             </span>
             @if (canEdit()) {
-              <button mat-button type="button" [disabled]="source.status !== 'ready'" (click)="newDocument(source.id)"><mat-icon>note_add</mat-icon>Neues Dokument</button>
+              <button
+                mat-button
+                type="button"
+                class="default"
+                title="Legt ein Dokument an, das der automatischen Analyse folgt: ein Clip je gefundener Einstellung"
+                [disabled]="isBusy(source) || source.status === 'invalid'"
+                (click)="defaultDocument(source)"
+              >
+                <mat-icon>auto_awesome</mat-icon>Standard-Dokument
+              </button>
               <button mat-icon-button type="button" [matMenuTriggerFor]="rawMenu" [attr.aria-label]="'Aktionen für ' + source.original_filename"><mat-icon>more_vert</mat-icon></button>
               <mat-menu #rawMenu="matMenu">
-                @if (source.status !== 'ready') {
-                  <button mat-menu-item [disabled]="isBusy(source)" (click)="analyse(source)"><mat-icon>auto_awesome</mat-icon>Analysieren</button>
-                }
+                <button mat-menu-item [disabled]="source.status !== 'ready'" (click)="newDocument(source.id)"><mat-icon>note_add</mat-icon>Neues Dokument …</button>
+                <button mat-menu-item [disabled]="isBusy(source)" (click)="analyse(source)"><mat-icon>refresh</mat-icon>{{ source.status === 'ready' ? 'Neu analysieren' : 'Analysieren' }}</button>
                 <button mat-menu-item [disabled]="isUsed(source) || isBusy(source)" (click)="deleteSource(source)">
                   <mat-icon>delete</mat-icon>Löschen{{ isUsed(source) ? ' (wird verwendet)' : '' }}
                 </button>

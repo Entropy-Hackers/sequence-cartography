@@ -14,6 +14,7 @@ import { ProjectsService } from '../../core/projects.service';
 import { SequencesService } from '../../core/sequences.service';
 import { SourcesService } from '../../core/sources.service';
 import { DialogsService, failure } from '../../shared/dialogs';
+import { percent, usedShare } from '../../shared/clips';
 import { spiralPictureId } from '../../shared/spiral';
 import { SpiralRollComponent } from '../../shared/spiral-roll.component';
 
@@ -108,7 +109,8 @@ export class AtlasComponent implements OnDestroy {
     const done = payload.status === 'ready' || payload.status === 'failed';
     this.progress.update(({ [payload.source_id]: _, ...others }) => (done ? others : { ...others, [payload.source_id]: payload.progress ?? 0 }));
     if (done) {
-      this.sources.set(await this.sourcesService.list(this.projectId));
+      // (the analysis may have made a document)
+      await this.reload();
     }
   }
 
@@ -120,6 +122,19 @@ export class AtlasComponent implements OnDestroy {
     if (answer) {
       await this.run('Anlegen', () => this.sequencesService.createFromSource(this.projectId, answer.title, answer.sourceId));
     }
+  }
+
+  /** The raw sequence as the automatic analysis suggests it, in one click. */
+  protected async defaultDocument(source: SourceAsset): Promise<void> {
+    await this.run('Anlegen', async () => {
+      const document = await this.sequencesService.createDefault(source.id);
+      if (document) {
+        this.snackBar.open(`„${document.title}“ angelegt`, 'OK', { duration: 4000 });
+      } else {
+        this.progress.update((p) => ({ ...p, [source.id]: 0 }));
+        this.snackBar.open('Wird zuerst analysiert; das Dokument entsteht danach von selbst.', 'OK', { duration: 8000 });
+      }
+    });
   }
 
   protected async renameDocument(document: DocumentSummary): Promise<void> {
@@ -169,6 +184,10 @@ export class AtlasComponent implements OnDestroy {
 
   protected usedIn(source: SourceAsset): string {
     return (source.documents ?? []).map((d) => d.title).join(', ');
+  }
+
+  protected usage(source: SourceAsset): string {
+    return percent(usedShare(source.used_ranges, source.length));
   }
 
   protected isBusy(source: SourceAsset): boolean {

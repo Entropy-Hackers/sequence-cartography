@@ -6,6 +6,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { RouterLink } from '@angular/router';
 import { RawSequenceUsage, StorageReport } from '../../core/models';
 import { SourcesService } from '../../core/sources.service';
+import { percent, usedShare } from '../../shared/clips';
 import { DialogsService, failure } from '../../shared/dialogs';
 
 /** "1,4 GB", "12 MB", "3 KB". */
@@ -27,6 +28,8 @@ export interface UsageRow extends RawSequenceUsage {
   project: string;
   size: number;
   canEdit: boolean;
+  /** How much of it documents show, "87 %". */
+  share: string;
   /** No document refers to it. */
   unused: boolean;
 }
@@ -65,6 +68,7 @@ export class StorageComponent {
         project: projects.get(r.project_id)?.name ?? '',
         size: r.original + r.pictures + r.leftovers,
         canEdit: (projects.get(r.project_id)?.role ?? 'reader') !== 'reader',
+        share: percent(usedShare(r.used_ranges, r.length)),
         unused: r.documents.length === 0,
       }))
       .sort((a, b) => b.size - a.size);

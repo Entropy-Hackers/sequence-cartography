@@ -217,6 +217,22 @@
   gap: 2px;
 }
 
+.used {
+  position: relative;
+  height: 5px;
+  margin-top: 3px;
+  border-radius: 3px;
+  background: var(--mat-sys-surface-container-highest);
+  overflow: hidden;
+
+  i {
+    position: absolute;
+    inset-block: 0;
+    min-width: 2px;
+    background: var(--mat-sys-primary);
+  }
+}
+
 .unused {
   color: var(--mat-sys-tertiary);
 }

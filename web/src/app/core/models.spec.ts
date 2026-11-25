@@ -3,10 +3,8 @@ import {
   effectiveClipStyle,
   effectiveTextStyle,
   Feature,
-  omTilesFromDerivatives,
   ParagraphStyle,
   pickAttributes,
-  SourceDerivative,
   StructureTag,
 } from './models';
 
@@ -70,22 +68,5 @@ describe('effectiveClipStyle', () => {
       clipView: 'om',
       clipSize: 40,
     });
-  });
-});
-
-describe('derivatives', () => {
-  const d = (id: string, kind: SourceDerivative['kind'], extra: Record<string, unknown> = {}): SourceDerivative => ({ id, kind, url: `/x/${id}`, extra });
-
-  it('omTilesFromDerivatives keeps OM tiles only, sorted by start, with at least one column', () => {
-    const tiles = omTilesFromDerivatives([
-      d('proxy', 'proxy'),
-      d('b', 'om_tile', { scene_index: 1, start_ms: 4000, end_ms: 9000, keyframes_ms: [4000, 6000, 8000] }),
-      d('a', 'om_tile', { scene_index: 0, start_ms: 0, end_ms: 4000 }),
-      d('icon', 'icon'),
-    ]);
-    expect(tiles).toEqual([
-      { derivativeId: 'a', sceneIndex: 0, startMs: 0, endMs: 4000, columns: 1 },
-      { derivativeId: 'b', sceneIndex: 1, startMs: 4000, endMs: 9000, columns: 3 },
-    ]);
   });
 });

@@ -9,10 +9,11 @@ from seqcarto_video.omimage import (
     plan_scene,
 )
 from seqcarto_video.plan import (
+    adjoining,
     cut_positions,
+    frame_ranges,
     frame_to_ms,
     ms_to_frame,
-    plan_clip_edit,
     scene_extras,
     stripe_extras,
 )
@@ -74,51 +75,22 @@ def test_geometry_keeps_the_picture_s_shape(size, big, small):
     assert (geo.big_h, geo.small_h, geo.stripe_h, geo.total_h) == (big, small, big, 2 * big + small)
 
 
-# ---- splitting and joining clips ----
-
-CLIPS = [(0, 6000), (6000, 12_000), (12_000, 24_000)]
-
-
-def test_split_on_the_nearest_frame():
-    edit = plan_clip_edit("clip_split", CLIPS, 7011, 25.0)
-    assert edit.replaced == [1]
-    assert edit.ranges == [(150, 175), (175, 300)]
-    assert edit.spans == [(6000, 7000), (7000, 12_000)]
-
-
-def test_join_two_neighbours():
-    edit = plan_clip_edit("clip_join", CLIPS, 12_000, 25.0)
-    assert (edit.replaced, edit.ranges, edit.spans) == ([1, 2], [(150, 600)], [(6000, 24_000)])
+# ---- clips drawn on demand ----
 
 
 @pytest.mark.parametrize("fps", RATES)
-def test_splitting_and_joining_gives_the_clips_back(fps):
-    bounds = [frame_to_ms(f, fps) for f in (0, 77, 400, 401, 900)]
-    clips = list(zip(bounds, bounds[1:]))
-    for index, (start, end) in enumerate(clips):
-        if ms_to_frame(end, fps) - ms_to_frame(start, fps) < 2:
-            continue
-        edit = plan_clip_edit("clip_split", clips, (start + end) // 2, fps)
-        assert edit.replaced == [index]
-        (a, cut), (cut2, b) = edit.spans
-        assert (a, b) == (start, end) and cut == cut2 and start < cut < end
-        halves = [*clips[:index], *edit.spans, *clips[index + 1:]]
-        back = plan_clip_edit("clip_join", halves, cut, fps)
-        assert back.spans == [(start, end)] and back.replaced == [index, index + 1]
-        # the frames rendered are the clip's, each once
-        assert edit.ranges[0][1] == edit.ranges[1][0] and back.ranges == [(edit.ranges[0][0], edit.ranges[1][1])]
+def test_neighbouring_clips_share_their_boundary_frame(fps):
+    bounds = [0, 333, 1000, 1200, 7777, 7977]
+    frames = frame_ranges(list(zip(bounds, bounds[1:])), fps)
+    assert all(a < b for a, b in frames)
+    assert [a[1] for a in frames[:-1]] == [b[0] for b in frames[1:]]
 
 
-@pytest.mark.parametrize(
-    ("kind", "at"),
-    [("clip_split", 0), ("clip_split", 6000), ("clip_split", 24_000), ("clip_split", 99_999), ("clip_split", 6010),
-     ("clip_split", 11_990), ("clip_join", 0), ("clip_join", 7000), ("clip_join", 24_000), ("clip_turn", 7000)],
-)
-def test_edits_that_are_none(kind, at):
-    with pytest.raises(ValueError):
-        plan_clip_edit(kind, CLIPS, at, 25.0)
+def test_even_the_shortest_clip_has_a_frame():
+    assert frame_ranges([(1000, 1001)], 25.0) == [(25, 26)]
 
 
-def test_clips_with_a_gap_between_them_cannot_be_joined():
-    with pytest.raises(ValueError):
-        plan_clip_edit("clip_join", [(0, 5000), (5040, 9000)], 5000, 25.0)
+def test_what_adjoins_is_read_in_one_go():
+    assert adjoining([]) == []
+    assert adjoining([(5, 9), (0, 5), (20, 30), (9, 12), (0, 5)]) == [[(0, 5), (5, 9), (9, 12)], [(20, 30)]]
+    assert adjoining([(0, 10), (5, 10), (10, 20)]) == [[(0, 10)], [(5, 10), (10, 20)]]

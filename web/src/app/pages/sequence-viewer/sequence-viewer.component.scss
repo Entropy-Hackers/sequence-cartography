@@ -607,6 +607,11 @@
   }
 }
 
+// its picture is being drawn
+.flow-clip.pending img {
+  background: repeating-linear-gradient(45deg, #e7e1d6 0 6px, #f1ece3 6px 12px);
+}
+
 .flow-clip {
   display: inline-block;
   position: relative;

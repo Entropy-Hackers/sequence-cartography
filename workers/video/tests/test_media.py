@@ -1,6 +1,7 @@
 """The whole way from a film to what is stored, with a real one."""
 
 import uuid
+from datetime import timedelta
 
 import cv2
 import numpy as np
@@ -125,45 +126,99 @@ def test_analysis_stores_everything_and_can_be_repeated(stored, tmp_path):
     assert published[0][0] == "running" and published[-1][0] == "ready"
 
 
-def test_split_and_join_again(stored, tmp_path):
+def _render(factory, source_id, *ranges):
+    run_id = _run(factory, source_id, "clip_render", ranges=[list(r) for r in ranges])
+    tasks.render_clips.apply(args=(str(run_id),), throw=True)
+    return run_id
+
+
+def _document(factory, source_id):
+    from seqcarto_api.documents import create_document
+
+    with factory() as session:
+        sequence = create_document(session, session.get(SourceAsset, source_id), "d")
+        session.commit()
+        return sequence.id
+
+
+def _cuts(factory):
+    from seqcarto_api.models import Placement
+
+    with factory() as session:
+        return [p.cuts for p in session.scalars(select(Placement))]
+
+
+def test_clips_are_drawn_where_they_are_missing_and_only_there(stored, tmp_path):
     factory, source_id, _ = stored
     tasks.analyze_source.apply(args=(str(source_id), str(_run(factory, source_id))), throw=True)
-    tasks.edit_clips.apply(args=(str(_run(factory, source_id, "clip_split", at_ms=8005)),), throw=True)
-    assert _spans(factory, source_id) == [SPANS[0], (6000, 8000), (8000, 12_000), *SPANS[2:]]
-    tiles = _derivatives(factory, source_id, DerivativeKind.OM_TILE)
-    assert [e["scene_index"] for e, _ in tiles] == list(range(5))
-    assert all(cv2.imread(str(tmp_path / key)) is not None for _, key in tiles)
-    tasks.edit_clips.apply(args=(str(_run(factory, source_id, "clip_join", at_ms=8000)),), throw=True)
-    assert _spans(factory, source_id) == SPANS
-    assert [e["scene_index"] for e, _ in _derivatives(factory, source_id, DerivativeKind.OM_TILE)] == list(range(4))
+    _render(factory, source_id, (6000, 8000), (8000, 12_000), SPANS[0], (13_000, 13_040))
+    assert sorted(_spans(factory, source_id)) == sorted([*SPANS, (6000, 8000), (8000, 12_000), (13_000, 13_040)])
+    drawn = {(e["start_ms"], e["end_ms"]) for e, _ in _derivatives(factory, source_id, DerivativeKind.OM_TILE) if e.get("on_demand")}
+    assert drawn == {(6000, 8000), (8000, 12_000), (13_000, 13_040)}
+    assert all(cv2.imread(str(tmp_path / key)) is not None for _, key in _derivatives(factory, source_id, DerivativeKind.OM_TILE))
+    _render(factory, source_id, (6000, 8000))  # already there
+    assert len(_spans(factory, source_id)) == 7
 
 
-def test_a_split_clip_shows_its_own_half(stored, tmp_path):
+def test_a_drawn_clip_shows_its_own_frames(stored, tmp_path):
     """render_ranges seeks: what it shows must be the frames asked for."""
     factory, source_id, _ = stored
     tasks.analyze_source.apply(args=(str(source_id), str(_run(factory, source_id))), throw=True)
-    tasks.edit_clips.apply(args=(str(_run(factory, source_id, "clip_join", at_ms=6000)),), throw=True)
-    tasks.edit_clips.apply(args=(str(_run(factory, source_id, "clip_split", at_ms=6000)),), throw=True)
-    tiles = _derivatives(factory, source_id, DerivativeKind.OM_TILE)
-    assert [(e["start_ms"], e["end_ms"]) for e, _ in tiles] == SPANS
+    ranges = [(1000, 3000), (3000, 5000), (14_000, 16_000)]
+    _render(factory, source_id, *ranges)
     ((_, stripe_key),) = _derivatives(factory, source_id, DerivativeKind.STRIPE_TILE)
     stripe = cv2.imread(str(tmp_path / stripe_key))
     geo = Geometry.for_video(320, 180)
-    for (start, end), (_, key) in zip(SCENES[:2], tiles):
-        lower = cv2.imread(str(tmp_path / key))[-geo.stripe_h:]
-        expected = cv2.resize(stripe[:, start:end], (lower.shape[1], geo.stripe_h), interpolation=cv2.INTER_AREA)
+    keys = {(e["start_ms"], e["end_ms"]): key for e, key in _derivatives(factory, source_id, DerivativeKind.OM_TILE)}
+    for start, end in ranges:
+        lower = cv2.imread(str(tmp_path / keys[start, end]))[-geo.stripe_h:]
+        expected = cv2.resize(stripe[:, start // 40 : end // 40], (lower.shape[1], geo.stripe_h), interpolation=cv2.INTER_AREA)
         assert np.abs(lower.astype(int) - expected.astype(int)).mean() < 6
 
 
-def test_a_failed_edit_changes_nothing_and_says_why(stored):
+def test_analysing_again_keeps_the_pictures_documents_show(stored, monkeypatch):
+    factory, source_id, _ = stored
+    tasks.analyze_source.apply(args=(str(source_id), str(_run(factory, source_id))), throw=True)
+    _document(factory, source_id)
+    _render(factory, source_id, (6000, 8000))  # drawn, but no document shows it any more
+    with factory() as session:  # SQLite's clock only knows seconds
+        for run in session.scalars(select(AnalysisRun)):
+            run.created_at = run.created_at - timedelta(minutes=1)
+        session.commit()
+    # now the analysis cuts differently: scenes 1 and 2 are one
+    merged = [SCENES[0], (150, 450), SCENES[3]]
+    monkeypatch.setattr(tasks, "detect_scenes", lambda *a, **k: (merged, detect_scenes(a[0])[1]))
+    tasks.analyze_source.apply(args=(str(source_id), str(_run(factory, source_id))), throw=True)
+    tiles = {(e["start_ms"], e["end_ms"]): bool(e.get("on_demand")) for e, _ in _derivatives(factory, source_id, DerivativeKind.OM_TILE)}
+    assert tiles == {SPANS[0]: False, (6000, 18_000): False, SPANS[3]: False, SPANS[1]: True, SPANS[2]: True}
+    # the document is as it was, a new one follows the new analysis
+    _document(factory, source_id)
+    assert _cuts(factory) == [[6000, 12_000, 18_000], [6000, 18_000]]
+
+
+def test_the_default_document_after_the_first_analysis(stored):
+    from seqcarto_api.models import Sequence
+
+    factory, source_id, _ = stored
+    tasks.analyze_source.apply(args=(str(source_id), str(_run(factory, source_id, create_document=True))), throw=True)
+    assert _cuts(factory) == [[6000, 12_000, 18_000]]
+    with factory() as session:
+        assert session.scalars(select(Sequence.title)).all() == ["f"]
+    # without the wish: none
+    tasks.analyze_source.apply(args=(str(source_id), str(_run(factory, source_id))), throw=True)
+    assert len(_cuts(factory)) == 1
+
+
+def test_a_failed_drawing_says_why(stored, monkeypatch):
     factory, source_id, published = stored
     tasks.analyze_source.apply(args=(str(source_id), str(_run(factory, source_id))), throw=True)
-    run_id = _run(factory, source_id, "clip_join", at_ms=1234)
-    assert tasks.edit_clips.apply(args=(str(run_id),)).failed()
+    monkeypatch.setattr(tasks, "render_ranges", lambda *a: (_ for _ in ()).throw(RuntimeError("disk full")))
+    run_id = _run(factory, source_id, "clip_render", ranges=[[0, 1000]])
+    assert tasks.render_clips.apply(args=(str(run_id),)).failed()
     assert _spans(factory, source_id) == SPANS
     with factory() as session:
         run = session.get(AnalysisRun, run_id)
-        assert run.status == AnalysisStatus.FAILED and "boundary" in run.error
+        assert (run.status, run.error) == (AnalysisStatus.FAILED, "disk full")
     assert published[-1][0] == "failed"
 
 

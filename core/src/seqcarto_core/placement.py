@@ -70,6 +70,7 @@ def insert(placements: list[Placement], at: int, clip: list[Placement], make_id:
                     id=make_id(), source=placement.source,
                     source_start=placement.source_start,
                     source_end=placement.source_start + (at - start),
+                    cuts=tuple(c for c in placement.cuts if c < placement.source_start + (at - start)),
                 ))
             result.extend(clip)
             if at < end:
@@ -77,6 +78,7 @@ def insert(placements: list[Placement], at: int, clip: list[Placement], make_id:
                     id=make_id(), source=placement.source,
                     source_start=placement.source_start + (at - start),
                     source_end=placement.source_end,
+                    cuts=tuple(c for c in placement.cuts if c > placement.source_start + (at - start)),
                 ))
             inserted = True
         else:

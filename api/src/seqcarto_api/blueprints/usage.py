@@ -11,6 +11,7 @@ from sqlalchemy import func, select
 
 from ..database import get_session
 from ..deletion import documents_using
+from ..documents import used_ranges
 from ..models import AnalysisRun, AnalysisStatus, ProjectMember, ProjectRole, Sequence, SequenceRevision, SourceAsset
 from ..rbac import require_project_role
 from ..storage import storage_root
@@ -31,6 +32,7 @@ def storage():
     sources = session.scalars(select(SourceAsset).where(SourceAsset.project_id.in_(list(projects)))).all()
     usage = usage_of(session, sources)
     used = documents_using(session, [s.id for s in sources])
+    shown = used_ranges(session, [s.id for s in sources])
     versions = session.execute(
         select(Sequence.id, Sequence.title, Sequence.project_id, func.count(SequenceRevision.id))
         .join(SequenceRevision, SequenceRevision.sequence_id == Sequence.id)
@@ -57,6 +59,7 @@ def storage():
                 "leftovers": usage[s.id].leftovers,
                 "shared": usage[s.id].shared,
                 "documents": used.get(s.id, []),
+                "used_ranges": shown.get(s.id, []),
             }
             for s in sources
         ],
