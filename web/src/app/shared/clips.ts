@@ -35,10 +35,44 @@ export function isPending(tile: OmTile): boolean {
   return tile.derivativeId.startsWith(PENDING);
 }
 
-/** Keyframe columns of a clip not drawn yet, as the worker will draw it
- * (plan_scene: one about every 5 s) -- so nothing moves when it arrives. */
-function expectedColumns(ms: number): number {
-  return Math.max(1, Math.round(ms / 5000));
+/** A film's keyframe column, px (workers/video omimage.py BIG_WIDTH). */
+const COLUMN = 500;
+
+/** Where a picture of a film's clip may be divided: its keyframe columns,
+ * one about every 5 s (plan_scene) -- for a clip not drawn yet, as the
+ * worker will draw it, so nothing moves when it arrives. */
+function columnBreaks(columns: number): number[] {
+  return Array.from({ length: Math.max(1, columns) + 1 }, (_, i) => i * COLUMN);
+}
+
+/** Where a picture may be divided, as it says, or by its keyframe columns
+ * (pictures from before 2026-11-26 did not say). */
+function breaksOf(picture: SourceDerivative): number[] {
+  const breaks = picture.extra['breaks'];
+  if (Array.isArray(breaks) && breaks.length > 1 && breaks.every((b, i) => typeof b === 'number' && (i === 0 || b > breaks[i - 1]))) {
+    return breaks as number[];
+  }
+  return columnBreaks((picture.extra['keyframes_ms'] as number[] | undefined)?.length ?? 1);
+}
+
+/** A stretch of a clip's picture a line may hold: from and to as fractions
+ * of the whole picture. */
+export interface ClipPiece {
+  index: number;
+  from: number;
+  to: number;
+}
+
+export function piecesOf(breaks: readonly number[]): ClipPiece[] {
+  const total = breaks[breaks.length - 1] - breaks[0];
+  return total > 0 ? breaks.slice(0, -1).map((b, index) => ({ index, from: (b - breaks[0]) / total, to: (breaks[index + 1] - breaks[0]) / total })) : [{ index: 0, from: 0, to: 1 }];
+}
+
+/** The piece a fraction of the picture lies in, and how far into it. */
+export function pieceAt(pieces: readonly ClipPiece[], fraction: number): { index: number; within: number } {
+  const piece = pieces.find((p) => fraction < p.to) ?? pieces[pieces.length - 1];
+  const span = piece.to - piece.from;
+  return { index: piece.index, within: span > 0 ? Math.min(1, Math.max(0, (fraction - piece.from) / span)) : 0 };
 }
 
 /** The document's clips with their OM images: the one drawn for exactly
@@ -53,13 +87,12 @@ export function omTilesOf(placements: Use[], derivatives: SourceDerivative[]): O
   return clipsOf(placements).map((clip, sceneIndex) => {
     const range = `${clip.source_start}-${clip.source_end}`;
     const picture = drawn.get(range);
-    const keyframes = picture?.extra['keyframes_ms'] as number[] | undefined;
     return {
       derivativeId: picture?.id ?? `${PENDING}${range}`,
       sceneIndex,
       startMs: clip.start,
       endMs: clip.end,
-      columns: picture ? Math.max(1, keyframes?.length ?? 1) : expectedColumns(clip.end - clip.start),
+      breaks: picture ? breaksOf(picture) : columnBreaks(Math.round((clip.end - clip.start) / 5000)),
     };
   });
 }

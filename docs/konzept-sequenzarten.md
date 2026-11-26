@@ -14,6 +14,22 @@ Was sich je Art unterscheidet, steckt in drei Dingen:
 
 Die Werkstatt mit ihrer Buchansicht entfällt. Ihre Zeichenfunktionen werden die Renderer der Arten.
 
+### Struktur entsteht im Arbeiten, und Sequenzen lassen sich mischen
+
+Wichtig (26.11.): Die Struktur einer Sequenz ist kein Ergebnis einer Analyse, sondern entsteht und ändert sich, während Menschen damit arbeiten. Die Analyse liefert nur Vorschläge für den Anfang: Schnitte, Absätze, Kapitel. Danach wird geteilt, verbunden, umbenannt, umgestellt, kommentiert, und jede Änderung bleibt im Verlauf (Rückgängig, Revisionen). Zwei Menschen können dieselbe Rohsequenz verschieden gliedern.
+
+Und ein Dokument ist nicht an eine Rohsequenz gebunden. Es kann Clips aus mehreren Rohsequenzen enthalten, auch verschiedener Art: eine Szene einer Oper neben den Takten der Partitur, eine Herzkurve neben dem Film der Untersuchung, zwei Genome Gen für Gen nebeneinander. Das Datenmodell trägt das schon (jede Platzierung nennt ihre Rohsequenz). Dafür muss der Editor
+
+- jeden Clip nach der Art seiner eigenen Rohsequenz zeichnen und abspielen, nicht nach der des Dokuments;
+- Clips aus Rohsequenzen anderer Projekte einfügen können (Kopieren und Einfügen zwischen Dokumenten gibt es schon, siehe konzept-rohsequenzen.md, Abschnitt 5);
+- die Position im Dokument von der Position in der Rohsequenz trennen, wie heute: Im Dokument zählt die Reihenfolge, die Einheiten gehören zu den Clips.
+
+Das Projekt nach Art ist nur die Ordnung, in der man Rohsequenzen ablegt und findet.
+
+### Inhaltsverzeichnis
+
+Für alle Arten gleich (26.11.): Das Inhaltsverzeichnis zeigt die Überschriften H1 des Dokuments, mit Seitenzahl und Stelle in der Sequenz, wie in der Buchansicht der Gravitationswellen. Nichts daran hängt an der Art. Später soll man festlegen können, welche Ebenen und Stile es zeigt.
+
 ## 2. Sequenzarten als Konfiguration
 
 Eine Sequenzart wird beschrieben, nicht programmiert, soweit das geht. Programmiert sind nur die Renderer und Analysen. Die Konfiguration wählt sie aus und gibt ihnen Werte mit.
@@ -95,7 +111,7 @@ Bisher hat jede Spirale sechs Windungen, gleich wie lang die Sequenz ist. Danach
 |---|---|---|
 | 0 | `kinds/*.yaml`, `/api/kinds`; Web, API und Worker lesen dieselben Arten | die drei Kopien der Liste sind weg, Tests grün |
 | 1 | Datenmodell: `source_assets.kind`, Einheiten, `source_parts`, Clipbilder mit `breaks`; Migration der bestehenden Filme | alle Filme gehen wie vorher; Tests der Migration auf PostgreSQL |
-| 2 | Editor allgemein: Positionen in der Einheit der Art, Teilstellen aus `breaks`, Clip-Attribute aus der Art, Abspielen nach `playback` | ein Film sieht genau aus wie vorher (Bildvergleich), Live-Test in drei Browsern |
+| 2 | Editor allgemein: Teilstellen aus `breaks`, Einheit, Clip-Attribute und Abspielen je Clip nach der Art seiner Rohsequenz; Dokumente mit Clips mehrerer Arten | ein Film sieht genau aus wie vorher (Vergleich der Positionen aller Clips), Live-Test in drei Browsern |
 | 3 | Worker: Renderer-Register; Musik und Genom als erste Arten (aus `tools/werkstatt` übernommen); Einlesen aus `data/sequenzen` | Goldberg und Mitochondrium als Rohsequenzen, Standard-Dokumente, Clipgrenzen verschiebbar, neue Bilder entstehen |
 | 4 | EKG, Gravitationswelle, Lichtkurve, Teilchen | alle 40 Beispiele als Dokumente |
 | 5 | Spirale nach Länge (Abschnitt 5), auch für Filme | gleicher Radius, Windungen nach Länge; Klick auf die Rolle trifft die Stelle |

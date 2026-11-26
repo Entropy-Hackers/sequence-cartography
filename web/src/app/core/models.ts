@@ -332,9 +332,10 @@ export interface OmTile {
   sceneIndex: number;
   startMs: number;
   endMs: number;
-  /** Keyframe columns side by side in the OM image -- the points where a
-   * clip can be divided across a line break, like syllables of a word. */
-  columns: number;
+  /** Where a line may divide its picture, like a word between syllables,
+   * in the picture's pixels, 0 and its width included: between a film's
+   * keyframe columns, at a piece's bar lines, ... */
+  breaks: number[];
 }
 
 /** GET /storage: what one's projects take up, in bytes. */

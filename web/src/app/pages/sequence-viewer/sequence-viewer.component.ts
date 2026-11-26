@@ -8,7 +8,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { applyRunPatch, clearRunKeys, normalizeRuns, removeRange, runsEqual, sliceRuns, styleAt } from './text-runs';
 import { OutlinePanelComponent } from './outline-panel.component';
 import { UndoEntry, UndoHistory } from './undo-history';
-import { isPending, omTilesOf } from '../../shared/clips';
+import { ClipPiece, isPending, omTilesOf, pieceAt, piecesOf } from '../../shared/clips';
 import { paragraphStarts, spiralPictureId } from '../../shared/spiral';
 import {
   AnalysisRun,
@@ -104,8 +104,10 @@ interface TileLook {
   size: number;
   spacing: number;
   lineSpacingPx: number;
-  columnWidth: number;
-  parts: number[];
+  /** The whole picture as shown, px. */
+  width: number;
+  /** Where a line may divide it, as shown; none: it stays whole. */
+  pieces: (ClipPiece & { x: number; width: number })[];
 }
 
 /** Classes that change only how something looks, never where it is. */
@@ -2128,7 +2130,9 @@ export class SequenceViewerComponent {
     const part = target?.closest<HTMLElement>('.clip-part');
     if (parts.length && part && clipEl.contains(part)) {
       const r = part.getBoundingClientRect();
-      return (Number(part.dataset['part']) + clamp((clientX - r.left * factor) / (r.width * factor))) / parts.length;
+      const from = Number(part.dataset['from']);
+      const to = Number(part.dataset['to']);
+      return clamp(from + (to - from) * clamp((clientX - r.left * factor) / (r.width * factor)));
     }
     const r = (clipEl.querySelector('img') ?? clipEl).getBoundingClientRect();
     return r.width > 0 ? clamp((clientX - r.left * factor) / (r.width * factor)) : 0.5;
@@ -2142,28 +2146,30 @@ export class SequenceViewerComponent {
   // line is full. Needs the image's aspect ratio, known once it loaded
   // whole once. ----
 
-  /** Width/height of one keyframe column. Every column of every OM image
-   * of a source has the same size (500px wide, see workers/video
-   * omimage.py), so the first image that loads gives it for all clips --
-   * no waiting for each lazily loaded image (which would shift the line
+  /** Height of the clip pictures in px: every picture of a raw sequence
+   * is as high as the others (omimage.py; the workers of other kinds the
+   * same), so the first one that loads gives it for all clips -- no
+   * waiting for each lazily loaded image (which would shift the line
    * breaks while scrolling). */
-  private readonly columnAspect = signal<number | null>(null);
+  private readonly pictureHeight = signal<number | null>(null);
 
   protected onClipImageLoad(tile: OmTile, event: Event): void {
     const img = event.target as HTMLImageElement;
-    if (this.columnAspect() === null && img.naturalHeight > 0 && !isPending(tile)) {
-      this.columnAspect.set(img.naturalWidth / tile.columns / img.naturalHeight);
+    if (this.pictureHeight() === null && img.naturalWidth > 0 && !isPending(tile)) {
+      // in the picture's own whole pixels, also when a smaller copy was sent
+      // (whose width is rounded: the height worked back from it is not quite whole)
+      this.pictureHeight.set(Math.round((img.naturalHeight * (tile.breaks[tile.breaks.length - 1] - tile.breaks[0])) / img.naturalWidth));
     }
   }
 
   protected readonly isPending = isPending;
 
-  protected columnWidthPx(tile: OmTile): number {
-    return this.tileLook(tile).columnWidth;
+  protected clipWidthPx(tile: OmTile): number {
+    return this.tileLook(tile).width;
   }
 
-  protected clipParts(tile: OmTile): number[] {
-    return this.tileLook(tile).parts;
+  protected clipPieces(tile: OmTile): TileLook['pieces'] {
+    return this.tileLook(tile).pieces;
   }
 
   private positionFraction(tile: OmTile): number {
@@ -2172,11 +2178,11 @@ export class SequenceViewerComponent {
   }
 
   protected activePart(tile: OmTile): number {
-    return Math.min(tile.columns - 1, Math.floor(this.positionFraction(tile) * tile.columns));
+    return pieceAt(this.tileLook(tile).pieces, this.positionFraction(tile)).index;
   }
 
   protected partCursorPercent(tile: OmTile): number {
-    return (this.positionFraction(tile) * tile.columns - this.activePart(tile)) * 100;
+    return pieceAt(this.tileLook(tile).pieces, this.positionFraction(tile)).within * 100;
   }
 
   /** Marks where a divided clip actually breaks (the browser decides
@@ -5387,29 +5393,31 @@ export class SequenceViewerComponent {
    * render (once per binding of every keyframe piece), about 20 ms on
    * every keystroke and caret move. */
   private readonly tileLooks = computed(() => {
-    const aspect = this.columnAspect();
+    const height = this.pictureHeight();
     const looks = new Map<string, TileLook>();
     for (const tile of this.omTiles()) {
-      looks.set(tile.derivativeId, this.computeTileLook(tile, aspect));
+      looks.set(tile.derivativeId, this.computeTileLook(tile, height));
     }
     return looks;
   });
 
   private tileLook(tile: OmTile): TileLook {
-    return this.tileLooks().get(tile.derivativeId) ?? this.computeTileLook(tile, this.columnAspect());
+    return this.tileLooks().get(tile.derivativeId) ?? this.computeTileLook(tile, this.pictureHeight());
   }
 
-  private computeTileLook(tile: OmTile, aspect: number | null): TileLook {
+  private computeTileLook(tile: OmTile, height: number | null): TileLook {
     const look = this.clipStyleForTile(tile);
     const size = look.clipSize ?? DEFAULT_CLIP_SIZE;
     const tag = this.tileParagraphTag().get(tile.derivativeId);
     const pt = (tag ? this.effectiveStyle(tag).lineSpacing : undefined) ?? DEFAULT_LINE_SPACING_PT;
+    const total = tile.breaks[tile.breaks.length - 1] - tile.breaks[0];
+    const scale = height ? size / height : 0;
     return {
       size,
       spacing: (CLIP_BASE_GAP_PX * (look.wordSpacing ?? 100)) / 100,
       lineSpacingPx: (pt * PT_TO_PX) / 2,
-      columnWidth: size * (aspect ?? 0),
-      parts: tile.columns > 1 && aspect !== null ? Array.from({ length: tile.columns }, (_, k) => k) : [],
+      width: scale * total,
+      pieces: tile.breaks.length > 2 && height !== null ? piecesOf(tile.breaks).map((p) => ({ ...p, x: scale * total * p.from, width: scale * total * (p.to - p.from) })) : [],
     };
   }
 
