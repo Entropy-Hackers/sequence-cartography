@@ -48,6 +48,9 @@ class Kind:
     min_clip: int
     """The shortest clip, in its unit: a fifth of a second of film, a codon."""
     attributes: tuple[Attribute, ...] = field(default=())
+    step: int = 0
+    """One step of the arrow keys while navigating, in its unit: a frame
+    of film; 0 means the shortest clip."""
 
 
 TIME = Unit("ms", "time")
@@ -59,7 +62,8 @@ MINUTE = 60_000
 FEWEST_TURNS, MOST_TURNS = 5, 20
 KINDS: tuple[Kind, ...] = (
     Kind("movie", "Movie", "Film", "Filme", "movie", TIME, "video", MINUTE, 180 * MINUTE, 42, 200,
-         (Attribute("clipView", "Ansicht", (("om", "OM-Image"), ("motion", "Motion"), ("sonogram", "Sonogramm"))), Attribute("clipSize", "Größe"))),
+         (Attribute("clipView", "Ansicht", (("om", "OM-Image"), ("motion", "Motion"), ("sonogram", "Sonogramm"))), Attribute("clipSize", "Größe")),
+         step=40),  # a frame at 25 per second
     Kind("music", "Music", "Musikstück", "Musikstücke", "music_note", TIME, "audio", MINUTE, 90 * MINUTE, 140, 200,
          # the ids are the bands of the pictures and their options (tools/werkstatt music.py)
          (Attribute("noten", "Noten", (("noten", "Noten und Stimmen"), ("stimmen", "Nur Stimmlinien"), ("klang", "Klangbild"))),
@@ -75,7 +79,7 @@ BY_ID = {k.id: k for k in KINDS}
 
 
 def as_json() -> list[dict]:
-    return [asdict(k) for k in KINDS]
+    return [{**asdict(k), "step": k.step or k.min_clip} for k in KINDS]
 
 
 def spiral_turns(kind: Kind, length: int) -> float:

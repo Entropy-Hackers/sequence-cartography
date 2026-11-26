@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import mimetypes
 import uuid
 
 from flask import Blueprint, g, jsonify, request, send_file
@@ -188,7 +189,11 @@ def get_source_file(source_id: str):
     # browser's <video> element can scrub without downloading the whole
     # file first -- no extra plumbing needed for this milestone's local
     # disk storage.
-    return send_file(resolve_storage_key(source.storage_key), conditional=True, download_name=source.original_filename)
+    # the type from the stored file's name, else the uploaded one's: an
+    # imported recording is sound.m4a under a title without an extension,
+    # and Safari plays no sound sent as application/octet-stream
+    mimetype = mimetypes.guess_type(source.storage_key)[0] or mimetypes.guess_type(source.original_filename)[0]
+    return send_file(resolve_storage_key(source.storage_key), conditional=True, download_name=source.original_filename, mimetype=mimetype)
 
 
 @bp.get("/api/sources/<source_id>/derivatives/<derivative_id>/file")

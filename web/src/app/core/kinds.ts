@@ -24,6 +24,8 @@ export interface Kind {
   clip_size: number;
   /** The shortest clip, in its unit. */
   min_clip: number;
+  /** One arrow-key step while navigating: a frame of film, else the shortest clip. */
+  step: number;
   /** What a clip can be set to; options are [value, label]. */
   attributes: { id: string; label: string; options: [string, string][] }[];
 }
@@ -35,7 +37,7 @@ export const kinds = loaded.asReadonly();
 
 /** A kind that isn't known (yet) is shown under its id. */
 export function kindOf(id: string): Kind {
-  return loaded().find((k) => k.id === id) ?? { id, name: id, one: 'Sequenz', many: 'Sequenzen', icon: 'folder', unit: { base: 'ms', show: 'time', name: '' }, playback: 'none', shortest: 1, longest: 2, clip_size: 42, min_clip: 200, attributes: [] };
+  return loaded().find((k) => k.id === id) ?? { id, name: id, one: 'Sequenz', many: 'Sequenzen', icon: 'folder', unit: { base: 'ms', show: 'time', name: '' }, playback: 'none', shortest: 1, longest: 2, clip_size: 42, min_clip: 200, step: 200, attributes: [] };
 }
 
 /** A position as its kind writes it: "12:05" or "1:02:05", "Base 3.307",
