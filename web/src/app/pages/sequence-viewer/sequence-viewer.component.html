@@ -25,7 +25,7 @@
         <mat-icon>auto_stories</mat-icon>
       </button>
     </div>
-    <button type="button" mat-icon-button class="play-toggle" [attr.aria-label]="playing() ? 'Pause' : 'Abspielen'" (click)="togglePlayback()">
+    <button type="button" mat-icon-button class="play-toggle" [disabled]="kind().playback === 'none'" [attr.aria-label]="playing() ? 'Pause' : 'Abspielen'" (click)="togglePlayback()">
       <mat-icon>{{ playing() ? 'pause' : 'play_arrow' }}</mat-icon>
     </button>
 
@@ -304,7 +304,7 @@
       </div>
 
       <aside class="side-panel">
-        <div class="side-video">
+        <div class="side-video" [class.sound]="kind().playback === 'audio'">
           @if (videoUrl()) {
             <video
               #video
@@ -316,7 +316,7 @@
               (pause)="playing.set(false)"
             ></video>
           }
-          <p class="position-readout">Position: {{ (positionMs() / 1000).toFixed(2) }} s</p>
+          <p class="position-readout">Position: {{ exactPosition() }}</p>
         </div>
 
         <app-outline-panel
@@ -326,6 +326,7 @@
           [pictureUrl]="spiralPictureUrl()"
           [paragraphs]="paragraphPositions()"
           [activeTagId]="activeSectionTagId()"
+          [formatPosition]="formatPosition"
           (openSection)="openSection($event)"
           (seek)="seekFromRoll($event)"
         />

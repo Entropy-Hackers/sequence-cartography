@@ -12,6 +12,8 @@ def test_every_kind_can_be_shown_and_wound():
         assert k.playback in ("video", "audio", "none")
         assert k.unit.show in ("time", "count", "fraction")
         assert k.per_turn > 0
+        assert 6 <= k.clip_size <= 144  # what the editor lets one set
+        assert k.min_clip >= 1
         assert all(a.id and a.label for a in k.attributes)
 
 

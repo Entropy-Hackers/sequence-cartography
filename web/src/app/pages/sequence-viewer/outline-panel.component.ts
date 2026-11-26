@@ -44,6 +44,8 @@ export class OutlinePanelComponent {
   readonly activeTagId = input<string | null>(null);
   /** The source's precomputed spiral picture, if there is one. */
   readonly pictureUrl = input<string | null>(null);
+  /** How a position is written; a film's time by default. */
+  readonly formatPosition = input<((position: number) => string) | null>(null);
 
   readonly openSection = output<HierarchySection>();
   readonly seek = output<number>();
@@ -95,6 +97,10 @@ export class OutlinePanelComponent {
   protected readonly sectionLabel = (s: HierarchySection): string => this.label(s);
 
   protected time(ms: number): string {
+    const own = this.formatPosition();
+    if (own) {
+      return own(ms);
+    }
     const total = Math.max(0, Math.round(ms / 1000));
     const h = Math.floor(total / 3600);
     const m = Math.floor((total % 3600) / 60);

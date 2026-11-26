@@ -8,6 +8,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { applyRunPatch, clearRunKeys, normalizeRuns, removeRange, runsEqual, sliceRuns, styleAt } from './text-runs';
 import { OutlinePanelComponent } from './outline-panel.component';
 import { UndoEntry, UndoHistory } from './undo-history';
+import { formatPosition, kindOf, KindsService } from '../../core/kinds';
 import { ClipPiece, isPending, omTilesOf, pieceAt, piecesOf } from '../../shared/clips';
 import { paragraphStarts, spiralPictureId } from '../../shared/spiral';
 import {
@@ -54,13 +55,11 @@ const HEADING_LEVEL = 1;
 const CLIP_EDGE_GAP_FRACTION = 0.15;
 /** Default clip height in pt-like px, and the gap between two clips at
  * 100 % word spacing. */
-const DEFAULT_CLIP_SIZE = 42;
 const CLIP_BASE_GAP_PX = 4;
 /** Letter/word spacing are percentages (100 = normal); each 100 points
  * away from normal adds/removes this many em. */
 const SPACING_EM_PER_100_PERCENT = 0.25;
 /** Shortest clip a split may leave on either side (same as the API). */
-const MIN_CLIP_MS = 200;
 /** Found live: "Zeilenabstand ist das gleiche für Clips und Text-
  * Paragraphen, wir geben das in Punkten an" -- one shared default, in
  * points, for both effectiveStyle(tag).lineSpacing (text) and
@@ -259,6 +258,11 @@ export class SequenceViewerComponent {
   protected readonly sequenceId: string;
   protected readonly sequence = signal<Sequence | null>(null);
   protected readonly source = signal<SourceAsset | null>(null);
+  /** What the raw sequence is: how its positions are written, whether it
+   * is played as a film, as sound or not at all, how high its clips are. */
+  protected readonly kind = computed(() => kindOf(this.source()?.kind ?? 'movie'));
+  protected readonly formatPosition = (position: number): string => formatPosition(this.kind(), position);
+  protected readonly exactPosition = computed(() => formatPosition(this.kind(), this.positionMs(), true));
   protected readonly positionMs = signal(0);
   protected readonly caretContext = signal<CaretContext>(null);
   /** A clip (or contiguous range of clips) selected for clip formatting --
@@ -508,7 +512,7 @@ export class SequenceViewerComponent {
   protected readonly omTiles = computed<OmTile[]>(() =>
     this.source() ? omTilesOf(this.sequence()?.current_revision?.placements ?? [], this.source()!.derivatives) : [],
   );
-  protected readonly videoUrl = () => (this.source() ? this.sourcesService.fileUrl(this.source()!.id) : '');
+  protected readonly videoUrl = () => (this.source() && this.kind().playback !== 'none' ? this.sourcesService.fileUrl(this.source()!.id) : '');
   protected readonly sortedTags = computed<StructureTag[]>(() =>
     [...(this.sequence()?.current_revision?.tags ?? [])].sort(
       (a, b) => a.at - b.at || a.ordinal - b.ordinal || a.level - b.level,
@@ -670,6 +674,7 @@ export class SequenceViewerComponent {
   ) {
     this.projectId = route.snapshot.paramMap.get('id')!;
     this.sequenceId = route.snapshot.paramMap.get('sequenceId')!;
+    void inject(KindsService).load();
     void this.load();
     afterEveryRender(() => this.layoutIfNeeded());
     // remember the view
@@ -1984,7 +1989,8 @@ export class SequenceViewerComponent {
    * for a sensible split (same margin the API enforces). */
   protected readonly splitTarget = computed(() => {
     const pos = this.positionMs();
-    return this.omTiles().find((t) => pos >= t.startMs + MIN_CLIP_MS && pos <= t.endMs - MIN_CLIP_MS) ?? null;
+    const shortest = this.kind().min_clip;
+    return this.omTiles().find((t) => pos >= t.startMs + shortest && pos <= t.endMs - shortest) ?? null;
   });
 
   /** The clip boundary at the caret's gap, if it really is one between two
@@ -5222,7 +5228,7 @@ export class SequenceViewerComponent {
 
   protected activeClipSize(): number {
     const sizes = this.selectedClipSizes();
-    return sizes.length ? sizes[sizes.length - 1] : (this.clipEffectiveStyle().clipSize ?? DEFAULT_CLIP_SIZE);
+    return sizes.length ? sizes[sizes.length - 1] : (this.clipEffectiveStyle().clipSize ?? this.kind().clip_size);
   }
 
   protected activeClipView(): ClipView {
@@ -5407,7 +5413,7 @@ export class SequenceViewerComponent {
 
   private computeTileLook(tile: OmTile, height: number | null): TileLook {
     const look = this.clipStyleForTile(tile);
-    const size = look.clipSize ?? DEFAULT_CLIP_SIZE;
+    const size = look.clipSize ?? this.kind().clip_size;
     const tag = this.tileParagraphTag().get(tile.derivativeId);
     const pt = (tag ? this.effectiveStyle(tag).lineSpacing : undefined) ?? DEFAULT_LINE_SPACING_PT;
     const total = tile.breaks[tile.breaks.length - 1] - tile.breaks[0];

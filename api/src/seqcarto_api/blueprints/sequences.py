@@ -4,6 +4,7 @@ import uuid
 from datetime import timezone
 
 from flask import Blueprint, g, jsonify, request
+from seqcarto_core.kinds import BY_ID
 from seqcarto_core import Heading, add_cut, build_outline, clips, outline_level, remove_cut, sequence_length
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
@@ -338,8 +339,11 @@ def _answer(session, sequence: Sequence, status: int = 200):
     return jsonify(out), status
 
 
-# A cut leaves both clips at least this long (a clip needs frames to show).
-MIN_CLIP = 200
+# A cut leaves both clips at least as long as their kind's shortest clip
+# (seqcarto_core.kinds: a fifth of a second of film, a codon, ...).
+def _shortest(session, source_id: str) -> int:
+    source = session.get(SourceAsset, uuid.UUID(source_id))
+    return BY_ID[source.kind].min_clip if source is not None and source.kind in BY_ID else 200
 
 
 @bp.post("/api/sequences/<sequence_id>/clips/split")
@@ -373,9 +377,9 @@ def _edit_clips(edit):
         placements = edit([p.to_core() for p in revision.placements], at)
     except ValueError as exc:
         return jsonify(error=str(exc)), 400
-    if edit is add_cut and any(c.end - c.start < MIN_CLIP for c in clips(placements) if at in (c.start, c.end)):
-        return jsonify(error="too close to the clip's edge"), 400
     session = get_session()
+    if edit is add_cut and any(c.end - c.start < _shortest(session, c.source) for c in clips(placements) if at in (c.start, c.end)):
+        return jsonify(error="too close to the clip's edge"), 400
     _fork_revision(session, sequence, revision, [_tag_copy(t) for t in revision.tags], placements=placements)
     return _answer(session, sequence)
 

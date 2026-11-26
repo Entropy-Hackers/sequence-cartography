@@ -35,6 +35,7 @@ from seqcarto_api.storage import resolve as resolve_storage_key
 from seqcarto_api.storage import storage_root
 
 from .celery_app import celery_app
+from .compose import Word, compose
 from .detect import DEFAULT_MIN_SCENE_LEN, DEFAULT_THRESHOLD, detect_scenes
 from .icon import GEOMETRY, write_spiral
 from .omimage import render, render_ranges, video_fps
@@ -177,7 +178,19 @@ def render_clips(self, analysis_run_id: str) -> None:
         }
         wanted = [(a, b) for a, b in map(tuple, run.params["ranges"]) if (a, b) not in there]
         out_dir = storage_root() / "sources" / str(source.project_id) / str(source.id) / "clips" / str(run.id)
-        video_path = resolve_storage_key(source.storage_key)
+        if source.kind != "movie":
+            # other kinds: put together from the pictures their analysis drew per word
+            words = [
+                Word(d.extra["start_ms"], d.extra["end_ms"], resolve_storage_key(d.storage_key), tuple(d.extra["breaks"]))
+                for d in source.derivatives
+                if d.kind == DerivativeKind.OM_TILE and d.extra.get("base")
+            ]
+            for a, b in wanted:
+                path = out_dir / f"{a}-{b}.webp"
+                extra = compose(words, a, b, path)
+                session.add(SourceDerivative(source_id=source.id, kind=DerivativeKind.OM_TILE, storage_key=path.relative_to(storage_root()).as_posix(), extra={**extra, "on_demand": True}))
+            wanted = []
+        video_path = resolve_storage_key(source.storage_key) if wanted else None
         fps = video_fps(video_path) if wanted else 0
         for group in adjoining(wanted):
             paths = [out_dir / f"{a}-{b}.jpg" for a, b in group]

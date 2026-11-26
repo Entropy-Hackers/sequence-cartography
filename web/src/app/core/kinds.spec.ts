@@ -1,7 +1,7 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { byKind, kindOf, KindsService, setKinds } from './kinds';
+import { byKind, formatPosition, kindOf, KindsService, setKinds } from './kinds';
 import { TEST_KINDS } from './kinds.testing';
 
 describe('kinds', () => {
@@ -30,4 +30,15 @@ describe('kinds', () => {
     expect(kindOf('music').many).toBe('Musikstücke');
     http.verify();
   });
+});
+
+describe('formatPosition', () => {
+  const kind = (show: 'time' | 'count' | 'fraction', name = '') => ({ ...kindOf('x'), unit: { base: '', show, name } });
+  it.each([
+    ['time', '', 65_400, false, '1:05'],
+    ['time', '', 3_725_000, false, '1:02:05'],
+    ['time', '', 1234, true, '1,23 s'],
+    ['count', 'Base', 3306, false, 'Base 3.307'],
+    ['fraction', 'Umlauf', 2250, false, 'Umlauf 3,25'],
+  ] as const)('%s %s %d', (show, name, position, exact, text) => expect(formatPosition(kind(show, name), position, exact)).toBe(text));
 });
