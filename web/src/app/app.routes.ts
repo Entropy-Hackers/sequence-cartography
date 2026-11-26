@@ -21,19 +21,14 @@ export const routes: Routes = [
       import('./pages/sequence-viewer/sequence-viewer.component').then((m) => m.SequenceViewerComponent),
   },
   {
+    path: 'projects/:id/works/:work',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/work/work.component').then((m) => m.WorkComponent),
+  },
+  {
     path: 'storage',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/storage/storage.component').then((m) => m.StorageComponent),
-  },
-  {
-    path: 'werkstatt',
-    canActivate: [authGuard],
-    loadComponent: () => import('./pages/werkstatt/werkstatt.component').then((m) => m.WerkstattComponent),
-  },
-  {
-    path: 'werkstatt/:id',
-    canActivate: [authGuard],
-    loadComponent: () => import('./pages/werkstatt/werkstatt.component').then((m) => m.WerkstattComponent),
   },
   { path: '**', redirectTo: 'projects' },
 ];

@@ -46,6 +46,7 @@ ROUTES = {
     ("POST", "/api/projects"): USER,
     ("GET", "/api/projects"): USER,
     ("GET", "/api/storage"): USER,
+    ("GET", "/api/kinds"): USER,
     ("GET", "/api/workshop/form"): USER,
     ("PUT", "/api/workshop/form"): USER,
     ("DELETE", "/api/workshop/form"): USER,

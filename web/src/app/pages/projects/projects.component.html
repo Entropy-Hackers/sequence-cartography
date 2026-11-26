@@ -2,7 +2,6 @@
   <header class="page-header">
     <h1>Projekte</h1>
     <div class="actions">
-      <a mat-button routerLink="/werkstatt"><mat-icon>science</mat-icon>Werkstatt</a>
       <a mat-button routerLink="/storage"><mat-icon>data_usage</mat-icon>Speicher</a>
       <button mat-flat-button type="button" (click)="create()"><mat-icon>create_new_folder</mat-icon>Neues Projekt</button>
     </div>
@@ -18,7 +17,21 @@
     @for (project of projects(); track project.id) {
       <article class="project-card">
         <a class="project-link" [routerLink]="['/projects', project.id]">
-          <mat-icon class="folder" [class.empty]="isEmpty(project)">{{ isEmpty(project) ? 'folder_open' : 'folder' }}</mat-icon>
+          @if (spirals(project); as pictures) {
+            @if (pictures.length) {
+              <span class="spirals" [class.one]="pictures.length === 1">
+                @for (url of pictures; track url) {
+                  @if (url.startsWith('roll:')) {
+                    <app-spiral-roll [pictureUrl]="url.slice(5)" label="" />
+                  } @else {
+                    <img [src]="url" alt="" loading="lazy" />
+                  }
+                }
+              </span>
+            } @else {
+              <span class="spirals none"><mat-icon [class.empty]="isEmpty(project)">{{ kindOf(project.kind).icon }}</mat-icon></span>
+            }
+          }
           <span class="name">{{ project.name }}</span>
           <span class="meta">{{ contentsOf(project) }}@if (project.role !== 'owner') { · {{ project.role === 'editor' ? 'Bearbeiter' : 'nur lesen' }}}</span>
         </a>
@@ -36,7 +49,7 @@
       </article>
     } @empty {
       @if (projects() && !failed()) {
-        <p class="empty-hint">Noch keine Projekte. Ein Projekt ist ein Ordner für Dokumente und ihre Rohsequenzen.</p>
+        <p class="empty-hint">Noch keine Projekte. Ein Projekt ist ein Ordner für Sequenzen einer Art: Filme, Musik, Genome, …</p>
       }
     }
   </div>

@@ -16,8 +16,8 @@ export class ProjectsService {
     return firstValueFrom(this.http.get<Project>(`${API_BASE}/projects/${projectId}`));
   }
 
-  create(name: string): Promise<Project> {
-    return firstValueFrom(this.http.post<Project>(`${API_BASE}/projects`, { name }));
+  create(name: string, kind = 'movie'): Promise<Project> {
+    return firstValueFrom(this.http.post<Project>(`${API_BASE}/projects`, { name, kind }));
   }
 
   rename(projectId: string, name: string): Promise<Project> {

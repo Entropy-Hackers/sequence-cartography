@@ -10,9 +10,11 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AnalysisService } from '../../core/analysis.service';
 import { EventsService } from '../../core/events.service';
 import { DocumentSummary, Project, SourceAsset } from '../../core/models';
+import { kindOf, KindsService } from '../../core/kinds';
 import { ProjectsService } from '../../core/projects.service';
 import { SequencesService } from '../../core/sequences.service';
 import { SourcesService } from '../../core/sources.service';
+import { WorkEntry, WorksService } from '../../core/works.service';
 import { DialogsService, failure } from '../../shared/dialogs';
 import { percent, usedShare } from '../../shared/clips';
 import { spiralPictureId } from '../../shared/spiral';
@@ -46,6 +48,8 @@ export class AtlasComponent implements OnDestroy {
   private readonly analysisService = inject(AnalysisService);
   private readonly dialogs = inject(DialogsService);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly worksService = inject(WorksService);
+  private readonly kinds = inject(KindsService);
 
   protected readonly projectId = inject(ActivatedRoute).snapshot.paramMap.get('id')!;
   protected readonly project = signal<Project | null>(null);
@@ -58,6 +62,10 @@ export class AtlasComponent implements OnDestroy {
   protected readonly search = signal('');
   protected readonly sortBy = signal<SortBy>('changed');
 
+  /** Other data than film: the sequences of the project's kind. */
+  protected readonly works = signal<WorkEntry[]>([]);
+  protected readonly kind = computed(() => kindOf(this.project()?.kind ?? 'movie'));
+  protected readonly films = computed(() => (this.project()?.kind ?? 'movie') === 'movie');
   protected readonly canEdit = computed(() => (this.project()?.role ?? 'reader') !== 'reader');
   protected readonly readySources = computed(() => this.sources().filter((s) => s.status === 'ready'));
   protected readonly shown = computed(() => {
@@ -79,6 +87,7 @@ export class AtlasComponent implements OnDestroy {
   });
 
   constructor() {
+    void this.kinds.load();
     void this.reload();
   }
 
@@ -94,6 +103,9 @@ export class AtlasComponent implements OnDestroy {
         this.sequencesService.list(this.projectId),
       ]);
       this.project.set(project);
+      if (project.kind && project.kind !== 'movie') {
+        this.works.set(await this.worksService.list(project.kind).catch(() => []));
+      }
       this.sources.set(sources);
       this.documents.set(documents);
       this.failed.set(false);
@@ -165,6 +177,10 @@ export class AtlasComponent implements OnDestroy {
       const names = unused.map((s) => `„${s.original_filename}“`).join(', ');
       this.snackBar.open(`Gelöscht. ${names} wird jetzt von keinem Dokument mehr verwendet.`, 'OK', { duration: 8000 });
     }
+  }
+
+  protected workIcon(work: WorkEntry): string {
+    return this.worksService.icon(work);
   }
 
   /** The card's spiral picture -- precomputed by the worker from the

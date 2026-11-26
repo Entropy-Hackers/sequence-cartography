@@ -9,6 +9,10 @@ export interface Project {
   /** How many of each are in it; only an empty project can be deleted. */
   documents: number;
   raw_sequences: number;
+  /** What kind of sequences it holds (core/kinds.ts). */
+  kind: string;
+  /** Spirals of its newest raw sequences. */
+  previews: (SourceDerivative & { source_id: string })[];
 }
 
 export interface ProjectMember {

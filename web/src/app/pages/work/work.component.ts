@@ -1,48 +1,70 @@
-import { HttpClient } from '@angular/common/http';
-import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, signal, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, signal, untracked, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { kindOf, KindsService } from '../../core/kinds';
+import { WorksService } from '../../core/works.service';
 import { StoredForm, WorkshopService } from '../../core/workshop.service';
 import { DialogsService } from '../../shared/dialogs';
 import { SpiralRollComponent } from '../../shared/spiral-roll.component';
-import { barAt, barLines, fitting, formText, Heading, headingText, linesAt, moveHeading, moveRange, nudgeHeading, removeHeading, renameHeading, sameHeadings, Section, sectionAt, sectionsFrom, setHeading, STYLES } from './form';
+import { Block, bookOf, FORMATS, GAPS, LineWord, pageGeometry, pagesIn, rowOf } from './book';
+import { barAt, barLines, fitting, formText, Heading, headingText, linesAt, moveRange, nudgeHeading, removeHeading, renameHeading, sameHeadings, Section, sectionAt, sectionsFrom, setHeading, STYLES } from './headings';
 import { Column, paragraphsOf, ShownWord, timeOf } from './layout';
-import { Band, bandHeights, formatPosition, inkOn, periodPoint, periodPosition, positionOf, sectionsOf, Work, wordAt, WorkWord, xOf } from './work';
+import { Band, bandHeights, formatPosition, inkOn, outlineOf, OutlineRow, periodPoint, periodPosition, positionOf, rowAt, sectionsOf, Work, wordAt, WorkWord, xOf } from './work';
 
-/** The results of `tools/werkstatt/export.py`, on the dev server only
- * (deploy/compose.dev.yaml, proxy.compose.json). */
-const BASE = '/werkstatt-daten';
+/** Between two pages standing one below the other. */
+const PAGE_GAP = 24;
+/** Around the pages. */
+const MARGIN = 24;
+const VIEW_KEY = 'seqcarto.workView';
 
-interface Entry {
-  id: string;
-  /** Pieces of the same kind share a tab. */
-  group: string;
-  short: string;
-  icon: string;
-  title: string;
+type ViewMode = 'width' | 'page' | 'spread' | null;
+
+interface View {
+  mode: ViewMode;
+  zoom: number;
+  format: string;
+  landscape: boolean;
 }
 
-/** The workshop: first pictures of other data than film -- music, genome,
- * ECG, ... -- set as text and wound as a spiral, to look at and work on. */
+function readView(): View {
+  const usual: View = { mode: 'spread', zoom: 1, format: 'A4', landscape: false };
+  try {
+    const saved = JSON.parse(localStorage.getItem(VIEW_KEY) ?? 'null') as Partial<View> | null;
+    if (!saved) {
+      return usual;
+    }
+    return {
+      mode: saved.mode === null || ['width', 'page', 'spread'].includes(saved.mode as string) ? (saved.mode as ViewMode) : usual.mode,
+      zoom: typeof saved.zoom === 'number' && saved.zoom >= 0.2 && saved.zoom <= 4 ? saved.zoom : 1,
+      format: FORMATS.includes(saved.format ?? '') ? saved.format! : 'A4',
+      landscape: saved.landscape === true,
+    };
+  } catch {
+    return usual; // private window: it just isn't remembered
+  }
+}
+
+/** A sequence of other data than film -- music, a genome, an ECG, ... --
+ * as a book: set as text on pages, with its table of contents and the
+ * whole wound as a spiral beside it. */
 @Component({
-  selector: 'app-werkstatt',
+  selector: 'app-work',
   standalone: true,
   imports: [MatButtonModule, MatIconModule, RouterLink, SpiralRollComponent],
-  templateUrl: './werkstatt.component.html',
-  styleUrl: './werkstatt.component.scss',
+  templateUrl: './work.component.html',
+  styleUrl: './work.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown)': 'onKey($event)' },
 })
-export class WerkstattComponent {
-  private readonly http = inject(HttpClient);
+export class WorkComponent {
+  private readonly works = inject(WorksService);
+  private readonly kinds = inject(KindsService);
   private readonly workshop = inject(WorkshopService);
   private readonly dialogs = inject(DialogsService);
   private readonly params = toSignal(inject(ActivatedRoute).paramMap);
 
-  protected readonly entries = signal<Entry[]>([]);
   protected readonly work = signal<Work | null>(null);
   protected readonly failed = signal(false);
   protected readonly height = signal(118);
@@ -61,8 +83,6 @@ export class WerkstattComponent {
   protected readonly playing = signal(false);
   /** Stretch set by hand, by word. */
   protected readonly ownStretch = signal<ReadonlyMap<number, number>>(new Map());
-  /** Columns after which a line divides a word ("word:column"). */
-  protected readonly divided = signal<ReadonlySet<string>>(new Set());
 
   /** Music: the headings, as the piece brings them or as set by hand. */
   protected readonly headings = signal<Heading[] | null>(null);
@@ -75,28 +95,44 @@ export class WerkstattComponent {
   protected readonly styles = STYLES;
   protected readonly inkOn = inkOn;
   private readonly undoStack = signal<Heading[][]>([]);
-  private grabbed: { index: number; before: Heading[] } | null = null;
   private lastSave: Promise<void> = Promise.resolve();
 
-  private readonly sheet = viewChild<ElementRef<HTMLElement>>('sheet');
+  private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
   private readonly player = viewChild<ElementRef<HTMLAudioElement>>('player');
-  /** What the sheet's width was last laid out for. */
-  private readonly sheetWidth = signal(0);
   private playingPart = -1;
 
-  protected readonly currentId = computed(() => this.params()?.get('id') ?? this.entries()[0]?.id ?? null);
+  // ---- the book's pages
+  private readonly view = signal(readView());
+  protected readonly formats = FORMATS;
+  protected readonly wordGap = GAPS.word;
+  protected readonly format = computed(() => this.view().format);
+  protected readonly landscape = computed(() => this.view().landscape);
+  protected readonly mode = computed(() => this.view().mode);
+  protected readonly spread = computed(() => this.view().mode === 'spread');
+  protected readonly page = computed(() => pageGeometry(this.format(), this.landscape()));
+  private readonly room = signal({ width: 0, height: 0 });
+  private readonly scrollTop = signal(0);
+  /** Fitted to the view, or as chosen. */
+  protected readonly zoom = computed(() => {
+    const { mode, zoom } = this.view();
+    const { width, height } = this.room();
+    if (!mode || !width) {
+      return zoom;
+    }
+    const across = (width - 2 * MARGIN) / ((mode === 'spread' ? 2 : 1) * this.page().width);
+    const fits = mode === 'width' ? across : Math.min(across, (height - 2 * MARGIN) / this.page().height);
+    return Math.min(4, Math.max(0.2, fits));
+  });
+  protected readonly percent = computed(() => Math.round(this.zoom() * 100));
+
+  protected readonly projectId = computed(() => this.params()?.get('id') ?? '');
+  protected readonly currentId = computed(() => this.params()?.get('work') ?? null);
   protected readonly sections = computed(() => (this.work() ? sectionsOf(this.work()!) : []));
   /** Music: what the headings head. */
   protected readonly parts = computed(() => (this.work() && this.headings() ? sectionsFrom(this.headings()!, this.work()!) : []));
   protected readonly largeParts = computed(() => this.parts().filter((s) => s.level === 1));
   protected readonly smallParts = computed(() => this.parts().filter((s) => s.level === 2));
   protected readonly paragraphStarts = computed(() => [...new Set((this.headings() ?? this.work()?.paragraphs ?? []).map((p) => p.start))]);
-  protected readonly tabs = computed(() => {
-    const seen = new Set<string>();
-    return this.entries().filter((e) => !seen.has(e.group) && seen.add(e.group));
-  });
-  protected readonly group = computed(() => this.entries().find((e) => e.id === this.currentId())?.group ?? null);
-  protected readonly siblings = computed(() => this.entries().filter((e) => e.group === this.group()));
   protected readonly scale = computed(() => this.height() / Math.max(1, (this.work()?.bands ?? []).reduce((sum, b) => sum + b.height, 0)));
   protected readonly bands = computed(() => bandHeights(this.work()?.bands ?? [], this.hidden(), this.height()));
   /** The bands shown, with the option chosen. */
@@ -134,57 +170,62 @@ export class WerkstattComponent {
     return s?.kind === 'period' ? periodPoint(s, this.position()) : null;
   });
 
-  protected readonly paragraphs = computed(() => {
+  private readonly paragraphs = computed(() => {
     const work = this.work();
     return work ? paragraphsOf(work, this.headings() ? this.parts() : null) : [];
   });
 
+  protected readonly book = computed(() => {
+    const geo = this.page();
+    return bookOf(this.paragraphs(), {
+      width: geo.width - geo.left - geo.right,
+      height: geo.height - geo.top - geo.bottom,
+      wordHeight: this.wordHeight(),
+      widthOf: (shown, column) => column.width * this.scaleX(shown.index, shown.word, column),
+    });
+  });
+  protected readonly pageNumbers = computed(() => this.book().pages.map((_, i) => i));
+  private readonly rowHeight = computed(() => this.page().height * this.zoom() + PAGE_GAP);
+  /** First and last page that are drawn: those in view and around. */
+  protected readonly drawn = computed<[number, number]>(() => {
+    const top = this.scrollTop() - MARGIN;
+    const first = Math.floor(top / this.rowHeight()) - 1;
+    const last = Math.floor((top + this.room().height) / this.rowHeight()) + 1;
+    return pagesIn(first, last, this.spread(), this.book().pages.length);
+  });
+  protected readonly outline = computed(() => (this.work() ? outlineOf(this.work()!, this.parts()) : []));
+  protected readonly activeRow = computed(() => rowAt(this.outline(), this.position()));
+  /** What the title page lists: not more than fits. */
+  protected readonly contents = computed(() => {
+    const rows = this.outline();
+    const top = rows.filter((r) => r.depth === 0);
+    return rows.length <= 24 ? rows : top.length > 1 && top.length <= 44 ? top : [];
+  });
+  protected readonly kind = computed(() => kindOf(this.work()?.kind ?? ''));
+
   constructor() {
-    void this.loadIndex();
+    void this.kinds.load();
     effect(() => {
       const id = this.currentId();
       untracked(() => void this.loadWork(id));
     });
-    // which columns end a line inside a word: known only after layout
-    afterRenderEffect(() => {
-      this.paragraphs();
-      this.height();
-      this.stretch();
-      this.ownStretch();
-      this.evenBars();
-      this.sheetWidth();
-      const sheet = this.sheet()?.nativeElement;
-      if (!sheet) {
-        return;
-      }
-      const divided = new Set<string>();
-      sheet.querySelectorAll<HTMLElement>('.word').forEach((word) => {
-        const columns = word.querySelectorAll<HTMLElement>('.column');
-        for (let i = 0; i + 1 < columns.length; i++) {
-          if (columns[i + 1].offsetTop > columns[i].offsetTop + 4) {
-            divided.add(`${word.dataset['index']}:${columns[i].dataset['x']}`);
-          }
-        }
-      });
-      this.divided.set(divided);
-    });
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver((entries) => this.sheetWidth.set(Math.round(entries[0].contentRect.width)));
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(([e]) => this.room.set({ width: Math.round(e.contentRect.width), height: Math.round(e.contentRect.height) }));
     effect(() => {
-      const sheet = this.sheet()?.nativeElement;
+      const scroller = this.scroller()?.nativeElement;
       observer?.disconnect();
-      if (sheet) {
-        observer?.observe(sheet);
+      if (scroller) {
+        observer?.observe(scroller);
+      }
+    });
+    effect(() => {
+      const view = this.view();
+      try {
+        localStorage.setItem(VIEW_KEY, JSON.stringify(view));
+      } catch {
+        // private window: it just isn't remembered
       }
     });
     inject(DestroyRef).onDestroy(() => observer?.disconnect());
-  }
-
-  private async loadIndex(): Promise<void> {
-    try {
-      this.entries.set(await firstValueFrom(this.http.get<Entry[]>(`${BASE}/index.json?t=${Date.now()}`)));
-    } catch {
-      this.failed.set(true);
-    }
   }
 
   private async loadWork(id: string | null): Promise<void> {
@@ -197,7 +238,7 @@ export class WerkstattComponent {
       return;
     }
     try {
-      const work = await firstValueFrom(this.http.get<Work>(`${BASE}/${id}/manifest.json?t=${Date.now()}`));
+      const work = await this.works.get<Work>(id);
       if (this.currentId() !== id) {
         return; // another one was opened meanwhile
       }
@@ -221,6 +262,7 @@ export class WerkstattComponent {
       this.spiralId.set(work.spirals[0].id);
       this.position.set(0);
       this.selected.set(-1);
+      this.scrollTop.set(0);
       this.work.set(work);
     } catch {
       this.failed.set(true);
@@ -239,8 +281,7 @@ export class WerkstattComponent {
   }
 
   protected url(file: string): string {
-    // drawn anew, never an older picture from the browser's cache
-    return `${BASE}/${this.work()?.id}/${file}?v=${this.work()?.version}`;
+    return this.works.url(this.work()!, file);
   }
 
   protected background(word: WorkWord, key: string): string {
@@ -417,36 +458,6 @@ export class WerkstattComponent {
     }
   }
 
-  protected grab(event: PointerEvent, s: Section): void {
-    if (!this.locked()) {
-      (event.target as Element).setPointerCapture(event.pointerId);
-      this.grabbed = { index: s.index, before: this.headings()! };
-      this.chosen.set(s.index);
-    }
-  }
-
-  protected drag(event: PointerEvent): void {
-    const box = (event.target as Element).closest('.form-picture')?.getBoundingClientRect();
-    if (!this.grabbed || !box) {
-      return;
-    }
-    const { index, before } = this.grabbed;
-    const to = ((event.clientX - box.left) / box.width) * (this.work()?.length ?? 0);
-    const moved = moveHeading(before, index, to, this.linesOf(before[index]));
-    this.headings.set(moved.headings);
-    this.chosen.set(moved.index);
-    this.position.set(moved.headings[moved.index].start);
-  }
-
-  protected drop(): void {
-    const before = this.grabbed?.before;
-    this.grabbed = null;
-    if (before && !sameHeadings(before, this.headings()!)) {
-      this.undoStack.set([...this.undoStack(), before]);
-      this.save();
-    }
-  }
-
   protected movable(index: number): boolean {
     const h = this.headings()?.[index];
     return !!h && moveRange(this.headings()!, index, this.linesOf(h)).length > 1;
@@ -454,22 +465,6 @@ export class WerkstattComponent {
 
   protected isBar(shown: ShownWord, column: Column): boolean {
     return Math.abs(timeOf(shown.word, column.x) - this.bar()[0]) < 0.05;
-  }
-
-  protected lanePath(values: readonly number[]): string {
-    const w = 1000 / values.length;
-    return values.map((v, i) => (v > 0.02 ? `M${(i * w).toFixed(2)} ${(6 - 5.5 * v).toFixed(2)}h${w.toFixed(2)}v${(11 * v).toFixed(2)}h${(-w).toFixed(2)}z` : '')).join('');
-  }
-
-  /** A line through values 0..1, evenly spaced. */
-  protected curve(values: readonly number[]): string {
-    const w = 1000 / Math.max(1, values.length - 1);
-    return values.map((v, i) => `${i ? 'L' : 'M'}${(i * w).toFixed(2)} ${(11 - 10 * v).toFixed(2)}`).join('');
-  }
-
-  protected onForm(event: MouseEvent): void {
-    const box = (event.currentTarget as Element).getBoundingClientRect();
-    this.goTo(((event.clientX - box.left) / box.width) * (this.work()?.length ?? 0));
   }
 
   protected setOwnStretch(value: number): void {
@@ -482,9 +477,10 @@ export class WerkstattComponent {
   }
 
   protected pick(shown: ShownWord, column: Column, event: MouseEvent): void {
-    const x = column.x + event.offsetX / this.scaleX(shown.index, shown.word, column);
+    // not offsetX: the pages are scaled
+    const box = (event.currentTarget as Element).getBoundingClientRect();
     this.selected.set(shown.index);
-    this.goTo(positionOf(shown.word, x), false);
+    this.goTo(positionOf(shown.word, column.x + ((event.clientX - box.left) / box.width) * column.width), false);
   }
 
   protected goTo(position: number, scroll = true): void {
@@ -494,11 +490,84 @@ export class WerkstattComponent {
       this.selected.set(index);
       const word = this.work()?.words[index];
       const x = word?.breaks.filter((b) => b <= xOf(word, position) + 0.5 && b < word.width).pop() ?? 0;
-      this.sheet()?.nativeElement.querySelector(`[data-index="${index}"] [data-x="${x}"]`)?.scrollIntoView({ block: 'center' });
+      this.scrollTo(this.book().places.get(`${index}:${x}`));
     }
     if (this.work()?.audio.length) {
       this.cue(position);
     }
+  }
+
+  protected onRow(row: OutlineRow): void {
+    if (this.editing() && row.heading !== null) {
+      this.chosen.set(row.heading);
+    }
+    this.goTo(row.start);
+  }
+
+  protected pageOf(row: OutlineRow): number | null {
+    const book = this.book();
+    const page = row.heading === null ? book.chapterPage[Number(row.key.slice(1))] : book.headingPage.get(row.heading);
+    return page === undefined ? null : page + 1;
+  }
+
+  // ------------------------------------------------------------- pages
+
+  protected onScroll(event: Event): void {
+    this.scrollTop.set((event.target as HTMLElement).scrollTop);
+  }
+
+  /** So that the place is in the middle of the view. */
+  private scrollTo(place: { page: number; y: number; height: number } | undefined): void {
+    const scroller = this.scroller()?.nativeElement;
+    if (scroller && place) {
+      const y = MARGIN + rowOf(place.page, this.spread()) * this.rowHeight() + (this.page().top + place.y + place.height / 2) * this.zoom();
+      scroller.scrollTo({ top: Math.max(0, y - scroller.clientHeight / 2) });
+    }
+  }
+
+  /** Keeps what is in the middle of the view there. */
+  private changeView(change: Partial<View>): void {
+    this.view.set({ ...this.view(), ...change });
+    const index = this.currentWord();
+    const x = this.work()?.words[index]?.breaks[0] ?? 0;
+    const place = this.book().places.get(`${index}:${x}`);
+    if (index > 0) {
+      setTimeout(() => this.scrollTo(place));
+    }
+  }
+
+  protected show(mode: ViewMode): void {
+    this.changeView(this.mode() === mode ? { mode: null, zoom: this.zoom() } : { mode });
+  }
+
+  protected adjustZoom(by: number): void {
+    this.changeView({ mode: null, zoom: Math.min(4, Math.max(0.2, Math.round((this.zoom() + by) * 10) / 10)) });
+  }
+
+  protected setFormat(format: string): void {
+    this.changeView({ format });
+  }
+
+  protected turnPage(): void {
+    this.changeView({ landscape: !this.landscape() });
+  }
+
+  /** The next row of pages, or the one before. */
+  protected leaf(by: 1 | -1): void {
+    const scroller = this.scroller()?.nativeElement;
+    if (scroller) {
+      const at = (scroller.scrollTop - MARGIN + 2) / this.rowHeight();
+      const row = by > 0 ? Math.floor(at) + 1 : Math.ceil(at) - 1;
+      scroller.scrollTo({ top: Math.max(0, row * this.rowHeight()), behavior: 'smooth' });
+    }
+  }
+
+  protected blockKey(block: Block): string {
+    return block.kind === 'line' ? block.words[0].key : `${block.kind}${block.y}`;
+  }
+
+  protected lineWidth(words: readonly LineWord[]): number {
+    return words.reduce((sum, w) => sum + w.columns.reduce((a, c) => a + c.width, 0), 0);
   }
 
   protected onPeriodClick(event: MouseEvent): void {
@@ -590,6 +659,11 @@ export class WerkstattComponent {
         this.remove();
         return;
       }
+    }
+    if ((event.key === 'ArrowRight' || event.key === 'ArrowLeft') && !event.ctrlKey && !event.metaKey && !event.altKey && !target.closest?.('input, select, textarea')) {
+      event.preventDefault();
+      this.leaf(event.key === 'ArrowRight' ? 1 : -1);
+      return;
     }
     if (event.key === ' ' && this.work()?.audio.length && !target.closest?.('button, input, select, a, textarea')) {
       event.preventDefault();

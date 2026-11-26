@@ -133,6 +133,7 @@
 
 // The spiral preview on light paper, like the editor's roll.
 .spiral {
+  display: block;
   aspect-ratio: 1;
   border-radius: 14px;
   background: #fbf8f3;
@@ -245,4 +246,10 @@
   .raw {
     flex-wrap: wrap;
   }
+}
+
+.spiral img {
+  display: block;
+  width: 100%;
+  height: 100%;
 }

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HierarchySection } from '../../core/models';
-import { ROLL_GEOMETRY, spiralGaps, spiralPoint } from '../../shared/spiral';
+import { spiralGaps, spiralBox, spiralPoint } from '../../shared/spiral';
 import { OutlinePanelComponent } from './outline-panel.component';
 
 function section(tag_id: string, level: number, address: string, start: number, end: number, parent_index: number | null): HierarchySection {
@@ -126,11 +126,11 @@ describe('OutlinePanelComponent', () => {
       const seeks: number[] = [];
       fixture.componentInstance.seek.subscribe((ms) => seeks.push(ms));
       const svg = el.querySelector<SVGSVGElement>('svg.roll')!;
-      // jsdom has no layout: give the roll a 512 px box (2x the viewBox).
+      // jsdom has no layout: give the roll a 512 px box; it shows the track's box
       svg.getBoundingClientRect = () => ({ left: 10, top: 20, width: 512, height: 512, right: 522, bottom: 532, x: 10, y: 20, toJSON: () => ({}) });
-      const scale = 512 / ROLL_GEOMETRY.size;
+      const box = spiralBox();
       const p = spiralPoint(0.42);
-      svg.dispatchEvent(new MouseEvent('click', { clientX: 10 + p.x * scale, clientY: 20 + p.y * scale, bubbles: true }));
+      svg.dispatchEvent(new MouseEvent('click', { clientX: 10 + ((p.x - box.x) / box.width) * 512, clientY: 20 + ((p.y - box.y) / box.height) * 512, bubbles: true }));
       expect(seeks).toEqual([420]);
     });
   });

@@ -9,6 +9,9 @@ import { DocumentSummary, ProjectRole, SourceAsset } from '../../core/models';
 import { ProjectsService } from '../../core/projects.service';
 import { SequencesService } from '../../core/sequences.service';
 import { SourcesService } from '../../core/sources.service';
+import { KindsService, setKinds } from '../../core/kinds';
+import { TEST_KINDS } from '../../core/kinds.testing';
+import { WorksService } from '../../core/works.service';
 import { DialogsService } from '../../shared/dialogs';
 import { AtlasComponent, duration } from './atlas.component';
 
@@ -40,8 +43,10 @@ describe('AtlasComponent', () => {
     fixture.detectChanges();
   }
 
-  async function show(documents: DocumentSummary[], raws: SourceAsset[], role: ProjectRole = 'owner'): Promise<void> {
-    projects.get.mockResolvedValue({ id: 'p', name: 'Filme', archived: false, role, documents: documents.length, raw_sequences: raws.length });
+  const works = { list: vi.fn(), icon: vi.fn() };
+
+  async function show(documents: DocumentSummary[], raws: SourceAsset[], role: ProjectRole = 'owner', kind = 'movie'): Promise<void> {
+    projects.get.mockResolvedValue({ id: 'p', name: 'Filme', kind, archived: false, role, documents: documents.length, raw_sequences: raws.length, previews: [] });
     sources.list.mockResolvedValue(raws);
     sequences.list.mockResolvedValue(documents);
     fixture = TestBed.createComponent(AtlasComponent);
@@ -59,6 +64,7 @@ describe('AtlasComponent', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
+    setKinds(TEST_KINDS);
     events = new Subject();
     TestBed.configureTestingModule({
       imports: [AtlasComponent],
@@ -72,6 +78,8 @@ describe('AtlasComponent', () => {
         { provide: EventsService, useValue: { events$: events } },
         { provide: DialogsService, useValue: dialogs },
         { provide: MatSnackBar, useValue: snackBar },
+        { provide: WorksService, useValue: works },
+        { provide: KindsService, useValue: { load: () => Promise.resolve() } },
       ],
     });
   });
@@ -199,5 +207,17 @@ describe('AtlasComponent', () => {
     await settle();
     await settle();
     expect(el.querySelector('.raw .meta')!.textContent).toContain('unbenutzt');
+  });
+
+  it('lists the sequences of another kind, to read and nothing to upload', async () => {
+    works.list.mockResolvedValue([{ id: 'goldberg', kind: 'music', short: 'Bach', title: 'Goldberg', subtitle: '', unit: 's', length: 1, version: 1, chapters: 32, words: 9 }]);
+    works.icon.mockReturnValue('icon.webp');
+    await show([], [], 'owner', 'music');
+    expect(works.list).toHaveBeenCalledWith('music');
+    expect(el.querySelector('.document-card .title')!.textContent).toBe('Goldberg');
+    expect(el.querySelector('a.document-link')!.getAttribute('href')).toBe('/projects/p/works/goldberg');
+    expect(el.querySelector('.document-card img')!.getAttribute('src')).toBe('icon.webp');
+    expect(el.textContent).not.toContain('Video hochladen');
+    expect(el.textContent).not.toContain('Rohsequenzen');
   });
 });

@@ -1,0 +1,112 @@
+# Konzept: Sequenzarten
+
+Stand 26.11.2026. Plan für den Umbau; Entscheidungen in Abschnitt 7.
+
+## 1. Grundsatz
+
+Ein Dokument ist für jede Art von Sequenz dasselbe: Text, Clips und Formatierung. Ein Clip ist ein Bereich einer Rohsequenz, eine Clipgrenze ist eine Clipgrenze. Der Editor bleibt, wie er ist. Ob Film, Musik oder Genom: Er bearbeitet Text, Absätze, Überschriften, Stile und Clipgrenzen gleich (teilen, verbinden, verschieben, kopieren, in andere Dokumente einfügen).
+
+Was sich je Art unterscheidet, steckt in drei Dingen:
+
+1. **Einlesen und Analysieren:** wie aus Dateien eine Rohsequenz wird und wo die Analyse Schnitte, Absätze und Kapitel vorschlägt.
+2. **Zeichnen eines Clips:** wie das Bild für einen beliebigen Bereich aussieht, in den drei Bändern großes Bild, kleine Bilder, Streifen.
+3. **Clip-Attribute:** was man an einem Clip einstellen kann. Beim Film heißt das heute „Ansicht“ und „Größe“, bei Musik zum Beispiel „Noten“ (nur Noten / Noten und Stimmen) und „Harmonie“. Die Namen dürfen je Art anders sein.
+
+Die Werkstatt mit ihrer Buchansicht entfällt. Ihre Zeichenfunktionen werden die Renderer der Arten.
+
+## 2. Sequenzarten als Konfiguration
+
+Eine Sequenzart wird beschrieben, nicht programmiert, soweit das geht. Programmiert sind nur die Renderer und Analysen. Die Konfiguration wählt sie aus und gibt ihnen Werte mit.
+
+```yaml
+# kinds/music.yaml
+id: music
+name: Music                    # Name des Projekts zu Beginn
+one: Musikstück
+many: Musikstücke
+unit: { base: ms, show: time } # Positionen ganzzahlig in ms, angezeigt als 12:05
+playback: audio                # video | audio | none
+import:
+  files: [mp3, flac, wav, musicxml, mxl, mid, ly]
+  analysis: music.listen       # Takte, Noten, Instrumente, Tonart
+suggest:                       # was das Standard-Dokument bekommt
+  cuts: bars:4                 # alle vier Takte ein Clip
+  paragraphs: phrases
+  headings: score              # aus Partitur oder Literatur, wo vorhanden
+render:
+  renderer: music.bars
+  bands: [Noten, Rhythmus, Streifen]
+  breaks: bar_lines            # wo ein Clip am Zeilenende geteilt werden darf
+attributes:                    # erscheinen im Editor unter „Clip“
+  - { id: notes, label: Noten, options: [nur Noten, Noten und Stimmen] }
+  - { id: harmony, label: Harmonie, options: [Quintenkreis, Quintenkreis mit Tonart, aus] }
+  - { id: size, label: Größe, type: number, default: 42 }
+spiral: { per_turn: 120000 }   # 2 min Musik je Windung, siehe Abschnitt 5
+```
+
+Ebenso `movie.yaml` (`playback: video`, Analyse = Schnitterkennung, Renderer = OM-Image), `genetics.yaml` (Einheit Base, keine Wiedergabe, Schnitte an Genen, Teilstellen alle 30 Codons), `ecg.yaml`, `gravitational_wave.yaml`, `star.yaml` (Einheit tausendstel Umlauf), `particles.yaml` (Einheit Ereignis, Ordnung nach Masse).
+
+**Wo die Konfiguration liegt:** zuerst als Dateien im Repository (`kinds/*.yaml`). Die API liest sie beim Start und gibt sie unter `/api/kinds` aus, damit Web und Worker dieselbe Liste haben. Die drei heutigen Kopien der Liste fallen weg (models/project.py, core/kinds.ts, export.py). Später kann eine Tabelle `sequence_kinds` daraus werden, wenn Arten in der App angelegt werden sollen. Ein neuer Renderer braucht aber immer Code.
+
+**Was „dynamisch“ heißt:** Eine neue Art, die vorhandene Renderer und Analysen nur anders zusammensetzt, ist eine neue Datei ohne Code, zum Beispiel ein weiteres EKG-Format oder eine Lichtkurve eines anderen Teleskops. Eine Art, die anders gezeichnet werden muss, braucht dazu einen Renderer im Worker, der sich unter seinem Namen registriert.
+
+## 3. Datenmodell
+
+| Heute | Danach |
+|---|---|
+| `projects.kind` (seit 25.11.) | bleibt; verweist auf eine Art |
+| `source_assets.profile` = `video` | `source_assets.kind` = Id der Art; `profile` geht darin auf |
+| `length` in ms | `length` in der Basiseinheit der Art (ms, Base, Ereignis, …), immer ganzzahlig |
+| eine Datei je Rohsequenz | eine Rohsequenz aus mehreren Teilen: die vier Sätze der Eroica, acht Stücke Influenza, zwei Teile American Harvest. Neue Tabelle `source_parts` (Datei, Anfang, Ende) |
+| `OM_TILE` mit `keyframes_ms` | Clipbild mit `start`, `end` und `breaks` (Teilstellen in Bildkoordinaten). Beim Film sind das die Schlüsselbildspalten wie bisher, bei Musik die Taktstriche |
+| Clipstil `clipView`, `clipSize` | Clipstil mit den Attributen der Art (`attributes` oben); `clipView` ist das Attribut „Ansicht“ des Films |
+| `workshop_forms` | entfällt; die von Hand gesetzten Überschriften werden Überschriften in den Dokumenten |
+
+Positionen bleiben ganze Zahlen. Nur ihre Bedeutung und Anzeige hängt an der Art.
+
+## 4. Abläufe
+
+**Einlesen.** Hochladen wie heute, oder ein Ordner aus `data/sequenzen/<id>` (Dateien in `roh/`, Partituren in `noten/`, Texte in `texte/`). Der Worker führt die Analyse der Art aus und legt an:
+- Schnittvorschläge, Absatz- und Kapitelvorschläge;
+- die Clipbilder für die vorgeschlagenen Schnitte;
+- den Streifen für die Spirale und das Icon;
+- für Musik und Gravitationswellen eine Tonspur.
+
+**Standard-Dokument.** Wie beim Film: ein Clip je vorgeschlagenem Schnitt. Neu ist, dass Kapitel als Überschriften H1 und Absätze als Absätze hineinkommen, wo die Analyse sie vorschlägt.
+
+**Neue Clipgrenze.** Wie heute beim Film: Der Editor fragt nach Bildern für Bereiche, die noch keines haben. Der Worker ruft den Renderer der Art für genau diesen Bereich auf. Musik, EKG und Genom zeichnen ihn neu, das geht schnell. Wo Zeichnen teuer ist, setzt der Renderer das Bild aus gespeicherten Stücken zusammen.
+
+**Clip-Attribute.** Der Renderer liefert je Attributwert ein Bild oder ein Band (Musik heute: „Noten“ und „Noten und Stimmen“ als zwei Bilder des Notenbands). Der Editor zeigt das Bild, das zum Stil des Clips passt. Er weiß nicht, was die Werte bedeuten.
+
+**Abspielen.** Video wie heute. Audio mit demselben Abspielkopf, aber ohne Bild. Ohne Wiedergabe (Genom, Teilchen) springt der Abspielkopf nur, er läuft nicht.
+
+## 5. Spirale: Länge statt Streckung
+
+Bisher hat jede Spirale sechs Windungen, gleich wie lang die Sequenz ist. Danach (entschieden 26.11.):
+
+- **Der Radius bleibt immer gleich, nur die Zahl der Windungen steigt mit der Länge.** Jede Art legt fest, wie viel auf eine Windung geht (`per_turn`): Film 10 min, Musik 2 min, EKG 5 min, Genom 3000 Basen, Lichtkurve 10 Umläufe, Teilchen 10 000 Ereignisse.
+- Die Spur beginnt außen wie bisher. Eine kurze Sequenz hat nur ein, zwei Windungen und endet weit außen; die Mitte bleibt dann leer.
+- Der Abstand der Windungen bleibt gleich, solange sie Platz haben. Ab etwa sechs Windungen wird er enger, damit auch Sunrise (94 min, gut neun Windungen) in denselben Kreis passt.
+- Icons, Karten und die Rolle im Editor zeigen dieselbe Spirale; ein Klick trifft weiterhin die Stelle.
+
+## 6. Stufen
+
+| | Was | Fertig, wenn |
+|---|---|---|
+| 0 | `kinds/*.yaml`, `/api/kinds`; Web, API und Worker lesen dieselben Arten | die drei Kopien der Liste sind weg, Tests grün |
+| 1 | Datenmodell: `source_assets.kind`, Einheiten, `source_parts`, Clipbilder mit `breaks`; Migration der bestehenden Filme | alle Filme gehen wie vorher; Tests der Migration auf PostgreSQL |
+| 2 | Editor allgemein: Positionen in der Einheit der Art, Teilstellen aus `breaks`, Clip-Attribute aus der Art, Abspielen nach `playback` | ein Film sieht genau aus wie vorher (Bildvergleich), Live-Test in drei Browsern |
+| 3 | Worker: Renderer-Register; Musik und Genom als erste Arten (aus `tools/werkstatt` übernommen); Einlesen aus `data/sequenzen` | Goldberg und Mitochondrium als Rohsequenzen, Standard-Dokumente, Clipgrenzen verschiebbar, neue Bilder entstehen |
+| 4 | EKG, Gravitationswelle, Lichtkurve, Teilchen | alle 40 Beispiele als Dokumente |
+| 5 | Spirale nach Länge (Abschnitt 5), auch für Filme | gleicher Radius, Windungen nach Länge; Klick auf die Rolle trifft die Stelle |
+| 6 | Werkstatt entfernen: Buchansicht, `/werkstatt-daten`, `workshop_forms` (vorher in Dokumente übernommen) | nichts verweist mehr darauf |
+
+Stufen 0 bis 2 ändern nichts Sichtbares an den Filmen. Das ist Absicht: Erst wenn der Film über den allgemeinen Weg läuft, kommt die zweite Art dazu.
+
+## 7. Entschieden (26.11.2026)
+
+1. **Mehrteilige Werke** wie die Eroica sind **eine** Rohsequenz aus mehreren Teilen.
+2. **Teilchen:** Die Ordnung nach Masse gehört zur Rohsequenz.
+3. **Spirale:** gleicher Radius, die Zahl der Windungen wächst mit der Länge; Maßstab je Art wie in Abschnitt 5.
+4. **Noten und Aufnahme** gehören fest zusammen: eine Rohsequenz. Die Noten sind eine Information vorab für die Analyse (Takte, Stimmen, Tonart), keine eigene Rohsequenz.
+5. **Die Arten sind vorerst statisch** im Programm festgelegt. Dynamisch (Plugins, Anlegen in der App) kommt später, wenn es gebraucht wird; jetzt nicht. Abschnitt 2 beschreibt das Ziel, gebaut wird zunächst nur die feste Liste an einer Stelle.

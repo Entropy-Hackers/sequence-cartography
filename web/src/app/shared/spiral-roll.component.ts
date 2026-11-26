@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { HierarchySection } from '../core/models';
-import { ROLL_GEOMETRY, spiralFraction, spiralGaps, spiralPath, spiralPoint } from './spiral';
+import { ROLL_GEOMETRY, spiralBox, spiralFraction, spiralGaps, spiralPath, spiralPoint } from './spiral';
+
+const BOX = spiralBox();
 
 let instances = 0;
 
@@ -19,7 +21,8 @@ const MARK_SHARE = 20 / 72;
     <svg
       class="roll"
       [class.seekable]="seekable()"
-      [attr.viewBox]="'0 0 ' + size + ' ' + size"
+      [attr.viewBox]="box.x + ' ' + box.y + ' ' + box.width + ' ' + box.height"
+      preserveAspectRatio="none"
       role="img"
       [attr.aria-label]="label()"
       (click)="onClick($event)"
@@ -85,6 +88,7 @@ export class SpiralRollComponent {
   readonly seek = output<number>();
 
   protected readonly size = ROLL_GEOMETRY.size;
+  protected readonly box = BOX;
   protected readonly band = ROLL_GEOMETRY.band;
   protected readonly track = spiralPath(0, 1);
   protected readonly maskId = `roll-gaps-${++instances}`;
@@ -126,8 +130,8 @@ export class SpiralRollComponent {
     if (!this.seekable() || box.width <= 0 || this.length() <= 0) {
       return;
     }
-    const x = ((event.clientX - box.left) / box.width) * this.size;
-    const y = ((event.clientY - box.top) / box.height) * this.size;
+    const x = BOX.x + ((event.clientX - box.left) / box.width) * BOX.width;
+    const y = BOX.y + ((event.clientY - box.top) / box.height) * BOX.height;
     this.seek.emit(Math.round(spiralFraction(x, y) * this.length()));
   }
 }
