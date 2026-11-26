@@ -119,6 +119,10 @@ export interface CharacterAttributes {
   clipView?: ClipView;
   /** A clip's height in pt -- the clip equivalent of the text size. */
   clipSize?: number;
+  /** A clip of another kind than film: what is chosen for each of its
+   * kind's attributes (core/kinds.ts), e.g. {noten: 'stimmen'}; what is
+   * not chosen is the first option. */
+  variant?: Record<string, string>;
 }
 
 export interface ParagraphAttributes {
@@ -146,14 +150,15 @@ export interface ParagraphAttributes {
 export type TextStyleAttributes = CharacterAttributes & ParagraphAttributes;
 export type ClipStyleAttributes = CharacterAttributes;
 
+
 export const CHARACTER_KEYS: (keyof CharacterAttributes)[] = [
   'font', 'size', 'color', 'highlightColor', 'bold', 'italic', 'underline', 'strikethrough',
-  'letterSpacing', 'wordSpacing', 'clipView', 'clipSize',
+  'letterSpacing', 'wordSpacing', 'clipView', 'clipSize', 'variant',
 ];
 export const TEXT_CHARACTER_KEYS: (keyof CharacterAttributes)[] = [
   'font', 'size', 'color', 'highlightColor', 'bold', 'italic', 'underline', 'strikethrough', 'letterSpacing', 'wordSpacing',
 ];
-export const CLIP_CHARACTER_KEYS: (keyof CharacterAttributes)[] = ['clipView', 'clipSize', 'wordSpacing'];
+export const CLIP_CHARACTER_KEYS: (keyof CharacterAttributes)[] = ['clipView', 'clipSize', 'wordSpacing', 'variant'];
 export const PARAGRAPH_KEYS: (keyof ParagraphAttributes)[] = ['align', 'indent', 'lineSpacing', 'spaceBefore', 'spaceAfter', 'outlineLevel'];
 
 export function pickAttributes<T extends object>(attributes: T, keys: string[]): Partial<T> {
@@ -332,6 +337,9 @@ export interface OmTile {
   sceneIndex: number;
   startMs: number;
   endMs: number;
+  /** The range of the raw sequence it shows. */
+  sourceStart: number;
+  sourceEnd: number;
   /** Where a line may divide its picture, like a word between syllables,
    * in the picture's pixels, 0 and its width included: between a film's
    * keyframe columns, at a piece's bar lines, ... */

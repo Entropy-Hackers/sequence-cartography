@@ -162,7 +162,8 @@ def missing_pictures(session, revision: SequenceRevision) -> dict[uuid.UUID, lis
             SourceDerivative.source_id.in_(list(wanted)), SourceDerivative.kind == DerivativeKind.OM_TILE
         )
     ):
-        there.setdefault(source_id, set()).add((extra.get("start_ms"), extra.get("end_ms")))
+        if not extra.get("variant"):  # drawn with other choices than the first: not the clip's own picture
+            there.setdefault(source_id, set()).add((extra.get("start_ms"), extra.get("end_ms")))
     missing = {s: sorted(ranges - there.get(s, set())) for s, ranges in wanted.items()}
     return {s: ranges for s, ranges in missing.items() if ranges}
 
@@ -197,6 +198,29 @@ def order_pictures(session, revision: SequenceRevision) -> tuple[list[AnalysisRu
             waiting_for.append(run)
     session.flush()
     return waiting_for, new
+
+
+def order_variants(session, revision: SequenceRevision, wanted: list[tuple[int, int, str]]) -> list[AnalysisRun]:
+    """Pictures of clips drawn with other choices than their kind's first
+    (docs/konzept-sequenzarten.md: a clip's attributes), (source start,
+    source end, variant) -- only of ranges the document shows and of raw
+    sequences of another kind than film. Returns the new runs."""
+    shown: dict[uuid.UUID, set] = {}
+    for clip in clips_of(revision):
+        shown.setdefault(uuid.UUID(clip.source), set()).add((clip.source_start, clip.source_end))
+    new = []
+    for source_id, ranges in shown.items():
+        source = session.get(SourceAsset, source_id)
+        if source is None or source.kind == "movie":
+            continue
+        there = {(d.extra.get("start_ms"), d.extra.get("end_ms"), d.extra.get("variant")) for d in source.derivatives if d.kind == DerivativeKind.OM_TILE}
+        left = sorted({(a, b, v) for a, b, v in wanted if (a, b) in ranges and v and (a, b, v) not in there})
+        if left:
+            run = AnalysisRun(source_id=source_id, kind="clip_render", params={"ranges": [], "variants": [list(x) for x in left]}, status=AnalysisStatus.WAITING)
+            session.add(run)
+            new.append(run)
+    session.flush()
+    return new
 
 
 # ---- what is used ----

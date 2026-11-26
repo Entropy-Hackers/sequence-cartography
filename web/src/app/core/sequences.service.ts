@@ -41,8 +41,9 @@ export class SequencesService {
   }
 
   /** Has the pictures drawn this document's clips lack; the runs to wait for. */
-  async orderPictures(sequenceId: string): Promise<string[]> {
-    return (await firstValueFrom(this.http.post<{ picture_runs: string[] }>(`${API_BASE}/sequences/${sequenceId}/clips/pictures`, {}))).picture_runs;
+  /** `variants`: clips drawn with other choices, [source start, source end, variant]. */
+  async orderPictures(sequenceId: string, variants: [number, number, string][] = []): Promise<string[]> {
+    return (await firstValueFrom(this.http.post<{ picture_runs: string[] }>(`${API_BASE}/sequences/${sequenceId}/clips/pictures`, { variants }))).picture_runs;
   }
 
   /** A second document with the same content, in the same project. */

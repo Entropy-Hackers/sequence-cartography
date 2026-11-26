@@ -1268,3 +1268,17 @@ fieldset.style-section {
   flex: 1;
   min-width: 0;
 }
+
+// a clip attribute of its kind (core/kinds.ts), e.g. Noten
+.attribute {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  font-size: 12px;
+
+  select {
+    flex: 1;
+    min-width: 0;
+  }
+}

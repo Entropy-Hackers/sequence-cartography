@@ -24,3 +24,8 @@ def test_as_json_is_plain():
     assert data[0]["unit"] == {"base": "ms", "show": "time", "name": ""}
     assert data[0]["attributes"][0]["options"][0] == ["om", "OM-Image"]
     assert BY_ID["music"].per_turn == 120_000
+
+
+def test_music_offers_what_its_pictures_have():
+    music = BY_ID["music"]
+    assert [(a.id, [o for o, _ in a.options]) for a in music.attributes] == [("noten", ["noten", "stimmen", "klang"]), ("harmonie", ["kreis", "uhr"])]
