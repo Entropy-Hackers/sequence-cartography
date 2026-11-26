@@ -19,6 +19,10 @@ export interface Kind {
   playback: 'video' | 'audio' | 'none';
   /** How much goes on one winding of the spiral, in its unit. */
   per_turn: number;
+  /** How high a clip is drawn to begin with, px. */
+  clip_size: number;
+  /** The shortest clip, in its unit. */
+  min_clip: number;
   /** What a clip can be set to; options are [value, label]. */
   attributes: { id: string; label: string; options: [string, string][] }[];
 }
@@ -30,7 +34,27 @@ export const kinds = loaded.asReadonly();
 
 /** A kind that isn't known (yet) is shown under its id. */
 export function kindOf(id: string): Kind {
-  return loaded().find((k) => k.id === id) ?? { id, name: id, one: 'Sequenz', many: 'Sequenzen', icon: 'folder', unit: { base: 'ms', show: 'time', name: '' }, playback: 'none', per_turn: 1, attributes: [] };
+  return loaded().find((k) => k.id === id) ?? { id, name: id, one: 'Sequenz', many: 'Sequenzen', icon: 'folder', unit: { base: 'ms', show: 'time', name: '' }, playback: 'none', per_turn: 1, clip_size: 42, min_clip: 200, attributes: [] };
+}
+
+/** A position as its kind writes it: "12:05" or "1:02:05", "Base 3.307",
+ * "Umlauf 3,25", "Ereignis 17". `exact`: seconds with hundredths. */
+export function formatPosition(kind: Kind, position: number, exact = false): string {
+  const { show, name } = kind.unit;
+  if (show === 'count') {
+    return `${name} ${(Math.floor(position) + 1).toLocaleString('de')}`;
+  }
+  if (show === 'fraction') {
+    return `${name} ${(Math.floor(position / 10) / 100 + 1).toLocaleString('de', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+  if (exact) {
+    return `${(position / 1000).toLocaleString('de', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} s`;
+  }
+  const total = Math.max(0, Math.round(position / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = String(total % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
 }
 
 /** Projects in the order of their kinds, then by name. */

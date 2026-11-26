@@ -844,6 +844,12 @@
     border-radius: 8px;
     background: black;
   }
+
+  // sound only: the controls, no black picture
+  &.sound video {
+    height: 40px;
+    background: none;
+  }
 }
 
 .position-readout {

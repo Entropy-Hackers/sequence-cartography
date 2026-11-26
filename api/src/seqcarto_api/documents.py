@@ -8,6 +8,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 from seqcarto_core import Clip, clips
+from seqcarto_core.kinds import BY_ID
 from sqlalchemy import select
 
 from .models import (
@@ -50,11 +51,15 @@ DEFAULT_PARAGRAPH_STYLES = (
 )
 
 
-def seed_default_styles(session, sequence: Sequence) -> dict[tuple[str, str], ParagraphStyle]:
-    """(target, name) -> style."""
+def seed_default_styles(session, sequence: Sequence, clip_size: int = 42) -> dict[tuple[str, str], ParagraphStyle]:
+    """(target, name) -> style. `clip_size`: its kind's clip height; the
+    three clip styles are made in proportion to it."""
     styles = {}
     for name, attributes in DEFAULT_CHARACTER_STYLES:
-        styles["character", name] = ParagraphStyle(sequence_id=sequence.id, target="character", name=name, attributes=dict(attributes))
+        attributes = dict(attributes)
+        if "clipSize" in attributes:
+            attributes["clipSize"] = round(attributes["clipSize"] * clip_size / 42)
+        styles["character", name] = ParagraphStyle(sequence_id=sequence.id, target="character", name=name, attributes=attributes)
     session.add_all(styles.values())
     session.flush()
     for name, attributes in DEFAULT_PARAGRAPH_STYLES:
@@ -97,13 +102,18 @@ def free_title(session, project_id: uuid.UUID, filename: str) -> str:
     return title
 
 
-def create_document(session, source: SourceAsset, title: str, *, cuts: list[int] | None = None, title_paragraph: bool = False) -> Sequence:
+def create_document(
+    session, source: SourceAsset, title: str, *, cuts: list[int] | None = None, title_paragraph: bool = False,
+    paragraphs: list[tuple[int, str, str | None]] = (),
+) -> Sequence:
     """The whole raw sequence as one placement, cut where the automatic
-    analysis cuts it."""
+    analysis cuts it. `paragraphs`: where the analysis proposes them, as
+    (position, text, paragraph style or None) -- a chapter as a heading,
+    a stretch of a recording as plain text; in order."""
     sequence = Sequence(project_id=source.project_id, title=title, profile=source.profile, hierarchy_profile={})
     session.add(sequence)
     session.flush()
-    styles = seed_default_styles(session, sequence)
+    styles = seed_default_styles(session, sequence, BY_ID[source.kind].clip_size if source.kind in BY_ID else 42)
     revision = SequenceRevision(sequence_id=sequence.id)
     session.add(revision)
     session.flush()
@@ -120,7 +130,15 @@ def create_document(session, source: SourceAsset, title: str, *, cuts: list[int]
         session.add(StructureTag(
             revision_id=revision.id, at=0, ordinal=0, level=1, title=title, origin="manual", style_id=styles["paragraph", "Title"].id,
         ))
-    session.add(StructureTag(revision_id=revision.id, at=0, ordinal=1 if title_paragraph else 0, level=1, title="", origin="manual"))
+    ordinal = {0: 1 if title_paragraph else 0}
+    if not paragraphs or paragraphs[0][0] != 0:
+        session.add(StructureTag(revision_id=revision.id, at=0, ordinal=ordinal[0], level=1, title="", origin="manual"))
+        ordinal[0] += 1
+    for at, text, style in paragraphs:
+        n = ordinal.get(at, 0)
+        ordinal[at] = n + 1
+        style_id = styles["paragraph", style].id if style else None
+        session.add(StructureTag(revision_id=revision.id, at=at, ordinal=n, level=1, title=text, origin="analysis", style_id=style_id))
     sequence.current_revision_id = revision.id
     session.flush()
     return sequence

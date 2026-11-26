@@ -1,0 +1,35 @@
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+from seqcarto_video.compose import Word, breaks_of, compose, plan
+
+
+def word(tmp: Path, start, end, width, breaks, shade):
+    path = tmp / f"w{start}.png"
+    cv2.imwrite(str(path), np.full((10, width, 3), shade, np.uint8))
+    return Word(start, end, path, tuple(breaks))
+
+
+def test_a_clip_is_put_together_from_the_words_it_runs_over(tmp_path):
+    words = [word(tmp_path, 0, 100, 200, [0, 100, 200], 10), word(tmp_path, 100, 150, 300, [0, 150, 300], 200)]
+    assert [(w.start, a, b) for w, a, b in plan(words, 50, 125)] == [(0, 100.0, 200.0), (100, 0.0, 150.0)]
+    extra = compose(words, 50, 125, tmp_path / "out.webp")
+    img = cv2.imread(str(tmp_path / "out.webp"), cv2.IMREAD_GRAYSCALE)
+    assert img.shape == (10, 250)
+    assert img[:, :95].mean() < 40 and img[:, 105:].mean() > 170  # the first word's end, then the second's beginning
+    assert extra == {"start_ms": 50, "end_ms": 125, "breaks": [0, 100, 250], "height": 10}
+
+
+def test_it_keeps_the_words_places_to_divide_inside_the_range(tmp_path):
+    w = word(tmp_path, 0, 90, 900, [0, 300, 600, 900], 0)
+    assert breaks_of(plan([w], 0, 90)) == [0, 300, 600, 900]
+    assert breaks_of(plan([w], 10, 70)) == [0, 200, 500, 600]
+
+
+def test_a_tiny_range_still_has_a_picture(tmp_path):
+    w = word(tmp_path, 0, 10_000, 100, [0, 100], 0)
+    extra = compose([w], 5000, 5001, tmp_path / "t.webp")
+    assert cv2.imread(str(tmp_path / "t.webp")).shape[1] >= 1
+    assert extra["breaks"][0] == 0 and extra["breaks"][-1] >= 1
