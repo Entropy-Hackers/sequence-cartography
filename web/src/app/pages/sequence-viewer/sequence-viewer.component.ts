@@ -112,6 +112,8 @@ interface TileLook {
   width: number;
   /** Where a line may divide it, as shown; none: it stays whole. */
   pieces: (ClipPiece & { x: number; width: number })[];
+  /** Where the picture shown may be divided, in its own pixels. */
+  breaks: number[];
   /** The picture shown: the clip's own, or the one drawn with the choices
    * of its style; null while that one is not drawn yet. */
   pictureId: string | null;
@@ -655,7 +657,7 @@ export class SequenceViewerComponent {
     for (const para of this.flowParagraphs()) {
       for (const item of para.items) {
         if (item.kind === 'clip' && para.headingTag) {
-          map.set(item.tile.derivativeId, para.headingTag);
+          map.set(item.tile.key, para.headingTag);
         }
       }
     }
@@ -714,7 +716,7 @@ export class SequenceViewerComponent {
   }
 
   protected trackFlowItem(item: FlowItem): string {
-    return item.kind === 'clip' ? `clip:${item.tile.derivativeId}` : `cut:${this.tagKey(item.tag)}`;
+    return item.kind === 'clip' ? `clip:${item.tile.key}` : `cut:${this.tagKey(item.tag)}`;
   }
 
   /** Identifies a tag across revision forks (ids are regenerated on every
@@ -2081,7 +2083,7 @@ export class SequenceViewerComponent {
     }
     const clips = Array.from(root.querySelectorAll<HTMLElement>('.flow-clip')).filter((el) => range.intersectsNode(el));
     const tiles = clips
-      .map((el) => this.omTiles().find((t) => t.derivativeId === el.dataset['derivativeId']))
+      .map((el) => this.omTiles().find((t) => t.key === el.dataset['clipKey']))
       .filter((t): t is OmTile => !!t);
     if (!tiles.length) {
       return null;
@@ -2093,7 +2095,10 @@ export class SequenceViewerComponent {
       .map((el) => this.tagByKey(el.dataset['key']!))
       .filter((t): t is StructureTag => !!t && t.at >= start && t.at <= end)
       .map((t) => t.id);
-    return { projectId: this.projectId, sequenceId: sequence.id, revisionId: sequence.current_revision_id, start, end, tags };
+    const features = sequence.features
+      .filter((f) => f.start < end && (f.end ?? f.start + 1) > start)
+      .map(({ type, start, end, properties, style_id }) => ({ type, start, end, properties, style_id }));
+    return { projectId: this.projectId, sequenceId: sequence.id, revisionId: sequence.current_revision_id, start, end, tags, features };
   }
 
   private static readonly STRETCH_TYPE = 'application/x-seqcarto-stretch';
@@ -2194,13 +2199,7 @@ export class SequenceViewerComponent {
         return;
       }
     }
-    const ctx = this.caretContext();
-    const [at, ordinal] =
-      ctx?.kind === 'gap' || ctx?.kind === 'end'
-        ? [ctx.at, ctx.ordinal]
-        : ctx?.kind === 'title' || ctx?.kind === 'cut'
-          ? [ctx.tag.at, ctx.tag.ordinal + 1]
-          : [this.insertionPoint(), null];
+    const [at, ordinal] = this.insertionPlace();
     await this.editClips('Einfügen', (id, rev) => this.sequencesService.pasteStretch(id, rev, at, ordinal, stretch), at);
   }
 
@@ -2294,6 +2293,17 @@ export class SequenceViewerComponent {
     return this.clipHere()?.end ?? this.sequence()?.current_revision?.length ?? 0;
   }
 
+  /** Where something put in at the caret goes: the position, and the
+   * texts there it follows (those before `ordinal`; null: all of them). */
+  private insertionPlace(): [number, number | null] {
+    const ctx = this.caretContext();
+    return ctx?.kind === 'gap' || ctx?.kind === 'end'
+      ? [ctx.at, ctx.ordinal]
+      : ctx?.kind === 'title' || ctx?.kind === 'cut'
+        ? [ctx.tag.at, ctx.tag.ordinal + 1]
+        : [this.insertionPoint(), null];
+  }
+
   /** A raw sequence of any kind, from any of one's projects, into the
    * document: mixing (docs/konzept-sequenzarten.md). */
   protected async insertRawSequence(): Promise<void> {
@@ -2309,8 +2319,8 @@ export class SequenceViewerComponent {
     if (!sourceId) {
       return;
     }
-    const at = this.insertionPoint();
-    await this.editClips('Rohsequenz einfügen', (id, rev) => this.sequencesService.insertRawSequence(id, rev, at, sourceId), at);
+    const [at, ordinal] = this.insertionPlace();
+    await this.editClips('Rohsequenz einfügen', (id, rev) => this.sequencesService.insertRawSequence(id, rev, at, ordinal, sourceId), at);
   }
 
   protected async joinClipsAtCaret(): Promise<void> {
@@ -2342,12 +2352,12 @@ export class SequenceViewerComponent {
    * their place. */
   private async drawMissingClips(): Promise<void> {
     const missing = this.omTiles().filter((t) => isPending(t) && !this.ordered.has(t.derivativeId));
-    const variants = new Map<string, [number, number, string]>();
+    const variants = new Map<string, [number, number, string, string]>();
     for (const tile of this.omTiles()) {
       const variant = this.tileLook(tile).missingVariant;
-      const key = `${tile.sourceStart}-${tile.sourceEnd}|${variant}`;
+      const key = `${tile.sourceId}:${tile.sourceStart}-${tile.sourceEnd}|${variant}`;
       if (variant && !this.ordered.has(key)) {
-        variants.set(key, [tile.sourceStart, tile.sourceEnd, variant]);
+        variants.set(key, [tile.sourceStart, tile.sourceEnd, variant, tile.sourceId]);
       }
     }
     const sequence = this.sequence();
@@ -2469,7 +2479,9 @@ export class SequenceViewerComponent {
     if (!this.pictureHeight().has(tile.sourceId) && img.naturalWidth > 0 && !isPending(tile)) {
       // in the picture's own whole pixels, also when a smaller copy was sent
       // (whose width is rounded: the height worked back from it is not quite whole)
-      const height = Math.round((img.naturalHeight * (tile.breaks[tile.breaks.length - 1] - tile.breaks[0])) / img.naturalWidth);
+      // (from the picture shown: one drawn with the clip's choices has breaks of its own)
+      const breaks = this.tileLook(tile).breaks;
+      const height = Math.round((img.naturalHeight * (breaks[breaks.length - 1] - breaks[0])) / img.naturalWidth);
       this.pictureHeight.update((all) => new Map(all).set(tile.sourceId, height));
     }
   }
@@ -3221,8 +3233,8 @@ export class SequenceViewerComponent {
     const tiles: OmTile[] = [];
     for (const el of root.querySelectorAll<HTMLElement>('.flow-clip')) {
       if (range.intersectsNode(el)) {
-        const id = el.dataset['derivativeId'];
-        const tile = id ? this.omTiles().find((t) => t.derivativeId === id) : undefined;
+        const id = el.dataset['clipKey'];
+        const tile = id ? this.omTiles().find((t) => t.key === id) : undefined;
         if (tile) {
           tiles.push(tile);
         }
@@ -3272,7 +3284,7 @@ export class SequenceViewerComponent {
   }
 
   protected isClipSelected(tile: OmTile): boolean {
-    return this.clipSelection().some((t) => t.derivativeId === tile.derivativeId);
+    return this.clipSelection().some((t) => t.key === tile.key);
   }
 
   /** Navigate: this click only seeks, nothing is "selected". Edit: a plain
@@ -3294,7 +3306,7 @@ export class SequenceViewerComponent {
       // was instead, so clip + shift-clip didn't select the clips between
       const anchor = this.clipAnchor;
       const root = this.flowRoot()?.nativeElement;
-      const anchorEl = anchor && root?.querySelector<HTMLElement>(`.flow-clip[data-derivative-id="${anchor.derivativeId}"]`);
+      const anchorEl = anchor && root?.querySelector<HTMLElement>(`.flow-clip[data-clip-key="${anchor.key}"]`);
       const el = event.currentTarget as HTMLElement;
       if (anchorEl && anchorEl !== el) {
         const forward = !!(anchorEl.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
@@ -3522,8 +3534,8 @@ export class SequenceViewerComponent {
   private seekAtClientPoint(clientX: number, clientY: number): void {
     const el = document.elementFromPoint(clientX, clientY);
     const tileEl = (el as HTMLElement | null)?.closest<HTMLElement>('.flow-clip');
-    const derivativeId = tileEl?.dataset['derivativeId'];
-    const tile = derivativeId ? this.omTiles().find((t) => t.derivativeId === derivativeId) : undefined;
+    const key = tileEl?.dataset['clipKey'];
+    const tile = key ? this.omTiles().find((t) => t.key === key) : undefined;
     if (!tile || !tileEl) {
       return;
     }
@@ -4929,7 +4941,7 @@ export class SequenceViewerComponent {
   protected seekFromRoll(ms: number): void {
     this.seekTo(ms);
     const tile = this.omTiles().find((t) => t.startMs <= ms && ms < t.endMs);
-    const el = tile ? this.flowRoot()?.nativeElement.querySelector<HTMLElement>(`[data-derivative-id="${tile.derivativeId}"]`) : null;
+    const el = tile ? this.flowRoot()?.nativeElement.querySelector<HTMLElement>(`[data-clip-key="${tile.key}"]`) : null;
     if (el) {
       this.showOnPage(el.querySelector<HTMLElement>('.clip-part') ?? el);
     }
@@ -5458,7 +5470,7 @@ export class SequenceViewerComponent {
   private paragraphTiles(tag: StructureTag): OmTile[] {
     const key = this.tagKey(tag);
     return this.omTiles().filter((t) => {
-      const owner = this.tileParagraphTag().get(t.derivativeId);
+      const owner = this.tileParagraphTag().get(t.key);
       return owner && this.tagKey(owner) === key;
     });
   }
@@ -5746,7 +5758,7 @@ export class SequenceViewerComponent {
   /** How a clip looks: its paragraph style's clip values (from the
    * linked character style), then its own direct formatting on top. */
   private clipStyleForTile(tile: OmTile): ClipStyleAttributes {
-    const tag = this.tileParagraphTag().get(tile.derivativeId);
+    const tag = this.tileParagraphTag().get(tile.key);
     const linkedId = tag ? charStyleIdOf(tag, this.allStyles()) : null;
     const linked = linkedId ? this.allStyles().find((st) => st.id === linkedId)?.attributes : undefined;
     return { ...pickAttributes(linked ?? {}, CLIP_CHARACTER_KEYS), ...effectiveClipStyle(this.featureForTile(tile), this.allStyles()) };
@@ -5779,19 +5791,19 @@ export class SequenceViewerComponent {
     const heights = this.pictureHeight();
     const looks = new Map<string, TileLook>();
     for (const tile of this.omTiles()) {
-      looks.set(tile.derivativeId, this.computeTileLook(tile, heights.get(tile.sourceId) ?? null));
+      looks.set(tile.key, this.computeTileLook(tile, heights.get(tile.sourceId) ?? null));
     }
     return looks;
   });
 
   private tileLook(tile: OmTile): TileLook {
-    return this.tileLooks().get(tile.derivativeId) ?? this.computeTileLook(tile, this.pictureHeight().get(tile.sourceId) ?? null);
+    return this.tileLooks().get(tile.key) ?? this.computeTileLook(tile, this.pictureHeight().get(tile.sourceId) ?? null);
   }
 
   private computeTileLook(tile: OmTile, height: number | null): TileLook {
     const look = this.clipStyleForTile(tile);
     const size = look.clipSize ?? this.tileKind(tile).clip_size;
-    const tag = this.tileParagraphTag().get(tile.derivativeId);
+    const tag = this.tileParagraphTag().get(tile.key);
     const pt = (tag ? this.effectiveStyle(tag).lineSpacing : undefined) ?? DEFAULT_LINE_SPACING_PT;
     const variant = variantKey(look.variant, this.clipAttributesOf(tile));
     const drawn = variant ? this.variantPictures().get(`${tile.sourceId}:${tile.sourceStart}-${tile.sourceEnd}|${variant}`) : undefined;
@@ -5804,6 +5816,7 @@ export class SequenceViewerComponent {
       lineSpacingPx: (pt * PT_TO_PX) / 2,
       width: scale * total,
       pieces: breaks.length > 2 && height !== null ? piecesOf(breaks).map((p) => ({ ...p, x: scale * total * p.from, width: scale * total * (p.to - p.from) })) : [],
+      breaks,
       pictureId: !variant ? (isPending(tile) ? null : tile.derivativeId) : (drawn?.id ?? null),
       missingVariant: variant && !drawn && !isPending(tile) ? variant : null,
     };

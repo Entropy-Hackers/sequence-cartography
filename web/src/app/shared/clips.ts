@@ -88,11 +88,17 @@ export function omTilesOf(placements: Use[], derivatives: SourceDerivative[] | R
       }
     }
   }
+  const seen = new Map<string, number>();
   return clipsOf(placements).map((clip, sceneIndex) => {
     const range = `${clip.source_start}-${clip.source_end}`;
     const picture = drawn.get(`${Array.isArray(derivatives) ? '' : clip.source}:${range}`);
+    const derivativeId = picture?.id ?? `${PENDING}${clip.source}:${range}`;
+    const repeat = seen.get(derivativeId) ?? 0;
+    seen.set(derivativeId, repeat + 1);
     return {
-      derivativeId: picture?.id ?? `${PENDING}${clip.source}:${range}`,
+      // a document may show the same range twice (pasted, inserted again)
+      key: repeat ? `${derivativeId}#${repeat + 1}` : derivativeId,
+      derivativeId,
       sceneIndex,
       startMs: clip.start,
       endMs: clip.end,

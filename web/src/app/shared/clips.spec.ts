@@ -40,6 +40,11 @@ describe('omTilesOf', () => {
     expect(tiles.map((t) => [t.derivativeId, t.sourceId, t.startMs])).toEqual([['fromA', 'a', 0], ['fromB', 'b', 10]]);
   });
 
+  it('tells apart the same range shown twice: one picture, two clips', () => {
+    const tiles = omTilesOf([use(0, 4000), use(0, 4000), use(0, 4000)], [picture('a', 0, 4000)]);
+    expect(tiles.map((t) => [t.derivativeId, t.key])).toEqual([['a', 'a'], ['a', 'a#2'], ['a', 'a#3']]);
+  });
+
   it('counts positions in the document, not in the film', () => {
     expect(omTilesOf([use(5000, 9000, 6000)], []).map((t) => [t.startMs, t.endMs])).toEqual([[0, 1000], [1000, 4000]]);
   });

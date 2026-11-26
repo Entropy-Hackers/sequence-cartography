@@ -49,10 +49,16 @@ def _previews(session, project_ids) -> dict[uuid.UUID, list[dict]]:
         .where(SourceAsset.project_id.in_(project_ids), SourceDerivative.kind == DerivativeKind.ICON)
         .order_by(SourceAsset.created_at.desc(), SourceDerivative.created_at.desc())
     ).all()
+    by_length = lambda extra: bool(((extra or {}).get("geometry") or {}).get("by_length"))  # noqa: E731
     for project_id, d in rows:
         mine = found.setdefault(project_id, [])
-        if len(mine) < MOST_PREVIEWS and all(m["source_id"] != str(d.source_id) for m in mine):
-            mine.append({"id": str(d.id), "source_id": str(d.source_id), "kind": d.kind.value, "url": "", "extra": d.extra})
+        entry = {"id": str(d.id), "source_id": str(d.source_id), "kind": d.kind.value, "url": "", "extra": d.extra}
+        there = next((i for i, m in enumerate(mine) if m["source_id"] == entry["source_id"]), None)
+        if there is None:
+            if len(mine) < MOST_PREVIEWS:
+                mine.append(entry)
+        elif by_length(d.extra) and not by_length(mine[there]["extra"]):  # the spiral by length, made with the other
+            mine[there] = entry
     return found
 
 
