@@ -3,7 +3,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from seqcarto_video.compose import Word, breaks_of, compose, plan
+from seqcarto_video.compose import Word, breaks_of, compose, parse_variant, plan
 
 
 def word(tmp: Path, start, end, width, breaks, shade):
@@ -33,3 +33,21 @@ def test_a_tiny_range_still_has_a_picture(tmp_path):
     extra = compose([w], 5000, 5001, tmp_path / "t.webp")
     assert cv2.imread(str(tmp_path / "t.webp")).shape[1] >= 1
     assert extra["breaks"][0] == 0 and extra["breaks"][-1] >= 1
+
+
+def test_a_clip_is_drawn_with_other_choices(tmp_path):
+    def band(name, h, shade):
+        path = tmp_path / f"{name}.png"
+        cv2.imwrite(str(path), np.full((h, 100, 3), shade, np.uint8))
+        return path
+
+    bands = (("noten", "noten", band("n1", 6, 10)), ("noten", "klang", band("n2", 6, 250)), ("streifen", "spektrum", band("s", 4, 120)))
+    w = Word(0, 100, band("whole", 10, 10), (0, 100), bands)
+    assert parse_variant("noten=klang;x=y") == {"noten": "klang", "x": "y"} and parse_variant("") == {}
+    extra = compose([w], 0, 100, tmp_path / "v.webp", "noten=klang")
+    img = cv2.imread(str(tmp_path / "v.webp"), cv2.IMREAD_GRAYSCALE)
+    assert img.shape == (10, 100) and img[:6].mean() > 200 and abs(img[6:].mean() - 120) < 10
+    assert extra["variant"] == "noten=klang"
+    # an option it doesn't know: the first
+    compose([w], 0, 100, tmp_path / "u.webp", "noten=nichts")
+    assert cv2.imread(str(tmp_path / "u.webp"), cv2.IMREAD_GRAYSCALE)[:6].mean() < 40

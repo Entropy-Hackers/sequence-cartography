@@ -12,6 +12,7 @@ is deliberately out of scope for this slice -- see the plan's M2 notes.
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import os
 import uuid
@@ -174,21 +175,29 @@ def render_clips(self, analysis_run_id: str) -> None:
         _publish_run(run)
 
         there = {
-            (d.extra["start_ms"], d.extra["end_ms"]) for d in source.derivatives if d.kind == DerivativeKind.OM_TILE
+            (d.extra["start_ms"], d.extra["end_ms"]) for d in source.derivatives if d.kind == DerivativeKind.OM_TILE and not d.extra.get("variant")
         }
         wanted = [(a, b) for a, b in map(tuple, run.params["ranges"]) if (a, b) not in there]
         out_dir = storage_root() / "sources" / str(source.project_id) / str(source.id) / "clips" / str(run.id)
         if source.kind != "movie":
             # other kinds: put together from the pictures their analysis drew per word
             words = [
-                Word(d.extra["start_ms"], d.extra["end_ms"], resolve_storage_key(d.storage_key), tuple(d.extra["breaks"]))
+                Word(
+                    d.extra["start_ms"], d.extra["end_ms"], resolve_storage_key(d.storage_key), tuple(d.extra["breaks"]),
+                    tuple((key.split("-", 1)[0], key.split("-", 1)[1], resolve_storage_key(path)) for key, path in (d.extra.get("bands") or {}).items()),
+                )
                 for d in source.derivatives
                 if d.kind == DerivativeKind.OM_TILE and d.extra.get("base")
             ]
-            for a, b in wanted:
-                path = out_dir / f"{a}-{b}.webp"
-                extra = compose(words, a, b, path)
+            there = {(d.extra.get("start_ms"), d.extra.get("end_ms"), d.extra.get("variant") or "") for d in source.derivatives if d.kind == DerivativeKind.OM_TILE}
+            asked = [(a, b, "") for a, b in wanted] + [tuple(v) for v in run.params.get("variants", [])]
+            for a, b, variant in asked:
+                if (a, b, variant) in there:
+                    continue
+                path = out_dir / (f"{a}-{b}-{hashlib.sha1(variant.encode()).hexdigest()[:10]}.webp" if variant else f"{a}-{b}.webp")
+                extra = compose(words, a, b, path, variant)
                 session.add(SourceDerivative(source_id=source.id, kind=DerivativeKind.OM_TILE, storage_key=path.relative_to(storage_root()).as_posix(), extra={**extra, "on_demand": True}))
+                there.add((a, b, variant))
             wanted = []
         video_path = resolve_storage_key(source.storage_key) if wanted else None
         fps = video_fps(video_path) if wanted else 0

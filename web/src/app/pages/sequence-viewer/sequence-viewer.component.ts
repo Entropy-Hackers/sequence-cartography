@@ -9,7 +9,7 @@ import { applyRunPatch, clearRunKeys, normalizeRuns, removeRange, runsEqual, sli
 import { OutlinePanelComponent } from './outline-panel.component';
 import { UndoEntry, UndoHistory } from './undo-history';
 import { formatPosition, kindOf, KindsService } from '../../core/kinds';
-import { ClipPiece, isPending, omTilesOf, pieceAt, piecesOf } from '../../shared/clips';
+import { ClipPiece, isPending, omTilesOf, pictureBreaks, pieceAt, piecesOf, variantKey, variantPictures } from '../../shared/clips';
 import { paragraphStarts, spiralPictureId } from '../../shared/spiral';
 import {
   AnalysisRun,
@@ -107,6 +107,11 @@ interface TileLook {
   width: number;
   /** Where a line may divide it, as shown; none: it stays whole. */
   pieces: (ClipPiece & { x: number; width: number })[];
+  /** The picture shown: the clip's own, or the one drawn with the choices
+   * of its style; null while that one is not drawn yet. */
+  pictureId: string | null;
+  /** Choices whose picture is still to be drawn, "a=x;b=y". */
+  missingVariant: string | null;
 }
 
 /** Classes that change only how something looks, never where it is. */
@@ -263,6 +268,9 @@ export class SequenceViewerComponent {
   protected readonly kind = computed(() => kindOf(this.source()?.kind ?? 'movie'));
   protected readonly formatPosition = (position: number): string => formatPosition(this.kind(), position);
   protected readonly exactPosition = computed(() => formatPosition(this.kind(), this.positionMs(), true));
+  /** What a clip of this kind can be set to (a film's view is set apart). */
+  protected readonly clipAttributes = computed(() => (this.kind().id === 'movie' ? [] : this.kind().attributes.filter((a) => a.options.length > 1)));
+  private readonly variantPictures = computed(() => variantPictures(this.source()?.derivatives ?? []));
   protected readonly positionMs = signal(0);
   protected readonly caretContext = signal<CaretContext>(null);
   /** A clip (or contiguous range of clips) selected for clip formatting --
@@ -704,7 +712,7 @@ export class SequenceViewerComponent {
       document.addEventListener('scroll', this.onBookScrollListener, true);
     });
     effect(() => {
-      if (this.omTiles().some(isPending)) {
+      if (this.omTiles().some(isPending) || [...this.tileLooks().values()].some((l) => l.missingVariant)) {
         untracked(() => void this.drawMissingClips());
       }
     });
@@ -2052,17 +2060,26 @@ export class SequenceViewerComponent {
    * their place. */
   private async drawMissingClips(): Promise<void> {
     const missing = this.omTiles().filter((t) => isPending(t) && !this.ordered.has(t.derivativeId));
+    const variants = new Map<string, [number, number, string]>();
+    for (const tile of this.omTiles()) {
+      const variant = this.tileLook(tile).missingVariant;
+      const key = `${tile.sourceStart}-${tile.sourceEnd}|${variant}`;
+      if (variant && !this.ordered.has(key)) {
+        variants.set(key, [tile.sourceStart, tile.sourceEnd, variant]);
+      }
+    }
     const sequence = this.sequence();
     const source = this.source();
-    if (!missing.length || !sequence || !source || this.drawing) {
+    if ((!missing.length && !variants.size) || !sequence || !source || this.drawing) {
       return;
     }
     this.drawing = true;
     missing.forEach((t) => this.ordered.add(t.derivativeId));
+    variants.forEach((_, key) => this.ordered.add(key));
     this.clipEditBusy.set('Clips werden gezeichnet …');
     try {
       const deadline = Date.now() + 180_000;
-      for (const runId of await this.sequencesService.orderPictures(sequence.id)) {
+      for (const runId of await this.sequencesService.orderPictures(sequence.id, [...variants.values()])) {
         let run = await this.analysisService.get(runId);
         while (run.status === 'waiting' || run.status === 'running') {
           if (Date.now() > deadline) {
@@ -2110,11 +2127,12 @@ export class SequenceViewerComponent {
     if (!sourceId) {
       return '';
     }
-    if (isPending(tile)) {
+    const picture = this.tileLook(tile).pictureId;
+    if (!picture) {
       return NO_PICTURE;
     }
     const devicePixels = Math.ceil(this.sizeForTile(tile) * this.zoom() * (window.devicePixelRatio || 1));
-    return this.sourcesService.derivativeUrl(sourceId, tile.derivativeId, devicePixels);
+    return this.sourcesService.derivativeUrl(sourceId, picture, devicePixels);
   }
 
   // ---- cursor (A): the position in the sequence itself, same thing the
@@ -2169,6 +2187,11 @@ export class SequenceViewerComponent {
   }
 
   protected readonly isPending = isPending;
+
+  /** No picture yet: not drawn, or not yet with the clip's choices. */
+  protected pendingTile(tile: OmTile): boolean {
+    return this.tileLook(tile).pictureId === null;
+  }
 
   protected clipWidthPx(tile: OmTile): number {
     return this.tileLook(tile).width;
@@ -5325,6 +5348,16 @@ export class SequenceViewerComponent {
     }
   }
 
+  /** What the selected clips (or the clip at the caret) are set to. */
+  protected chosenOption(attribute: { id: string; options: [string, string][] }): string {
+    return this.clipEffectiveStyle().variant?.[attribute.id] ?? attribute.options[0][0];
+  }
+
+  protected onAttributeChange(attribute: { id: string }, event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    void this.setLocalClipProperty({ variant: { ...(this.clipEffectiveStyle().variant ?? {}), [attribute.id]: value } });
+  }
+
   protected onClipViewChange(event: Event): void {
     void this.setLocalClipProperty({ clipView: (event.target as HTMLSelectElement).value as ClipView });
   }
@@ -5416,14 +5449,19 @@ export class SequenceViewerComponent {
     const size = look.clipSize ?? this.kind().clip_size;
     const tag = this.tileParagraphTag().get(tile.derivativeId);
     const pt = (tag ? this.effectiveStyle(tag).lineSpacing : undefined) ?? DEFAULT_LINE_SPACING_PT;
-    const total = tile.breaks[tile.breaks.length - 1] - tile.breaks[0];
+    const variant = variantKey(look.variant, this.clipAttributes());
+    const drawn = variant ? this.variantPictures().get(`${tile.sourceStart}-${tile.sourceEnd}|${variant}`) : undefined;
+    const breaks = drawn ? pictureBreaks(drawn) : tile.breaks;
+    const total = breaks[breaks.length - 1] - breaks[0];
     const scale = height ? size / height : 0;
     return {
       size,
       spacing: (CLIP_BASE_GAP_PX * (look.wordSpacing ?? 100)) / 100,
       lineSpacingPx: (pt * PT_TO_PX) / 2,
       width: scale * total,
-      pieces: tile.breaks.length > 2 && height !== null ? piecesOf(tile.breaks).map((p) => ({ ...p, x: scale * total * p.from, width: scale * total * (p.to - p.from) })) : [],
+      pieces: breaks.length > 2 && height !== null ? piecesOf(breaks).map((p) => ({ ...p, x: scale * total * p.from, width: scale * total * (p.to - p.from) })) : [],
+      pictureId: !variant ? (isPending(tile) ? null : tile.derivativeId) : (drawn?.id ?? null),
+      missingVariant: variant && !drawn && !isPending(tile) ? variant : null,
     };
   }
 

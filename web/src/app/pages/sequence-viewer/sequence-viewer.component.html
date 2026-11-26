@@ -213,7 +213,7 @@
                       class="flow-clip"
                       contenteditable="false"
                       [class.splittable]="clipPieces(item.tile).length > 1"
-                      [class.pending]="isPending(item.tile)"
+                      [class.pending]="pendingTile(item.tile)"
                       [class.active]="isActiveTile(item.tile)"
                       [class.clip-selected]="isClipSelected(item.tile)"
                       [attr.data-derivative-id]="item.tile.derivativeId"
@@ -260,7 +260,7 @@
                           loading="lazy"
                           [alt]="'Szene ' + (item.tile.sceneIndex + 1)"
                           [style.height.px]="sizeForTile(item.tile)"
-                          [style.width.px]="isPending(item.tile) ? clipWidthPx(item.tile) : null"
+                          [style.width.px]="pendingTile(item.tile) ? clipWidthPx(item.tile) : null"
                           (load)="onClipImageLoad(item.tile, $event)"
                         />
                         @if (isActiveTile(item.tile)) {
@@ -404,8 +404,19 @@
                 </div>
 
                 <fieldset class="sub-section" [disabled]="charTarget() !== 'clips'">
+                  @for (attribute of clipAttributes(); track attribute.id) {
+                    <div class="tool-row">
+                      <label class="attribute">{{ attribute.label }}
+                        <select class="font-select" [title]="attribute.label" (change)="onAttributeChange(attribute, $event)">
+                          @for (option of attribute.options; track option[0]) {
+                            <option [value]="option[0]" [selected]="option[0] === chosenOption(attribute)">{{ option[1] }}</option>
+                          }
+                        </select>
+                      </label>
+                    </div>
+                  }
                   <div class="tool-row">
-                    <select class="font-select" title="Clip-Darstellung" [value]="activeClipView()" (change)="onClipViewChange($event)">
+                    <select class="font-select" title="Clip-Darstellung" [hidden]="kind().id !== 'movie'" [value]="activeClipView()" (change)="onClipViewChange($event)">
                       @for (v of clipViews; track v.id) {
                         <option [value]="v.id" [disabled]="!v.available">{{ v.label }}{{ v.available ? '' : ' (noch nicht berechnet)' }}</option>
                       }

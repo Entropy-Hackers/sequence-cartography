@@ -51,7 +51,10 @@ TIME = Unit("ms", "time")
 KINDS: tuple[Kind, ...] = (
     Kind("movie", "Movie", "Film", "Filme", "movie", TIME, "video", 10 * 60_000, 42, 200,
          (Attribute("clipView", "Ansicht", (("om", "OM-Image"), ("motion", "Motion"), ("sonogram", "Sonogramm"))), Attribute("clipSize", "Größe"))),
-    Kind("music", "Music", "Musikstück", "Musikstücke", "music_note", TIME, "audio", 2 * 60_000, 140, 200),
+    Kind("music", "Music", "Musikstück", "Musikstücke", "music_note", TIME, "audio", 2 * 60_000, 140, 200,
+         # the ids are the bands of the pictures and their options (tools/werkstatt music.py)
+         (Attribute("noten", "Noten", (("noten", "Noten und Stimmen"), ("stimmen", "Nur Stimmlinien"), ("klang", "Klangbild"))),
+          Attribute("harmonie", "Harmonie", (("kreis", "Quintenkreis mit Tonart"), ("uhr", "Rhythmus-Uhr je Takt"))))),
     Kind("genetics", "Genetics", "Genom", "Genome", "biotech", Unit("base", "count", "Base"), "none", 3000, 110, 3),
     Kind("ecg", "ECG", "Aufzeichnung", "Aufzeichnungen", "monitor_heart", TIME, "none", 5 * 60_000, 100, 200),
     Kind("gravitational_wave", "Gravitational Waves", "Gravitationswelle", "Gravitationswellen", "waves", TIME, "audio", 10_000, 110, 20),

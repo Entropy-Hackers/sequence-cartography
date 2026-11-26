@@ -92,3 +92,27 @@ def test_a_genome_is_cut_down_to_a_codon(app, client, tmp_path, monkeypatch):
     answer = split(3, revision)
     assert answer.status_code == 200
     assert answer.get_json()["current_revision"]["placements"][0]["cuts"] == [3, 90]
+
+
+def test_a_clip_with_other_choices_gets_its_picture_ordered(app, client, tmp_path, monkeypatch, queue):
+    """Pictures of a clip drawn with other choices than the first are
+    ordered for ranges the document shows, once."""
+    from .conftest import auth_headers, register_and_login
+
+    monkeypatch.setenv("SEQCARTO_STORAGE_ROOT", str(tmp_path / "storage"))
+    token, _ = register_and_login(client)
+    project_id = client.post("/api/projects", json={"name": "Genetics", "kind": "genetics"}, headers=auth_headers(token)).get_json()["id"]
+    folder, data = _work(tmp_path)
+    with Session(app.extensions["db_engine"]) as session:
+        import_work(session, session.get(Project, uuid.UUID(project_id)), folder, [data])
+        session.commit()
+        sequence_id = str(session.query(Sequence).one().id)
+    order = lambda body: client.post(f"/api/sequences/{sequence_id}/clips/pictures", json=body, headers=auth_headers(token))  # noqa: E731
+    assert order({"variants": [[0, 90, "key=x"], [0, 90, "key=x"], [5, 50, "key=x"], [90, 150, ""]]}).status_code == 200
+    from seqcarto_api.models import AnalysisRun
+
+    with Session(app.extensions["db_engine"]) as session:
+        runs = session.query(AnalysisRun).filter_by(kind="clip_render").all()
+        assert [r.params for r in runs] == [{"ranges": [], "variants": [[0, 90, "key=x"]]}]
+    assert order({"variants": [[0, 90, True]]}).status_code == 400
+    assert order({"variants": "x"}).status_code == 400

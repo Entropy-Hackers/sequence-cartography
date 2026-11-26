@@ -80,7 +80,7 @@ export function pieceAt(pieces: readonly ClipPiece[], fraction: number): { index
 export function omTilesOf(placements: Use[], derivatives: SourceDerivative[]): OmTile[] {
   const drawn = new Map<string, SourceDerivative>();
   for (const d of derivatives) {
-    if (d.kind === 'om_tile') {
+    if (d.kind === 'om_tile' && !d.extra['variant']) {
       drawn.set(`${d.extra['start_ms']}-${d.extra['end_ms']}`, d);
     }
   }
@@ -92,6 +92,8 @@ export function omTilesOf(placements: Use[], derivatives: SourceDerivative[]): O
       sceneIndex,
       startMs: clip.start,
       endMs: clip.end,
+      sourceStart: clip.source_start,
+      sourceEnd: clip.source_end,
       breaks: picture ? breaksOf(picture) : columnBreaks(Math.round((clip.end - clip.start) / 5000)),
     };
   });
@@ -109,4 +111,30 @@ export function usedShare(ranges: [number, number][] | undefined, length: number
 export function percent(share: number): string {
   const rounded = Math.round(share * 100);
   return `${share > 0 && share < 1 ? Math.min(99, Math.max(1, rounded)) : rounded} %`;
+}
+
+/** What a clip is drawn with, as the worker reads it: the choices that
+ * differ from the first option of their attribute, "a=x;b=y" in the order
+ * of the attributes; "" when there are none (the clip's own picture). */
+export function variantKey(chosen: Readonly<Record<string, string>> | undefined, attributes: readonly { id: string; options: [string, string][] }[]): string {
+  return attributes
+    .filter((a) => a.options.length > 1 && chosen?.[a.id] && chosen[a.id] !== a.options[0][0] && a.options.some(([v]) => v === chosen[a.id]))
+    .map((a) => `${a.id}=${chosen![a.id]}`)
+    .join(';');
+}
+
+/** The pictures drawn with other choices: "start-end|variant" -> picture. */
+export function variantPictures(derivatives: SourceDerivative[]): Map<string, SourceDerivative> {
+  const found = new Map<string, SourceDerivative>();
+  for (const d of derivatives) {
+    if (d.kind === 'om_tile' && d.extra['variant']) {
+      found.set(`${d.extra['start_ms']}-${d.extra['end_ms']}|${d.extra['variant']}`, d);
+    }
+  }
+  return found;
+}
+
+/** Where a picture may be divided (exported for pictures with a variant). */
+export function pictureBreaks(picture: SourceDerivative): number[] {
+  return breaksOf(picture);
 }

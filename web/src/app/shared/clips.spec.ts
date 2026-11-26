@@ -1,6 +1,6 @@
 import vectors from '../../../../spec/fixtures/clips.json';
 import { SourceDerivative } from '../core/models';
-import { clipsOf, isPending, omTilesOf, percent, pieceAt, piecesOf, usedShare } from './clips';
+import { clipsOf, isPending, omTilesOf, percent, pieceAt, piecesOf, usedShare, variantKey, variantPictures } from './clips';
 
 /* spec/fixtures/clips.json -- core's clips() checks the same file. */
 describe('shared vectors (spec/fixtures/clips.json)', () => {
@@ -61,5 +61,25 @@ describe('pieces of a picture', () => {
     expect([0, 0.1, 0.25, 0.625, 1].map((f) => pieceAt(pieces, f))).toEqual([
       { index: 0, within: 0 }, { index: 0, within: 0.4 }, { index: 1, within: 0 }, { index: 1, within: 0.5 }, { index: 1, within: 1 },
     ]);
+  });
+});
+
+describe('variants', () => {
+  const attributes = [
+    { id: 'noten', options: [['noten', 'N'], ['stimmen', 'S']] as [string, string][] },
+    { id: 'harmonie', options: [['kreis', 'K'], ['uhr', 'U']] as [string, string][] },
+    { id: 'einzig', options: [['a', 'A']] as [string, string][] },
+  ];
+  it('name only the choices that differ from the first option, in order', () => {
+    expect(variantKey(undefined, attributes)).toBe('');
+    expect(variantKey({ noten: 'noten' }, attributes)).toBe('');
+    expect(variantKey({ harmonie: 'uhr', noten: 'stimmen' }, attributes)).toBe('noten=stimmen;harmonie=uhr');
+    expect(variantKey({ noten: 'unbekannt', einzig: 'a' }, attributes)).toBe('');
+  });
+  it('keep their pictures apart from the clip\'s own', () => {
+    const d = (id: string, extra: Record<string, unknown>) => ({ id, kind: 'om_tile' as const, url: '', extra: { start_ms: 0, end_ms: 10, ...extra } });
+    const all = [d('own', {}), d('v', { variant: 'noten=stimmen' })];
+    expect([...variantPictures(all).entries()].map(([k, p]) => [k, p.id])).toEqual([['0-10|noten=stimmen', 'v']]);
+    expect(omTilesOf([{ source_id: 's', source_start: 0, source_end: 10 }], all)[0].derivativeId).toBe('own');
   });
 });

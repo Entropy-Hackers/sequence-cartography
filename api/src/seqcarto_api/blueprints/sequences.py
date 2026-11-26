@@ -11,7 +11,7 @@ from sqlalchemy.orm import selectinload
 
 from ..database import get_session
 from ..deletion import delete_document
-from ..documents import create_document, free_title, order_pictures
+from ..documents import order_variants, create_document, free_title, order_pictures
 from ..events import publish
 from ..models import (
     AnalysisRun,
@@ -393,7 +393,20 @@ def order_clip_pictures(sequence_id: str):
     sequence = g.current_sequence
     if sequence.current_revision_id is None:
         return jsonify(picture_runs=[])
-    return jsonify(picture_runs=_order_pictures(session, session.get(SequenceRevision, sequence.current_revision_id)))
+    revision = session.get(SequenceRevision, sequence.current_revision_id)
+    body = request.get_json(force=True, silent=True) or {}
+    variants = body.get("variants") or []
+    if not isinstance(variants, list) or len(variants) > 5000 or not all(
+        isinstance(v, list) and len(v) == 3 and all(isinstance(x, int) and not isinstance(x, bool) for x in v[:2]) and isinstance(v[2], str) and len(v[2]) <= 200
+        for v in variants
+    ):
+        return jsonify(error="variants must be [start, end, variant] lists"), 400
+    runs = _order_pictures(session, revision)
+    for run in order_variants(session, revision, [tuple(v) for v in variants]):
+        session.commit()
+        enqueue_clip_render(str(run.id))
+        runs.append(str(run.id))
+    return jsonify(picture_runs=runs)
 
 
 @bp.get("/api/projects/<project_id>/sequences")
