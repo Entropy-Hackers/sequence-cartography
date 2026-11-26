@@ -1,5 +1,5 @@
 from .model import Feature, Placement, Section, StructureTag
-from .placement import resolve_position, sequence_length
+from .placement import is_boundary, remove_range, resolve_position, sequence_length, slice_range
 from .hierarchy import build_hierarchy
 from .clips import Clip, add_cut, clips, remove_cut
 from .outline import Heading, build_outline, outline_level, section_addresses
@@ -16,6 +16,9 @@ __all__ = [
     "Section",
     "sequence_length",
     "resolve_position",
+    "slice_range",
+    "remove_range",
+    "is_boundary",
     "build_hierarchy",
     "Heading",
     "build_outline",

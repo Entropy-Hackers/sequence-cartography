@@ -78,6 +78,8 @@ ROUTES = {
     ("POST", "/api/sequences/<sequence_id>/revert"): EDITOR,
     ("POST", "/api/sequences/<sequence_id>/clips/split"): EDITOR,
     ("POST", "/api/sequences/<sequence_id>/placements"): EDITOR,
+    ("POST", "/api/sequences/<sequence_id>/range/paste"): EDITOR,
+    ("POST", "/api/sequences/<sequence_id>/range/delete"): EDITOR,
     ("POST", "/api/sequences/<sequence_id>/clips/join"): EDITOR,
     ("POST", "/api/sequences/<sequence_id>/clips/pictures"): EDITOR,
     ("GET", "/api/sequences/<sequence_id>/styles"): READER,
@@ -210,6 +212,9 @@ def _bodies(ids, users):
         ("POST", "/api/sequences/<sequence_id>/clips/split"): {**expected, "at": 2500},
         ("POST", "/api/sequences/<sequence_id>/placements"): {**expected, "at": 0, "source_id": ids["source_id"]},
         ("POST", "/api/sequences/<sequence_id>/clips/join"): {**expected, "at": 5000},
+        ("POST", "/api/sequences/<sequence_id>/range/paste"): {**expected, "at": 0, "ordinal": 0, "from": {
+            "sequence_id": ids["sequence_id"], "revision_id": ids["revision_id"], "start": 0, "end": 5000, "tags": []}},
+        ("POST", "/api/sequences/<sequence_id>/range/delete"): {**expected, "start": 0, "end": 5000, "tags": []},
         ("PATCH", "/api/sequences/<sequence_id>"): {"title": "Anders"},
         ("POST", "/api/sequences/<sequence_id>/tags"): {**expected, "at": 3000, "level": 1, "title": "Neu"},
         ("PATCH", "/api/sequences/<sequence_id>/tags/<tag_id>"): {**expected, "title": "Anders"},

@@ -90,3 +90,56 @@ def insert(placements: list[Placement], at: int, clip: list[Placement], make_id:
         result.extend(clip)
 
     return result
+
+
+def _piece(p: Placement, start: int, end: int, make_id: callable) -> Placement:
+    """The part [start, end) of placement `p`, in source positions, with
+    its cuts there; the whole placement keeps its id."""
+    if (start, end) == (p.source_start, p.source_end):
+        return p
+    return Placement(id=make_id(), source=p.source, source_start=start, source_end=end,
+                     cuts=tuple(c for c in p.cuts if start < c < end))
+
+
+def slice_range(placements: list[Placement], a: int, b: int, make_id: callable) -> list[Placement]:
+    """The placements of sequence range [a, b), cut to it, with their cuts
+    -- what copying a stretch of a document takes along."""
+    if not 0 <= a < b <= sequence_length(placements):
+        raise ValueError(f"range [{a}, {b}) is not inside the sequence")
+    result, cursor = [], 0
+    for p in placements:
+        start, end = max(a, cursor), min(b, cursor + p.length)
+        if start < end:
+            result.append(_piece(p, p.source_start + start - cursor, p.source_start + end - cursor, make_id))
+        cursor += p.length
+    return result
+
+
+def remove_range(placements: list[Placement], a: int, b: int, make_id: callable) -> list[Placement]:
+    """The placements without sequence range [a, b): what comes after
+    moves up by b - a. A placement the range lies inside becomes two."""
+    if not 0 <= a < b <= sequence_length(placements):
+        raise ValueError(f"range [{a}, {b}) is not inside the sequence")
+    result, cursor = [], 0
+    for p in placements:
+        end = cursor + p.length
+        if cursor < a:
+            result.append(_piece(p, p.source_start, p.source_start + min(end, a) - cursor, make_id))
+        if end > b:
+            result.append(_piece(p, p.source_start + max(cursor, b) - cursor, p.source_end, make_id))
+        cursor = end
+    return result
+
+
+def is_boundary(placements: list[Placement], at: int) -> bool:
+    """Whether a clip begins or ends at sequence position `at`."""
+    cursor = 0
+    if at == 0:
+        return True
+    for p in placements:
+        if cursor < at < cursor + p.length:
+            return p.source_start + at - cursor in p.cuts
+        cursor += p.length
+        if cursor == at:
+            return True
+    return False

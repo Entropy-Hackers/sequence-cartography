@@ -67,6 +67,8 @@ Projekt ──< Dokument ──< Revision ──< Platzierung >── Rohsequenz
 
 **Ausschneiden** ist Kopieren und Löschen des Bereichs im Quelldokument. Weil die Zwischenablage auf die **alte** Revision zeigt, bleibt der Inhalt einfügbar, auch wenn er im Quelldokument schon fehlt. Jedes Dokument hat sein eigenes Rückgängig.
 
+**Gebaut (26.11.2026).** Ein Ausschnitt reicht vom ersten bis zum letzten Clip, den die Auswahl berührt; dazu die Texte und Absätze, die sie dort berührt, jeweils ganz. Eine Auswahl ohne Clip bleibt Text wie bisher. `POST /api/sequences/<id>/range/paste` setzt ein (an einer Clipgrenze, nach den Texten dort vor `ordinal`), `POST …/range/delete` nimmt heraus; Texte im Bereich, die nicht genannt sind, bleiben am Anfang des Bereichs stehen. Clip-Formate kommen nur mit, wenn die Adresse auf die aktuelle Revision zeigt (sie hängen noch am Dokument, nicht an der Revision, Stufe 2). Die Rückfrage über Projektgrenzen kommt immer, nicht nur bei weiteren Mitgliedern. Geprüft in Chromium, Firefox und WebKit, mit Strg+C/V über einen Seitenwechsel hinweg; Safari selbst noch nicht.
+
 **Drei Arten einzufügen** (Bauprompt §8): in die Gliederung des Ziels, mit eigener Überschrift, oder als neues Dokument aus der Auswahl.
 
 **Über Projektgrenzen** wird die Rohsequenz beim Einfügen im Zielprojekt verfügbar. Das ist eine Freigabe: Alle Mitglieder dort können dann den **ganzen** Film sehen, nicht nur den Ausschnitt. Hat das Zielprojekt weitere Mitglieder, fragt die Oberfläche vorher.
@@ -81,9 +83,9 @@ Jede Stufe ist für sich nutzbar und wird mit Tests begonnen. Die Zeiten sind gr
 | 1 | ✔ Schnitte an der Platzierung, OM-Bilder nach Bereich (A). Bestehende Dokumente haben ihre Clipgrenzen übernommen. Dazu: Standard-Dokument aus der automatischen Analyse, Nutzungsanteil je Rohsequenz, Speicheransicht | — |
 | 2 | Clip-Formate in die Revision (C) | 1–2 Tage |
 | 3 | Editor mit mehreren Platzierungen und Rohsequenzen, Player springt an den Grenzen, Spirale je Dokument (B) | 3–4 Tage |
-| 4 | Bereich ausschneiden, löschen, einsetzen: Kern und API | 2 Tage |
-| 5 | Zwischenablage im Editor, innerhalb eines Projekts | 2 Tage |
-| 6 | Rohsequenzen in mehreren Projekten (D), Einfügen über Projektgrenzen | 2 Tage |
+| 4 | ✔ Bereich ausschneiden, löschen, einsetzen: Kern und API | — |
+| 5 | ✔ Zwischenablage im Editor, innerhalb eines Projekts | — |
+| 6 | ✔ Rohsequenzen in mehreren Projekten (D), Einfügen über Projektgrenzen | — |
 
 Als Nächstes kommt Stufe 2; danach kann ein Dokument mehrere Rohsequenzen zeigen.
 

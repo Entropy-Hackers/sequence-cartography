@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import uuid
+from dataclasses import replace
 from datetime import timezone
 
 from flask import Blueprint, g, jsonify, request
 from flask_jwt_extended import get_jwt_identity
 from seqcarto_core.kinds import BY_ID
 from seqcarto_core.model import Placement as CorePlacement
-from seqcarto_core.placement import insert as insert_placements
+from seqcarto_core.placement import insert as insert_placements, is_boundary, remove_range, slice_range
 from seqcarto_core import Heading, add_cut, build_outline, clips, outline_level, remove_cut, sequence_length
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
@@ -435,7 +436,18 @@ def insert_raw_sequence(sequence_id: str):
     tags.append({"at": at, "ordinal": first + 1, "level": 1, "title": "", "origin": "manual", "style_id": None, "char_style_id": None, "style": {}, "runs": []})
     if at < sequence_length(base) and not any(t["at"] == at + length for t in tags):
         tags.append({"at": at + length, "ordinal": 0, "level": 1, "title": "", "origin": "manual", "style_id": None, "char_style_id": None, "style": {}, "runs": []})
-    # clip formats move with what they format
+    _shift_features(sequence, at, length)
+    _fork_revision(session, sequence, revision, tags, placements=placements)
+    return _answer(session, sequence)
+
+
+# --- stretches of a document: copy elsewhere, take out (docs/konzept-
+# rohsequenzen.md section 5). A stretch is [start, end) between clip
+# boundaries plus the texts the selection holds there; the clipboard keeps
+# its address, a revision, so what was cut stays pasteable.
+
+def _shift_features(sequence: Sequence, at: int, length: int) -> None:
+    """Clip formats move with what they format when `length` is inserted at `at`."""
     for f in sequence.clip_features:
         if f.start >= at:
             f.start += length
@@ -443,7 +455,169 @@ def insert_raw_sequence(sequence_id: str):
                 f.end += length
         elif f.end is not None and f.end > at:
             f.end += length
-    _fork_revision(session, sequence, revision, tags, placements=placements)
+
+
+def _numbered(tags: list[dict]) -> list[dict]:
+    """Ordinals 0, 1, ... at each position, in the order (at, group, ordinal)."""
+    tags.sort(key=lambda t: (t["at"], t.pop("_group", 0), t["ordinal"]))
+    seen: dict[int, int] = {}
+    for t in tags:
+        t["ordinal"] = seen.get(t["at"], 0)
+        seen[t["at"]] = t["ordinal"] + 1
+    return tags
+
+
+def _int(value) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def _style_mapper(session, origin: Sequence, target: Sequence):
+    """Origin's style ids -> target's: the style of the same name and kind,
+    else a copy of it."""
+    if origin.id == target.id:
+        return lambda style_id: style_id
+    theirs = {s.id: s for s in origin.styles}
+    ours = {(s.target, s.name): s for s in target.styles}
+    mapped: dict[uuid.UUID, uuid.UUID] = {}
+
+    def own(style_id):
+        if style_id is None or style_id not in theirs:
+            return None
+        if style_id not in mapped:
+            s = theirs[style_id]
+            here = ours.get((s.target, s.name))
+            if here is None:
+                here = ParagraphStyle(id=uuid.uuid4(), sequence_id=target.id, target=s.target, name=s.name, attributes=dict(s.attributes or {}))
+                session.add(here)
+                ours[(s.target, s.name)] = here
+                mapped[style_id] = here.id
+                linked = own(_uuid_or_none(here.attributes.get("charStyleId")))
+                if linked is None:
+                    here.attributes.pop("charStyleId", None)
+                else:
+                    here.attributes["charStyleId"] = str(linked)
+            mapped[style_id] = here.id
+        return mapped[style_id]
+
+    return own
+
+
+@bp.post("/api/sequences/<sequence_id>/range/paste")
+@require_project_role(ProjectRole.EDITOR, resolve_project_id=_resolve_project_for_sequence)
+def paste_range(sequence_id: str):
+    """Puts a stretch of a document -- this one or another the user can
+    read, in any project -- at `at`, after the texts there before
+    `ordinal`: its clips with their cuts, its texts and paragraphs, their
+    styles (the target's of the same name, else copied), its clip formats.
+    What followed moves on by its length. Raw sequences of another project
+    become visible here with it."""
+    sequence = g.current_sequence
+    body = request.get_json(force=True, silent=True) or {}
+    revision, error = _check_expected_revision(sequence, body)
+    if error:
+        return error
+    at, ordinal, origin = _int(body.get("at")), _int(body.get("ordinal")), body.get("from")
+    if at is None or not isinstance(origin, dict):
+        return jsonify(error="at and from are required"), 400
+    a, b, wanted = _int(origin.get("start")), _int(origin.get("end")), origin.get("tags") or []
+    if a is None or b is None or a >= b or not isinstance(wanted, list):
+        return jsonify(error="from needs start < end and a list of tags"), 400
+    session = get_session()
+    other = session.get(Sequence, _uuid_or_none(origin.get("sequence_id")))
+    source_revision = session.get(SequenceRevision, _uuid_or_none(origin.get("revision_id")))
+    user = uuid.UUID(get_jwt_identity())
+    if (
+        other is None or source_revision is None or source_revision.sequence_id != other.id
+        or session.scalar(select(ProjectMember.id).where(ProjectMember.project_id == other.project_id, ProjectMember.user_id == user)) is None
+    ):
+        return jsonify(error="no such document"), 404
+
+    theirs = [p.to_core() for p in source_revision.placements]
+    base = [p.to_core() for p in revision.placements]
+    if not (0 <= a < b <= sequence_length(theirs) and is_boundary(theirs, a) and is_boundary(theirs, b)):
+        return jsonify(error="the stretch does not lie between clip boundaries"), 400
+    if not (0 <= at <= sequence_length(base) and is_boundary(base, at)):
+        return jsonify(error="at is not a clip boundary of the document"), 400
+    new_id = lambda: str(uuid.uuid4())  # noqa: E731
+    added = [replace(p, id=new_id()) for p in slice_range(theirs, a, b, new_id)]
+    placements = insert_placements(base, at, added, new_id)
+    length = b - a
+
+    here = [t for t in revision.tags if t.at == at]
+    if ordinal is None:
+        ordinal = len(here)
+    tags = []
+    for t in revision.tags:
+        copy = _tag_copy(t)
+        if t.at > at or (t.at == at and t.ordinal >= ordinal):
+            copy["at"] += length
+            copy["_group"] = 1
+        tags.append(copy)
+    own = _style_mapper(session, other, sequence)
+    wanted = {str(w) for w in wanted}
+    for t in source_revision.tags:
+        if str(t.id) in wanted and a <= t.at <= b:
+            tags.append({**_tag_copy(t), "at": at + t.at - a, "style_id": own(t.style_id), "char_style_id": own(t.char_style_id),
+                         "origin": "manual", "_group": 0 if t.at == b else 1})
+    for t in tags:  # those staying before the pasted ones at `at`
+        if t["at"] == at and "_group" not in t:
+            t["_group"] = -1
+    _shift_features(sequence, at, length)
+    if source_revision.id == other.current_revision_id:  # formats are the document's as it is now
+        for f in list(other.clip_features):
+            end = f.end if f.end is not None else f.start + 1
+            if f.start < b and end > a:
+                session.add(Feature(
+                    sequence_id=sequence.id, source_id=f.source_id, type=f.type, origin=f.origin, style_id=own(f.style_id),
+                    start=at + max(f.start, a) - a, end=None if f.end is None else at + min(f.end, b) - a, properties=dict(f.properties or {}),
+                ))
+    _fork_revision(session, sequence, revision, _numbered(tags), placements=placements)
+    return _answer(session, sequence)
+
+
+@bp.post("/api/sequences/<sequence_id>/range/delete")
+@require_project_role(ProjectRole.EDITOR, resolve_project_id=_resolve_project_for_sequence)
+def delete_range(sequence_id: str):
+    """Takes the stretch [start, end) out of the document -- its clips and
+    the texts `tags` names; texts inside it that weren't named stay, at
+    `start`. What followed moves up."""
+    sequence = g.current_sequence
+    body = request.get_json(force=True, silent=True) or {}
+    revision, error = _check_expected_revision(sequence, body)
+    if error:
+        return error
+    a, b, wanted = _int(body.get("start")), _int(body.get("end")), body.get("tags") or []
+    if a is None or b is None or not isinstance(wanted, list):
+        return jsonify(error="start, end and tags are required"), 400
+    base = [p.to_core() for p in revision.placements]
+    if not (0 <= a < b <= sequence_length(base) and is_boundary(base, a) and is_boundary(base, b)):
+        return jsonify(error="the stretch does not lie between clip boundaries"), 400
+    if b - a == sequence_length(base):
+        return jsonify(error="a document keeps at least one clip"), 409
+    placements = remove_range(base, a, b, lambda: str(uuid.uuid4()))
+    length = b - a
+    wanted = {str(w) for w in wanted}
+    tags = []
+    for t in revision.tags:
+        if str(t.id) in wanted and a <= t.at <= b:
+            continue
+        copy = _tag_copy(t)
+        if t.at > a:
+            copy["_group"] = 2 if t.at >= b else 1
+            copy["at"] = max(a, t.at - length)
+        tags.append(copy)
+    session = get_session()
+    for f in list(sequence.clip_features):
+        if (a <= f.start < b) if f.end is None else (a <= f.start and f.end <= b):
+            session.delete(f)
+            continue
+        if f.start >= b:
+            f.start -= length
+        elif f.start > a:
+            f.start = a
+        if f.end is not None:
+            f.end = f.end - length if f.end >= b else min(f.end, a) if f.end > a else f.end
+    _fork_revision(session, sequence, revision, _numbered(tags), placements=placements)
     return _answer(session, sequence)
 
 

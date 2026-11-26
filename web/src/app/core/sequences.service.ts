@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_BASE } from './api-base';
-import { ClipStyleAttributes, DocumentSummary, Feature, PageSetup, ParagraphStyle, ParagraphStyleTarget, Sequence, TextRun, TextStyleAttributes } from './models';
+import { ClipStyleAttributes, DocumentSummary, Feature, PageSetup, ParagraphStyle, ParagraphStyleTarget, Sequence, Stretch, TextRun, TextStyleAttributes } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class SequencesService {
@@ -44,6 +44,24 @@ export class SequencesService {
    * into the document at a position, as a paragraph of its own. */
   insertRawSequence(sequenceId: string, expectedRevisionId: string, at: number, sourceId: string): Promise<Sequence> {
     return firstValueFrom(this.http.post<Sequence>(`${API_BASE}/sequences/${sequenceId}/placements`, { expected_revision_id: expectedRevisionId, at, source_id: sourceId }));
+  }
+
+  /** A stretch of a document (this one or another, any project) put in at
+   * `at`, after the texts there before `ordinal`. */
+  pasteStretch(sequenceId: string, expectedRevisionId: string, at: number, ordinal: number | null, from: Stretch): Promise<Sequence> {
+    return firstValueFrom(
+      this.http.post<Sequence>(`${API_BASE}/sequences/${sequenceId}/range/paste`, {
+        expected_revision_id: expectedRevisionId, at, ordinal,
+        from: { sequence_id: from.sequenceId, revision_id: from.revisionId, start: from.start, end: from.end, tags: from.tags },
+      }),
+    );
+  }
+
+  /** Takes [start, end) out, with the texts `tags` names. */
+  deleteStretch(sequenceId: string, expectedRevisionId: string, start: number, end: number, tags: string[]): Promise<Sequence> {
+    return firstValueFrom(
+      this.http.post<Sequence>(`${API_BASE}/sequences/${sequenceId}/range/delete`, { expected_revision_id: expectedRevisionId, start, end, tags }),
+    );
   }
 
   /** Has the pictures drawn this document's clips lack; the runs to wait for. */
