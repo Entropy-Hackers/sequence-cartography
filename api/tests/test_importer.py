@@ -116,3 +116,45 @@ def test_a_clip_with_other_choices_gets_its_picture_ordered(app, client, tmp_pat
         assert [r.params for r in runs] == [{"ranges": [], "variants": [[0, 90, "key=x"]]}]
     assert order({"variants": [[0, 90, True]]}).status_code == 400
     assert order({"variants": "x"}).status_code == 400
+
+
+def test_a_raw_sequence_of_another_kind_goes_into_a_document(app, client, tmp_path, monkeypatch, queue):
+    """A document mixes raw sequences: a genome of one project is put into a
+    film's document of another, at a clip boundary, as a paragraph of its
+    own; what came after moves on; another member of the film's project may
+    then see the genome's pictures, a stranger may not."""
+    from .conftest import auth_headers, register_and_login
+
+    monkeypatch.setenv("SEQCARTO_STORAGE_ROOT", str(tmp_path / "storage"))
+    token, _ = register_and_login(client, email="a@example.com")
+    other, _ = register_and_login(client, email="b@example.com")
+    stranger, _ = register_and_login(client, email="c@example.com")
+    genetics = client.post("/api/projects", json={"name": "Genetics", "kind": "genetics"}, headers=auth_headers(token)).get_json()["id"]
+    music = client.post("/api/projects", json={"name": "Music", "kind": "genetics"}, headers=auth_headers(token)).get_json()["id"]
+    client.post(f"/api/projects/{music}/members", json={"email": "b@example.com", "role": "reader"}, headers=auth_headers(token))
+    folder, data = _work(tmp_path)
+    with Session(app.extensions["db_engine"]) as session:
+        genome = import_work(session, session.get(Project, uuid.UUID(genetics)), folder, [data])
+        host = import_work(session, session.get(Project, uuid.UUID(music)), folder, [data])
+        session.commit()
+        genome_id, host_id = str(genome.id), str(host.id)
+        document = session.query(Sequence).filter_by(project_id=uuid.UUID(music)).one()
+        document_id, revision = str(document.id), str(document.current_revision_id)
+    put = lambda body: client.post(f"/api/sequences/{document_id}/placements", json=body, headers=auth_headers(token))  # noqa: E731
+    assert put({"at": 90, "source_id": genome_id, "expected_revision_id": "x"}).status_code == 409
+    assert put({"at": 999, "source_id": genome_id, "expected_revision_id": revision}).status_code == 400
+    assert put({"at": 90, "source_id": str(uuid.uuid4()), "expected_revision_id": revision}).status_code == 404
+    answer = put({"at": 90, "source_id": genome_id, "expected_revision_id": revision})
+    assert answer.status_code == 200
+    body = answer.get_json()
+    placements = body["current_revision"]["placements"]
+    assert [(p["source_id"], p["source_start"], p["source_end"], p["cuts"]) for p in placements] == [
+        (host_id, 0, 90, []), (genome_id, 0, 150, [90]), (host_id, 90, 150, []),
+    ]
+    tags = sorted((t["at"], t["ordinal"], t["title"]) for t in body["current_revision"]["tags"])
+    assert [(a, t) for a, _, t in tags if a == 90] == [(90, "Ein kleines Genom"), (90, "")]
+    assert [(a, t) for a, _, t in tags if a == 240] == [(240, "Ende"), (240, "zweites Gen")]  # what began at 90 moved on by 150
+    # the other member of the film's project sees the genome; a stranger does not
+    assert client.get(f"/api/sources/{genome_id}", headers=auth_headers(other)).status_code == 200
+    assert client.get(f"/api/sources/{genome_id}", headers=auth_headers(stranger)).status_code == 403
+    assert client.delete(f"/api/sources/{genome_id}", headers=auth_headers(other)).status_code == 403

@@ -40,6 +40,12 @@ export class SequencesService {
     return firstValueFrom(this.http.post<Sequence>(`${API_BASE}/sequences/${sequenceId}/clips/join`, { expected_revision_id: expectedRevisionId, at }));
   }
 
+  /** Puts a whole raw sequence -- of any kind, from any of one's projects --
+   * into the document at a position, as a paragraph of its own. */
+  insertRawSequence(sequenceId: string, expectedRevisionId: string, at: number, sourceId: string): Promise<Sequence> {
+    return firstValueFrom(this.http.post<Sequence>(`${API_BASE}/sequences/${sequenceId}/placements`, { expected_revision_id: expectedRevisionId, at, source_id: sourceId }));
+  }
+
   /** Has the pictures drawn this document's clips lack; the runs to wait for. */
   /** `variants`: clips drawn with other choices, [source start, source end, variant]. */
   async orderPictures(sequenceId: string, variants: [number, number, string][] = []): Promise<string[]> {

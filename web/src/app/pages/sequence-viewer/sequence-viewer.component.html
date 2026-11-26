@@ -45,6 +45,9 @@
       <button type="button" mat-icon-button [disabled]="!canJoinClips()" aria-label="Clips verbinden" title="Clips an der Cursor-Lücke verbinden" (click)="joinClipsAtCaret()">
         <mat-icon>call_merge</mat-icon>
       </button>
+      <button type="button" mat-icon-button [disabled]="!!clipEditBusy()" aria-label="Rohsequenz einfügen" title="Rohsequenz einfügen: eine ganze Sequenz, auch anderer Art, an die Stelle des Cursors" (mousedown)="$event.preventDefault()" (click)="insertRawSequence()">
+        <mat-icon>playlist_add</mat-icon>
+      </button>
       @if (clipEditBusy(); as busy) {
         <span class="clip-edit-busy">{{ busy }}</span>
       }

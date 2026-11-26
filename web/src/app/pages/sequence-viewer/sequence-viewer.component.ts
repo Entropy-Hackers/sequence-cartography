@@ -9,6 +9,8 @@ import { applyRunPatch, clearRunKeys, normalizeRuns, removeRange, runsEqual, sli
 import { OutlinePanelComponent } from './outline-panel.component';
 import { UndoEntry, UndoHistory } from './undo-history';
 import { formatPosition, Kind, kindOf, KindsService } from '../../core/kinds';
+import { ProjectsService } from '../../core/projects.service';
+import { DialogsService } from '../../shared/dialogs';
 import { clipsOf } from '../../shared/clips';
 import { ClipPiece, isPending, omTilesOf, pictureBreaks, pieceAt, piecesOf, variantKey, variantPictures } from '../../shared/clips';
 import { paragraphStarts, spiralPictureId } from '../../shared/spiral';
@@ -730,6 +732,8 @@ export class SequenceViewerComponent {
     private readonly sourcesService: SourcesService,
     private readonly analysisService: AnalysisService,
     private readonly sanitizer: DomSanitizer,
+    private readonly projectsService: ProjectsService,
+    private readonly dialogs: DialogsService,
   ) {
     this.projectId = route.snapshot.paramMap.get('id')!;
     this.sequenceId = route.snapshot.paramMap.get('sequenceId')!;
@@ -761,6 +765,14 @@ export class SequenceViewerComponent {
       document.addEventListener('pointerup', onUp, true);
       document.addEventListener('pointercancel', onUp, true);
       document.addEventListener('scroll', this.onBookScrollListener, true);
+    });
+    // raw sequences the document comes to show (put in, or back by undo)
+    effect(() => {
+      const known = this.sources();
+      const wanted = [...new Set((this.sequence()?.current_revision?.placements ?? []).map((p) => p.source_id))].filter((id) => !known.has(id));
+      if (known.size && wanted.length) {
+        untracked(() => wanted.forEach((id) => void this.sourcesService.get(id).then((s) => this.setSource(s), () => undefined)));
+      }
     });
     effect(() => {
       if (this.omTiles().some(isPending) || [...this.tileLooks().values()].some((l) => l.missingVariant)) {
@@ -2078,6 +2090,36 @@ export class SequenceViewerComponent {
     if (this.canSplitClip()) {
       await this.editClips('Clip teilen', (id, rev) => this.sequencesService.splitClip(id, rev, at), at);
     }
+  }
+
+  /** Where a raw sequence put into the document goes: after the paragraph
+   * or at the clip boundary the caret is at, else after the clip at the
+   * playhead. */
+  private insertionPoint(): number {
+    const ctx = this.caretContext();
+    if (ctx && (ctx.kind === 'end' || ctx.kind === 'gap')) {
+      return ctx.at;
+    }
+    return this.clipHere()?.end ?? this.sequence()?.current_revision?.length ?? 0;
+  }
+
+  /** A raw sequence of any kind, from any of one's projects, into the
+   * document: mixing (docs/konzept-sequenzarten.md). */
+  protected async insertRawSequence(): Promise<void> {
+    const projects = await this.projectsService.list().catch(() => []);
+    const groups = await Promise.all(
+      projects.map(async (p) => ({
+        project: p.name,
+        icon: kindOf(p.kind).icon,
+        sources: (await this.sourcesService.list(p.id).catch(() => [])).filter((s) => s.status === 'ready').map((s) => ({ id: s.id, name: s.original_filename })),
+      })),
+    );
+    const sourceId = await this.dialogs.rawSequence(groups.filter((g) => g.sources.length));
+    if (!sourceId) {
+      return;
+    }
+    const at = this.insertionPoint();
+    await this.editClips('Rohsequenz einfügen', (id, rev) => this.sequencesService.insertRawSequence(id, rev, at, sourceId), at);
   }
 
   protected async joinClipsAtCaret(): Promise<void> {

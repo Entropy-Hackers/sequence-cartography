@@ -4,14 +4,17 @@ import uuid
 from datetime import timezone
 
 from flask import Blueprint, g, jsonify, request
+from flask_jwt_extended import get_jwt_identity
 from seqcarto_core.kinds import BY_ID
+from seqcarto_core.model import Placement as CorePlacement
+from seqcarto_core.placement import insert as insert_placements
 from seqcarto_core import Heading, add_cut, build_outline, clips, outline_level, remove_cut, sequence_length
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from ..database import get_session
 from ..deletion import delete_document
-from ..documents import order_variants, create_document, free_title, order_pictures
+from ..documents import automatic_cuts, order_variants, create_document, free_title, order_pictures
 from ..events import publish
 from ..models import (
     AnalysisRun,
@@ -19,6 +22,7 @@ from ..models import (
     Feature,
     ParagraphStyle,
     Placement,
+    ProjectMember,
     ProjectRole,
     Sequence,
     SequenceRevision,
@@ -381,6 +385,65 @@ def _edit_clips(edit):
     if edit is add_cut and any(c.end - c.start < _shortest(session, c.source) for c in clips(placements) if at in (c.start, c.end)):
         return jsonify(error="too close to the clip's edge"), 400
     _fork_revision(session, sequence, revision, [_tag_copy(t) for t in revision.tags], placements=placements)
+    return _answer(session, sequence)
+
+
+@bp.post("/api/sequences/<sequence_id>/placements")
+@require_project_role(ProjectRole.EDITOR, resolve_project_id=_resolve_project_for_sequence)
+def insert_raw_sequence(sequence_id: str):
+    """Puts a whole raw sequence -- of any kind, from any project the user
+    can read -- into the document at `at`, cut as its analysis proposes,
+    as a paragraph of its own headed by its name (docs/konzept-
+    sequenzarten.md: documents mix raw sequences). What came after `at`
+    moves on by its length and begins a new paragraph."""
+    sequence = g.current_sequence
+    body = request.get_json(force=True, silent=True) or {}
+    revision, error = _check_expected_revision(sequence, body)
+    if error:
+        return error
+    at = body.get("at")
+    if isinstance(at, bool) or not isinstance(at, int):
+        return jsonify(error="at must be an integer"), 400
+    session = get_session()
+    try:
+        source = session.get(SourceAsset, uuid.UUID(str(body.get("source_id"))))
+    except ValueError:
+        source = None
+    user = uuid.UUID(get_jwt_identity())
+    if source is None or session.scalar(select(ProjectMember.id).where(ProjectMember.project_id == source.project_id, ProjectMember.user_id == user)) is None:
+        return jsonify(error="no such raw sequence"), 404
+    if source.status != SourceStatus.READY or not source.length:
+        return jsonify(error="the raw sequence is not ready"), 409
+    base = [p.to_core() for p in revision.placements]
+    if not 0 <= at <= sequence_length(base):
+        return jsonify(error="at is outside the document"), 400
+    length = source.length
+    added = CorePlacement(id=str(uuid.uuid4()), source=str(source.id), source_start=0, source_end=length, cuts=tuple(automatic_cuts(session, source)))
+    placements = insert_placements(base, at, [added], lambda: str(uuid.uuid4()))
+    # what begins at `at` follows the inserted raw sequence (at the very
+    # start, the title and whatever heads the document stay first)
+    tags = []
+    for t in revision.tags:
+        copy = _tag_copy(t)
+        if t.at > at or (t.at == at and at > 0):
+            copy["at"] += length
+        tags.append(copy)
+    here = [t for t in tags if t["at"] == at]
+    first = max((t["ordinal"] for t in here), default=-1) + 1
+    heading = next((st.id for st in sequence.styles if st.target == "paragraph" and st.name == "H2"), None)
+    tags.append({"at": at, "ordinal": first, "level": 1, "title": source.original_filename, "origin": "manual", "style_id": heading, "char_style_id": None, "style": {}, "runs": []})
+    tags.append({"at": at, "ordinal": first + 1, "level": 1, "title": "", "origin": "manual", "style_id": None, "char_style_id": None, "style": {}, "runs": []})
+    if at < sequence_length(base) and not any(t["at"] == at + length for t in tags):
+        tags.append({"at": at + length, "ordinal": 0, "level": 1, "title": "", "origin": "manual", "style_id": None, "char_style_id": None, "style": {}, "runs": []})
+    # clip formats move with what they format
+    for f in sequence.clip_features:
+        if f.start >= at:
+            f.start += length
+            if f.end is not None:
+                f.end += length
+        elif f.end is not None and f.end > at:
+            f.end += length
+    _fork_revision(session, sequence, revision, tags, placements=placements)
     return _answer(session, sequence)
 
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 import uuid
 
 from flask import Blueprint, g, jsonify, request, send_file
+from flask_jwt_extended import get_jwt_identity
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -14,6 +15,9 @@ from ..models import (
     AnalysisRun,
     AnalysisStatus,
     DerivativeKind,
+    Placement,
+    ProjectMember,
+    Sequence,
     ProjectRole,
     SourceAsset,
     SourceDerivative,
@@ -71,6 +75,25 @@ def _resolve_project_for_source(session, **kwargs) -> uuid.UUID:
         raise NotFound()
     g.current_source = source
     return source.project_id
+
+
+def _resolve_project_for_reading_source(session, **kwargs) -> uuid.UUID:
+    """For reading: the raw sequence's own project -- or, for someone who is
+    no member there, a project of theirs with a document showing it (a
+    document may mix raw sequences of other projects; docs/konzept-
+    sequenzarten.md). Showing a part of it there shares it there."""
+    own = _resolve_project_for_source(session, **kwargs)
+    user = uuid.UUID(get_jwt_identity())
+    if session.scalar(select(ProjectMember.id).where(ProjectMember.project_id == own, ProjectMember.user_id == user)) is not None:
+        return own
+    shown_in = session.scalar(
+        select(Sequence.project_id)
+        .join(Placement, Placement.revision_id == Sequence.current_revision_id)
+        .join(ProjectMember, ProjectMember.project_id == Sequence.project_id)
+        .where(Placement.source_id == g.current_source.id, ProjectMember.user_id == user)
+        .limit(1)
+    )
+    return shown_in or own
 
 
 @bp.post("/api/projects/<project_id>/sources")
@@ -152,13 +175,13 @@ def delete_source(source_id: str):
 
 
 @bp.get("/api/sources/<source_id>")
-@require_project_role(ProjectRole.READER, resolve_project_id=_resolve_project_for_source)
+@require_project_role(ProjectRole.READER, resolve_project_id=_resolve_project_for_reading_source)
 def get_source(source_id: str):
     return jsonify(_source_dict(g.current_source))
 
 
 @bp.get("/api/sources/<source_id>/file")
-@require_project_role(ProjectRole.READER, resolve_project_id=_resolve_project_for_source)
+@require_project_role(ProjectRole.READER, resolve_project_id=_resolve_project_for_reading_source)
 def get_source_file(source_id: str):
     source = g.current_source
     # conditional=True: send_file handles Range requests itself, so the
@@ -169,7 +192,7 @@ def get_source_file(source_id: str):
 
 
 @bp.get("/api/sources/<source_id>/derivatives/<derivative_id>/file")
-@require_project_role(ProjectRole.READER, resolve_project_id=_resolve_project_for_source)
+@require_project_role(ProjectRole.READER, resolve_project_id=_resolve_project_for_reading_source)
 def get_derivative_file(source_id: str, derivative_id: str):
     """The derivative's file. `?h=<px>` asks for an image shown that high
     (OM images): a scaled copy is sent instead of the original when one
