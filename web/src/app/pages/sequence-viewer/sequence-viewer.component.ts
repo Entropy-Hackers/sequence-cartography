@@ -37,6 +37,7 @@ import {
   Sequence,
   SourceAsset,
   SourceDerivative,
+  Stretch,
   StructureTag,
   TEXT_CHARACTER_KEYS,
   TextRun,
@@ -1999,28 +2000,148 @@ export class SequenceViewerComponent {
     return a && a === host(sel?.focusNode) && a.isContentEditable ? a : null;
   }
 
+  /** The stretch last copied or cut here, for the toolbar's Einfügen
+   * where the browser won't read the clipboard (see internalClipboard). */
+  private internalStretch: Stretch | null = null;
+
+  /** The selection as a stretch of the document: from the first clip it
+   * touches to the end of the last, with the texts it touches there. Null
+   * when it holds no clip -- then it's text, as before. */
+  private selectedStretch(): Stretch | null {
+    const root = this.flowRoot()?.nativeElement;
+    const range = this.flowSelectionRange();
+    const sequence = this.sequence();
+    if (!root || !range || !sequence?.current_revision_id) {
+      return null;
+    }
+    const clips = Array.from(root.querySelectorAll<HTMLElement>('.flow-clip')).filter((el) => range.intersectsNode(el));
+    const tiles = clips
+      .map((el) => this.omTiles().find((t) => t.derivativeId === el.dataset['derivativeId']))
+      .filter((t): t is OmTile => !!t);
+    if (!tiles.length) {
+      return null;
+    }
+    const start = Math.min(...tiles.map((t) => t.startMs));
+    const end = Math.max(...tiles.map((t) => t.endMs));
+    const tags = Array.from(root.querySelectorAll<HTMLElement>('.flow-title[data-key], .flow-cut[data-key]'))
+      .filter((el) => range.intersectsNode(el))
+      .map((el) => this.tagByKey(el.dataset['key']!))
+      .filter((t): t is StructureTag => !!t && t.at >= start && t.at <= end)
+      .map((t) => t.id);
+    return { projectId: this.projectId, sequenceId: sequence.id, revisionId: sequence.current_revision_id, start, end, tags };
+  }
+
+  private static readonly STRETCH_TYPE = 'application/x-seqcarto-stretch';
+
+  /** The stretch goes into the clipboard as its address: in a type of its
+   * own, and -- since not every browser passes such types on -- hidden in
+   * the HTML part; the text as text, for anywhere else. */
+  private putStretch(event: ClipboardEvent, stretch: Stretch, text: string): void {
+    this.internalStretch = stretch;
+    this.internalClipboard = text;
+    const data = event.clipboardData;
+    if (!data) {
+      return;
+    }
+    event.preventDefault();
+    const json = JSON.stringify(stretch);
+    const escape = (v: string) => v.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+    data.setData('text/plain', text);
+    data.setData(SequenceViewerComponent.STRETCH_TYPE, json);
+    data.setData('text/html', `<span data-seqcarto-stretch="${escape(json)}">${escape(text)}</span>`);
+  }
+
+  private stretchFrom(data: DataTransfer | null): Stretch | null {
+    if (!data) {
+      return null;
+    }
+    let json = data.getData(SequenceViewerComponent.STRETCH_TYPE);
+    if (!json) {
+      const html = data.getData('text/html');
+      const span = html ? new DOMParser().parseFromString(html, 'text/html').querySelector('[data-seqcarto-stretch]') : null;
+      json = span?.getAttribute('data-seqcarto-stretch') ?? '';
+    }
+    try {
+      const value = json ? JSON.parse(json) : null;
+      return value && typeof value.sequenceId === 'string' && typeof value.start === 'number' && typeof value.end === 'number' ? value : null;
+    } catch {
+      return null;
+    }
+  }
+
   protected onFlowCopy(event: ClipboardEvent): void {
-    this.internalClipboard = this.selectedFlowText();
+    const text = this.selectedFlowText();
+    this.internalClipboard = text;
+    this.internalStretch = null;
+    const stretch = this.selectedStretch();
+    if (stretch) {
+      this.putStretch(event, stretch, text);
+    }
   }
 
   /** Cut inside one text is the browser's own (the input event saves
-   * it); across texts and clips it deletes like Backspace does there
-   * (deleteAcrossSelection -- the text goes, clips stay). */
+   * it). A selection holding clips is cut as a stretch: into the
+   * clipboard, out of the document. Across texts alone it deletes like
+   * Backspace does there (deleteAcrossSelection). */
   protected onFlowCut(event: ClipboardEvent): void {
     const text = this.selectedFlowText();
     this.internalClipboard = text;
+    this.internalStretch = null;
     if (this.effectiveMode() === 'edit' && this.selectionTextElement()) {
       return;
     }
     event.preventDefault();
+    const stretch = this.selectedStretch();
+    if (stretch) {
+      this.putStretch(event, stretch, text);
+      if (this.effectiveMode() === 'edit') {
+        void this.deleteStretch(stretch);
+      }
+      return;
+    }
     event.clipboardData?.setData('text/plain', text);
     if (this.effectiveMode() === 'edit') {
       void this.deleteAcrossSelection();
     }
   }
 
+  private async deleteStretch(stretch: Stretch): Promise<void> {
+    if ((this.sequence()?.current_revision?.length ?? 0) <= stretch.end - stretch.start) {
+      this.error.set('Ein Dokument behält mindestens einen Clip.');
+      return;
+    }
+    document.getSelection()?.collapseToStart();
+    await this.editClips('Ausschneiden', (id, rev) => this.sequencesService.deleteStretch(id, rev, stretch.start, stretch.end, stretch.tags), stretch.start);
+  }
+
+  /** A stretch goes in where the caret is: between clips, after a text. */
+  private async pasteStretch(stretch: Stretch): Promise<void> {
+    if (this.effectiveMode() !== 'edit') {
+      return;
+    }
+    if (stretch.projectId !== this.projectId) {
+      const ok = await this.dialogs.confirm({
+        title: 'Aus einem anderen Projekt einfügen',
+        message: 'Die Rohsequenzen des Ausschnitts werden damit in diesem Projekt sichtbar, ganz, nicht nur der Ausschnitt -- für alle seine Mitglieder.',
+        action: 'Einfügen',
+      });
+      if (!ok) {
+        return;
+      }
+    }
+    const ctx = this.caretContext();
+    const [at, ordinal] =
+      ctx?.kind === 'gap' || ctx?.kind === 'end'
+        ? [ctx.at, ctx.ordinal]
+        : ctx?.kind === 'title' || ctx?.kind === 'cut'
+          ? [ctx.tag.at, ctx.tag.ordinal + 1]
+          : [this.insertionPoint(), null];
+    await this.editClips('Einfügen', (id, rev) => this.sequencesService.pasteStretch(id, rev, at, ordinal, stretch), at);
+  }
+
   protected copySelection(): void {
     this.internalClipboard = this.selectedFlowText();
+    this.internalStretch = this.selectedStretch();
     document.execCommand('copy');
   }
 
@@ -2037,6 +2158,11 @@ export class SequenceViewerComponent {
       } catch {
         text = '';
       }
+    }
+    // the stretch copied here last, unless something else was copied since
+    if (this.internalStretch && (!text || text === this.internalClipboard)) {
+      await this.pasteStretch(this.internalStretch);
+      return;
     }
     text ||= this.internalClipboard;
     if (!text) {
@@ -4071,6 +4197,11 @@ export class SequenceViewerComponent {
   protected onFlowPaste(event: ClipboardEvent): void {
     event.preventDefault();
     if (this.effectiveMode() !== 'edit') {
+      return;
+    }
+    const stretch = this.stretchFrom(event.clipboardData);
+    if (stretch) {
+      void this.pasteStretch(stretch);
       return;
     }
     this.insertPlainText(event.clipboardData?.getData('text/plain') ?? '');

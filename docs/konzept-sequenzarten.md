@@ -1,6 +1,6 @@
 # Konzept: Sequenzarten
 
-Stand 26.11.2026. Plan für den Umbau; Entscheidungen in Abschnitt 7. Erledigt (26.11.): alle Stufen 0 bis 6. Clip-Attribute je Art (Musik: Noten, Harmonie), Dokumente mit Clips mehrerer Arten („Rohsequenz einfügen“), Spirale nach Länge (5 bis 20 Windungen). Offen: Kopieren und Einfügen von Ausschnitten zwischen Dokumenten (konzept-rohsequenzen.md, Stufen 4 bis 6), Inhaltsverzeichnis nur H1 (einstellbar).
+Stand 26.11.2026. Plan für den Umbau; Entscheidungen in Abschnitt 7. Erledigt (26.11.): alle Stufen 0 bis 6. Clip-Attribute je Art (Musik: Noten, Harmonie), Dokumente mit Clips mehrerer Arten („Rohsequenz einfügen“), Spirale nach Länge (5 bis 20 Windungen), Inhaltsverzeichnis aus den H1-Überschriften, Kopieren, Ausschneiden und Einfügen von Ausschnitten zwischen Dokumenten, auch über Projekte und Arten (konzept-rohsequenzen.md §5). Offen: Tiefe des Inhaltsverzeichnisses einstellbar; Arten als Plugins.
 
 ## 1. Grundsatz
 

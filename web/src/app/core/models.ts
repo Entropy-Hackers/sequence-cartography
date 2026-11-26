@@ -281,6 +281,18 @@ export interface DocumentSummary {
 }
 
 /** A document: refers to raw sequences through its placements. */
+/** A stretch of a document as the clipboard holds it: its address, not its
+ * content -- a revision, so what was cut stays pasteable. [start, end)
+ * between clip boundaries, with the texts the selection held there. */
+export interface Stretch {
+  projectId: string;
+  sequenceId: string;
+  revisionId: string;
+  start: number;
+  end: number;
+  tags: string[];
+}
+
 export interface Sequence {
   id: string;
   project_id: string;
