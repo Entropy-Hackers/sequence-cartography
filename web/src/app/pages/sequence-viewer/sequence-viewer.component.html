@@ -312,6 +312,7 @@
               preload="metadata"
               controls
               (timeupdate)="onTimeUpdate()"
+              (loadedmetadata)="onPlayerLoaded()"
               (play)="playing.set(true)"
               (pause)="playing.set(false)"
             ></video>

@@ -76,22 +76,27 @@ export function pieceAt(pieces: readonly ClipPiece[], fraction: number): { index
 }
 
 /** The document's clips with their OM images: the one drawn for exactly
- * the range a clip shows. */
-export function omTilesOf(placements: Use[], derivatives: SourceDerivative[]): OmTile[] {
+ * the range a clip shows, of its own raw sequence. `derivatives`: of every
+ * raw sequence the document shows, by its id (one list: of them all). */
+export function omTilesOf(placements: Use[], derivatives: SourceDerivative[] | ReadonlyMap<string, SourceDerivative[]>): OmTile[] {
   const drawn = new Map<string, SourceDerivative>();
-  for (const d of derivatives) {
-    if (d.kind === 'om_tile' && !d.extra['variant']) {
-      drawn.set(`${d.extra['start_ms']}-${d.extra['end_ms']}`, d);
+  const lists = Array.isArray(derivatives) ? [['', derivatives] as const] : [...derivatives.entries()];
+  for (const [source, list] of lists) {
+    for (const d of list) {
+      if (d.kind === 'om_tile' && !d.extra['variant']) {
+        drawn.set(`${source}:${d.extra['start_ms']}-${d.extra['end_ms']}`, d);
+      }
     }
   }
   return clipsOf(placements).map((clip, sceneIndex) => {
     const range = `${clip.source_start}-${clip.source_end}`;
-    const picture = drawn.get(range);
+    const picture = drawn.get(`${Array.isArray(derivatives) ? '' : clip.source}:${range}`);
     return {
-      derivativeId: picture?.id ?? `${PENDING}${range}`,
+      derivativeId: picture?.id ?? `${PENDING}${clip.source}:${range}`,
       sceneIndex,
       startMs: clip.start,
       endMs: clip.end,
+      sourceId: clip.source,
       sourceStart: clip.source_start,
       sourceEnd: clip.source_end,
       breaks: picture ? breaksOf(picture) : columnBreaks(Math.round((clip.end - clip.start) / 5000)),

@@ -8,7 +8,8 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { applyRunPatch, clearRunKeys, normalizeRuns, removeRange, runsEqual, sliceRuns, styleAt } from './text-runs';
 import { OutlinePanelComponent } from './outline-panel.component';
 import { UndoEntry, UndoHistory } from './undo-history';
-import { formatPosition, kindOf, KindsService } from '../../core/kinds';
+import { formatPosition, Kind, kindOf, KindsService } from '../../core/kinds';
+import { clipsOf } from '../../shared/clips';
 import { ClipPiece, isPending, omTilesOf, pictureBreaks, pieceAt, piecesOf, variantKey, variantPictures } from '../../shared/clips';
 import { paragraphStarts, spiralPictureId } from '../../shared/spiral';
 import {
@@ -33,6 +34,7 @@ import {
   pickAttributes,
   Sequence,
   SourceAsset,
+  SourceDerivative,
   StructureTag,
   TEXT_CHARACTER_KEYS,
   TextRun,
@@ -262,15 +264,64 @@ export class SequenceViewerComponent {
   protected readonly projectId: string;
   protected readonly sequenceId: string;
   protected readonly sequence = signal<Sequence | null>(null);
-  protected readonly source = signal<SourceAsset | null>(null);
-  /** What the raw sequence is: how its positions are written, whether it
-   * is played as a film, as sound or not at all, how high its clips are. */
-  protected readonly kind = computed(() => kindOf(this.source()?.kind ?? 'movie'));
-  protected readonly formatPosition = (position: number): string => formatPosition(this.kind(), position);
-  protected readonly exactPosition = computed(() => formatPosition(this.kind(), this.positionMs(), true));
-  /** What a clip of this kind can be set to (a film's view is set apart). */
-  protected readonly clipAttributes = computed(() => (this.kind().id === 'movie' ? [] : this.kind().attributes.filter((a) => a.options.length > 1)));
-  private readonly variantPictures = computed(() => variantPictures(this.source()?.derivatives ?? []));
+  /** Every raw sequence the document shows, by id: a document may mix
+   * several, also of different kinds (docs/konzept-sequenzarten.md). */
+  protected readonly sources = signal<ReadonlyMap<string, SourceAsset>>(new Map());
+  /** The first one; the document's spiral is drawn from it. */
+  protected readonly source = computed(() => this.sources().get(this.sequence()?.current_revision?.placements[0]?.source_id ?? '') ?? null);
+  /** The clips with the ranges of the raw sequences they show. */
+  private readonly clipRanges = computed(() => clipsOf(this.sequence()?.current_revision?.placements ?? []));
+  /** The clip at the playhead (or the last one, at the very end). */
+  private readonly clipHere = computed(() => {
+    const clips = this.clipRanges();
+    const at = this.positionMs();
+    return clips.find((c) => at >= c.start && at < c.end) ?? clips[clips.length - 1] ?? null;
+  });
+  /** The raw sequence at the playhead: what is played and how positions read. */
+  protected readonly playSource = computed(() => (this.clipHere() ? this.sources().get(this.clipHere()!.source) : null) ?? this.source());
+  /** What the raw sequence at the playhead is: how its positions are
+   * written, whether it is played as a film, as sound or not at all. */
+  protected readonly kind = computed(() => kindOf(this.playSource()?.kind ?? 'movie'));
+  private readonly mixed = computed(() => new Set(this.clipRanges().map((c) => c.source)).size > 1);
+  /** A document position as its clip's raw sequence writes it; in a
+   * document of one raw sequence, the document's own position. */
+  protected readonly formatPosition = (position: number, exact = false): string => {
+    if (!this.mixed()) {
+      return formatPosition(this.kind(), position, exact);
+    }
+    const clip = this.clipRanges().find((c) => position >= c.start && position < c.end) ?? this.clipRanges()[this.clipRanges().length - 1];
+    const source = clip ? this.sources().get(clip.source) : undefined;
+    return clip && source ? formatPosition(kindOf(source.kind), clip.source_start + position - clip.start, exact) : '';
+  };
+  protected readonly exactPosition = computed(() => {
+    const at = this.formatPosition(this.positionMs(), true);
+    return this.mixed() && this.playSource() ? `${at} · ${this.playSource()!.original_filename}` : at;
+  });
+  private readonly variantPictures = computed(() => {
+    const found = new Map<string, SourceDerivative>();
+    for (const [id, source] of this.sources()) {
+      variantPictures(source.derivatives).forEach((d, key) => found.set(`${id}:${key}`, d));
+    }
+    return found;
+  });
+
+  /** The kind of the raw sequence a clip shows. */
+  protected tileKind(tile: OmTile): Kind {
+    return kindOf(this.sources().get(tile.sourceId)?.kind ?? 'movie');
+  }
+
+  /** What a clip of its kind can be set to (a film's view is set apart). */
+  protected clipAttributesOf(tile: OmTile | undefined): Kind['attributes'] {
+    const kind = tile ? this.tileKind(tile) : this.kind();
+    return kind.id === 'movie' ? [] : kind.attributes.filter((a) => a.options.length > 1);
+  }
+
+  /** What the selected clips can be set to: of the first one's kind. */
+  protected readonly clipAttributes = computed(() => this.clipAttributesOf(this.clipSelection()[0] ?? this.omTiles().find((t) => this.positionMs() >= t.startMs && this.positionMs() < t.endMs)));
+
+  private setSource(source: SourceAsset): void {
+    this.sources.update((all) => new Map(all).set(source.id, source));
+  }
   protected readonly positionMs = signal(0);
   protected readonly caretContext = signal<CaretContext>(null);
   /** A clip (or contiguous range of clips) selected for clip formatting --
@@ -518,9 +569,9 @@ export class SequenceViewerComponent {
 
   /** The document's clips, with the pictures drawn for them. */
   protected readonly omTiles = computed<OmTile[]>(() =>
-    this.source() ? omTilesOf(this.sequence()?.current_revision?.placements ?? [], this.source()!.derivatives) : [],
+    this.sources().size ? omTilesOf(this.sequence()?.current_revision?.placements ?? [], new Map([...this.sources()].map(([id, s]) => [id, s.derivatives]))) : [],
   );
-  protected readonly videoUrl = () => (this.source() && this.kind().playback !== 'none' ? this.sourcesService.fileUrl(this.source()!.id) : '');
+  protected readonly videoUrl = () => (this.playSource() && this.kind().playback !== 'none' ? this.sourcesService.fileUrl(this.playSource()!.id) : '');
   protected readonly sortedTags = computed<StructureTag[]>(() =>
     [...(this.sequence()?.current_revision?.tags ?? [])].sort(
       (a, b) => a.at - b.at || a.ordinal - b.ordinal || a.level - b.level,
@@ -1870,10 +1921,9 @@ export class SequenceViewerComponent {
   private async load(): Promise<void> {
     const sequence = await this.sequencesService.get(this.sequenceId);
     this.sequence.set(sequence);
-    const sourceId = sequence.current_revision?.placements[0]?.source_id;
-    if (sourceId) {
-      this.source.set(await this.sourcesService.get(sourceId));
-    }
+    const ids = [...new Set((sequence.current_revision?.placements ?? []).map((p) => p.source_id))];
+    const loaded = await Promise.all(ids.map((id) => this.sourcesService.get(id)));
+    this.sources.set(new Map(loaded.map((s) => [s.id, s])));
     // Found live: "beim Neuladen soll er auf der ersten Position sein" --
     // setTimeout(0) to let Angular actually render the flow (the DOM
     // elements this queries don't exist yet in the same tick the source
@@ -1997,8 +2047,7 @@ export class SequenceViewerComponent {
    * for a sensible split (same margin the API enforces). */
   protected readonly splitTarget = computed(() => {
     const pos = this.positionMs();
-    const shortest = this.kind().min_clip;
-    return this.omTiles().find((t) => pos >= t.startMs + shortest && pos <= t.endMs - shortest) ?? null;
+    return this.omTiles().find((t) => pos >= t.startMs + this.tileKind(t).min_clip && pos <= t.endMs - this.tileKind(t).min_clip) ?? null;
   });
 
   /** The clip boundary at the caret's gap, if it really is one between two
@@ -2092,7 +2141,10 @@ export class SequenceViewerComponent {
           throw new Error(run.error ?? 'fehlgeschlagen');
         }
       }
-      this.source.set(await this.sourcesService.get(source.id));
+      const touched = new Set([...missing.map((t) => t.sourceId), ...this.omTiles().filter((t) => this.tileLook(t).missingVariant).map((t) => t.sourceId)]);
+      for (const s of await Promise.all([...touched].map((id) => this.sourcesService.get(id)))) {
+        this.setSource(s);
+      }
       // drawn ones may be ordered again: an undo can bring them back after
       // they were tidied away. One still missing is not, or it would be
       // ordered for ever.
@@ -2113,7 +2165,7 @@ export class SequenceViewerComponent {
 
   /** The roll's precomputed picture (one per source). */
   protected readonly spiralPictureUrl = computed(() => {
-    const source = this.source();
+    const source = this.mixed() ? null : this.source();
     const id = source ? spiralPictureId(source.derivatives) : null;
     return source && id ? this.sourcesService.derivativeUrl(source.id, id) : null;
   });
@@ -2123,8 +2175,8 @@ export class SequenceViewerComponent {
   /** A clip's OM image at the size it is shown: its height on the page,
    * times the zoom and the screen's pixel density. */
   protected tileUrl(tile: OmTile): string {
-    const sourceId = this.source()?.id;
-    if (!sourceId) {
+    const sourceId = tile.sourceId;
+    if (!this.sources().has(sourceId)) {
       return '';
     }
     const picture = this.tileLook(tile).pictureId;
@@ -2175,14 +2227,15 @@ export class SequenceViewerComponent {
    * same), so the first one that loads gives it for all clips -- no
    * waiting for each lazily loaded image (which would shift the line
    * breaks while scrolling). */
-  private readonly pictureHeight = signal<number | null>(null);
+  private readonly pictureHeight = signal<ReadonlyMap<string, number>>(new Map());
 
   protected onClipImageLoad(tile: OmTile, event: Event): void {
     const img = event.target as HTMLImageElement;
-    if (this.pictureHeight() === null && img.naturalWidth > 0 && !isPending(tile)) {
+    if (!this.pictureHeight().has(tile.sourceId) && img.naturalWidth > 0 && !isPending(tile)) {
       // in the picture's own whole pixels, also when a smaller copy was sent
       // (whose width is rounded: the height worked back from it is not quite whole)
-      this.pictureHeight.set(Math.round((img.naturalHeight * (tile.breaks[tile.breaks.length - 1] - tile.breaks[0])) / img.naturalWidth));
+      const height = Math.round((img.naturalHeight * (tile.breaks[tile.breaks.length - 1] - tile.breaks[0])) / img.naturalWidth);
+      this.pictureHeight.update((all) => new Map(all).set(tile.sourceId, height));
     }
   }
 
@@ -2242,23 +2295,62 @@ export class SequenceViewerComponent {
     return this.positionMs() >= tile.startMs && this.positionMs() < tile.endMs;
   }
 
+  /** Where in its raw sequence the player has to be, in seconds, once that
+   * one's file is loaded (the player changes file between raw sequences). */
+  private wantedTime: number | null = null;
+  /** Go on playing once the next raw sequence's file is loaded. */
+  private playOn = false;
+
   protected seekTo(positionMs: number): void {
     this.positionMs.set(positionMs);
-    const placement = this.sequence()?.current_revision?.placements[0];
-    const video = this.video()?.nativeElement;
-    if (!placement || !video) {
+    const clip = this.clipHere();
+    if (!clip || this.kind().playback === 'none') {
       return;
     }
-    video.currentTime = (placement.source_start + positionMs) / 1000;
+    const seconds = (clip.source_start + positionMs - clip.start) / 1000;
+    const video = this.video()?.nativeElement;
+    const url = this.videoUrl();
+    if (!video || (url && video.getAttribute('src') !== url) || video.readyState < 1) {
+      // the player, its new file or its metadata is still to come (WebKit
+      // ignores a time set before it knows how long the file is)
+      this.wantedTime = seconds;
+      return;
+    }
+    video.currentTime = seconds;
+  }
+
+  protected onPlayerLoaded(): void {
+    const video = this.video()?.nativeElement;
+    if (video && this.wantedTime !== null) {
+      video.currentTime = this.wantedTime;
+      this.wantedTime = null;
+      if (this.playOn) {
+        this.playOn = false;
+        void video.play();
+      }
+    }
   }
 
   protected onTimeUpdate(): void {
     const video = this.video()?.nativeElement;
-    const placement = this.sequence()?.current_revision?.placements[0];
-    if (!video || !placement) {
+    const clip = this.clipHere();
+    if (!video || !clip || this.wantedTime !== null) {
       return;
     }
-    this.positionMs.set(Math.round(video.currentTime * 1000) - placement.source_start);
+    const at = Math.round(video.currentTime * 1000);
+    if (at >= clip.source_end - 20) {
+      // the clip is over: on to the next one, which may lie elsewhere or in another raw sequence
+      const next = this.clipRanges().find((c) => c.start === clip.end);
+      if (next && (next.source !== clip.source || next.source_start !== clip.source_end)) {
+        this.playOn = !video.paused;
+        this.seekTo(next.start);
+        if (this.wantedTime === null && this.playOn) {
+          this.playOn = false;
+        }
+        return;
+      }
+    }
+    this.positionMs.set(clip.start + Math.max(0, at - clip.source_start));
   }
 
   /** The tag already sitting at this ms position, if any -- used both for
@@ -5251,7 +5343,7 @@ export class SequenceViewerComponent {
 
   protected activeClipSize(): number {
     const sizes = this.selectedClipSizes();
-    return sizes.length ? sizes[sizes.length - 1] : (this.clipEffectiveStyle().clipSize ?? this.kind().clip_size);
+    return sizes.length ? sizes[sizes.length - 1] : (this.clipEffectiveStyle().clipSize ?? (this.clipSelection()[0] ? this.tileKind(this.clipSelection()[0]) : this.kind()).clip_size);
   }
 
   protected activeClipView(): ClipView {
@@ -5432,25 +5524,25 @@ export class SequenceViewerComponent {
    * render (once per binding of every keyframe piece), about 20 ms on
    * every keystroke and caret move. */
   private readonly tileLooks = computed(() => {
-    const height = this.pictureHeight();
+    const heights = this.pictureHeight();
     const looks = new Map<string, TileLook>();
     for (const tile of this.omTiles()) {
-      looks.set(tile.derivativeId, this.computeTileLook(tile, height));
+      looks.set(tile.derivativeId, this.computeTileLook(tile, heights.get(tile.sourceId) ?? null));
     }
     return looks;
   });
 
   private tileLook(tile: OmTile): TileLook {
-    return this.tileLooks().get(tile.derivativeId) ?? this.computeTileLook(tile, this.pictureHeight());
+    return this.tileLooks().get(tile.derivativeId) ?? this.computeTileLook(tile, this.pictureHeight().get(tile.sourceId) ?? null);
   }
 
   private computeTileLook(tile: OmTile, height: number | null): TileLook {
     const look = this.clipStyleForTile(tile);
-    const size = look.clipSize ?? this.kind().clip_size;
+    const size = look.clipSize ?? this.tileKind(tile).clip_size;
     const tag = this.tileParagraphTag().get(tile.derivativeId);
     const pt = (tag ? this.effectiveStyle(tag).lineSpacing : undefined) ?? DEFAULT_LINE_SPACING_PT;
-    const variant = variantKey(look.variant, this.clipAttributes());
-    const drawn = variant ? this.variantPictures().get(`${tile.sourceStart}-${tile.sourceEnd}|${variant}`) : undefined;
+    const variant = variantKey(look.variant, this.clipAttributesOf(tile));
+    const drawn = variant ? this.variantPictures().get(`${tile.sourceId}:${tile.sourceStart}-${tile.sourceEnd}|${variant}`) : undefined;
     const breaks = drawn ? pictureBreaks(drawn) : tile.breaks;
     const total = breaks[breaks.length - 1] - breaks[0];
     const scale = height ? size / height : 0;

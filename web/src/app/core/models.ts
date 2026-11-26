@@ -337,7 +337,8 @@ export interface OmTile {
   sceneIndex: number;
   startMs: number;
   endMs: number;
-  /** The range of the raw sequence it shows. */
+  /** The raw sequence it shows, and the range of it. */
+  sourceId: string;
   sourceStart: number;
   sourceEnd: number;
   /** Where a line may divide its picture, like a word between syllables,
