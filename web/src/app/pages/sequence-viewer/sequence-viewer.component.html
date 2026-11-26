@@ -346,7 +346,8 @@
                   @if (charTarget(); as target) {
                     <span class="section-target">{{ charTargetLabel() }}</span>
                   }
-                </legend>
+                <button type="button" class="section-toggle" [attr.aria-expanded]="sectionOpen('zeichen')" [title]="sectionOpen('zeichen') ? 'Einklappen' : 'Aufklappen'" (click)="toggleSection('zeichen')"><mat-icon>{{ sectionOpen('zeichen') ? 'expand_less' : 'expand_more' }}</mat-icon></button></legend>
+                @if (sectionOpen('zeichen')) {
                 <fieldset class="sub-section" [disabled]="!textTargets().length">
                   <div class="tool-row">
                     <select class="font-select" title="Schriftart" [value]="activeFont()" (change)="onFontChange($event)">
@@ -444,11 +445,13 @@
                   </div>
                   </div>
                 </fieldset>
+                }
             </fieldset>
 
             <!-- Absatz: how the paragraph is set. -->
             <fieldset class="style-section" [disabled]="!paragraphTag()">
-                <legend class="section-title">Absatz</legend>
+                <legend class="section-title">Absatz<button type="button" class="section-toggle" [attr.aria-expanded]="sectionOpen('absatz')" [title]="sectionOpen('absatz') ? 'Einklappen' : 'Aufklappen'" (click)="toggleSection('absatz')"><mat-icon>{{ sectionOpen('absatz') ? 'expand_less' : 'expand_more' }}</mat-icon></button></legend>
+                @if (sectionOpen('absatz')) {
                 <div class="tool-row">
                   <select class="style-select outline-select" title="Gliederungsebene (Strg+Alt+0…4)" [value]="activeOutlineLevel()" (change)="onOutlineLevelSelect($event)">
                     <option [value]="0">Textkörper</option>
@@ -493,12 +496,14 @@
                     <button type="button" (click)="adjustSpace('spaceAfter', 3)">+</button>
                   </div>
                 </div>
+                }
             </fieldset>
 
             <!-- Style: something stored, called up and applied to the whole
                  paragraph (its text and its clips). Formatting is above. -->
             <fieldset class="style-section" [disabled]="!paragraphTag()">
-                <legend class="section-title">Style <span class="section-target">ganzer Absatz</span></legend>
+                <legend class="section-title">Style <span class="section-target">ganzer Absatz</span><button type="button" class="section-toggle" [attr.aria-expanded]="sectionOpen('style')" [title]="sectionOpen('style') ? 'Einklappen' : 'Aufklappen'" (click)="toggleSection('style')"><mat-icon>{{ sectionOpen('style') ? 'expand_less' : 'expand_more' }}</mat-icon></button></legend>
+                @if (sectionOpen('style')) {
                 <div class="style-pick">
                   <select class="style-select" title="Style für den ganzen Absatz" [value]="activeStyleId() ?? ''" (change)="onStyleSelectChange($event)">
                     <option value="">Standard</option>
@@ -513,10 +518,12 @@
                 @if (paragraphHasOwnFormatting()) {
                   <p class="style-note">Absatz weicht vom Style ab</p>
                 }
+                }
             </fieldset>
 
             <fieldset class="style-section">
-                <legend class="section-title">Seite</legend>
+                <legend class="section-title">Seite<button type="button" class="section-toggle" [attr.aria-expanded]="sectionOpen('seite')" [title]="sectionOpen('seite') ? 'Einklappen' : 'Aufklappen'" (click)="toggleSection('seite')"><mat-icon>{{ sectionOpen('seite') ? 'expand_less' : 'expand_more' }}</mat-icon></button></legend>
+                @if (sectionOpen('seite')) {
                 <select class="style-select" title="Papierformat" [value]="pageSetup().format" (change)="onPageFormatChange($event)">
                   @for (f of pageFormats; track f) {
                     <option [value]="f">{{ f }}</option>
@@ -540,6 +547,7 @@
                     </div>
                   }
                 </div>
+                }
             </fieldset>
 
             @if (!charTarget()) {

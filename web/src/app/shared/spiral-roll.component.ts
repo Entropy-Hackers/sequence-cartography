@@ -4,7 +4,16 @@ import { ROLL_GEOMETRY, SpiralGeometry, spiralBox, spiralFraction, spiralGaps, s
 
 /** The same circle for every spiral (the radius stays, only the windings
  * change with the length): the box of the six-winding track. */
-const BOX = spiralBox();
+const TRACK = spiralBox();
+/** Drawn at four fifths of the space it gets (asked for: about 20%
+ * smaller everywhere), centred. */
+const SHARE = 0.8;
+const BOX = {
+  x: TRACK.x - (TRACK.width * (1 / SHARE - 1)) / 2,
+  y: TRACK.y - (TRACK.height * (1 / SHARE - 1)) / 2,
+  width: TRACK.width / SHARE,
+  height: TRACK.height / SHARE,
+};
 
 let instances = 0;
 
