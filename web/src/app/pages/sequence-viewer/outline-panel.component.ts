@@ -7,6 +7,8 @@ import { SpiralRollComponent } from '../../shared/spiral-roll.component';
 export interface OutlineRow {
   section: HierarchySection;
   depth: number;
+  /** Its place among all sections. */
+  index: number;
 }
 
 const OPEN_STORAGE_KEY = 'seqcarto_outline_open';
@@ -43,6 +45,10 @@ export class OutlinePanelComponent {
   readonly position = input(0);
   /** The section the caret is in (its heading's tag id), if any. */
   readonly activeTagId = input<string | null>(null);
+  /** How many levels the table of contents shows: the H1 headings for
+   * every kind (decided 2026-11-26; to be made settable later). The roll
+   * shows all of them as spaces. */
+  readonly tocDepth = input(1);
   /** The source's precomputed spiral picture, if there is one, and what it was drawn with. */
   readonly pictureUrl = input<string | null>(null);
   readonly geometry = input<SpiralGeometry | null>(null);
@@ -65,10 +71,12 @@ export class OutlinePanelComponent {
 
   protected readonly rows = computed<OutlineRow[]>(() => {
     const depth: number[] = [];
-    return this.sections().map((section, i) => {
-      depth[i] = section.parent_index === null ? 0 : depth[section.parent_index] + 1;
-      return { section, depth: depth[i] };
-    });
+    return this.sections()
+      .map((section, i) => {
+        depth[i] = section.parent_index === null ? 0 : depth[section.parent_index] + 1;
+        return { section, depth: depth[i], index: i };
+      })
+      .filter((row) => row.depth < this.tocDepth());
   });
 
   /** The active section and its ancestors, by index. */

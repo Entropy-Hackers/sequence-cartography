@@ -34,7 +34,13 @@ describe('OutlinePanelComponent', () => {
     return [...el.querySelectorAll<HTMLElement>('.toc-row')];
   }
 
-  it('lists every section, indented by its depth', () => {
+  it('lists the H1 headings', () => {
+    expect(rows().map((r) => r.querySelector('.toc-address')!.textContent)).toEqual(['1', '2']);
+  });
+
+  it('lists every section, indented by its depth, when asked to', () => {
+    fixture.componentRef.setInput('tocDepth', 9);
+    fixture.detectChanges();
     expect(rows().map((r) => r.querySelector('.toc-address')!.textContent)).toEqual(['1', '1.1', '1.2', '2', '2.1']);
     expect(rows().map((r) => r.style.paddingLeft)).toEqual(['8px', '22px', '22px', '8px', '22px']);
     expect(rows()[0].querySelector('.toc-level')!.textContent).toBe('Akt');
@@ -50,11 +56,11 @@ describe('OutlinePanelComponent', () => {
   it('jumps to a section, and offers nothing to edit', () => {
     const opened: HierarchySection[] = [];
     fixture.componentInstance.openSection.subscribe((o) => opened.push(o));
-    rows()[3].querySelector<HTMLButtonElement>('.toc-open')!.click();
+    rows()[1].querySelector<HTMLButtonElement>('.toc-open')!.click();
     expect(opened.map((o) => o.tag_id)).toEqual(['a2']);
     // one button per row -- the jump -- and the panel's own toggle; no fields
-    expect(el.querySelectorAll('.toc-row button')).toHaveLength(5);
-    expect(el.querySelectorAll('button')).toHaveLength(6);
+    expect(el.querySelectorAll('.toc-row button')).toHaveLength(2);
+    expect(el.querySelectorAll('button')).toHaveLength(3);
     expect(el.querySelector('input')).toBeNull();
   });
 
@@ -75,10 +81,17 @@ describe('OutlinePanelComponent', () => {
   });
 
   it('marks the active section and its ancestors', () => {
+    fixture.componentRef.setInput('tocDepth', 9);
     fixture.componentRef.setInput('activeTagId', 's12');
     fixture.detectChanges();
     expect(rows().map((r) => r.classList.contains('active'))).toEqual([false, false, true, false, false]);
     expect(rows().map((r) => r.classList.contains('in-chain'))).toEqual([true, false, true, false, false]);
+  });
+
+  it('marks the H1 a deeper active section lies in', () => {
+    fixture.componentRef.setInput('activeTagId', 's21');
+    fixture.detectChanges();
+    expect(rows().map((r) => r.classList.contains('in-chain'))).toEqual([false, true]);
   });
 
   it('shows a hint instead of an empty table of contents', () => {
