@@ -34,17 +34,31 @@ export interface SourceDerivative {
 export interface SourceAsset {
   id: string;
   project_id: string;
-  profile: 'video';
+  /** As media; what it is says `kind`. */
+  profile: 'video' | 'audio' | 'data';
+  /** One of the kinds (core/kinds.ts); the same as its project's. */
+  kind: string;
   status: SourceStatus;
   original_filename: string;
+  /** In its kind's unit (ms for films). */
   length: number | null;
   checksum: string | null;
+  /** Its files, each holding a stretch of it: a film has one, a symphony
+   * one per movement. */
+  parts: SourcePart[];
   /** In the overview of a project only the preview picture. */
   derivatives: SourceDerivative[];
   /** Overview only: the documents referring to it. Without any it can be deleted. */
   documents?: { id: string; title: string; project_id: string }[];
   /** Overview only: the parts of it documents show today. */
   used_ranges?: [number, number][];
+}
+
+export interface SourcePart {
+  title: string;
+  original_filename: string;
+  start: number;
+  end: number;
 }
 
 export type AnalysisStatus = 'waiting' | 'running' | 'ready' | 'with_notes' | 'failed' | 'cancelled';

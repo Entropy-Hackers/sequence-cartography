@@ -19,7 +19,7 @@ const doc = (id: string, over: Partial<DocumentSummary> = {}): DocumentSummary =
   id, project_id: 'p', title: `Dokument ${id}`, profile: 'video', length: 60_000, changed_at: `2026-11-0${id}T10:00:00+00:00`, source_ids: ['s'], paragraphs: [0], hierarchy: [], ...over,
 });
 const raw = (id: string, used: string[] = [], over: Partial<SourceAsset> = {}): SourceAsset => ({
-  id, project_id: 'p', profile: 'video', status: 'ready', original_filename: `${id}.mp4`, length: 60_000, checksum: null, derivatives: [],
+  id, project_id: 'p', profile: 'video', kind: 'movie', status: 'ready', original_filename: `${id}.mp4`, length: 60_000, checksum: null, parts: [], derivatives: [],
   documents: used.map((title) => ({ id: title, title, project_id: 'p' })), used_ranges: used.length ? [[0, 30_000]] : [], ...over,
 });
 

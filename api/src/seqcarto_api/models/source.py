@@ -3,17 +3,19 @@ from __future__ import annotations
 import enum
 import uuid
 
-from sqlalchemy import BigInteger, ForeignKey, JSON, String
+from sqlalchemy import BigInteger, ForeignKey, Integer, JSON, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base, IdMixin, TimestampMixin, str_enum
 
 
 class SourceProfile(str, enum.Enum):
+    """What the raw sequence's files are, as media; what it *is* is its kind
+    (seqcarto_core.kinds, docs/konzept-sequenzarten.md)."""
+
     VIDEO = "video"
-    # RNA = "rna", LIBRETTO = "libretto", SCORE = "score" -- added when their
-    # importers/renderers exist (architecture.md section 7); the column
-    # already carries the full set of values a profile-agnostic core needs.
+    AUDIO = "audio"
+    DATA = "data"
 
 
 class SourceStatus(str, enum.Enum):
@@ -42,12 +44,15 @@ class SourceAsset(IdMixin, TimestampMixin, Base):
 
     project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projects.id"))
     profile: Mapped[SourceProfile] = mapped_column(str_enum(SourceProfile, name="source_profile"))
+    kind: Mapped[str] = mapped_column(String(32), default="movie", server_default="movie")
+    """One of seqcarto_core.kinds; the same as its project's."""
     status: Mapped[SourceStatus] = mapped_column(
         str_enum(SourceStatus, name="source_status"), default=SourceStatus.UPLOADED
     )
     original_filename: Mapped[str] = mapped_column(String(512))
     length: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
-    """Length in the profile's own unit (ms for video) -- set once probing completes."""
+    """Length in its kind's unit (ms for films and music, bases for a genome,
+    ...), a whole number -- set once probing completes."""
     checksum: Mapped[str | None] = mapped_column(String(128), nullable=True)
     storage_key: Mapped[str] = mapped_column(String(1024))
     """Where the original lives in storage (not a public URL)."""
@@ -56,6 +61,7 @@ class SourceAsset(IdMixin, TimestampMixin, Base):
 
     project: Mapped["Project"] = relationship(back_populates="source_assets")  # noqa: F821
     derivatives: Mapped[list["SourceDerivative"]] = relationship(back_populates="source", cascade="all, delete-orphan")
+    parts: Mapped[list["SourcePart"]] = relationship(back_populates="source", cascade="all, delete-orphan", order_by="SourcePart.ordinal")
     analysis_runs: Mapped[list["AnalysisRun"]] = relationship(back_populates="source", cascade="all, delete-orphan")  # noqa: F821
 
 
@@ -69,3 +75,23 @@ class SourceDerivative(IdMixin, TimestampMixin, Base):
     """Kind-specific metadata, e.g. a stripe tile's {tile_index, frame_start, frame_end}."""
 
     source: Mapped[SourceAsset] = relationship(back_populates="derivatives")
+
+
+class SourcePart(IdMixin, TimestampMixin, Base):
+    """One file of a raw sequence and the stretch of it that file holds: the
+    four movements of a symphony are one raw sequence of four parts. A film
+    has one part, its file."""
+
+    __tablename__ = "source_parts"
+    __table_args__ = (UniqueConstraint("source_id", "ordinal", name="uq_source_part"),)
+
+    source_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("source_assets.id"))
+    ordinal: Mapped[int] = mapped_column(Integer)
+    title: Mapped[str] = mapped_column(String(255), default="")
+    original_filename: Mapped[str] = mapped_column(String(512))
+    storage_key: Mapped[str] = mapped_column(String(1024))
+    start: Mapped[int] = mapped_column(BigInteger)
+    end: Mapped[int] = mapped_column(BigInteger)
+    checksum: Mapped[str | None] = mapped_column(String(128), nullable=True)
+
+    source: Mapped[SourceAsset] = relationship(back_populates="parts")

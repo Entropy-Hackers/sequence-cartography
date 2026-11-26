@@ -29,6 +29,7 @@ from .models import (
     SequenceRevision,
     SourceAsset,
     SourceDerivative,
+    SourcePart,
     StructureTag,
     Suggestion,
 )
@@ -82,6 +83,7 @@ def delete_raw_sequence(session, source: SourceAsset) -> set[str]:
         delete(AnalysisRun).where(AnalysisRun.source_id == source_id),
         delete(Feature).where(Feature.source_id == source_id),
         delete(SourceDerivative).where(SourceDerivative.source_id == source_id),
+        delete(SourcePart).where(SourcePart.source_id == source_id),
         delete(SourceAsset).where(SourceAsset.id == source_id),
     )
     return folders

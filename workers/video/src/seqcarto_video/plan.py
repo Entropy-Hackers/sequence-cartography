@@ -3,7 +3,7 @@ positions and back, and what a derivative says about itself."""
 
 from __future__ import annotations
 
-from .omimage import STRIPE_TILE_WIDTH, ScenePlan
+from .omimage import BIG_WIDTH, STRIPE_TILE_WIDTH, ScenePlan
 
 
 def frame_to_ms(frame: int, fps: float) -> int:
@@ -21,6 +21,8 @@ def om_tile_extra(index: int, start_ms: int, end_ms: int, plan: ScenePlan, fps: 
         "end_ms": end_ms,
         "keyframes_ms": [frame_to_ms(f, fps) for f in plan.keyframes],
         "thumbnails_ms": [frame_to_ms(f, fps) for f in plan.thumbnails],
+        # where the picture may be divided at a line's end: between keyframe columns
+        "breaks": [i * BIG_WIDTH for i in range(len(plan.keyframes) + 1)],
     }
 
 

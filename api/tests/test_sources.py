@@ -35,6 +35,22 @@ def test_upload_creates_source_with_checksum(client, tmp_path, monkeypatch):
     assert body["status"] == "uploaded"
     assert body["original_filename"] == "clip.mp4"
     assert len(body["checksum"]) == 64  # sha256 hex
+    # a film: one part, its file; how long it is the analysis says
+    assert body["kind"] == "movie"
+    assert body["parts"] == [{"title": "", "original_filename": "clip.mp4", "start": 0, "end": 0}]
+
+
+def test_only_films_are_uploaded(client, tmp_path, monkeypatch):
+    monkeypatch.setenv("SEQCARTO_STORAGE_ROOT", str(tmp_path))
+    token, _ = register_and_login(client)
+    music = client.post("/api/projects", json={"name": "Music", "kind": "music"}, headers=auth_headers(token)).get_json()["id"]
+    resp = client.post(
+        f"/api/projects/{music}/sources",
+        data={"file": (io.BytesIO(b"x"), "aria.mp3")},
+        content_type="multipart/form-data",
+        headers=auth_headers(token),
+    )
+    assert resp.status_code == 400
 
 
 def test_upload_requires_editor_role(client, tmp_path, monkeypatch):

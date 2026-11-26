@@ -17,6 +17,7 @@ from ..models import (
     ProjectRole,
     SourceAsset,
     SourceDerivative,
+    SourcePart,
     SourceProfile,
     SourceStatus,
 )
@@ -35,11 +36,15 @@ def _source_dict(source: SourceAsset, *, include_derivatives: bool = True) -> di
         "id": str(source.id),
         "project_id": str(source.project_id),
         "profile": source.profile.value,
+        "kind": source.kind,
         "status": source.status.value,
         "original_filename": source.original_filename,
         "length": source.length,
         "checksum": source.checksum,
     }
+    body["parts"] = [
+        {"title": p.title, "original_filename": p.original_filename, "start": p.start, "end": p.end} for p in source.parts
+    ]
     if include_derivatives:
         body["derivatives"] = [_derivative_dict(d) for d in source.derivatives]
     return body
@@ -74,6 +79,9 @@ def upload_source(project_id: str):
     upload = request.files.get("file")
     if upload is None or not upload.filename:
         return jsonify(error="a 'file' part is required"), 400
+    if g.current_project.kind != "movie":
+        # other kinds come in through their own import (docs/konzept-sequenzarten.md)
+        return jsonify(error="only films can be uploaded here"), 400
 
     storage_key, checksum = save_upload(upload, project_id=g.current_project.id)
 
@@ -86,6 +94,7 @@ def upload_source(project_id: str):
         storage_key=storage_key,
         checksum=checksum,
     )
+    source.parts.append(SourcePart(ordinal=0, title="", original_filename=upload.filename, storage_key=storage_key, start=0, end=0, checksum=checksum))
     session.add(source)
     session.commit()
     return jsonify(_source_dict(source)), 201
