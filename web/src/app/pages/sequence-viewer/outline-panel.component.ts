@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { HierarchySection } from '../../core/models';
+import { SpiralGeometry } from '../../shared/spiral';
 import { SpiralRollComponent } from '../../shared/spiral-roll.component';
 
 export interface OutlineRow {
@@ -42,8 +43,9 @@ export class OutlinePanelComponent {
   readonly position = input(0);
   /** The section the caret is in (its heading's tag id), if any. */
   readonly activeTagId = input<string | null>(null);
-  /** The source's precomputed spiral picture, if there is one. */
+  /** The source's precomputed spiral picture, if there is one, and what it was drawn with. */
   readonly pictureUrl = input<string | null>(null);
+  readonly geometry = input<SpiralGeometry | null>(null);
   /** How a position is written; a film's time by default. */
   readonly formatPosition = input<((position: number) => string) | null>(null);
 

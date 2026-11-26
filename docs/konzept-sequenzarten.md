@@ -1,6 +1,6 @@
 # Konzept: Sequenzarten
 
-Stand 26.11.2026. Plan für den Umbau; Entscheidungen in Abschnitt 7. Erledigt (26.11.): Stufen 0, 1, 3, 4 und 6; von Stufe 2 alles außer den Clip-Attributen der Arten und Dokumenten mit Clips mehrerer Arten (der Editor zeigt noch eine Rohsequenz je Dokument). Offen: diese beiden und Stufe 5 (Spirale nach Länge).
+Stand 26.11.2026. Plan für den Umbau; Entscheidungen in Abschnitt 7. Erledigt (26.11.): alle Stufen 0 bis 6. Clip-Attribute je Art (Musik: Noten, Harmonie), Dokumente mit Clips mehrerer Arten („Rohsequenz einfügen“), Spirale nach Länge. Offen: Kopieren und Einfügen von Ausschnitten zwischen Dokumenten (konzept-rohsequenzen.md, Stufen 4 bis 6), Inhaltsverzeichnis nur H1 (einstellbar).
 
 ## 1. Grundsatz
 

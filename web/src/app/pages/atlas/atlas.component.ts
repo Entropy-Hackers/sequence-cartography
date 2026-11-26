@@ -16,7 +16,7 @@ import { SequencesService } from '../../core/sequences.service';
 import { SourcesService } from '../../core/sources.service';
 import { DialogsService, failure } from '../../shared/dialogs';
 import { percent, usedShare } from '../../shared/clips';
-import { spiralPictureId } from '../../shared/spiral';
+import { spiralPicture, SpiralGeometry } from '../../shared/spiral';
 import { SpiralRollComponent } from '../../shared/spiral-roll.component';
 
 type SortBy = 'changed' | 'title' | 'length';
@@ -177,8 +177,13 @@ export class AtlasComponent implements OnDestroy {
    * there is none: the card then shows the bare track. */
   protected pictureUrl(sourceId: string | undefined): string | null {
     const source = this.sources().find((s) => s.id === sourceId);
-    const id = source ? spiralPictureId(source.derivatives) : null;
-    return source && id ? this.sourcesService.derivativeUrl(source.id, id) : null;
+    const picture = source ? spiralPicture(source.derivatives) : null;
+    return source && picture ? this.sourcesService.derivativeUrl(source.id, picture.id) : null;
+  }
+
+  protected pictureGeometry(sourceId: string | undefined): SpiralGeometry | null {
+    const source = this.sources().find((s) => s.id === sourceId);
+    return source ? (spiralPicture(source.derivatives)?.geometry ?? null) : null;
   }
 
   // ---- raw sequences ----

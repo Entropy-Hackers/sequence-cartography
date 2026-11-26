@@ -17,3 +17,8 @@ def enqueue_video_analysis(source_id: str, analysis_run_id: str) -> None:
 
 def enqueue_clip_render(analysis_run_id: str) -> None:
     _celery.send_task("seqcarto_video.render_clips", args=[analysis_run_id])
+
+
+def enqueue_respiral(source_id: str) -> None:
+    """The raw sequence's spiral by its length (workers/video respiral.py)."""
+    _celery.send_task("seqcarto_video.respiral", args=[source_id])

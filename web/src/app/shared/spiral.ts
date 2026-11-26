@@ -145,12 +145,29 @@ export function spiralGaps(sections: HierarchySection[], paragraphs: number[], l
   });
 }
 
-/** The source's precomputed spiral picture -- only one rendered with the
- * geometry the overlay is drawn with; older icons wind the other way. */
-export function spiralPictureId(derivatives: SourceDerivative[], g: SpiralGeometry = ROLL_GEOMETRY): string | null {
-  const matches = (d: SourceDerivative) => {
-    const rendered = d.extra['geometry'] as Partial<SpiralGeometry> | undefined;
-    return !!rendered && (Object.keys(g) as (keyof SpiralGeometry)[]).every((k) => rendered[k] === g[k]);
-  };
-  return derivatives.find((d) => d.kind === 'icon' && matches(d))?.id ?? null;
+/** The geometry a spiral picture was rendered with, if it says so. */
+function geometryOf(d: SourceDerivative): SpiralGeometry | null {
+  const g = d.extra['geometry'] as Partial<SpiralGeometry> | undefined;
+  const keys = Object.keys(ROLL_GEOMETRY) as (keyof SpiralGeometry)[];
+  return g && keys.every((k) => typeof g[k] === 'number' && Number.isFinite(g[k])) && g.turns! > 0 && g.outerRadius! > g.innerRadius! ? (Object.fromEntries(keys.map((k) => [k, g[k]])) as unknown as SpiralGeometry) : null;
+}
+
+/** The source's precomputed spiral picture, and the geometry to draw over
+ * it: preferably the one by its length (same radius, windings by length;
+ * decided 2026-11-26), else the one of six windings; older icons wind the
+ * other way and are left out. */
+export function spiralPicture(derivatives: SourceDerivative[]): { id: string; geometry: SpiralGeometry } | null {
+  const icons = derivatives.filter((d) => d.kind === 'icon');
+  const byLength = icons.find((d) => (d.extra['geometry'] as { by_length?: boolean } | undefined)?.by_length && geometryOf(d));
+  const plain = icons.find((d) => {
+    const g = geometryOf(d);
+    return g && (Object.keys(ROLL_GEOMETRY) as (keyof SpiralGeometry)[]).every((k) => g[k] === ROLL_GEOMETRY[k]);
+  });
+  const chosen = byLength ?? plain;
+  return chosen ? { id: chosen.id, geometry: geometryOf(chosen)! } : null;
+}
+
+/** The id of that picture (spiralPicture). */
+export function spiralPictureId(derivatives: SourceDerivative[]): string | null {
+  return spiralPicture(derivatives)?.id ?? null;
 }

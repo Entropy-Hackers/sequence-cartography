@@ -20,8 +20,8 @@
           @if (spirals(project); as pictures) {
             @if (pictures.length) {
               <span class="spirals" [class.one]="pictures.length === 1">
-                @for (url of pictures; track url) {
-                  <app-spiral-roll [pictureUrl]="url" label="" />
+                @for (p of pictures; track p.url) {
+                  <app-spiral-roll [pictureUrl]="p.url" [geometry]="p.geometry" label="" />
                 }
               </span>
             } @else {

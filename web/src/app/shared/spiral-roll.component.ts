@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { HierarchySection } from '../core/models';
-import { ROLL_GEOMETRY, spiralBox, spiralFraction, spiralGaps, spiralPath, spiralPoint } from './spiral';
+import { ROLL_GEOMETRY, SpiralGeometry, spiralBox, spiralFraction, spiralGaps, spiralPath, spiralPoint } from './spiral';
 
+/** The same circle for every spiral (the radius stays, only the windings
+ * change with the length): the box of the six-winding track. */
 const BOX = spiralBox();
 
 let instances = 0;
@@ -21,7 +23,7 @@ const MARK_SHARE = 20 / 72;
     <svg
       class="roll"
       [class.seekable]="seekable()"
-      [attr.viewBox]="box.x + ' ' + box.y + ' ' + box.width + ' ' + box.height"
+      [attr.viewBox]="box().x + ' ' + box().y + ' ' + box().width + ' ' + box().height"
       preserveAspectRatio="none"
       role="img"
       [attr.aria-label]="label()"
@@ -37,17 +39,17 @@ const MARK_SHARE = 20 / 72;
         @if (pictureUrl(); as url) {
           <image class="picture" [attr.href]="url" [attr.width]="size" [attr.height]="size" />
         } @else {
-          <path class="track" [attr.d]="track" [attr.stroke-width]="band" />
+          <path class="track" [attr.d]="track()" [attr.stroke-width]="band()" />
         }
         @for (m of markPaths(); track $index) {
-          <path class="mark" [class.dim]="m.dim" [attr.d]="m.d" [attr.stroke]="m.color" [attr.stroke-width]="markHeight" />
+          <path class="mark" [class.dim]="m.dim" [attr.d]="m.d" [attr.stroke]="m.color" [attr.stroke-width]="markHeight()" />
         }
       </g>
       @if (active(); as d) {
         <path class="active" [attr.d]="d" />
       }
       @for (area of areas(); track area.index) {
-        <path class="area" [attr.d]="area.d" [attr.stroke-width]="band"><title>{{ area.label }}</title></path>
+        <path class="area" [attr.d]="area.d" [attr.stroke-width]="band()"><title>{{ area.label }}</title></path>
       }
       @if (positionPoint(); as p) {
         <circle class="position-halo" [attr.cx]="p.x" [attr.cy]="p.y" r="8" />
@@ -85,23 +87,27 @@ export class SpiralRollComponent {
   /** Stretches marked in colour along the outer edge of the track. */
   readonly marks = input<{ start: number; end: number; color: string; dim?: boolean }[]>([]);
   readonly seekable = input(false);
+  /** What the picture was rendered with (spiralPicture); without one, the
+   * track of six windings. */
+  readonly geometry = input<SpiralGeometry | null>(null);
+  protected readonly g = computed(() => this.geometry() ?? ROLL_GEOMETRY);
   readonly seek = output<number>();
 
   protected readonly size = ROLL_GEOMETRY.size;
-  protected readonly box = BOX;
-  protected readonly band = ROLL_GEOMETRY.band;
-  protected readonly track = spiralPath(0, 1);
+  protected readonly box = (): typeof BOX => BOX;
+  protected readonly band = computed(() => this.g().band);
+  protected readonly track = computed(() => spiralPath(0, 1, 0, this.g()));
   protected readonly maskId = `roll-gaps-${++instances}`;
 
-  protected readonly gaps = computed(() => spiralGaps(this.sections(), this.paragraphs(), this.length()));
+  protected readonly gaps = computed(() => spiralGaps(this.sections(), this.paragraphs(), this.length(), this.g()));
   protected readonly positionPoint = computed(() => {
     const at = this.position();
-    return at === null ? null : spiralPoint(this.fraction(at));
+    return at === null ? null : spiralPoint(this.fraction(at), 0, this.g());
   });
   protected readonly active = computed(() => {
     const s = this.sections()[this.activeIndex()];
-    const edge = ROLL_GEOMETRY.band / 2 + 0.9;
-    return s && s.end > s.start ? spiralPath(this.fraction(s.start), this.fraction(s.end), edge) : null;
+    const edge = this.g().band / 2 + 0.9;
+    return s && s.end > s.start ? spiralPath(this.fraction(s.start), this.fraction(s.end), edge, this.g()) : null;
   });
   /** Invisible, on top: name the section under the pointer. In reading
    * order, so the deepest one wins. */
@@ -110,14 +116,14 @@ export class SpiralRollComponent {
       ? this.sections()
           .map((s, index) => ({ s, index }))
           .filter(({ s }) => s.end > s.start)
-          .map(({ s, index }) => ({ index, d: spiralPath(this.fraction(s.start), this.fraction(s.end)), label: this.sectionLabel()(s) }))
+          .map(({ s, index }) => ({ index, d: spiralPath(this.fraction(s.start), this.fraction(s.end), 0, this.g()), label: this.sectionLabel()(s) }))
       : [],
   );
 
-  protected readonly markHeight = ROLL_GEOMETRY.band * MARK_SHARE;
+  protected readonly markHeight = computed(() => this.g().band * MARK_SHARE);
   protected readonly markPaths = computed(() => {
-    const outwards = (ROLL_GEOMETRY.band * (1 - MARK_SHARE)) / 2;
-    return this.marks().map((m) => ({ d: spiralPath(this.fraction(m.start), this.fraction(m.end), outwards), color: m.color, dim: m.dim }));
+    const outwards = (this.g().band * (1 - MARK_SHARE)) / 2;
+    return this.marks().map((m) => ({ d: spiralPath(this.fraction(m.start), this.fraction(m.end), outwards, this.g()), color: m.color, dim: m.dim }));
   });
 
   private fraction(at: number): number {
@@ -130,8 +136,9 @@ export class SpiralRollComponent {
     if (!this.seekable() || box.width <= 0 || this.length() <= 0) {
       return;
     }
-    const x = BOX.x + ((event.clientX - box.left) / box.width) * BOX.width;
-    const y = BOX.y + ((event.clientY - box.top) / box.height) * BOX.height;
-    this.seek.emit(Math.round(spiralFraction(x, y) * this.length()));
+    const view = this.box();
+    const x = view.x + ((event.clientX - box.left) / box.width) * view.width;
+    const y = view.y + ((event.clientY - box.top) / box.height) * view.height;
+    this.seek.emit(Math.round(spiralFraction(x, y, this.g()) * this.length()));
   }
 }

@@ -51,3 +51,25 @@ def test_a_clip_is_drawn_with_other_choices(tmp_path):
     # an option it doesn't know: the first
     compose([w], 0, 100, tmp_path / "u.webp", "noten=nichts")
     assert cv2.imread(str(tmp_path / "u.webp"), cv2.IMREAD_GRAYSCALE)[:6].mean() < 40
+
+
+def test_a_raw_sequence_gets_its_spiral_by_length(tmp_path, monkeypatch):
+    """respiral: from the spiral it had (six windings), wound by its length."""
+    import types
+
+    from seqcarto_video import respiral as module
+    from seqcarto_video.icon import GEOMETRY, wind
+
+    monkeypatch.setenv("SEQCARTO_STORAGE_ROOT", str(tmp_path))
+    strip = np.full((24, 2000, 3), 200, np.uint8)
+    old = tmp_path / "sources" / "p" / "s" / "spiral.webp"
+    old.parent.mkdir(parents=True)
+    cv2.imwrite(str(old), wind(strip, GEOMETRY))
+    icon = types.SimpleNamespace(kind=module.DerivativeKind.ICON, extra={"geometry": GEOMETRY}, storage_key="sources/p/s/spiral.webp")
+    source = types.SimpleNamespace(id="s", kind="music", length=60_000, status=module.SourceStatus.READY, derivatives=[icon])
+    added = []
+    session = types.SimpleNamespace(add=added.append)
+    assert module.respiral(session, source) == "wound, 0.5 windings"
+    assert added[0].extra["geometry"]["turns"] == 0.5 and (tmp_path / added[0].storage_key).exists()
+    source.derivatives.append(added[0])
+    assert module.respiral(session, source) == "has one"

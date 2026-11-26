@@ -38,7 +38,8 @@ from seqcarto_api.storage import storage_root
 from .celery_app import celery_app
 from .compose import Word, compose
 from .detect import DEFAULT_MIN_SCENE_LEN, DEFAULT_THRESHOLD, detect_scenes
-from .icon import GEOMETRY, write_spiral
+from .icon import GEOMETRY, geometry_for, write_spiral
+from seqcarto_core.kinds import BY_ID
 from .omimage import render, render_ranges, video_fps
 from .plan import adjoining, cut_positions, frame_ranges, frame_to_ms, om_tile_extra, scene_extras, stripe_extras
 
@@ -125,6 +126,8 @@ def analyze_source(self, source_id: str, analysis_run_id: str) -> None:
             add(DerivativeKind.STRIPE_TILE, path, extra)
         spiral_path = write_spiral(result.stripe_tiles, out_dir / "spiral.webp")
         add(DerivativeKind.ICON, spiral_path, {"geometry": GEOMETRY})
+        by_length = geometry_for(frame_to_ms(result.frames_read, info.fps), (BY_ID.get(source.kind) or BY_ID["movie"]).per_turn)
+        add(DerivativeKind.ICON, write_spiral(result.stripe_tiles, out_dir / "spiral-by-length.webp", by_length), {"geometry": by_length})
 
         cuts = cut_positions(result.scenes, info.fps)
         for position in cuts:
@@ -227,5 +230,20 @@ def render_clips(self, analysis_run_id: str) -> None:
             _publish_run(run)
         log.exception("clip render run %s failed", analysis_run_id)
         raise
+    finally:
+        session.close()
+
+
+@celery_app.task(name="seqcarto_video.respiral", bind=True)
+def respiral_source(self, source_id: str) -> None:
+    """The spiral by length of one raw sequence (respiral.py), e.g. after an import."""
+    from .respiral import respiral
+
+    session = _make_session()
+    try:
+        source = session.get(SourceAsset, uuid.UUID(source_id))
+        if source is not None:
+            log.info("respiral %s: %s", source_id, respiral(session, source))
+            session.commit()
     finally:
         session.close()

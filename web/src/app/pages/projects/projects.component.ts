@@ -8,7 +8,7 @@ import { byKind, kindOf, KindsService } from '../../core/kinds';
 import { Project } from '../../core/models';
 import { ProjectsService } from '../../core/projects.service';
 import { SourcesService } from '../../core/sources.service';
-import { spiralPictureId } from '../../shared/spiral';
+import { spiralPicture, SpiralGeometry } from '../../shared/spiral';
 import { SpiralRollComponent } from '../../shared/spiral-roll.component';
 import { DialogsService, failure } from '../../shared/dialogs';
 
@@ -60,9 +60,17 @@ export class ProjectsComponent {
     return contentsOf(project);
   }
 
-  /** Up to four spirals of what is in it. */
-  protected spirals(project: Project): string[] {
-    return (project.previews ?? []).filter((d) => spiralPictureId([d]) === d.id).map((d) => this.sources.derivativeUrl(d.source_id, d.id));
+  /** Up to four spirals of what is in it: the one by length of each raw
+   * sequence, else its six-winding one. */
+  protected spirals(project: Project): { url: string; geometry: SpiralGeometry }[] {
+    const bySource = new Map<string, { url: string; geometry: SpiralGeometry }>();
+    for (const d of project.previews ?? []) {
+      const picture = spiralPicture(project.previews.filter((x) => x.source_id === d.source_id));
+      if (picture && !bySource.has(d.source_id)) {
+        bySource.set(d.source_id, { url: this.sources.derivativeUrl(d.source_id, picture.id), geometry: picture.geometry });
+      }
+    }
+    return [...bySource.values()].slice(0, 4);
   }
 
   protected isEmpty(project: Project): boolean {
