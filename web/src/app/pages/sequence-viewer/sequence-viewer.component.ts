@@ -341,6 +341,31 @@ export class SequenceViewerComponent {
   /** Where in its first text the selection starts. */
   private readonly textSelectionStart = signal<{ key: string; offset: number } | null>(null);
   protected readonly formatEditorOpen = signal(false);
+
+  /** The side panel's sections folded away, remembered in this browser. */
+  private readonly closedSections = signal<string[]>(SequenceViewerComponent.readClosedSections());
+
+  private static readClosedSections(): string[] {
+    try {
+      const value = JSON.parse(localStorage.getItem('seqcarto_closed_sections') ?? '[]');
+      return Array.isArray(value) ? value.filter((v) => typeof v === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
+
+  protected sectionOpen(id: string): boolean {
+    return !this.closedSections().includes(id);
+  }
+
+  protected toggleSection(id: string): void {
+    this.closedSections.update((closed) => (closed.includes(id) ? closed.filter((c) => c !== id) : [...closed, id]));
+    try {
+      localStorage.setItem('seqcarto_closed_sections', JSON.stringify(this.closedSections()));
+    } catch {
+      // private window: it just isn't remembered
+    }
+  }
   /** Word's "Formatierungszeichen anzeigen"/¶ toggle -- found live: "mach
    * im Menü auch ein Zeichen, dass die Paragraphen- und andere
    * Formatierungszeichen angezeigt bzw ausgeblendet werden, die es auch
