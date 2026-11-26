@@ -69,7 +69,12 @@ def test_a_raw_sequence_gets_its_spiral_by_length(tmp_path, monkeypatch):
     source = types.SimpleNamespace(id="s", kind="music", length=60_000, status=module.SourceStatus.READY, derivatives=[icon])
     added = []
     session = types.SimpleNamespace(add=added.append)
-    assert module.respiral(session, source) == "wound, 0.5 windings"
-    assert added[0].extra["geometry"]["turns"] == 0.5 and (tmp_path / added[0].storage_key).exists()
+    session.delete = lambda d: source.derivatives.remove(d)
+    assert module.respiral(session, source) == "wound, 5 windings"  # a minute of music: the fewest
+    assert added[0].extra["geometry"]["turns"] == 5 and (tmp_path / added[0].storage_key).exists()
     source.derivatives.append(added[0])
     assert module.respiral(session, source) == "has one"
+    source.length = 90 * 60_000  # longer: the spiral by length is drawn anew, the earlier one goes
+    assert module.respiral(session, source) == "wound, 20 windings"
+    assert [d.extra["geometry"].get("turns") for d in source.derivatives] == [6]  # the earlier one by length is gone
+    assert not (tmp_path / added[0].storage_key).exists()

@@ -39,14 +39,15 @@ _TWO_PI = 2 * np.pi
 SPACING = (OUTER_RADIUS - INNER_RADIUS) / TURNS  # 17: between windings, as long as there is room
 
 
-def geometry_for(length: int, per_turn: int) -> dict:
-    """Always the same radius; the number of windings grows with the length
-    (decided 2026-11-26, docs/konzept-sequenzarten.md). A short sequence
-    has few, ending far outside; from six on the windings come closer, so
-    that a long one fits into the same circle. Windings and band keep
-    their proportion."""
-    turns = max(0.05, length / per_turn)
-    spacing = min(SPACING, (OUTER_RADIUS - INNER_RADIUS) / turns)
+FEWEST_TURNS = 5  # seqcarto_core.kinds
+
+
+def geometry_for(turns: float) -> dict:
+    """Always the same circle; `turns` windings (seqcarto_core.kinds
+    spiral_turns). From 5 on they fill it, the more the closer; fewer keep
+    the spacing of 5 and end early, the middle empty. Windings and band
+    keep their proportion."""
+    spacing = (OUTER_RADIUS - INNER_RADIUS) / max(turns, FEWEST_TURNS)
     return {
         "size": SIZE, "turns": round(turns, 4), "innerRadius": round(OUTER_RADIUS - spacing * turns, 4),
         "outerRadius": OUTER_RADIUS, "band": round(BAND * spacing / SPACING, 4), "by_length": True,

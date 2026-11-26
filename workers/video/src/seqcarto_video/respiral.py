@@ -12,7 +12,7 @@ from __future__ import annotations
 import sys
 
 import cv2
-from seqcarto_core.kinds import BY_ID
+from seqcarto_core.kinds import BY_ID, spiral_turns
 from sqlalchemy import select
 
 from seqcarto_api.models import DerivativeKind, SourceAsset, SourceDerivative, SourceStatus
@@ -22,8 +22,7 @@ from .icon import GEOMETRY, geometry_for, render_spiral, unwind, wind, write_pic
 
 
 def wanted(source: SourceAsset) -> dict:
-    kind = BY_ID.get(source.kind) or BY_ID["movie"]
-    return geometry_for(source.length or 1, kind.per_turn)
+    return geometry_for(spiral_turns(BY_ID.get(source.kind) or BY_ID["movie"], source.length or 1))
 
 
 def respiral(session, source: SourceAsset, dry_run: bool = False) -> str:
@@ -48,6 +47,13 @@ def respiral(session, source: SourceAsset, dry_run: bool = False) -> str:
     if dry_run:
         return "would wind"
     out = write_picture(make(), folder / f"spiral-{g['turns']:g}.webp")
+    # one spiral by length at a time: an earlier one (another rule, another length) goes
+    for d in icons:
+        if d.extra.get("geometry", {}).get("by_length"):
+            path = resolve(d.storage_key)
+            session.delete(d)
+            if path != out and path.exists():
+                path.unlink()
     session.add(SourceDerivative(source_id=source.id, kind=DerivativeKind.ICON, storage_key=out.relative_to(storage_root()).as_posix(), extra={"geometry": g}))
     return f"wound, {g['turns']:g} windings"
 

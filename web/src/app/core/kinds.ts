@@ -17,8 +17,9 @@ export interface Kind {
   /** Positions are whole numbers of `base`. */
   unit: { base: string; show: 'time' | 'count' | 'fraction'; name: string };
   playback: 'video' | 'audio' | 'none';
-  /** How much goes on one winding of the spiral, in its unit. */
-  per_turn: number;
+  /** The lengths (in its unit) between which its spiral has 5 to 20 windings. */
+  shortest: number;
+  longest: number;
   /** How high a clip is drawn to begin with, px. */
   clip_size: number;
   /** The shortest clip, in its unit. */
@@ -34,7 +35,7 @@ export const kinds = loaded.asReadonly();
 
 /** A kind that isn't known (yet) is shown under its id. */
 export function kindOf(id: string): Kind {
-  return loaded().find((k) => k.id === id) ?? { id, name: id, one: 'Sequenz', many: 'Sequenzen', icon: 'folder', unit: { base: 'ms', show: 'time', name: '' }, playback: 'none', per_turn: 1, clip_size: 42, min_clip: 200, attributes: [] };
+  return loaded().find((k) => k.id === id) ?? { id, name: id, one: 'Sequenz', many: 'Sequenzen', icon: 'folder', unit: { base: 'ms', show: 'time', name: '' }, playback: 'none', shortest: 1, longest: 2, clip_size: 42, min_clip: 200, attributes: [] };
 }
 
 /** A position as its kind writes it: "12:05" or "1:02:05", "Base 3.307",
