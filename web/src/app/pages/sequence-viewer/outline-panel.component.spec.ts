@@ -139,9 +139,12 @@ describe('OutlinePanelComponent', () => {
       const seeks: number[] = [];
       fixture.componentInstance.seek.subscribe((ms) => seeks.push(ms));
       const svg = el.querySelector<SVGSVGElement>('svg.roll')!;
-      // jsdom has no layout: give the roll a 512 px box; it shows the track's box
+      // jsdom has no layout: give the roll a 512 px box; it shows its viewBox
+      // (the track's box with a margin)
       svg.getBoundingClientRect = () => ({ left: 10, top: 20, width: 512, height: 512, right: 522, bottom: 532, x: 10, y: 20, toJSON: () => ({}) });
-      const box = spiralBox();
+      const [x, y, width, height] = svg.getAttribute('viewBox')!.split(' ').map(Number);
+      const box = { x, y, width, height };
+      expect(width).toBeGreaterThan(spiralBox().width);
       const p = spiralPoint(0.42);
       svg.dispatchEvent(new MouseEvent('click', { clientX: 10 + ((p.x - box.x) / box.width) * 512, clientY: 20 + ((p.y - box.y) / box.height) * 512, bubbles: true }));
       expect(seeks).toEqual([420]);
