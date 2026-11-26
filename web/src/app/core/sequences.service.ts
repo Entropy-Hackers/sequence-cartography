@@ -42,8 +42,8 @@ export class SequencesService {
 
   /** Puts a whole raw sequence -- of any kind, from any of one's projects --
    * into the document at a position, as a paragraph of its own. */
-  insertRawSequence(sequenceId: string, expectedRevisionId: string, at: number, sourceId: string): Promise<Sequence> {
-    return firstValueFrom(this.http.post<Sequence>(`${API_BASE}/sequences/${sequenceId}/placements`, { expected_revision_id: expectedRevisionId, at, source_id: sourceId }));
+  insertRawSequence(sequenceId: string, expectedRevisionId: string, at: number, ordinal: number | null, sourceId: string): Promise<Sequence> {
+    return firstValueFrom(this.http.post<Sequence>(`${API_BASE}/sequences/${sequenceId}/placements`, { expected_revision_id: expectedRevisionId, at, ordinal, source_id: sourceId }));
   }
 
   /** A stretch of a document (this one or another, any project) put in at
@@ -52,7 +52,7 @@ export class SequencesService {
     return firstValueFrom(
       this.http.post<Sequence>(`${API_BASE}/sequences/${sequenceId}/range/paste`, {
         expected_revision_id: expectedRevisionId, at, ordinal,
-        from: { sequence_id: from.sequenceId, revision_id: from.revisionId, start: from.start, end: from.end, tags: from.tags },
+        from: { sequence_id: from.sequenceId, revision_id: from.revisionId, start: from.start, end: from.end, tags: from.tags, features: from.features ?? [] },
       }),
     );
   }
@@ -64,9 +64,9 @@ export class SequencesService {
     );
   }
 
-  /** Has the pictures drawn this document's clips lack; the runs to wait for. */
-  /** `variants`: clips drawn with other choices, [source start, source end, variant]. */
-  async orderPictures(sequenceId: string, variants: [number, number, string][] = []): Promise<string[]> {
+  /** Has the pictures drawn this document's clips lack; the runs to wait for.
+   * `variants`: clips drawn with other choices, [source start, source end, variant, raw sequence]. */
+  async orderPictures(sequenceId: string, variants: [number, number, string, string][] = []): Promise<string[]> {
     return (await firstValueFrom(this.http.post<{ picture_runs: string[] }>(`${API_BASE}/sequences/${sequenceId}/clips/pictures`, { variants }))).picture_runs;
   }
 

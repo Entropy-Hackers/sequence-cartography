@@ -108,13 +108,18 @@ def test_a_clip_with_other_choices_gets_its_picture_ordered(app, client, tmp_pat
         session.commit()
         sequence_id = str(session.query(Sequence).one().id)
     order = lambda body: client.post(f"/api/sequences/{sequence_id}/clips/pictures", json=body, headers=auth_headers(token))  # noqa: E731
-    assert order({"variants": [[0, 90, "key=x"], [0, 90, "key=x"], [5, 50, "key=x"], [90, 150, ""]]}).status_code == 200
     from seqcarto_api.models import AnalysisRun
+
+    assert order({"variants": [[0, 90, "key=x", str(uuid.uuid4())]]}).status_code == 200  # another raw sequence's range
+    with Session(app.extensions["db_engine"]) as session:
+        assert session.query(AnalysisRun).filter_by(kind="clip_render").count() == 0
+    assert order({"variants": [[0, 90, "key=x"], [0, 90, "key=x"], [5, 50, "key=x"], [90, 150, ""]]}).status_code == 200
 
     with Session(app.extensions["db_engine"]) as session:
         runs = session.query(AnalysisRun).filter_by(kind="clip_render").all()
         assert [r.params for r in runs] == [{"ranges": [], "variants": [[0, 90, "key=x"]]}]
     assert order({"variants": [[0, 90, True]]}).status_code == 400
+    assert order({"variants": [[0, 90, "key=x", "not an id"]]}).status_code == 400
     assert order({"variants": "x"}).status_code == 400
 
 
@@ -158,3 +163,11 @@ def test_a_raw_sequence_of_another_kind_goes_into_a_document(app, client, tmp_pa
     assert client.get(f"/api/sources/{genome_id}", headers=auth_headers(other)).status_code == 200
     assert client.get(f"/api/sources/{genome_id}", headers=auth_headers(stranger)).status_code == 403
     assert client.delete(f"/api/sources/{genome_id}", headers=auth_headers(other)).status_code == 403
+    # and may wait for the pictures drawn for it there
+    from seqcarto_api.models import AnalysisRun
+
+    with Session(app.extensions["db_engine"]) as session:
+        run = session.query(AnalysisRun).filter_by(source_id=uuid.UUID(genome_id)).first()
+        run_id = str(run.id)
+    assert client.get(f"/api/analysis-runs/{run_id}", headers=auth_headers(other)).status_code == 200
+    assert client.get(f"/api/analysis-runs/{run_id}", headers=auth_headers(stranger)).status_code == 403

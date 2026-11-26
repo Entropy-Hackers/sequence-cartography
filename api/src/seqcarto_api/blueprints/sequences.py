@@ -396,14 +396,16 @@ def insert_raw_sequence(sequence_id: str):
     can read -- into the document at `at`, cut as its analysis proposes,
     as a paragraph of its own headed by its name (docs/konzept-
     sequenzarten.md: documents mix raw sequences). What came after `at`
-    moves on by its length and begins a new paragraph."""
+    -- the texts there from `ordinal` on; without it, all but those
+    heading the document -- moves on by its length and begins a new
+    paragraph."""
     sequence = g.current_sequence
     body = request.get_json(force=True, silent=True) or {}
     revision, error = _check_expected_revision(sequence, body)
     if error:
         return error
-    at = body.get("at")
-    if isinstance(at, bool) or not isinstance(at, int):
+    at, ordinal = _int(body.get("at")), _int(body.get("ordinal"))
+    if at is None:
         return jsonify(error="at must be an integer"), 400
     session = get_session()
     try:
@@ -416,8 +418,8 @@ def insert_raw_sequence(sequence_id: str):
     if source.status != SourceStatus.READY or not source.length:
         return jsonify(error="the raw sequence is not ready"), 409
     base = [p.to_core() for p in revision.placements]
-    if not 0 <= at <= sequence_length(base):
-        return jsonify(error="at is outside the document"), 400
+    if not (0 <= at <= sequence_length(base) and is_boundary(base, at)):
+        return jsonify(error="at is not a clip boundary of the document"), 400
     length = source.length
     added = CorePlacement(id=str(uuid.uuid4()), source=str(source.id), source_start=0, source_end=length, cuts=tuple(automatic_cuts(session, source)))
     placements = insert_placements(base, at, [added], lambda: str(uuid.uuid4()))
@@ -426,7 +428,7 @@ def insert_raw_sequence(sequence_id: str):
     tags = []
     for t in revision.tags:
         copy = _tag_copy(t)
-        if t.at > at or (t.at == at and at > 0):
+        if t.at > at or (t.at == at and (t.ordinal >= ordinal if ordinal is not None else at > 0)):
             copy["at"] += length
         tags.append(copy)
     here = [t for t in tags if t["at"] == at]
@@ -436,7 +438,7 @@ def insert_raw_sequence(sequence_id: str):
     tags.append({"at": at, "ordinal": first + 1, "level": 1, "title": "", "origin": "manual", "style_id": None, "char_style_id": None, "style": {}, "runs": []})
     if at < sequence_length(base) and not any(t["at"] == at + length for t in tags):
         tags.append({"at": at + length, "ordinal": 0, "level": 1, "title": "", "origin": "manual", "style_id": None, "char_style_id": None, "style": {}, "runs": []})
-    _shift_features(sequence, at, length)
+    _shift_features(session, sequence, at, length)
     _fork_revision(session, sequence, revision, tags, placements=placements)
     return _answer(session, sequence)
 
@@ -446,15 +448,20 @@ def insert_raw_sequence(sequence_id: str):
 # boundaries plus the texts the selection holds there; the clipboard keeps
 # its address, a revision, so what was cut stays pasteable.
 
-def _shift_features(sequence: Sequence, at: int, length: int) -> None:
-    """Clip formats move with what they format when `length` is inserted at `at`."""
-    for f in sequence.clip_features:
+def _shift_features(session, sequence: Sequence, at: int, length: int) -> None:
+    """Clip formats move with what they format when `length` is inserted at
+    `at`; one over `at` is parted there and does not take in what comes."""
+    for f in list(sequence.clip_features):
         if f.start >= at:
             f.start += length
             if f.end is not None:
                 f.end += length
         elif f.end is not None and f.end > at:
-            f.end += length
+            session.add(Feature(
+                sequence_id=f.sequence_id, source_id=f.source_id, type=f.type, origin=f.origin, style_id=f.style_id,
+                start=at + length, end=f.end + length, properties=dict(f.properties or {}),
+            ))
+            f.end = at
 
 
 def _numbered(tags: list[dict]) -> list[dict]:
@@ -469,6 +476,22 @@ def _numbered(tags: list[dict]) -> list[dict]:
 
 def _int(value) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def _formats(raw) -> list[tuple] | None:
+    """Clip formats a clipboard carries: (type, start, end, properties,
+    style id, origin); None if they aren't such."""
+    if not isinstance(raw, list) or len(raw) > 5000:
+        return None
+    out = []
+    for f in raw:
+        if not isinstance(f, dict):
+            return None
+        kind, start, end, properties = f.get("type"), _int(f.get("start")), f.get("end"), f.get("properties") or {}
+        if not isinstance(kind, str) or not 0 < len(kind) <= 64 or start is None or (end is not None and _int(end) is None) or not isinstance(properties, dict):
+            return None
+        out.append((kind, start, end, properties, _uuid_or_none(f.get("style_id")), "manual"))
+    return out
 
 
 def _style_mapper(session, origin: Sequence, target: Sequence):
@@ -562,15 +585,22 @@ def paste_range(sequence_id: str):
     for t in tags:  # those staying before the pasted ones at `at`
         if t["at"] == at and "_group" not in t:
             t["_group"] = -1
-    _shift_features(sequence, at, length)
-    if source_revision.id == other.current_revision_id:  # formats are the document's as it is now
-        for f in list(other.clip_features):
-            end = f.end if f.end is not None else f.start + 1
-            if f.start < b and end > a:
-                session.add(Feature(
-                    sequence_id=sequence.id, source_id=f.source_id, type=f.type, origin=f.origin, style_id=own(f.style_id),
-                    start=at + max(f.start, a) - a, end=None if f.end is None else at + min(f.end, b) - a, properties=dict(f.properties or {}),
-                ))
+    # the formats: the document's as it is now, if the stretch is of now;
+    # else as the clipboard took them (a cut deleted them, they keep no
+    # history) -- read before this document's own move, it may be the origin
+    if source_revision.id == other.current_revision_id:
+        formats = [(f.type, f.start, f.end, dict(f.properties or {}), f.style_id, f.origin) for f in other.clip_features]
+    else:
+        formats = _formats(origin.get("features") or [])
+        if formats is None:
+            return jsonify(error="features must be a list of clip formats"), 400
+    _shift_features(session, sequence, at, length)
+    for kind, start, end, properties, style_id, made in formats:
+        if start < b and (end if end is not None else start + 1) > a:
+            session.add(Feature(
+                sequence_id=sequence.id, type=kind, origin=made, style_id=own(style_id),
+                start=at + max(start, a) - a, end=None if end is None else at + min(end, b) - a, properties=properties,
+            ))
     _fork_revision(session, sequence, revision, _numbered(tags), placements=placements)
     return _answer(session, sequence)
 
@@ -634,12 +664,13 @@ def order_clip_pictures(sequence_id: str):
     body = request.get_json(force=True, silent=True) or {}
     variants = body.get("variants") or []
     if not isinstance(variants, list) or len(variants) > 5000 or not all(
-        isinstance(v, list) and len(v) == 3 and all(isinstance(x, int) and not isinstance(x, bool) for x in v[:2]) and isinstance(v[2], str) and len(v[2]) <= 200
+        isinstance(v, list) and len(v) in (3, 4) and all(isinstance(x, int) and not isinstance(x, bool) for x in v[:2]) and isinstance(v[2], str) and len(v[2]) <= 200
+        and (len(v) == 3 or _uuid_or_none(v[3]) is not None)
         for v in variants
     ):
-        return jsonify(error="variants must be [start, end, variant] lists"), 400
+        return jsonify(error="variants must be [start, end, variant, raw sequence] lists"), 400
     runs = _order_pictures(session, revision)
-    for run in order_variants(session, revision, [tuple(v) for v in variants]):
+    for run in order_variants(session, revision, [(v[0], v[1], v[2], _uuid_or_none(v[3]) if len(v) == 4 else None) for v in variants]):
         session.commit()
         enqueue_clip_render(str(run.id))
         runs.append(str(run.id))

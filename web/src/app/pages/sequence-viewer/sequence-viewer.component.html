@@ -227,7 +227,7 @@
                       [class.pending]="pendingTile(item.tile)"
                       [class.active]="isActiveTile(item.tile)"
                       [class.clip-selected]="isClipSelected(item.tile)"
-                      [attr.data-derivative-id]="item.tile.derivativeId"
+                      [attr.data-clip-key]="item.tile.key"
                       [attr.data-ms]="item.tile.startMs"
                       [style.margin-top.px]="clipPieces(item.tile).length > 1 ? null : lineSpacingPxForTile(item.tile)"
                       [style.margin-bottom.px]="clipPieces(item.tile).length > 1 ? null : lineSpacingPxForTile(item.tile)"

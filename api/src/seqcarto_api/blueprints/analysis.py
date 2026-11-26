@@ -58,7 +58,10 @@ def _resolve_project_for_run(session, **kwargs) -> uuid.UUID:
     if run is None:
         raise NotFound()
     g.current_analysis_run = run
-    return run.source.project_id
+    # as the raw sequence: also for a member of a project whose document shows it
+    from .sources import _resolve_project_for_reading_source
+
+    return _resolve_project_for_reading_source(session, source_id=str(run.source_id))
 
 
 @bp.post("/api/sources/<source_id>/analyze")

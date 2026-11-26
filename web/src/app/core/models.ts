@@ -291,6 +291,9 @@ export interface Stretch {
   start: number;
   end: number;
   tags: string[];
+  /** The clip formats over it as they were when it was taken (a cut
+   * deletes them from the document; formats keep no history). */
+  features?: Pick<Feature, 'type' | 'start' | 'end' | 'properties' | 'style_id'>[];
 }
 
 export interface Sequence {
@@ -345,6 +348,9 @@ export const PAGE_FORMAT_MM: Record<PageFormat, [number, number]> = {
  * one of these per detected scene; this is just the metadata needed to
  * show and seek to it. */
 export interface OmTile {
+  /** This clip's, unique in the document; derivativeId is its picture's,
+   * shared when the document shows the same range twice. */
+  key: string;
   derivativeId: string;
   sceneIndex: number;
   startMs: number;
