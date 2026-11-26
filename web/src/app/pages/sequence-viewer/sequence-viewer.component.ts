@@ -191,13 +191,22 @@ type CaretContext =
   | { kind: 'end'; at: number; ordinal: number; next: StructureTag | null }
   | null;
 
-/** There's no persistent mode toggle any more -- the document is always
- * in "edit" behavior (click/type edits structure and text, Backspace/Enter
- * edit structure) except while Cmd is physically held, which is a momentary
- * peek at "navigate" (the cursor becomes a draggable scrubber, the whole
- * flow goes inert except the clips themselves, which stay clickable to
- * seek) for exactly as long as it's down -- see metaHeld/effectiveMode. */
+/** "edit": click/type edit structure and text. "navigate": the cursor is
+ * a draggable scrubber, the flow goes inert except the clips, which seek
+ * when clicked, and the arrow keys step through it. The toolbar switches
+ * the two; while editing, holding Cmd peeks at navigate for as long as
+ * it's down -- see viewerMode/metaHeld/effectiveMode. */
 type ViewerMode = 'navigate' | 'edit';
+
+const VIEWER_MODE_KEY = 'seqcarto_viewer_mode';
+
+function readViewerMode(): ViewerMode {
+  try {
+    return localStorage.getItem(VIEWER_MODE_KEY) === 'navigate' ? 'navigate' : 'edit';
+  } catch {
+    return 'edit';
+  }
+}
 
 const SAFE_COLOR = /^(#[0-9a-fA-F]{3,8}|transparent)$/;
 
@@ -378,12 +387,43 @@ export class SequenceViewerComponent {
   protected readonly metaHeld = signal(false);
   protected readonly playing = signal(false);
 
+  /** The mode the toolbar switches (asked for: a button, navigating
+   * without holding Cmd). Navigating, a click sets the position, the
+   * arrow keys step by a frame (Shift: by a clip), Space plays. */
+  protected readonly viewerMode = signal<ViewerMode>(readViewerMode());
+
+  protected setViewerMode(mode: ViewerMode): void {
+    this.viewerMode.set(mode);
+    try {
+      localStorage.setItem(VIEWER_MODE_KEY, mode);
+    } catch {
+      // private window: it just isn't remembered
+    }
+    if (mode === 'navigate') {
+      document.getSelection()?.removeAllRanges();
+      (document.activeElement as HTMLElement | null)?.blur?.();
+    }
+  }
+
   /** Holding Cmd (Meta -- not Ctrl, which macOS already overloads as a
-   * right-click/secondary-button simulator) is a momentary peek at
-   * navigate, same idea as holding Space to pan in a design tool --
-   * the only way to move the playhead with the mouse now that there's no
-   * persistent Navigate/Edit toggle. */
-  protected readonly effectiveMode = computed<ViewerMode>(() => (this.metaHeld() ? 'navigate' : 'edit'));
+   * right-click/secondary-button simulator) while editing is a momentary
+   * peek at navigate, same idea as holding Space to pan in a design tool. */
+  protected readonly effectiveMode = computed<ViewerMode>(() => (this.viewerMode() === 'navigate' || this.metaHeld() ? 'navigate' : 'edit'));
+
+  /** Navigating: one frame (the kind's step) or, with Shift, to the
+   * neighbouring clip's start, by the arrow keys. */
+  private stepPosition(direction: 1 | -1, byClip: boolean): void {
+    const length = this.sequence()?.current_revision?.length ?? 0;
+    const here = Math.round(this.positionMs());
+    let to: number;
+    if (byClip) {
+      const starts = [...this.clipRanges().map((c) => c.start), length];
+      to = direction > 0 ? (starts.find((s) => s > here) ?? length) : ([...starts].reverse().find((s) => s < here) ?? 0);
+    } else {
+      to = here + direction * Math.max(1, this.kind().step || this.kind().min_clip);
+    }
+    this.seekTo(Math.min(Math.max(0, to), Math.max(0, length - 1)));
+  }
 
   private readonly video = viewChild<ElementRef<HTMLVideoElement>>('video');
   private readonly pageScroll = viewChild<ElementRef<HTMLDivElement>>('pageScroll');
@@ -4632,6 +4672,18 @@ export class SequenceViewerComponent {
     if (!event.defaultPrevented && !inField && (event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'z') {
       event.preventDefault();
       void (event.shiftKey ? this.redo() : this.undo());
+    }
+    if (this.viewerMode() === 'navigate' && !inField && !event.metaKey && !event.ctrlKey && !event.altKey && !event.defaultPrevented) {
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        event.preventDefault();
+        this.stepPosition(event.key === 'ArrowRight' ? 1 : -1, event.shiftKey);
+        return;
+      }
+      if (event.key === ' ' && !target?.closest?.('button')) {
+        event.preventDefault();
+        this.togglePlayback();
+        return;
+      }
     }
     if (event.key === 'Meta') {
       this.metaHeld.set(true);

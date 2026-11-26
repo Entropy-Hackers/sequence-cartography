@@ -25,6 +25,14 @@
         <mat-icon>auto_stories</mat-icon>
       </button>
     </div>
+    <div class="toolbar-group mode-switch" role="group" aria-label="Modus">
+      <button type="button" mat-icon-button [class.active]="viewerMode() === 'edit'" [attr.aria-pressed]="viewerMode() === 'edit'" aria-label="Bearbeiten" title="Bearbeiten: Text, Absätze, Clips (Cmd gedrückt halten: kurz navigieren)" (mousedown)="$event.preventDefault()" (click)="setViewerMode('edit')">
+        <mat-icon>edit_note</mat-icon>
+      </button>
+      <button type="button" mat-icon-button [class.active]="viewerMode() === 'navigate'" [attr.aria-pressed]="viewerMode() === 'navigate'" aria-label="Navigieren" title="Navigieren: Klick setzt die Position; ← → ein Bild, Shift+← → ein Clip, Leertaste spielt" (mousedown)="$event.preventDefault()" (click)="setViewerMode('navigate')">
+        <mat-icon>near_me</mat-icon>
+      </button>
+    </div>
     <button type="button" mat-icon-button class="play-toggle" [disabled]="kind().playback === 'none'" [attr.aria-label]="playing() ? 'Pause' : 'Abspielen'" (click)="togglePlayback()">
       <mat-icon>{{ playing() ? 'pause' : 'play_arrow' }}</mat-icon>
     </button>
@@ -137,7 +145,7 @@
           class="doc-flow"
           [class.navigate-mode]="effectiveMode() === 'navigate'"
           [class.show-marks]="showFormattingMarks()"
-          contenteditable="true"
+          [attr.contenteditable]="viewerMode() === 'edit' ? 'true' : 'false'"
           spellcheck="false"
           #flowRoot
           (keydown)="onFlowKeydown($event)"

@@ -232,3 +232,26 @@ def test_derivative_file_only_through_its_own_source(client, app, tmp_path, monk
     assert client.get(f"/api/sources/{source_a}/derivatives/{derivative_a}/file", headers=auth_headers(token)).status_code == 200
     assert client.get(f"/api/sources/{source_b}/derivatives/{derivative_a}/file", headers=auth_headers(token)).status_code == 404
     assert client.get(f"/api/sources/{source_a}/derivatives/not-a-uuid/file", headers=auth_headers(token)).status_code == 404
+
+
+def test_a_recording_goes_out_as_sound(client, app, tmp_path, monkeypatch):
+    """An imported recording is stored as sound.m4a under a title without an
+    extension: it must still go out as audio/mp4 (Safari plays nothing sent
+    as application/octet-stream)."""
+    import uuid
+
+    from sqlalchemy.orm import Session
+
+    from seqcarto_api.models import SourceAsset
+
+    monkeypatch.setenv("SEQCARTO_STORAGE_ROOT", str(tmp_path))
+    token, _ = register_and_login(client)
+    project_id = _create_project(client, token)
+    source_id = _upload_source(client, token, project_id)
+    assert client.get(f"/api/sources/{source_id}/file", headers=auth_headers(token)).mimetype == "video/mp4"
+    with Session(app.extensions["db_engine"]) as session:
+        source = session.get(SourceAsset, uuid.UUID(source_id))
+        (tmp_path / "sound.m4a").write_bytes(b"aac")
+        source.storage_key, source.original_filename = "sound.m4a", "Grieg: Morgenstimmung"
+        session.commit()
+    assert client.get(f"/api/sources/{source_id}/file", headers=auth_headers(token)).mimetype == "audio/mp4"

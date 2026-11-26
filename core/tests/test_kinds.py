@@ -41,3 +41,10 @@ def test_a_spiral_has_five_to_twenty_windings_by_length():
     assert spiral_turns(music, music.longest) == spiral_turns(music, 10 * music.longest) == 20
     middle = (music.shortest + music.longest) // 2
     assert abs(spiral_turns(music, middle) - 12.5) < 0.01
+
+
+def test_an_arrow_step_is_a_frame_of_film_else_the_shortest_clip():
+    from seqcarto_core.kinds import as_json
+
+    steps = {k["id"]: k["step"] for k in as_json()}
+    assert steps["movie"] == 40 and steps["genetics"] == 3 and steps["music"] == 200
