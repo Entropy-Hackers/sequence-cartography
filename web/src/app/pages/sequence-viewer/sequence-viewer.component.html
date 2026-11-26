@@ -212,25 +212,27 @@
                     <span
                       class="flow-clip"
                       contenteditable="false"
-                      [class.splittable]="clipParts(item.tile).length > 1"
+                      [class.splittable]="clipPieces(item.tile).length > 1"
                       [class.pending]="isPending(item.tile)"
                       [class.active]="isActiveTile(item.tile)"
                       [class.clip-selected]="isClipSelected(item.tile)"
                       [attr.data-derivative-id]="item.tile.derivativeId"
                       [attr.data-ms]="item.tile.startMs"
-                      [style.margin-top.px]="clipParts(item.tile).length > 1 ? null : lineSpacingPxForTile(item.tile)"
-                      [style.margin-bottom.px]="clipParts(item.tile).length > 1 ? null : lineSpacingPxForTile(item.tile)"
+                      [style.margin-top.px]="clipPieces(item.tile).length > 1 ? null : lineSpacingPxForTile(item.tile)"
+                      [style.margin-bottom.px]="clipPieces(item.tile).length > 1 ? null : lineSpacingPxForTile(item.tile)"
                       (click)="onTileClick(item.tile, $event)"
                     >
-                      @if (clipParts(item.tile).length > 1) {
-                        <!-- one piece per keyframe column, so a long clip can be divided across a line break -->
-                        @for (k of clipParts(item.tile); track k) {
+                      @if (clipPieces(item.tile).length > 1) {
+                        <!-- one piece per place it may be divided at (a film's keyframe columns), so a long clip can be divided across a line break -->
+                        @for (piece of clipPieces(item.tile); track piece.index; let k = $index) {
                           <span
                             class="clip-part"
                             [class.first-part]="$first"
                             [class.last-part]="$last"
                             [attr.data-part]="k"
-                            [style.width.px]="columnWidthPx(item.tile)"
+                            [attr.data-from]="piece.from"
+                            [attr.data-to]="piece.to"
+                            [style.width.px]="piece.width"
                             [style.height.px]="sizeForTile(item.tile)"
                             [style.margin-top.px]="lineSpacingPxForTile(item.tile)"
                             [style.margin-bottom.px]="lineSpacingPxForTile(item.tile)"
@@ -239,7 +241,7 @@
                               [src]="tileUrl(item.tile)"
                               [alt]="k === 0 ? 'Szene ' + (item.tile.sceneIndex + 1) : ''"
                               [style.height.px]="sizeForTile(item.tile)"
-                              [style.margin-left.px]="-k * columnWidthPx(item.tile)"
+                              [style.margin-left.px]="-piece.x"
                             />
                             @if (isActiveTile(item.tile) && activePart(item.tile) === k) {
                               <span class="cursor-line" [style.left.%]="partCursorPercent(item.tile)">
@@ -258,7 +260,7 @@
                           loading="lazy"
                           [alt]="'Szene ' + (item.tile.sceneIndex + 1)"
                           [style.height.px]="sizeForTile(item.tile)"
-                          [style.width.px]="isPending(item.tile) ? columnWidthPx(item.tile) * item.tile.columns : null"
+                          [style.width.px]="isPending(item.tile) ? clipWidthPx(item.tile) : null"
                           (load)="onClipImageLoad(item.tile, $event)"
                         />
                         @if (isActiveTile(item.tile)) {

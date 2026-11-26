@@ -1,6 +1,6 @@
 import vectors from '../../../../spec/fixtures/clips.json';
 import { SourceDerivative } from '../core/models';
-import { clipsOf, isPending, omTilesOf, percent, usedShare } from './clips';
+import { clipsOf, isPending, omTilesOf, percent, pieceAt, piecesOf, usedShare } from './clips';
 
 /* spec/fixtures/clips.json -- core's clips() checks the same file. */
 describe('shared vectors (spec/fixtures/clips.json)', () => {
@@ -17,15 +17,21 @@ describe('omTilesOf', () => {
 
   it('shows the picture drawn for exactly the range, whatever others there are', () => {
     const tiles = omTilesOf([use(0, 10_000, 4000)], [picture('whole', 0, 10_000, 2), picture('b', 4000, 10_000, 3), picture('stripe', 0, 4000, 1, 'stripe_tile'), picture('a', 0, 4000)]);
-    expect(tiles.map((t) => [t.derivativeId, t.startMs, t.endMs, t.columns, t.sceneIndex])).toEqual([['a', 0, 4000, 1, 0], ['b', 4000, 10_000, 3, 1]]);
+    expect(tiles.map((t) => [t.derivativeId, t.startMs, t.endMs, t.breaks.length - 1, t.sceneIndex])).toEqual([['a', 0, 4000, 1, 0], ['b', 4000, 10_000, 3, 1]]);
     expect(tiles.some(isPending)).toBe(false);
   });
 
   it('holds the place of a clip not drawn yet, as wide as it will be', () => {
     const tiles = omTilesOf([use(0, 40_000, 2000, 26_000)], [picture('a', 0, 2000)]);
     expect(tiles.map(isPending)).toEqual([false, true, true]);
-    expect(tiles.map((t) => t.columns)).toEqual([1, 5, 3]);
+    expect(tiles.map((t) => t.breaks)).toEqual([[0, 500], [0, 500, 1000, 1500, 2000, 2500], [0, 500, 1000, 1500]]);
     expect(new Set(tiles.map((t) => t.derivativeId)).size).toBe(3);
+  });
+
+  it('divides a picture where it says it may', () => {
+    const bars = { ...picture('m', 0, 8000), extra: { start_ms: 0, end_ms: 8000, breaks: [0, 120, 410, 600] } };
+    const odd = { ...picture('o', 8000, 9000), extra: { start_ms: 8000, end_ms: 9000, breaks: [0, 30, 20], keyframes_ms: [1, 2] } };
+    expect(omTilesOf([use(0, 9000, 8000)], [bars, odd]).map((t) => t.breaks)).toEqual([[0, 120, 410, 600], [0, 500, 1000]]);
   });
 
   it('counts positions in the document, not in the film', () => {
@@ -43,4 +49,17 @@ describe('usedShare and percent', () => {
     [[[0, 99_999]], 100_000, '99 %'],
     [[[0, 5]], null, '0 %'],
   ] as [[number, number][] | undefined, number | null, string][])('%j of %s is %s', (ranges, length, text) => expect(percent(usedShare(ranges, length))).toBe(text));
+});
+
+describe('pieces of a picture', () => {
+  it('are its stretches between breaks, as fractions', () => {
+    expect(piecesOf([0, 100, 400])).toEqual([{ index: 0, from: 0, to: 0.25 }, { index: 1, from: 0.25, to: 1 }]);
+    expect(piecesOf([7])).toEqual([{ index: 0, from: 0, to: 1 }]);
+  });
+  it('find the piece a place is in, and how far into it', () => {
+    const pieces = piecesOf([0, 100, 400]);
+    expect([0, 0.1, 0.25, 0.625, 1].map((f) => pieceAt(pieces, f))).toEqual([
+      { index: 0, within: 0 }, { index: 0, within: 0.4 }, { index: 1, within: 0 }, { index: 1, within: 0.5 }, { index: 1, within: 1 },
+    ]);
+  });
 });
