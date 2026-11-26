@@ -47,9 +47,6 @@ ROUTES = {
     ("GET", "/api/projects"): USER,
     ("GET", "/api/storage"): USER,
     ("GET", "/api/kinds"): USER,
-    ("GET", "/api/workshop/form"): USER,
-    ("PUT", "/api/workshop/form"): USER,
-    ("DELETE", "/api/workshop/form"): USER,
     ("GET", "/api/projects/<project_id>"): READER,
     ("PATCH", "/api/projects/<project_id>"): EDITOR,
     ("DELETE", "/api/projects/<project_id>"): OWNER,
@@ -204,7 +201,6 @@ def _bodies(ids, users):
     return {
         ("POST", "/api/auth/register"): {"email": "new@example.com", "password": "long enough"},
         ("POST", "/api/projects"): {"name": "Neu"},
-        ("PUT", "/api/workshop/form"): {"work": "rondo", "form": {"headings": [{"start": 0, "style": "Thema A", "title": ""}]}},
         ("PATCH", "/api/projects/<project_id>"): {"name": "Anders"},
         ("POST", "/api/projects/<project_id>/members"): {"email": "guest@example.com", "role": "reader"},
         ("PATCH", "/api/projects/<project_id>/members/<member_user_id>"): {"role": "editor"},

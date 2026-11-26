@@ -39,28 +39,7 @@
     <mat-progress-bar mode="indeterminate" />
   }
 
-  @if (!films() && project()) {
-    <section>
-      <div class="section-head">
-        <h2>{{ kind().many }} <span class="count">{{ works().length }}</span></h2>
-      </div>
-      <div class="document-grid">
-        @for (work of works(); track work.id) {
-          <article class="document-card">
-            <a class="document-link" [routerLink]="['/projects', projectId, 'works', work.id]" [title]="work.subtitle">
-              <span class="spiral"><img [src]="workIcon(work)" [alt]="work.title" loading="lazy" /></span>
-              <span class="title">{{ work.title }}</span>
-              <span class="meta">{{ work.short }} · {{ work.chapters }} {{ work.chapters === 1 ? 'Kapitel' : 'Kapitel' }}</span>
-            </a>
-          </article>
-        } @empty {
-          <p class="hint">Noch keine {{ kind().many }}. Sie entstehen mit tools/werkstatt/export.py.</p>
-        }
-      </div>
-    </section>
-  }
-
-  @if (films() && documents(); as all) {
+  @if (documents(); as all) {
     <section>
       <div class="section-head">
         <h2>Dokumente <span class="count">{{ all.length }}</span></h2>
@@ -112,7 +91,7 @@
             } @else if (readySources().length) {
               Noch keine Dokumente. Mit „Neues Dokument“ legst du eines aus einer Rohsequenz an.
             } @else {
-              Noch keine Dokumente. Lade zuerst ein Video hoch; daraus entsteht eine Rohsequenz.
+              @if (films()) { Noch keine Dokumente. Lade zuerst ein Video hoch; daraus entsteht eine Rohsequenz. } @else { Noch keine Dokumente. {{ kind().many }} kommen mit dem Import ihrer Art herein (python -m seqcarto_api.importer). }
             }
           </p>
         }
@@ -130,7 +109,7 @@
               @if (pictureUrl(source.id); as url) {
                 <img [src]="url" alt="" loading="lazy" />
               } @else {
-                <mat-icon>movie</mat-icon>
+                <mat-icon>{{ kind().icon }}</mat-icon>
               }
             </span>
             <span class="raw-text">

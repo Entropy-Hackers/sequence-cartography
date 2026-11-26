@@ -21,14 +21,12 @@ export const routes: Routes = [
       import('./pages/sequence-viewer/sequence-viewer.component').then((m) => m.SequenceViewerComponent),
   },
   {
-    path: 'projects/:id/works/:work',
-    canActivate: [authGuard],
-    loadComponent: () => import('./pages/work/work.component').then((m) => m.WorkComponent),
-  },
-  {
     path: 'storage',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/storage/storage.component').then((m) => m.StorageComponent),
   },
+  // the workshop and its book view are gone (docs/konzept-sequenzarten.md)
+  { path: 'werkstatt', redirectTo: '/projects' },
+  { path: 'werkstatt/:id', redirectTo: '/projects' },
   { path: '**', redirectTo: 'projects' },
 ];

@@ -7,7 +7,6 @@ import { ProjectsService } from '../../core/projects.service';
 import { SourcesService } from '../../core/sources.service';
 import { KindsService, setKinds } from '../../core/kinds';
 import { TEST_KINDS } from '../../core/kinds.testing';
-import { WorkEntry, WorksService } from '../../core/works.service';
 import { DialogsService } from '../../shared/dialogs';
 import { contentsOf, ProjectsComponent } from './projects.component';
 
@@ -21,20 +20,13 @@ describe('contentsOf', () => {
     [0, 1, '1 Rohsequenz'],
     [3, 2, '3 Dokumente · 2 Rohsequenzen'],
   ])('%i, %i -> %s', (documents, raw_sequences, text) => expect(contentsOf(project({ documents, raw_sequences }))).toBe(text));
-  it('counts the sequences of other kinds by what they are', () => {
-    expect(contentsOf(project({ kind: 'music' }), 9)).toBe('9 Musikstücke');
-    expect(contentsOf(project({ kind: 'genetics' }), 1)).toBe('1 Genom');
-    expect(contentsOf(project({ kind: 'music' }), 0)).toBe('leer');
-  });
 });
 
 describe('ProjectsComponent', () => {
   const api = { list: vi.fn(), create: vi.fn(), rename: vi.fn(), delete: vi.fn() };
   const dialogs = { text: vi.fn(), confirm: vi.fn() };
   const snackBar = { open: vi.fn() };
-  const works = { list: vi.fn(), icon: vi.fn((w: WorkEntry) => `icon:${w.id}`) };
   const sources = { derivativeUrl: vi.fn((s: string, d: string) => `file:${s}/${d}`) };
-  const entry = (id: string, kind: string) => ({ id, kind, version: 1 }) as WorkEntry;
   let fixture: ComponentFixture<ProjectsComponent>;
   let el: HTMLElement;
 
@@ -59,8 +51,6 @@ describe('ProjectsComponent', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     setKinds(TEST_KINDS);
-    works.list.mockResolvedValue([]);
-    works.icon.mockImplementation((w: WorkEntry) => `icon:${w.id}`);
     sources.derivativeUrl.mockImplementation((s: string, d: string) => `file:${s}/${d}`);
     TestBed.configureTestingModule({
       imports: [ProjectsComponent],
@@ -69,7 +59,6 @@ describe('ProjectsComponent', () => {
         { provide: ProjectsService, useValue: api },
         { provide: DialogsService, useValue: dialogs },
         { provide: MatSnackBar, useValue: snackBar },
-        { provide: WorksService, useValue: works },
         { provide: KindsService, useValue: { load: () => Promise.resolve() } },
         { provide: SourcesService, useValue: sources },
       ],
@@ -149,24 +138,15 @@ describe('ProjectsComponent', () => {
   });
 
   it('orders projects by their kind and shows the spirals of what is in them', async () => {
-    works.list.mockResolvedValue([entry('goldberg', 'music'), entry('moldau', 'music'), entry('genom', 'genetics')]);
     const geometry = { size: 256, turns: 6, innerRadius: 16, outerRadius: 118, band: 14 };
     const icon = (id: string, extra: Record<string, unknown>) => ({ id, source_id: `s${id}`, kind: 'icon' as const, url: '', extra });
     await show(
-      project({ id: 'm', name: 'Music', kind: 'music' }),
+      project({ id: 'm', name: 'Music', kind: 'music', raw_sequences: 1, previews: [icon('3', { geometry })] }),
       project({ id: 'f', name: 'Movie', documents: 1, raw_sequences: 2, previews: [icon('1', { geometry }), icon('2', {})] }),
     );
     expect([...el.querySelectorAll('.name')].map((n) => n.textContent)).toEqual(['Movie', 'Music']);
-    const pictures = [...el.querySelectorAll('.project-card')].map((c) => [...c.querySelectorAll('img, image')].map((i) => i.getAttribute('src') ?? i.getAttribute('href')));
+    const pictures = [...el.querySelectorAll('.project-card')].map((c) => [...c.querySelectorAll('image')].map((i) => i.getAttribute('href')));
     // an icon drawn with another geometry is left out
-    expect(pictures).toEqual([['file:s1/1'], ['icon:goldberg', 'icon:moldau']]);
-    expect(el.querySelectorAll('.meta')[1].textContent).toBe('2 Musikstücke');
-  });
-
-  it('offers no deleting of a kind that has sequences', async () => {
-    works.list.mockResolvedValue([entry('genom', 'genetics')]);
-    await show(project({ kind: 'genetics' }));
-    const [, remove] = await menu();
-    expect(remove.disabled).toBe(true);
+    expect(pictures).toEqual([['file:s1/1'], ['file:s3/3']]);
   });
 });
