@@ -13,7 +13,7 @@ import { ProjectsService } from '../../core/projects.service';
 import { DialogsService } from '../../shared/dialogs';
 import { clipsOf } from '../../shared/clips';
 import { ClipPiece, isPending, omTilesOf, pictureBreaks, pieceAt, piecesOf, variantKey, variantPictures } from '../../shared/clips';
-import { paragraphStarts, spiralPictureId } from '../../shared/spiral';
+import { paragraphStarts, spiralPicture } from '../../shared/spiral';
 import {
   AnalysisRun,
   CHARACTER_KEYS,
@@ -2206,11 +2206,13 @@ export class SequenceViewerComponent {
   }
 
   /** The roll's precomputed picture (one per source). */
-  protected readonly spiralPictureUrl = computed(() => {
+  private readonly spiral = computed(() => {
     const source = this.mixed() ? null : this.source();
-    const id = source ? spiralPictureId(source.derivatives) : null;
-    return source && id ? this.sourcesService.derivativeUrl(source.id, id) : null;
+    const picture = source ? spiralPicture(source.derivatives) : null;
+    return source && picture ? { url: this.sourcesService.derivativeUrl(source.id, picture.id), geometry: picture.geometry } : null;
   });
+  protected readonly spiralPictureUrl = computed(() => this.spiral()?.url ?? null);
+  protected readonly spiralGeometry = computed(() => this.spiral()?.geometry ?? null);
 
   protected readonly paragraphPositions = computed(() => paragraphStarts(this.sequence()?.current_revision?.tags ?? []));
 

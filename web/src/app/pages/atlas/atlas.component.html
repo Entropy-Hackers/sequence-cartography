@@ -68,6 +68,7 @@
                   [paragraphs]="document.paragraphs"
                   [length]="document.length"
                   [pictureUrl]="pictureUrl(document.source_ids[0])"
+                  [geometry]="pictureGeometry(document.source_ids[0])"
                 />
               </span>
               <span class="title" [title]="document.title">{{ document.title }}</span>
@@ -107,7 +108,7 @@
           <li class="raw">
             <span class="thumb">
               @if (pictureUrl(source.id); as url) {
-                <img [src]="url" alt="" loading="lazy" />
+                <app-spiral-roll [pictureUrl]="url" [geometry]="pictureGeometry(source.id)" label="" />
               } @else {
                 <mat-icon>{{ kind().icon }}</mat-icon>
               }

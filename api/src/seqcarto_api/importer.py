@@ -44,7 +44,7 @@ from .storage import storage_root
 
 # how many of a kind's unit one of the manifest's makes (it counts seconds,
 # bases, orbits, events)
-SCALE = {"s": 1000, "Umlauf": 1000}
+SCALE = {"s": 1000, "Umlauf": 1000, "Schwingung": 1000}
 ICON_GEOMETRY = {"size": 256, "turns": 6, "innerRadius": 16, "outerRadius": 118, "band": 14}  # workers/video icon.py
 
 
@@ -174,6 +174,12 @@ def main(argv: list[str]) -> None:
             return
         source = import_work(session, project, work_dir, files)
         session.commit()
+        from .tasks_client import enqueue_respiral
+
+        try:
+            enqueue_respiral(str(source.id))
+        except Exception as exc:  # no broker from here: the spiral can be wound later
+            print(f"Spirale nach Länge nicht bestellt ({exc.__class__.__name__}); nachholen: python -m seqcarto_video.respiral")
         print(f"eingelesen: {manifest['title']} ({len(manifest['words'])} Clips) -> {source.id}")
 
 

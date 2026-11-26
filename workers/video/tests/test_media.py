@@ -119,8 +119,10 @@ def test_analysis_stores_everything_and_can_be_repeated(stored, tmp_path):
             assert sorted(cuts) == [c * 40 for c in CUTS]
             assert {p for _, p in published} == {source.project_id}
         assert _spans(factory, source_id) == SPANS
-        ((icon, _),) = _derivatives(factory, source_id, DerivativeKind.ICON)
-        assert icon == {"geometry": GEOMETRY}
+        # two spirals: six windings as before, and one by the length (respiral.py)
+        icons = sorted((extra for extra, _ in _derivatives(factory, source_id, DerivativeKind.ICON)), key=lambda e: "by_length" in e["geometry"])
+        assert icons[0] == {"geometry": GEOMETRY}
+        assert icons[1]["geometry"]["by_length"] and icons[1]["geometry"]["outerRadius"] == GEOMETRY["outerRadius"]
         for kind in (DerivativeKind.OM_TILE, DerivativeKind.STRIPE_TILE, DerivativeKind.ICON):
             assert all((tmp_path / key).stat().st_size > 0 for _, key in _derivatives(factory, source_id, kind))
     assert published[0][0] == "running" and published[-1][0] == "ready"

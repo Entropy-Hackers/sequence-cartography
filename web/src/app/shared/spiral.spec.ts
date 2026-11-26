@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import vectors from '../../../../spec/fixtures/spiral.json';
 import { HierarchySection, SourceDerivative, StructureTag } from '../core/models';
-import { paragraphStarts, ROLL_GEOMETRY, spiralBox, spiralFraction, spiralGaps, spiralLength, spiralPath, spiralPictureId, spiralPoint } from './spiral';
+import { paragraphStarts, ROLL_GEOMETRY, spiralBox, spiralFraction, spiralPicture, spiralGaps, spiralLength, spiralPath, spiralPictureId, spiralPoint } from './spiral';
 
 const { size, turns, innerRadius, outerRadius, band } = ROLL_GEOMETRY;
 const c = size / 2;
@@ -195,5 +195,25 @@ describe('spiralBox', () => {
     }
     expect(box.y).toBeCloseTo(3, 1); // the start, at the top
     expect(box.height / box.width).toBeGreaterThan(1.02); // why it is fitted
+  });
+});
+
+describe('spiralPicture', () => {
+  const icon = (id: string, geometry: unknown) => ({ id, kind: 'icon' as const, url: '', extra: { geometry } });
+  const byLength = { ...ROLL_GEOMETRY, turns: 0.5, innerRadius: 109.5, by_length: true };
+  it('prefers the spiral by length, with its geometry', () => {
+    expect(spiralPicture([icon('six', ROLL_GEOMETRY), icon('len', byLength)])).toEqual({ id: 'len', geometry: { ...ROLL_GEOMETRY, turns: 0.5, innerRadius: 109.5 } });
+  });
+  it('takes the six windings otherwise, and never an older or broken geometry', () => {
+    expect(spiralPicture([icon('old', { ...ROLL_GEOMETRY, turns: 5 }), icon('six', ROLL_GEOMETRY)])?.id).toBe('six');
+    expect(spiralPicture([icon('old', { ...ROLL_GEOMETRY, turns: 5 })])).toBeNull();
+    expect(spiralPicture([icon('bad', { ...byLength, turns: 0 })])).toBeNull();
+  });
+  it('maps clicks back in its own geometry', () => {
+    const g = { ...ROLL_GEOMETRY, turns: 9.4, band: 14 * 6 / 9.4 };
+    for (const t of [0.1, 0.5, 0.93]) {
+      const p = spiralPoint(t, 0, g);
+      expect(spiralFraction(p.x, p.y, g)).toBeCloseTo(t, 6);
+    }
   });
 });
