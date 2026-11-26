@@ -1,0 +1,2603 @@
+{
+ "cosmadakis1984updates": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1145/1634.1887",
+   "type": "journal-article",
+   "title": [
+    "Updates of Relational Views"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Stavros S.",
+     "family": "Cosmadakis",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Massachusetts Institute of Technology, Cambidge, Massachusetts"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Christos H.",
+     "family": "Papadimitriou",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Massachusetts Institute of Technology, Cambridge Massachusetts and National Techntcal University of Athens, Athens, Greece"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Journal of the ACM"
+   ],
+   "event": null,
+   "volume": "31",
+   "issue": "4",
+   "page": "742-760",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1984,
+      9,
+      20
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1984,
+      9,
+      20
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      1984,
+      9,
+      20
+     ]
+    ]
+   },
+   "publisher": "Association for Computing Machinery (ACM)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1145/1634.1887"
+  }
+ },
+ "lechtenboerger2003computation": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1145/777943.777946",
+   "type": "journal-article",
+   "title": [
+    "On the computation of relational view complements"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Jens",
+     "family": "Lechtenbörger",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "University of Münster, Münster, Germany"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Gottfried",
+     "family": "Vossen",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "University of Münster, Münster, Germany"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "ACM Transactions on Database Systems"
+   ],
+   "event": null,
+   "volume": "28",
+   "issue": "2",
+   "page": "175-208",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2003,
+      6
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2003,
+      6
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2003,
+      6
+     ]
+    ]
+   },
+   "publisher": "Association for Computing Machinery (ACM)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1145/777943.777946"
+  }
+ },
+ "mann2025quantifying": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1387/theoria.25212",
+   "type": "journal-article",
+   "title": [
+    "Quantifying information in structural representations"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "ORCID": "https://orcid.org/0000-0002-4136-8595",
+     "authenticated-orcid": false,
+     "given": "Stephen",
+     "family": "Mann",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "THEORIA. An International Journal for Theory, History and Foundations of Science"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2024,
+      10,
+      18
+     ]
+    ]
+   },
+   "published-print": null,
+   "published-online": {
+    "date-parts": [
+     [
+      2024,
+      10,
+      18
+     ]
+    ]
+   },
+   "publisher": "EHU Press",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1387/theoria.25212"
+  }
+ },
+ "vigo2011representational": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1016/j.ins.2011.05.020",
+   "type": "journal-article",
+   "title": [
+    "Representational information: a new general notion and measure of information"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Ronaldo",
+     "family": "Vigo",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Information Sciences"
+   ],
+   "event": null,
+   "volume": "181",
+   "issue": "21",
+   "page": "4847-4859",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2011,
+      11
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2011,
+      11
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Elsevier BV",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1016/j.ins.2011.05.020"
+  }
+ },
+ "halvorson2004complementarity": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1016/j.shpsb.2003.01.001",
+   "type": "journal-article",
+   "title": [
+    "Complementarity of representations in quantum mechanics"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Hans",
+     "family": "Halvorson",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Studies in History and Philosophy of Science Part B: Studies in History and Philosophy of Modern Physics"
+   ],
+   "event": null,
+   "volume": "35",
+   "issue": "1",
+   "page": "45-56",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2004,
+      3
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2004,
+      3
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Elsevier BV",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1016/j.shpsb.2003.01.001"
+  }
+ },
+ "bernstein2007management": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1145/1247480.1247482",
+   "type": "proceedings-article",
+   "title": [
+    "Model management 2.0"
+   ],
+   "subtitle": [
+    "manipulating richer mappings"
+   ],
+   "author": [
+    {
+     "given": "Philip A.",
+     "family": "Bernstein",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Microsoft Corporation, Redmond, WA"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Sergey",
+     "family": "Melnik",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Microsoft Corporation, Redmond, WA"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Proceedings of the 2007 ACM SIGMOD international conference on Management of data"
+   ],
+   "event": {
+    "name": "SIGMOD/PODS07: International Conference on Management of Data",
+    "location": "Beijing China",
+    "acronym": "SIGMOD/PODS07",
+    "sponsor": [
+     "SIGMOD ACM Special Interest Group on Management of Data",
+     "ACM Association for Computing Machinery"
+    ]
+   },
+   "volume": null,
+   "issue": null,
+   "page": "1-12",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2007,
+      6,
+      11
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2007,
+      6,
+      11
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2007,
+      6,
+      11
+     ]
+    ]
+   },
+   "publisher": "ACM",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1145/1247480.1247482"
+  }
+ },
+ "arenas2009recovery": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1145/1376916.1376920",
+   "type": "proceedings-article",
+   "title": [
+    "The recovery of a schema mapping"
+   ],
+   "subtitle": [
+    "bringing exchanged data back"
+   ],
+   "author": [
+    {
+     "given": "Marcelo",
+     "family": "Arenas",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "PUC Chile, Santiago, Chile"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Jorge",
+     "family": "Pérez",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "PUC Chile, Santiago, Chile"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Cristian",
+     "family": "Riveros",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "PUC Chile, Santiago, Chile"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Proceedings of the twenty-seventh ACM SIGMOD-SIGACT-SIGART symposium on Principles of database systems"
+   ],
+   "event": {
+    "name": "SIGMOD/PODS '08: SIGMOD/PODS '08 - International Conference on Management of Data",
+    "location": "Vancouver Canada",
+    "acronym": "SIGMOD/PODS '08",
+    "sponsor": [
+     "SIGMOD ACM Special Interest Group on Management of Data",
+     "ACM Association for Computing Machinery"
+    ]
+   },
+   "volume": null,
+   "issue": null,
+   "page": "13-22",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2008,
+      6,
+      9
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2008,
+      6,
+      9
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2008,
+      6,
+      9
+     ]
+    ]
+   },
+   "publisher": "ACM",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1145/1376916.1376920"
+  }
+ },
+ "fagin2011reverse": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1145/1966385.1966389",
+   "type": "journal-article",
+   "title": [
+    "Reverse data exchange"
+   ],
+   "subtitle": [
+    "Coping with nulls"
+   ],
+   "author": [
+    {
+     "given": "Ronald",
+     "family": "Fagin",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "IBM Research - Almaden"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Phokion G.",
+     "family": "Kolaitis",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "UC Santa Cruz and IBM Research - Almaden"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Lucian",
+     "family": "Popa",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "IBM Research - Almaden"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Wang-Chiew",
+     "family": "Tan",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "IBM Research - Almaden and UC Santa Cruz"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "ACM Transactions on Database Systems"
+   ],
+   "event": null,
+   "volume": "36",
+   "issue": "2",
+   "page": "1-42",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2011,
+      5
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2011,
+      5
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2011,
+      6,
+      2
+     ]
+    ]
+   },
+   "publisher": "Association for Computing Machinery (ACM)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1145/1966385.1966389"
+  }
+ },
+ "kaczmarz1979radon": {
+  "ok": false,
+  "sim": 0.52,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1137/1.9780898719284",
+   "type": "monograph",
+   "title": [
+    "The Mathematics of Computerized Tomography"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "F.",
+     "family": "Natterer",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Universität Münster",
+       "place": [
+        "Germany"
+       ]
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": null,
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2001,
+      1,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2001,
+      1,
+      1
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2012,
+      5,
+      25
+     ]
+    ]
+   },
+   "publisher": "Society for Industrial and Applied Mathematics",
+   "ISBN": [
+    "9780898714937",
+    "9780898719284"
+   ],
+   "URL": "https://doi.org/10.1137/1.9780898719284"
+  }
+ },
+ "natterer2001mathematics": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1137/1.9780898719284",
+   "type": "monograph",
+   "title": [
+    "The Mathematics of Computerized Tomography"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "F.",
+     "family": "Natterer",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Universität Münster",
+       "place": [
+        "Germany"
+       ]
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": null,
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2001,
+      1,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2001,
+      1,
+      1
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2012,
+      5,
+      25
+     ]
+    ]
+   },
+   "publisher": "Society for Industrial and Applied Mathematics",
+   "ISBN": [
+    "9780898714937",
+    "9780898719284"
+   ],
+   "URL": "https://doi.org/10.1137/1.9780898719284"
+  }
+ },
+ "kelly1957congruence": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.2140/pjm.1957.7.961",
+   "type": "journal-article",
+   "title": [
+    "A congruence theorem for trees"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Paul",
+     "family": "Kelly",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Pacific Journal of Mathematics"
+   ],
+   "event": null,
+   "volume": "7",
+   "issue": "1",
+   "page": "961-968",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1957,
+      3,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1957,
+      3,
+      1
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Mathematical Sciences Publishers",
+   "ISBN": null,
+   "URL": "https://doi.org/10.2140/pjm.1957.7.961"
+  }
+ },
+ "erdos1946": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1007/978-3-642-55566-4_27",
+   "type": "book-chapter",
+   "title": [
+    "Reconstructing Sets From Interpoint Distances"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Paul",
+     "family": "Lemke",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Steven S.",
+     "family": "Skiena",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Warren D.",
+     "family": "Smith",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Algorithms and Combinatorics",
+    "Discrete and Computational Geometry"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": "597-631",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2003
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2003
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Springer Berlin Heidelberg",
+   "ISBN": [
+    "9783642624421",
+    "9783642555664"
+   ],
+   "URL": "https://doi.org/10.1007/978-3-642-55566-4_27"
+  }
+ },
+ "gronau2017": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1090/s0002-9947-97-01741-8",
+   "type": "journal-article",
+   "title": [
+    "Discrete tomography: Determination of finite sets by X-rays"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "R.",
+     "family": "Gardner",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Peter",
+     "family": "Gritzmann",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Transactions of the American Mathematical Society"
+   ],
+   "event": null,
+   "volume": "349",
+   "issue": "6",
+   "page": "2271-2295",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1997
+     ]
+    ]
+   },
+   "published-print": null,
+   "published-online": {
+    "date-parts": [
+     [
+      1997
+     ]
+    ]
+   },
+   "publisher": "American Mathematical Society (AMS)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1090/s0002-9947-97-01741-8"
+  }
+ },
+ "kuba1999discrete": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1007/978-1-4612-1568-4",
+   "type": "book",
+   "title": [
+    "Discrete Tomography"
+   ],
+   "subtitle": [
+    "Foundations, Algorithms, and Applications"
+   ],
+   "author": null,
+   "editor": [
+    {
+     "given": "Gabor T.",
+     "family": "Herman",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "editor"
+      }
+     ]
+    },
+    {
+     "given": "Attila",
+     "family": "Kuba",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "editor"
+      }
+     ]
+    }
+   ],
+   "container-title": [
+    "Applied and Numerical Harmonic Analysis"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1999
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1999
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Birkhäuser Boston",
+   "ISBN": [
+    "9781461271963",
+    "9781461215684"
+   ],
+   "URL": "https://doi.org/10.1007/978-1-4612-1568-4"
+  }
+ },
+ "davey2002order": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1017/cbo9780511809088",
+   "type": "monograph",
+   "title": [
+    "Introduction to Lattices and Order"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "B. A.",
+     "family": "Davey",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "H. A.",
+     "family": "Priestley",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": null,
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2002,
+      4,
+      18
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2002,
+      4,
+      18
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2012,
+      6,
+      5
+     ]
+    ]
+   },
+   "publisher": "Cambridge University Press",
+   "ISBN": [
+    "9780521784511",
+    "9780511809088"
+   ],
+   "URL": "https://doi.org/10.1017/cbo9780511809088"
+  }
+ },
+ "tishby2000": {
+  "ok": false,
+  "sim": 0.6,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1145/345508.345578",
+   "type": "proceedings-article",
+   "title": [
+    "Document clustering using word clusters via the information bottleneck method"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Noam",
+     "family": "Slonim",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "School of Computer Science and Engineering and The Interdisciplinary Center for Neural Computation, The Hebrew University, Jerusalem 91904, Israel"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Naftali",
+     "family": "Tishby",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "School of Computer Science and Engineering and The Interdisciplinary Center for Neural Computation, The Hebrew University, Jerusalem 91904, Israel"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Proceedings of the 23rd annual international ACM SIGIR conference on Research and development in information retrieval"
+   ],
+   "event": {
+    "name": "SIGIR00: 23rd ACM International SIGIR Conference on Research and Development in Information Retrieval",
+    "location": "Athens Greece",
+    "acronym": "SIGIR00",
+    "sponsor": [
+     "Greek Com Soc Greek Computer Society",
+     "SIGIR ACM Special Interest Group on Information Retrieval",
+     "Athens U of Econ & Business Athens University of Economics and Business"
+    ]
+   },
+   "volume": null,
+   "issue": null,
+   "page": "208-215",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2000,
+      7
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2000,
+      7
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2000,
+      7
+     ]
+    ]
+   },
+   "publisher": "ACM",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1145/345508.345578"
+  }
+ },
+ "cover2005elements": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1002/047174882x",
+   "type": "monograph",
+   "title": [
+    "Elements of Information Theory"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Thomas M.",
+     "family": "Cover",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Joy A.",
+     "family": "Thomas",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": null,
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2005,
+      4,
+      7
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2005,
+      9,
+      16
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2005,
+      4,
+      7
+     ]
+    ]
+   },
+   "publisher": "Wiley",
+   "ISBN": [
+    "9780471241959",
+    "9780471748823"
+   ],
+   "URL": "https://doi.org/10.1002/047174882x"
+  }
+ },
+ "mackay2006": {
+  "ok": false,
+  "sim": 0.22,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.1093/actrade/9780192894878.book.1",
+   "type": "edited-book",
+   "title": [
+    "The Collected Works of Rudolf Carnap, Vol. 7: Studies in Semantics"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Rudolf",
+     "family": "Carnap",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": [
+    {
+     "given": "Steve",
+     "family": "Awodey",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "editor"
+      }
+     ]
+    },
+    {
+     "given": "Greg",
+     "family": "Frost-Arnold",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "editor"
+      }
+     ]
+    }
+   ],
+   "container-title": null,
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2024,
+      4,
+      18
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2024,
+      4,
+      18
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2024,
+      10,
+      24
+     ]
+    ]
+   },
+   "publisher": "Oxford University Press",
+   "ISBN": [
+    "9780192894878",
+    "9780198961444"
+   ],
+   "URL": "https://doi.org/10.1093/actrade/9780192894878.book.1"
+  }
+ },
+ "lakoff2000": {
+  "ok": false,
+  "sim": 0.52,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.2307/3072449",
+   "type": "journal-article",
+   "title": [
+    "Where Mathematics Comes From: How the Embodied Mind Brings Mathematics into Being"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Jeffrey",
+     "family": "Nunemacher",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "George",
+     "family": "Lakoff",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Rafael",
+     "family": "Nunez",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "The American Mathematical Monthly"
+   ],
+   "event": null,
+   "volume": "109",
+   "issue": "7",
+   "page": "672",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2002,
+      8
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2002,
+      8
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "JSTOR",
+   "ISBN": null,
+   "URL": "https://doi.org/10.2307/3072449"
+  }
+ },
+ "giaquinto2007visual": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1093/acprof:oso/9780199285945.001.0001",
+   "type": "monograph",
+   "title": [
+    "Visual Thinking in Mathematics"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Marcus",
+     "family": "Giaquinto",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": null,
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2007,
+      5,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2007,
+      5,
+      1
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Oxford University Press",
+   "ISBN": [
+    "9780199285945"
+   ],
+   "URL": "https://doi.org/10.1093/acprof:oso/9780199285945.001.0001"
+  }
+ },
+ "grosholz2007representation": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1093/oso/9780199299737.001.0001",
+   "type": "edited-book",
+   "title": [
+    "Representation and Productive Ambiguity in Mathematics and the Sciences"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Emily R",
+     "family": "Grosholz",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": null,
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2007,
+      8,
+      30
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2007,
+      8,
+      30
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2023,
+      10,
+      31
+     ]
+    ]
+   },
+   "publisher": "Oxford University PressOxford",
+   "ISBN": [
+    "9780199299737",
+    "9781383044409"
+   ],
+   "URL": "https://doi.org/10.1093/oso/9780199299737.001.0001"
+  }
+ },
+ "detoffoli2017chasing": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1017/s1755020316000277",
+   "type": "journal-article",
+   "title": [
+    "‘CHASING’ THE DIAGRAM—THE USE OF VISUALIZATIONS IN ALGEBRAIC REASONING"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "SILVIA",
+     "family": "DE TOFFOLI",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "The Review of Symbolic Logic"
+   ],
+   "event": null,
+   "volume": "10",
+   "issue": "1",
+   "page": "158-186",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2016,
+      10,
+      28
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2017,
+      3
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2016,
+      10,
+      28
+     ]
+    ]
+   },
+   "publisher": "Cambridge University Press (CUP)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1017/s1755020316000277"
+  }
+ },
+ "knauff2002visual": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.3758/bf03194937",
+   "type": "journal-article",
+   "title": [
+    "Visual imagery can impede reasoning"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Markus",
+     "family": "Knauff",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "P. N.",
+     "family": "Johnson-Laird",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Memory &amp; Cognition"
+   ],
+   "event": null,
+   "volume": "30",
+   "issue": "3",
+   "page": "363-371",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2002,
+      4
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2002,
+      4
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Springer Science and Business Media LLC",
+   "ISBN": null,
+   "URL": "https://doi.org/10.3758/bf03194937"
+  }
+ },
+ "hahn2025knapp": {
+  "ok": false,
+  "sim": 0.62,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1016/s0959-4752(02)00022-1",
+   "type": "journal-article",
+   "title": [
+    "Supporting coherence formation in learning from multiple representations"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Tina",
+     "family": "Seufert",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Learning and Instruction"
+   ],
+   "event": null,
+   "volume": "13",
+   "issue": "2",
+   "page": "227-237",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2003,
+      4
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2003,
+      4
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Elsevier BV",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1016/s0959-4752(02)00022-1"
+  }
+ },
+ "qu2018keeping": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.31219/osf.io/zm4ub",
+   "type": "posted-content",
+   "title": [
+    "Keeping Multiple Views Consistent: Constraints, Validations, and Exceptions in Visualization Authoring"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Zening",
+     "family": "Qu",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0001-6826-3550",
+     "authenticated-orcid": true,
+     "given": "Jessica",
+     "family": "Hullman",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": null,
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2019,
+      4,
+      17
+     ]
+    ]
+   },
+   "published-print": null,
+   "published-online": null,
+   "publisher": "Center for Open Science",
+   "ISBN": null,
+   "URL": "https://doi.org/10.31219/osf.io/zm4ub"
+  }
+ },
+ "kosslyn1989understanding": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1002/acp.2350030302",
+   "type": "journal-article",
+   "title": [
+    "Understanding charts and graphs"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Stephen M.",
+     "family": "Kosslyn",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Applied Cognitive Psychology"
+   ],
+   "event": null,
+   "volume": "3",
+   "issue": "3",
+   "page": "185-225",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1989,
+      7
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1989,
+      7
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2006,
+      2,
+      13
+     ]
+    ]
+   },
+   "publisher": "Wiley",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1002/acp.2350030302"
+  }
+ },
+ "hegarty1993constructing": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1006/jmla.1993.1036",
+   "type": "journal-article",
+   "title": [
+    "Constructing Mental Models of Machines from Text and Diagrams"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "M.",
+     "family": "Hegarty",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "M.A.",
+     "family": "Just",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Journal of Memory and Language"
+   ],
+   "event": null,
+   "volume": "32",
+   "issue": "6",
+   "page": "717-742",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1993,
+      12
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1993,
+      12
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Elsevier BV",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1006/jmla.1993.1036"
+  }
+ },
+ "johnsonlaird1980mental": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1207/s15516709cog0401_4",
+   "type": "journal-article",
+   "title": [
+    "Mental Models in Cognitive Science"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "P.N.",
+     "family": "Johnson‐Laird",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Cognitive Science"
+   ],
+   "event": null,
+   "volume": "4",
+   "issue": "1",
+   "page": "71-115",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1980,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1980,
+      1
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2010,
+      2,
+      11
+     ]
+    ]
+   },
+   "publisher": "Wiley",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1207/s15516709cog0401_4"
+  }
+ },
+ "tufte1983": {
+  "ok": false,
+  "sim": 0.34,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.2307/1271409",
+   "type": "journal-article",
+   "title": [
+    "Visual Explanations: Images and Quantities, Evidence and Narrative"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Peter",
+     "family": "Bajorski",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    },
+    {
+     "given": "Edward R.",
+     "family": "Tufte",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Technometrics"
+   ],
+   "event": null,
+   "volume": "40",
+   "issue": "1",
+   "page": "81",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1998,
+      2
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1998,
+      2
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "JSTOR",
+   "ISBN": null,
+   "URL": "https://doi.org/10.2307/1271409"
+  }
+ },
+ "weaver2004building": {
+  "ok": false,
+  "sim": 1.0,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.1109/infvis.2004.12",
+   "type": "proceedings-article",
+   "title": [
+    "Building Highly-Coordinated Visualizations in Improvise"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "C.",
+     "family": "Weaver",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "IEEE Symposium on Information Visualization"
+   ],
+   "event": {
+    "name": "IEEE Symposium on Information Visualization",
+    "location": "Austin, TX, USA"
+   },
+   "volume": null,
+   "issue": null,
+   "page": "159-166",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      null
+     ]
+    ]
+   },
+   "published-print": null,
+   "published-online": null,
+   "publisher": "IEEE",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1109/infvis.2004.12"
+  }
+ },
+ "north2000snap": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1145/345513.345282",
+   "type": "proceedings-article",
+   "title": [
+    "Snap-together visualization"
+   ],
+   "subtitle": [
+    "a user interface for coordinating visualizations via relational schemata"
+   ],
+   "author": [
+    {
+     "given": "Chris",
+     "family": "North",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Human-Computer Interaction Lab &amp; Department of Computer Science, University of Maryland, College Park, MD"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Ben",
+     "family": "Shneiderman",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Human-Computer Interaction Lab &amp; Department of Computer Science, University of Maryland, College Park, MD"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Proceedings of the working conference on Advanced visual interfaces"
+   ],
+   "event": {
+    "name": "AVI00: Advanced Visual Interfaces",
+    "location": "Palermo Italy",
+    "acronym": "AVI00",
+    "sponsor": [
+     "SIGMM ACM Special Interest Group on Multimedia",
+     "SIGCHI ACM Special Interest Group on Computer-Human Interaction",
+     "University of L'Aquila University of L'Aquila"
+    ]
+   },
+   "volume": null,
+   "issue": null,
+   "page": "128-135",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2000,
+      5
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2000,
+      5
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2000,
+      5
+     ]
+    ]
+   },
+   "publisher": "ACM",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1145/345513.345282"
+  }
+ },
+ "north2000usability": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1006/ijhc.2000.0418",
+   "type": "journal-article",
+   "title": [
+    "Snap-together visualization: can users construct and operate coordinated visualizations?"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "CHRIS",
+     "family": "NORTH",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "BEN",
+     "family": "SHNEIDERMAN",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "International Journal of Human-Computer Studies"
+   ],
+   "event": null,
+   "volume": "53",
+   "issue": "5",
+   "page": "715-739",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2000,
+      11
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2000,
+      11
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Elsevier BV",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1006/ijhc.2000.0418"
+  }
+ },
+ "convertino2003exploring": {
+  "ok": false,
+  "sim": 1.0,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.1109/cmv.2003.1215003",
+   "type": "proceedings-article",
+   "title": [
+    "Exploring context switching and cognition in dual-view coordinated visualizations"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "G.",
+     "family": "Convertino",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "J.",
+     "family": "Chen",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "B.",
+     "family": "Yost",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Y.-S.",
+     "family": "Ryu",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "C.",
+     "family": "North",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Proceedings International Conference on Coordinated and Multiple Views in Exploratory Visualization - CMV 2003 -"
+   ],
+   "event": {
+    "name": "International Conference on Coordinated and Multiple Views in Exploratory Visualization - CMV 2003 -",
+    "location": "London, UK",
+    "acronym": "CNV-03"
+   },
+   "volume": null,
+   "issue": null,
+   "page": "55-62",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      null
+     ]
+    ]
+   },
+   "published-print": null,
+   "published-online": null,
+   "publisher": "IEEE",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1109/cmv.2003.1215003"
+  }
+ },
+ "ryu2003coordination": {
+  "ok": false,
+  "sim": 0.43,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.1109/cmv.2003.1215003",
+   "type": "proceedings-article",
+   "title": [
+    "Exploring context switching and cognition in dual-view coordinated visualizations"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "G.",
+     "family": "Convertino",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "J.",
+     "family": "Chen",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "B.",
+     "family": "Yost",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Y.-S.",
+     "family": "Ryu",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "C.",
+     "family": "North",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Proceedings International Conference on Coordinated and Multiple Views in Exploratory Visualization - CMV 2003 -"
+   ],
+   "event": {
+    "name": "International Conference on Coordinated and Multiple Views in Exploratory Visualization - CMV 2003 -",
+    "location": "London, UK",
+    "acronym": "CNV-03"
+   },
+   "volume": null,
+   "issue": null,
+   "page": "55-62",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      null
+     ]
+    ]
+   },
+   "published-print": null,
+   "published-online": null,
+   "publisher": "IEEE",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1109/cmv.2003.1215003"
+  }
+ }
+}

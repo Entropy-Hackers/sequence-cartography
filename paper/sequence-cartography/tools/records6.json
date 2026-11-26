@@ -1,0 +1,1363 @@
+{
+ "moody2001mitbih": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1109/51.932724",
+   "type": "journal-article",
+   "title": [
+    "The impact of the MIT-BIH Arrhythmia Database"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "G.B.",
+     "family": "Moody",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "R.G.",
+     "family": "Mark",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "IEEE Engineering in Medicine and Biology Magazine"
+   ],
+   "event": null,
+   "volume": "20",
+   "issue": "3",
+   "page": "45-50",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2001
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2001
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1109/51.932724"
+  }
+ },
+ "goldberger2000physionet": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1161/01.cir.101.23.e215",
+   "type": "journal-article",
+   "title": [
+    "PhysioBank, PhysioToolkit, and PhysioNet"
+   ],
+   "subtitle": [
+    "Components of a New Research Resource for Complex Physiologic Signals"
+   ],
+   "author": [
+    {
+     "given": "Ary L.",
+     "family": "Goldberger",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "From the Margret and H.A. Rey Laboratory for Nonlinear Dynamics in Medicine, Beth Israel Deaconess Medical Center/Harvard Medical School, Boston, Mass (A.L.G., J.M.H., J.E.M., C.-K.P); the Center for Polymer Studies and Department of Physics, Boston University, Boston, Mass (L.A.N.A., P.Ch.I., H.E.S.); the Division of Health Sciences and Technology, Harvard University/Massachusetts Institute of Technology, Cambridge, Mass (R.G.M., G.B.M.); and the Centre for Nonlinear Dynamics in Physiology and..."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Luis A. N.",
+     "family": "Amaral",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "From the Margret and H.A. Rey Laboratory for Nonlinear Dynamics in Medicine, Beth Israel Deaconess Medical Center/Harvard Medical School, Boston, Mass (A.L.G., J.M.H., J.E.M., C.-K.P); the Center for Polymer Studies and Department of Physics, Boston University, Boston, Mass (L.A.N.A., P.Ch.I., H.E.S.); the Division of Health Sciences and Technology, Harvard University/Massachusetts Institute of Technology, Cambridge, Mass (R.G.M., G.B.M.); and the Centre for Nonlinear Dynamics in Physiology and..."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Leon",
+     "family": "Glass",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "From the Margret and H.A. Rey Laboratory for Nonlinear Dynamics in Medicine, Beth Israel Deaconess Medical Center/Harvard Medical School, Boston, Mass (A.L.G., J.M.H., J.E.M., C.-K.P); the Center for Polymer Studies and Department of Physics, Boston University, Boston, Mass (L.A.N.A., P.Ch.I., H.E.S.); the Division of Health Sciences and Technology, Harvard University/Massachusetts Institute of Technology, Cambridge, Mass (R.G.M., G.B.M.); and the Centre for Nonlinear Dynamics in Physiology and..."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Jeffrey M.",
+     "family": "Hausdorff",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "From the Margret and H.A. Rey Laboratory for Nonlinear Dynamics in Medicine, Beth Israel Deaconess Medical Center/Harvard Medical School, Boston, Mass (A.L.G., J.M.H., J.E.M., C.-K.P); the Center for Polymer Studies and Department of Physics, Boston University, Boston, Mass (L.A.N.A., P.Ch.I., H.E.S.); the Division of Health Sciences and Technology, Harvard University/Massachusetts Institute of Technology, Cambridge, Mass (R.G.M., G.B.M.); and the Centre for Nonlinear Dynamics in Physiology and..."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Plamen Ch.",
+     "family": "Ivanov",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "From the Margret and H.A. Rey Laboratory for Nonlinear Dynamics in Medicine, Beth Israel Deaconess Medical Center/Harvard Medical School, Boston, Mass (A.L.G., J.M.H., J.E.M., C.-K.P); the Center for Polymer Studies and Department of Physics, Boston University, Boston, Mass (L.A.N.A., P.Ch.I., H.E.S.); the Division of Health Sciences and Technology, Harvard University/Massachusetts Institute of Technology, Cambridge, Mass (R.G.M., G.B.M.); and the Centre for Nonlinear Dynamics in Physiology and..."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Roger G.",
+     "family": "Mark",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "From the Margret and H.A. Rey Laboratory for Nonlinear Dynamics in Medicine, Beth Israel Deaconess Medical Center/Harvard Medical School, Boston, Mass (A.L.G., J.M.H., J.E.M., C.-K.P); the Center for Polymer Studies and Department of Physics, Boston University, Boston, Mass (L.A.N.A., P.Ch.I., H.E.S.); the Division of Health Sciences and Technology, Harvard University/Massachusetts Institute of Technology, Cambridge, Mass (R.G.M., G.B.M.); and the Centre for Nonlinear Dynamics in Physiology and..."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Joseph E.",
+     "family": "Mietus",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "From the Margret and H.A. Rey Laboratory for Nonlinear Dynamics in Medicine, Beth Israel Deaconess Medical Center/Harvard Medical School, Boston, Mass (A.L.G., J.M.H., J.E.M., C.-K.P); the Center for Polymer Studies and Department of Physics, Boston University, Boston, Mass (L.A.N.A., P.Ch.I., H.E.S.); the Division of Health Sciences and Technology, Harvard University/Massachusetts Institute of Technology, Cambridge, Mass (R.G.M., G.B.M.); and the Centre for Nonlinear Dynamics in Physiology and..."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "George B.",
+     "family": "Moody",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "From the Margret and H.A. Rey Laboratory for Nonlinear Dynamics in Medicine, Beth Israel Deaconess Medical Center/Harvard Medical School, Boston, Mass (A.L.G., J.M.H., J.E.M., C.-K.P); the Center for Polymer Studies and Department of Physics, Boston University, Boston, Mass (L.A.N.A., P.Ch.I., H.E.S.); the Division of Health Sciences and Technology, Harvard University/Massachusetts Institute of Technology, Cambridge, Mass (R.G.M., G.B.M.); and the Centre for Nonlinear Dynamics in Physiology and..."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Chung-Kang",
+     "family": "Peng",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "From the Margret and H.A. Rey Laboratory for Nonlinear Dynamics in Medicine, Beth Israel Deaconess Medical Center/Harvard Medical School, Boston, Mass (A.L.G., J.M.H., J.E.M., C.-K.P); the Center for Polymer Studies and Department of Physics, Boston University, Boston, Mass (L.A.N.A., P.Ch.I., H.E.S.); the Division of Health Sciences and Technology, Harvard University/Massachusetts Institute of Technology, Cambridge, Mass (R.G.M., G.B.M.); and the Centre for Nonlinear Dynamics in Physiology and..."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "H. Eugene",
+     "family": "Stanley",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "From the Margret and H.A. Rey Laboratory for Nonlinear Dynamics in Medicine, Beth Israel Deaconess Medical Center/Harvard Medical School, Boston, Mass (A.L.G., J.M.H., J.E.M., C.-K.P); the Center for Polymer Studies and Department of Physics, Boston University, Boston, Mass (L.A.N.A., P.Ch.I., H.E.S.); the Division of Health Sciences and Technology, Harvard University/Massachusetts Institute of Technology, Cambridge, Mass (R.G.M., G.B.M.); and the Centre for Nonlinear Dynamics in Physiology and..."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Circulation"
+   ],
+   "event": null,
+   "volume": "101",
+   "issue": "23",
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2000,
+      6,
+      13
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2000,
+      6,
+      13
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Ovid Technologies (Wolters Kluwer Health)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1161/01.cir.101.23.e215"
+  }
+ },
+ "abbott2016gw150914": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1142/9789814699662_0011",
+   "type": "book-chapter",
+   "title": [
+    "Observation of Gravitational Waves from a Binary Black Hole Merger"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "suffix": "et al.",
+     "given": "B. P.",
+     "family": "Abbott",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Centennial of General Relativity"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": "291-311",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2017,
+      2,
+      5
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2017,
+      4
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2017,
+      2,
+      5
+     ]
+    ]
+   },
+   "publisher": "WORLD SCIENTIFIC",
+   "ISBN": [
+    "9789814699655",
+    "9789814699662"
+   ],
+   "URL": "https://doi.org/10.1142/9789814699662_0011"
+  }
+ },
+ "abbott2021gwosc": {
+  "ok": false,
+  "sim": 0.74,
+  "author": false,
+  "year": true,
+  "item": {
+   "DOI": "10.1103/physrevd.101.064012",
+   "type": "journal-article",
+   "title": [
+    "A morphology-independent search for gravitational wave echoes in data from the first and second observing runs of Advanced LIGO and Advanced Virgo"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Ka Wa",
+     "family": "Tsang",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Archisman",
+     "family": "Ghosh",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Anuradha",
+     "family": "Samajdar",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Katerina",
+     "family": "Chatziioannou",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Simone",
+     "family": "Mastrogiovanni",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Michalis",
+     "family": "Agathos",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Chris",
+     "family": "Van Den Broeck",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Physical Review D"
+   ],
+   "event": null,
+   "volume": "101",
+   "issue": "6",
+   "page": null,
+   "article-number": "064012",
+   "issued": {
+    "date-parts": [
+     [
+      2020,
+      3,
+      5
+     ]
+    ]
+   },
+   "published-print": null,
+   "published-online": {
+    "date-parts": [
+     [
+      2020,
+      3,
+      5
+     ]
+    ]
+   },
+   "publisher": "American Physical Society (APS)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1103/physrevd.101.064012"
+  }
+ },
+ "borucki2009hatp7": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1126/science.1178312",
+   "type": "journal-article",
+   "title": [
+    "Kepler’s Optical Phase Curve of the Exoplanet HAT-P-7b"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "W. J.",
+     "family": "Borucki",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "NASA Ames Research Center, Moffett Field, CA 94035, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "D.",
+     "family": "Koch",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "NASA Ames Research Center, Moffett Field, CA 94035, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "J.",
+     "family": "Jenkins",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "SETI Institute, Mountain View, CA 94043, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "D.",
+     "family": "Sasselov",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Harvard-Smithsonian Center for Astrophysics, Cambridge, MA 02138, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "R.",
+     "family": "Gilliland",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Space Telescope Science Institute, Baltimore, MD 21218, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "N.",
+     "family": "Batalha",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "San Jose State University, San Jose, CA 95192, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "D. W.",
+     "family": "Latham",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Harvard-Smithsonian Center for Astrophysics, Cambridge, MA 02138, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "D.",
+     "family": "Caldwell",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "SETI Institute, Mountain View, CA 94043, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "G.",
+     "family": "Basri",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "University of California, Berkeley, Berkeley, CA 94720, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "T.",
+     "family": "Brown",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Las Cumbres Observatory Global Telescope, Goleta, CA 93117,USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "J.",
+     "family": "Christensen-Dalsgaard",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Aarhus University, 8000 Aarhus, Denmark."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "W. D.",
+     "family": "Cochran",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "University of Texas, Austin, TX 78712, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "E.",
+     "family": "DeVore",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "SETI Institute, Mountain View, CA 94043, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "E.",
+     "family": "Dunham",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Lowell Observatory, Flagstaff, AZ 86001, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "A. K.",
+     "family": "Dupree",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Harvard-Smithsonian Center for Astrophysics, Cambridge, MA 02138, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "T.",
+     "family": "Gautier",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Jet Propulsion Laboratory/California Institute of Technology, Pasadena, CA 91109, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "J.",
+     "family": "Geary",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Harvard-Smithsonian Center for Astrophysics, Cambridge, MA 02138, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "A.",
+     "family": "Gould",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Lawrence Hall of Science, Berkeley, CA 94720, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "S.",
+     "family": "Howell",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "National Optical Astronomy Observatory, Tucson, AZ 85719, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "H.",
+     "family": "Kjeldsen",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Aarhus University, 8000 Aarhus, Denmark."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "J.",
+     "family": "Lissauer",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "NASA Ames Research Center, Moffett Field, CA 94035, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "G.",
+     "family": "Marcy",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "University of California, Berkeley, Berkeley, CA 94720, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "S.",
+     "family": "Meibom",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Harvard-Smithsonian Center for Astrophysics, Cambridge, MA 02138, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "D.",
+     "family": "Morrison",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "NASA Ames Research Center, Moffett Field, CA 94035, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "J.",
+     "family": "Tarter",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "SETI Institute, Mountain View, CA 94043, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Science"
+   ],
+   "event": null,
+   "volume": "325",
+   "issue": "5941",
+   "page": "709-709",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2009,
+      8,
+      7
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2009,
+      8,
+      7
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "American Association for the Advancement of Science (AAAS)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1126/science.1178312"
+  }
+ },
+ "borucki2010kepler": {
+  "ok": false,
+  "sim": 0.57,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1002/asna.201011437",
+   "type": "journal-article",
+   "title": [
+    "The Kepler Asteroseismic Investigation: Scientific goals and first results"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "H.",
+     "family": "Kjeldsen",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "J.",
+     "family": "Christensen‐Dalsgaard",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "R.",
+     "family": "Handberg",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "T.M.",
+     "family": "Brown",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "R.L.",
+     "family": "Gilliland",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "W.J.",
+     "family": "Borucki",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "D.",
+     "family": "Koch",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Astronomische Nachrichten"
+   ],
+   "event": null,
+   "volume": "331",
+   "issue": "9-10",
+   "page": "966-971",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2010,
+      11,
+      22
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2010,
+      12
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2010,
+      11,
+      22
+     ]
+    ]
+   },
+   "publisher": "Wiley",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1002/asna.201011437"
+  }
+ },
+ "andrews1999mtdna": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1038/13779",
+   "type": "journal-article",
+   "title": [
+    "Reanalysis and revision of the Cambridge reference sequence for human mitochondrial DNA"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Richard M.",
+     "family": "Andrews",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Iwona",
+     "family": "Kubacka",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Patrick F.",
+     "family": "Chinnery",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Robert N.",
+     "family": "Lightowlers",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Douglass M.",
+     "family": "Turnbull",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Neil",
+     "family": "Howell",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Nature Genetics"
+   ],
+   "event": null,
+   "volume": "23",
+   "issue": "2",
+   "page": "147-147",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1999,
+      10
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1999,
+      10
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Springer Science and Business Media LLC",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1038/13779"
+  }
+ },
+ "jeffrey1990chaos": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1093/nar/18.8.2163",
+   "type": "journal-article",
+   "title": [
+    "Chaos game representation of gene structure"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "H.Joel",
+     "family": "Jeffrey",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Nucleic Acids Research"
+   ],
+   "event": null,
+   "volume": "18",
+   "issue": "8",
+   "page": "2163-2170",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1990
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1990
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Oxford University Press (OUP)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1093/nar/18.8.2163"
+  }
+ },
+ "kyte1982hydropathy": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1016/0022-2836(82)90515-0",
+   "type": "journal-article",
+   "title": [
+    "A simple method for displaying the hydropathic character of a protein"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Jack",
+     "family": "Kyte",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Russell F.",
+     "family": "Doolittle",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Journal of Molecular Biology"
+   ],
+   "event": null,
+   "volume": "157",
+   "issue": "1",
+   "page": "105-132",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1982,
+      5
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1982,
+      5
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Elsevier BV",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1016/0022-2836(82)90515-0"
+  }
+ },
+ "cms2008detector": {
+  "ok": false,
+  "sim": 1.0,
+  "author": false,
+  "year": false,
+  "item": {
+   "DOI": "10.1007/978-88-7642-482-3_2",
+   "type": "book-chapter",
+   "title": [
+    "The CMS experiment at the CERN LHC"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Giovanni",
+     "family": "Petrucciani",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "The Search for the Higgs Boson at CMS"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": "15-58",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2013
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2013
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Scuola Normale Superiore",
+   "ISBN": [
+    "9788876424816",
+    "9788876424823"
+   ],
+   "URL": "https://doi.org/10.1007/978-88-7642-482-3_2"
+  }
+ }
+}

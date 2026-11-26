@@ -1,0 +1,45 @@
+key,field,q1_preservation,q2_joint_sufficiency,q3_movement,q4_understanding,kind,read,coder,status
+halevy2001answering,databases,1,2,1,0,formal,record,coder 1 (draft),provisional; recode from full text
+batini1986comparative,databases,1,1,1,0,formal,record,coder 1 (draft),provisional; recode from full text
+rahm2001matching,databases,0,1,1,0,formal,record,coder 1 (draft),provisional; recode from full text
+lenzerini2002integration,databases,1,2,1,0,formal,record,coder 1 (draft),provisional; recode from full text
+stevens2008landscape,software,1,0,2,0,formal,search result,coder 1 (draft),provisional; recode from full text
+czarnecki2009bx,software; databases; languages,1,0,2,0,formal,search result,coder 1 (draft),provisional; recode from full text
+cicchetti2019multiview,modelling,1,1,1,0,review,abstract,coder 1 (draft),provisional; recode from full text
+bruneliere2019feature,modelling,1,0,1,0,review,record,coder 1 (draft),provisional; recode from full text
+knapp2018multiview,modelling,0,1,0,0,formal,search result,coder 1 (draft),provisional; recode from full text
+lizier2018pid,information theory,0,2,0,0,formal,record,coder 1 (draft),provisional; recode from full text
+banerjee2025unique,information theory,1,2,0,0,formal,abstract,coder 1 (draft),provisional; recode from full text
+rebbin2025bits,information theory; cognition,0,2,0,1,formal,abstract,coder 1 (draft),provisional; recode from full text
+camastra2016intrinsic,data geometry,2,0,0,0,formal,record,coder 1 (draft),provisional; recode from full text
+camastra2015benchmark,data geometry,2,0,0,0,formal,record,coder 1 (draft),provisional; recode from full text
+burges2010dimension,data geometry,2,0,0,0,formal,record,coder 1 (draft),provisional; recode from full text
+battiston2020networks,networks,1,0,0,0,formal,record,coder 1 (draft),provisional; recode from full text
+bick2023higher,networks,1,0,0,0,formal,record,coder 1 (draft),provisional; recode from full text
+edelsbrunner2008persistent,topology,1,0,0,0,formal,record,coder 1 (draft),provisional; recode from full text
+carlsson2009topology,topology,1,0,0,0,formal,record,coder 1 (draft),provisional; recode from full text
+purchase2008theoretical,visualization,1,0,0,1,framework,search result,coder 1 (draft),provisional; recode from full text
+chen2017pathways,visualization,1,0,0,1,framework,record,coder 1 (draft),provisional; recode from full text
+streeb2021why,visualization,1,0,0,1,framework,abstract,coder 1 (draft),provisional; recode from full text
+rodrigues2015survey,visualization; cognition,1,0,0,2,framework,abstract,coder 1 (draft),provisional; recode from full text
+parsons2026design,visualization,0,0,0,1,framework,abstract,coder 1 (draft),provisional; recode from full text
+roberts2007state,visualization,0,1,2,0,review,record,coder 1 (draft),provisional; recode from full text
+javed2012exploring,visualization,1,1,1,0,framework,record,coder 1 (draft),provisional; recode from full text
+chen2021composition,visualization,0,1,1,0,empirical,record,coder 1 (draft),provisional; recode from full text
+lyi2021comparative,visualization,0,1,0,1,review,record,coder 1 (draft),provisional; recode from full text
+cockburn2009review,visualization,0,1,2,2,review,record,coder 1 (draft),provisional; recode from full text
+nonato2019multidimensional,visualization,2,0,1,1,review,record,coder 1 (draft),provisional; recode from full text
+sok2026insight,visualization,0,0,1,2,systematic review,abstract,coder 1 (draft),provisional; recode from full text
+vekiri2002value,learning,0,0,0,2,review,record,coder 1 (draft),provisional; recode from full text
+cook2006visual,learning,0,0,0,2,review,record,coder 1 (draft),provisional; recode from full text
+rau2017conditions,learning,0,1,1,2,review,record,coder 1 (draft),provisional; recode from full text
+rexigel2024more,learning,0,1,0,2,meta-analysis,abstract,coder 1 (draft),provisional; recode from full text
+schroeder2018spatial,learning,0,0,1,2,meta-analysis,record,coder 1 (draft),provisional; recode from full text
+ginns2006integrating,learning,0,0,1,2,meta-analysis,record,coder 1 (draft),provisional; recode from full text
+wilson1999models,information science,0,0,2,1,review,record,coder 1 (draft),provisional; recode from full text
+palagi2017survey,information science,0,0,2,1,review,search result,coder 1 (draft),provisional; recode from full text
+boerner2003visualizing,information science,1,0,1,1,review,record,coder 1 (draft),provisional; recode from full text
+peer2021structuring,neuroscience,1,0,1,2,review,record,coder 1 (draft),provisional; recode from full text
+behrens2018cognitive,neuroscience,1,0,1,2,review,record,coder 1 (draft),provisional; recode from full text
+frigg2020modelling,philosophy,2,0,0,0,argument,record,coder 1 (draft),provisional; recode from full text
+li2018multiview,machine learning (delimit),0,2,0,0,review,search result,coder 1 (draft),provisional; recode from full text

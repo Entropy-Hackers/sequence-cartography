@@ -1,0 +1,4867 @@
+{
+ "hull1986capacity": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1137/0215061",
+   "type": "journal-article",
+   "title": [
+    "Relative Information Capacity of Simple Relational Database Schemata"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Richard",
+     "family": "Hull",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "SIAM Journal on Computing"
+   ],
+   "event": null,
+   "volume": "15",
+   "issue": "3",
+   "page": "856-886",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1986,
+      8
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1986,
+      8
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2006,
+      7,
+      31
+     ]
+    ]
+   },
+   "publisher": "Society for Industrial & Applied Mathematics (SIAM)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1137/0215061"
+  }
+ },
+ "gacs2001algorithmic": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1109/18.945257",
+   "type": "journal-article",
+   "title": [
+    "Algorithmic statistics"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "P.",
+     "family": "Gacs",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "J.T.",
+     "family": "Tromp",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "P.M.B.",
+     "family": "Vitanyi",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "IEEE Transactions on Information Theory"
+   ],
+   "event": null,
+   "volume": "47",
+   "issue": "6",
+   "page": "2443-2463",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2001
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2001
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1109/18.945257"
+  }
+ },
+ "pawlak1982rough": {
+  "ok": false,
+  "sim": 1.0,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.1007/978-1-4613-1461-5_1",
+   "type": "book-chapter",
+   "title": [
+    "Rough Sets"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Zdzisław",
+     "family": "Pawlak",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Rough Sets and Data Mining"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": "3-7",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1997
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1997
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Springer US",
+   "ISBN": [
+    "9781461286370",
+    "9781461314615"
+   ],
+   "URL": "https://doi.org/10.1007/978-1-4613-1461-5_1"
+  }
+ },
+ "shimojima1999graphic": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1023/a:1006544013197",
+   "type": "journal-article",
+   "title": [
+    "The Graphic-Linguistic Distinction Exploring Alternatives"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Atsushi",
+     "family": "Shimojima",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Artificial Intelligence Review"
+   ],
+   "event": null,
+   "volume": "13",
+   "issue": "4",
+   "page": "313-335",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1999,
+      8
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1999,
+      8
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Springer Science and Business Media LLC",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1023/a:1006544013197"
+  }
+ },
+ "davis1993knowledge": {
+  "ok": false,
+  "sim": 0.83,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.1016/b978-0-08-097086-8.43048-5",
+   "type": "book-chapter",
+   "title": [
+    "Knowledge Representation"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Ernest",
+     "family": "Davis",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "International Encyclopedia of the Social &amp; Behavioral Sciences"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": "98-104",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2015
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2015
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Elsevier",
+   "ISBN": [
+    "9780080970875"
+   ],
+   "URL": "https://doi.org/10.1016/b978-0-08-097086-8.43048-5"
+  }
+ },
+ "boerner2003visualizing": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1002/aris.1440370106",
+   "type": "journal-article",
+   "title": [
+    "Visualizing knowledge domains"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Katy",
+     "family": "Börner",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Chaomei",
+     "family": "Chen",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Kevin W.",
+     "family": "Boyack",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Annual Review of Information Science and Technology"
+   ],
+   "event": null,
+   "volume": "37",
+   "issue": "1",
+   "page": "179-255",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2003,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2003,
+      1
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2005,
+      1,
+      31
+     ]
+    ]
+   },
+   "publisher": "Wiley",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1002/aris.1440370106"
+  }
+ },
+ "stevens2008landscape": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1007/978-3-540-88643-3_10",
+   "type": "book-chapter",
+   "title": [
+    "A Landscape of Bidirectional Model Transformations"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Perdita",
+     "family": "Stevens",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Lecture Notes in Computer Science",
+    "Generative and Transformational Techniques in Software Engineering II"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": "408-424",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2008
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2008
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Springer Berlin Heidelberg",
+   "ISBN": [
+    "9783540886426",
+    "9783540886433"
+   ],
+   "URL": "https://doi.org/10.1007/978-3-540-88643-3_10"
+  }
+ },
+ "bruneliere2019feature": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1007/s10270-017-0622-9",
+   "type": "journal-article",
+   "title": [
+    "A feature-based survey of model view approaches"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Hugo",
+     "family": "Bruneliere",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Erik",
+     "family": "Burger",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Jordi",
+     "family": "Cabot",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Manuel",
+     "family": "Wimmer",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Software &amp; Systems Modeling"
+   ],
+   "event": null,
+   "volume": "18",
+   "issue": "3",
+   "page": "1931-1952",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2017,
+      9,
+      15
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2019,
+      6
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2017,
+      9,
+      15
+     ]
+    ]
+   },
+   "publisher": "Springer Science and Business Media LLC",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1007/s10270-017-0622-9"
+  }
+ },
+ "li2018multiview": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1109/tkde.2018.2872063",
+   "type": "journal-article",
+   "title": [
+    "A Survey of Multi-View Representation Learning"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "ORCID": "https://orcid.org/0000-0001-6859-9038",
+     "authenticated-orcid": false,
+     "given": "Yingming",
+     "family": "Li",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Ming",
+     "family": "Yang",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Zhongfei",
+     "family": "Zhang",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "IEEE Transactions on Knowledge and Data Engineering"
+   ],
+   "event": null,
+   "volume": "31",
+   "issue": "10",
+   "page": "1863-1883",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2019,
+      10,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2019,
+      10,
+      1
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1109/tkde.2018.2872063"
+  }
+ },
+ "opfermann2017more": {
+  "ok": false,
+  "sim": 0.83,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1007/978-3-319-58914-5_1",
+   "type": "book-chapter",
+   "title": [
+    "Multiple Representations in Physics and Science Education – Why Should We Use Them?"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Maria",
+     "family": "Opfermann",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Annett",
+     "family": "Schmeck",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Hans E.",
+     "family": "Fischer",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Models and Modeling in Science Education",
+    "Multiple Representations in Physics Education"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": "1-22",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2017
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2017
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2017,
+      7,
+      26
+     ]
+    ]
+   },
+   "publisher": "Springer International Publishing",
+   "ISBN": [
+    "9783319589121",
+    "9783319589145"
+   ],
+   "URL": "https://doi.org/10.1007/978-3-319-58914-5_1"
+  }
+ },
+ "belanger2025pluralism": {
+  "ok": false,
+  "sim": 0.76,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.4324/9781003189930-2",
+   "type": "book-chapter",
+   "title": [
+    "Introduction to representational pluralism"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Michel",
+     "family": "Bélanger",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Patrice",
+     "family": "Potvin",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Steven",
+     "family": "Horst",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Eduardo F.",
+     "family": "Mortimer",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Andrew",
+     "family": "Shtulman",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Multidisciplinary Perspectives on Representational Pluralism in Human Cognition"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": "3-30",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2022,
+      5,
+      25
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2022,
+      5,
+      25
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Routledge",
+   "ISBN": [
+    "9781003189930"
+   ],
+   "URL": "https://doi.org/10.4324/9781003189930-2"
+  }
+ },
+ "rau2024more": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1007/s10648-024-09958-y",
+   "type": "journal-article",
+   "title": [
+    "The More the Better? A Systematic Review and Meta-Analysis of the Benefits of More than Two External Representations in STEM Education"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "ORCID": "https://orcid.org/0000-0001-5084-7451",
+     "authenticated-orcid": false,
+     "given": "Eva",
+     "family": "Rexigel",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-6985-3218",
+     "authenticated-orcid": false,
+     "given": "Jochen",
+     "family": "Kuhn",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-2461-0992",
+     "authenticated-orcid": false,
+     "given": "Sebastian",
+     "family": "Becker",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0001-8610-2611",
+     "authenticated-orcid": false,
+     "given": "Sarah",
+     "family": "Malone",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Educational Psychology Review"
+   ],
+   "event": null,
+   "volume": "36",
+   "issue": "4",
+   "page": null,
+   "article-number": "124",
+   "issued": {
+    "date-parts": [
+     [
+      2024,
+      10,
+      25
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2024,
+      12
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2024,
+      10,
+      25
+     ]
+    ]
+   },
+   "publisher": "Springer Science and Business Media LLC",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1007/s10648-024-09958-y"
+  }
+ },
+ "vickers2013understanding": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1109/tvcg.2012.294",
+   "type": "journal-article",
+   "title": [
+    "Understanding Visualization: A Formal Approach Using Category Theory and Semiotics"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "P.",
+     "family": "Vickers",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "J.",
+     "family": "Faith",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "N.",
+     "family": "Rossiter",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "IEEE Transactions on Visualization and Computer Graphics"
+   ],
+   "event": null,
+   "volume": "19",
+   "issue": "6",
+   "page": "1048-1061",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2013,
+      6
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2013,
+      6
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1109/tvcg.2012.294"
+  }
+ },
+ "hogan2018composite": {
+  "ok": false,
+  "sim": 0.66,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1109/pacificvis.2012.6183556",
+   "type": "proceedings-article",
+   "title": [
+    "Exploring the design space of composite visualization"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Waqas",
+     "family": "Javed",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Niklas",
+     "family": "Elmqvist",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "2012 IEEE Pacific Visualization Symposium"
+   ],
+   "event": {
+    "name": "2012 IEEE Pacific Visualization Symposium (PacificVis)",
+    "location": "Songdo, Korea (South)",
+    "start": {
+     "date-parts": [
+      [
+       2012,
+       2,
+       28
+      ]
+     ]
+    },
+    "end": {
+     "date-parts": [
+      [
+       2012,
+       3,
+       2
+      ]
+     ]
+    }
+   },
+   "volume": null,
+   "issue": null,
+   "page": "1-8",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2012,
+      2
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2012,
+      2
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "IEEE",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1109/pacificvis.2012.6183556"
+  }
+ },
+ "javed2012exploring": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1109/pacificvis.2012.6183556",
+   "type": "proceedings-article",
+   "title": [
+    "Exploring the design space of composite visualization"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Waqas",
+     "family": "Javed",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Niklas",
+     "family": "Elmqvist",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "2012 IEEE Pacific Visualization Symposium"
+   ],
+   "event": {
+    "name": "2012 IEEE Pacific Visualization Symposium (PacificVis)",
+    "location": "Songdo, Korea (South)",
+    "start": {
+     "date-parts": [
+      [
+       2012,
+       2,
+       28
+      ]
+     ]
+    },
+    "end": {
+     "date-parts": [
+      [
+       2012,
+       3,
+       2
+      ]
+     ]
+    }
+   },
+   "volume": null,
+   "issue": null,
+   "page": "1-8",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2012,
+      2
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2012,
+      2
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "IEEE",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1109/pacificvis.2012.6183556"
+  }
+ },
+ "chen2021composition": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1109/tvcg.2020.3030338",
+   "type": "journal-article",
+   "title": [
+    "Composition and Configuration Patterns in Multiple-View Visualizations"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Xi",
+     "family": "Chen",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Wei",
+     "family": "Zeng",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Yanna",
+     "family": "Lin",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Hayder Mahdi",
+     "family": "AI-maneea",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Jonathan",
+     "family": "Roberts",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Remco",
+     "family": "Chang",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "IEEE Transactions on Visualization and Computer Graphics"
+   ],
+   "event": null,
+   "volume": "27",
+   "issue": "2",
+   "page": "1514-1524",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2021,
+      2
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2021,
+      2
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1109/tvcg.2020.3030338"
+  }
+ },
+ "bach2023dashboard": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1109/tvcg.2022.3209448",
+   "type": "journal-article",
+   "title": [
+    "Dashboard Design Patterns"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Benjamin",
+     "family": "Bach",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "University of Edinburgh, Scotland"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-6586-6951",
+     "authenticated-orcid": false,
+     "given": "Euan",
+     "family": "Freeman",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "University of Glasgow, Scotland"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-6257-876X",
+     "authenticated-orcid": false,
+     "given": "Alfie",
+     "family": "Abdul-Rahman",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "King&#x0027;s College London, U.K."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0001-6788-251X",
+     "authenticated-orcid": false,
+     "given": "Cagatay",
+     "family": "Turkay",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "University of Warwick, U.K."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-6796-5670",
+     "authenticated-orcid": false,
+     "given": "Saiful",
+     "family": "Khan",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "University of Oxford, U.K."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Yulei",
+     "family": "Fan",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "University of Oxford, U.K."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0001-5320-5729",
+     "authenticated-orcid": false,
+     "given": "Min",
+     "family": "Chen",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "University of Oxford, U.K."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "IEEE Transactions on Visualization and Computer Graphics"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": "1-11",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2022
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2022
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1109/tvcg.2022.3209448"
+  }
+ },
+ "streeb2021why": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1109/tvcg.2019.2940026",
+   "type": "journal-article",
+   "title": [
+    "Why Visualize? Untangling a Large Network of Arguments"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "ORCID": "https://orcid.org/0000-0002-7840-0966",
+     "authenticated-orcid": false,
+     "given": "Dirk",
+     "family": "Streeb",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0001-8526-2613",
+     "authenticated-orcid": false,
+     "given": "Mennatallah",
+     "family": "El-Assady",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Daniel A.",
+     "family": "Keim",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0001-5320-5729",
+     "authenticated-orcid": false,
+     "given": "Min",
+     "family": "Chen",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "IEEE Transactions on Visualization and Computer Graphics"
+   ],
+   "event": null,
+   "volume": "27",
+   "issue": "3",
+   "page": "2220-2236",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2021,
+      3,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2021,
+      3,
+      1
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1109/tvcg.2019.2940026"
+  }
+ },
+ "patterson2014human": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1016/j.cag.2014.03.002",
+   "type": "journal-article",
+   "title": [
+    "A human cognition framework for information visualization"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Robert E.",
+     "family": "Patterson",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Leslie M.",
+     "family": "Blaha",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Georges G.",
+     "family": "Grinstein",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Kristen K.",
+     "family": "Liggett",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "David E.",
+     "family": "Kaveney",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Kathleen C.",
+     "family": "Sheldon",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Paul R.",
+     "family": "Havig",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Jason A.",
+     "family": "Moore",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Computers &amp; Graphics"
+   ],
+   "event": null,
+   "volume": "42",
+   "issue": null,
+   "page": "42-58",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2014,
+      8
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2014,
+      8
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Elsevier BV",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1016/j.cag.2014.03.002"
+  }
+ },
+ "zhou2016visualization": {
+  "ok": false,
+  "sim": 0.47,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.1007/978-1-4614-6501-0_16",
+   "type": "book-chapter",
+   "title": [
+    "Teacher Preparation for Educational Technology"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Ioanna",
+     "family": "Vekiri",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Research on e-Learning and ICT in Education"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": "245-261",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2014
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2014
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2014,
+      6,
+      25
+     ]
+    ]
+   },
+   "publisher": "Springer New York",
+   "ISBN": [
+    "9781461465003",
+    "9781461465010"
+   ],
+   "URL": "https://doi.org/10.1007/978-1-4614-6501-0_16"
+  }
+ },
+ "vekiri2002value": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1023/a:1016064429161",
+   "type": "journal-article",
+   "title": [
+    "What Is the Value of Graphical Displays in Learning?"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Ioanna",
+     "family": "Vekiri",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Educational Psychology Review"
+   ],
+   "event": null,
+   "volume": "14",
+   "issue": "3",
+   "page": "261-312",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2002,
+      9
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2002,
+      9
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Springer Science and Business Media LLC",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1023/a:1016064429161"
+  }
+ },
+ "cook2006visual": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1002/sce.20164",
+   "type": "journal-article",
+   "title": [
+    "Visual representations in science education: The influence of prior knowledge and cognitive load theory on instructional design principles"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Michelle Patrick",
+     "family": "Cook",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Science Education"
+   ],
+   "event": null,
+   "volume": "90",
+   "issue": "6",
+   "page": "1073-1091",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2006
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2006,
+      11
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2006
+     ]
+    ]
+   },
+   "publisher": "Wiley",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1002/sce.20164"
+  }
+ },
+ "schueler2021survey": {
+  "ok": false,
+  "sim": 1.0,
+  "author": false,
+  "year": true,
+  "item": {
+   "DOI": "10.1111/j.2517-6161.1994.tb02000.x",
+   "type": "journal-article",
+   "title": [
+    "Representations of Knowledge in Complex Systems"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Ulf",
+     "family": "Grenander",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Brown University , Providence , USA"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Michael I.",
+     "family": "Miller",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Washington University , st Louis , USA"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Journal of the Royal Statistical Society Series B: Statistical Methodology"
+   ],
+   "event": null,
+   "volume": "56",
+   "issue": "4",
+   "page": "549-581",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1994,
+      11,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1994,
+      11,
+      1
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2018,
+      12,
+      5
+     ]
+    ]
+   },
+   "publisher": "Oxford University Press (OUP)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1111/j.2517-6161.1994.tb02000.x"
+  }
+ },
+ "hoffman2015interface": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1177/0963721416639702",
+   "type": "journal-article",
+   "title": [
+    "The Interface Theory of Perception"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Donald D.",
+     "family": "Hoffman",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Department of Cognitive Sciences, University of California,\r          Irvine"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Current Directions in Psychological Science"
+   ],
+   "event": null,
+   "volume": "25",
+   "issue": "3",
+   "page": "157-161",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2016,
+      6
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2016,
+      6
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2016,
+      6,
+      8
+     ]
+    ]
+   },
+   "publisher": "SAGE Publications",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1177/0963721416639702"
+  }
+ },
+ "newell1982knowledge": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.21236/ada106556",
+   "type": "report",
+   "title": [
+    "The Knowledge Level"
+   ],
+   "subtitle": [
+    ""
+   ],
+   "author": [
+    {
+     "given": "Allen",
+     "family": "Newell",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": null,
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1981,
+      7,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1981,
+      7,
+      1
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Defense Technical Information Center",
+   "ISBN": null,
+   "URL": "https://doi.org/10.21236/ada106556"
+  }
+ },
+ "simon1978forms": {
+  "ok": false,
+  "sim": 0.73,
+  "author": false,
+  "year": false,
+  "item": {
+   "DOI": "10.1007/978-94-017-2239-1_4",
+   "type": "book-chapter",
+   "title": [
+    "Phenomenological Forms of Purely Mental Representation"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Eduard",
+     "family": "Marbach",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Contributions to Phenomenology",
+    "Mental Representation and Consciousness"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": "59-103",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1993
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1993
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Springer Netherlands",
+   "ISBN": [
+    "9789048142347",
+    "9789401722391"
+   ],
+   "URL": "https://doi.org/10.1007/978-94-017-2239-1_4"
+  }
+ },
+ "anderson1978arguments": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1037/0033-295x.85.4.249",
+   "type": "journal-article",
+   "title": [
+    "Arguments concerning representations for mental imagery."
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "John R.",
+     "family": "Anderson",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Psychological Review"
+   ],
+   "event": null,
+   "volume": "85",
+   "issue": "4",
+   "page": "249-277",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1978,
+      7
+     ]
+    ]
+   },
+   "published-print": null,
+   "published-online": {
+    "date-parts": [
+     [
+      1978,
+      7
+     ]
+    ]
+   },
+   "publisher": "American Psychological Association (APA)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1037/0033-295x.85.4.249"
+  }
+ },
+ "palmer1978fundamental": {
+  "ok": false,
+  "sim": 1.0,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.4324/9781032633275-13",
+   "type": "book-chapter",
+   "title": [
+    "Fundamental Aspects of Cognitive Representation"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Stephen E.",
+     "family": "Palmer",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Cognition and Categorization"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": "259-303",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2024,
+      2,
+      26
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2024,
+      2,
+      26
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Routledge",
+   "ISBN": [
+    "9781032633275"
+   ],
+   "URL": "https://doi.org/10.4324/9781032633275-13"
+  }
+ },
+ "polya1945": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1093/acprof:oso/9780199296453.001.0001",
+   "type": "edited-book",
+   "title": [
+    "The Philosophy of Mathematical Practice"
+   ],
+   "subtitle": null,
+   "author": null,
+   "editor": [
+    {
+     "given": "Paolo",
+     "family": "Mancosu",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "editor"
+      }
+     ]
+    }
+   ],
+   "container-title": null,
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2008,
+      6,
+      19
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2008,
+      6,
+      19
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Oxford University Press",
+   "ISBN": [
+    "9780199296453"
+   ],
+   "URL": "https://doi.org/10.1093/acprof:oso/9780199296453.001.0001"
+  }
+ },
+ "novick1990representational": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1111/j.1467-9280.1990.tb00081.x",
+   "type": "journal-article",
+   "title": [
+    "Representational Transfer in Problem Solving"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Laura R.",
+     "family": "Novick",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Department of Psychology and Human Development, Vanderbilt University"
+      }
+     ],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Psychological Science"
+   ],
+   "event": null,
+   "volume": "1",
+   "issue": "2",
+   "page": "128-132",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1990,
+      3
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1990,
+      3
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      1990,
+      3,
+      1
+     ]
+    ]
+   },
+   "publisher": "SAGE Publications",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1111/j.1467-9280.1990.tb00081.x"
+  }
+ },
+ "kotovsky1985why": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1016/0010-0285(85)90009-x",
+   "type": "journal-article",
+   "title": [
+    "Why are some problems hard? Evidence from Tower of Hanoi"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "K",
+     "family": "Kotovsky",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "J.R",
+     "family": "Hayes",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "H.A",
+     "family": "Simon",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Cognitive Psychology"
+   ],
+   "event": null,
+   "volume": "17",
+   "issue": "2",
+   "page": "248-294",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1985,
+      4
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1985,
+      4
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Elsevier BV",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1016/0010-0285(85)90009-x"
+  }
+ },
+ "bauer1993diagrams": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1111/j.1467-9280.1993.tb00584.x",
+   "type": "journal-article",
+   "title": [
+    "How Diagrams Can Improve Reasoning"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Malcolm I.",
+     "family": "Bauer",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Princeton University"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "P. N.",
+     "family": "Johnson-Laird",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Princeton University"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Psychological Science"
+   ],
+   "event": null,
+   "volume": "4",
+   "issue": "6",
+   "page": "372-378",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1993,
+      11
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1993,
+      11
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      1993,
+      11,
+      1
+     ]
+    ]
+   },
+   "publisher": "SAGE Publications",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1111/j.1467-9280.1993.tb00584.x"
+  }
+ },
+ "cheng2002electrifying": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1207/s15516709cog2606_1",
+   "type": "journal-article",
+   "title": [
+    "Electrifying diagrams for learning: principles for complex representational systems"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Peter C.‐H.",
+     "family": "Cheng",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Cognitive Science"
+   ],
+   "event": null,
+   "volume": "26",
+   "issue": "6",
+   "page": "685-736",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2002,
+      11
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2002,
+      11
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2002,
+      11
+     ]
+    ]
+   },
+   "publisher": "Wiley",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1207/s15516709cog2606_1"
+  }
+ },
+ "peebles2003modeling": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1518/hfes.45.1.28.27225",
+   "type": "journal-article",
+   "title": [
+    "Modeling the Effect of Task and Graphical Representation on Response Latency in a Graph Reading Task"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "David",
+     "family": "Peebles",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "University of Huddersfield, Queensgate, Huddersfield, United Kingdom"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Peter C.-H.",
+     "family": "Cheng",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "University of Sussex, Brighton, United Kingdom"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Human Factors: The Journal of the Human Factors and Ergonomics Society"
+   ],
+   "event": null,
+   "volume": "45",
+   "issue": "1",
+   "page": "28-46",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2003,
+      3
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2003,
+      3
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2003,
+      3,
+      1
+     ]
+    ]
+   },
+   "publisher": "SAGE Publications",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1518/hfes.45.1.28.27225"
+  }
+ },
+ "bogacz2020view": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1109/tvcg.2020.3030419",
+   "type": "journal-article",
+   "title": [
+    "Comparative Layouts Revisited: Design Space, Guidelines, and Future Directions"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Sehi",
+     "family": "LYi",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Jaemin",
+     "family": "Jo",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Jinwook",
+     "family": "Seo",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "IEEE Transactions on Visualization and Computer Graphics"
+   ],
+   "event": null,
+   "volume": "27",
+   "issue": "2",
+   "page": "1525-1535",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2021,
+      2
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2021,
+      2
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1109/tvcg.2020.3030419"
+  }
+ },
+ "gleicher2011visual": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1177/1473871611416549",
+   "type": "journal-article",
+   "title": [
+    "Visual comparison for information visualization"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Michael",
+     "family": "Gleicher",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Department of Computer Sciences, University of Wisconsin, Madison, WI, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Danielle",
+     "family": "Albers",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Department of Computer Sciences, University of Wisconsin, Madison, WI, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Rick",
+     "family": "Walker",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "School of Computer Science, Bangor University, Bangor, Gwynedd, UK."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Ilir",
+     "family": "Jusufi",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "School of Computer Science, Physics and Mathematics, Linnaeus University, Växjö, Sweden."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Charles D.",
+     "family": "Hansen",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "School of Computing and SCI Institute, University of Utah, Salt Lake City, UT, USA."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Jonathan C.",
+     "family": "Roberts",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "School of Computer Science, Bangor University, Bangor, Gwynedd, UK."
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Information Visualization"
+   ],
+   "event": null,
+   "volume": "10",
+   "issue": "4",
+   "page": "289-309",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2011,
+      9,
+      7
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2011,
+      10
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2011,
+      9,
+      7
+     ]
+    ]
+   },
+   "publisher": "SAGE Publications",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1177/1473871611416549"
+  }
+ },
+ "kalyuga2003expertise": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1207/s15326985ep3801_4",
+   "type": "journal-article",
+   "title": [
+    "The Expertise Reversal Effect"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Slava",
+     "family": "Kalyuga",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Paul",
+     "family": "Ayres",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Paul",
+     "family": "Chandler",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "John",
+     "family": "Sweller",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Educational Psychologist"
+   ],
+   "event": null,
+   "volume": "38",
+   "issue": "1",
+   "page": "23-31",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2003,
+      1,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2003,
+      1,
+      1
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2010,
+      6,
+      8
+     ]
+    ]
+   },
+   "publisher": "Informa UK Limited",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1207/s15326985ep3801_4"
+  }
+ },
+ "ginns2006integrating": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1016/j.learninstruc.2006.10.001",
+   "type": "journal-article",
+   "title": [
+    "Integrating information: A meta-analysis of the spatial contiguity and temporal contiguity effects"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Paul",
+     "family": "Ginns",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Learning and Instruction"
+   ],
+   "event": null,
+   "volume": "16",
+   "issue": "6",
+   "page": "511-525",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2006,
+      12
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2006,
+      12
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Elsevier BV",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1016/j.learninstruc.2006.10.001"
+  }
+ },
+ "schroeder2018spatial": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1007/s10648-018-9435-9",
+   "type": "journal-article",
+   "title": [
+    "Spatial Contiguity and Spatial Split-Attention Effects in Multimedia Learning Environments: a Meta-Analysis"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Noah L.",
+     "family": "Schroeder",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Ada T.",
+     "family": "Cenkci",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Educational Psychology Review"
+   ],
+   "event": null,
+   "volume": "30",
+   "issue": "3",
+   "page": "679-701",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2018,
+      3,
+      27
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2018,
+      9
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2018,
+      3,
+      27
+     ]
+    ]
+   },
+   "publisher": "Springer Science and Business Media LLC",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1007/s10648-018-9435-9"
+  }
+ },
+ "kuhlthau1991inside": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1002/(sici)1097-4571(199106)42:5<361::aid-asi6>3.0.co;2-#",
+   "type": "journal-article",
+   "title": [
+    "Inside the search process: Information seeking from the user's perspective"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Carol C.",
+     "family": "Kuhlthau",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "School of Communication, Information, and Library Studies, Rutgers, the State University of New Jersey, 4 Huntington Street, New Brunswick, NJ 08903"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Journal of the American Society for Information Science"
+   ],
+   "event": null,
+   "volume": "42",
+   "issue": "5",
+   "page": "361-371",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1991,
+      6
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1991,
+      6
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      1999,
+      1,
+      7
+     ]
+    ]
+   },
+   "publisher": "Wiley",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1002/(sici)1097-4571(199106)42:5<361::aid-asi6>3.0.co;2-#"
+  }
+ },
+ "wilson1999models": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1108/eum0000000007145",
+   "type": "journal-article",
+   "title": [
+    "Models in information behaviour research"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "T.D.",
+     "family": "Wilson",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Journal of Documentation"
+   ],
+   "event": null,
+   "volume": "55",
+   "issue": "3",
+   "page": "249-270",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1999,
+      8,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1999,
+      8,
+      1
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Emerald",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1108/eum0000000007145"
+  }
+ },
+ "dervin1998sense": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1108/13673279810249369",
+   "type": "journal-article",
+   "title": [
+    "Sense‐making theory and practice: an overview of user interests in knowledge seeking and use"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Brenda",
+     "family": "Dervin",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Journal of Knowledge Management"
+   ],
+   "event": null,
+   "volume": "2",
+   "issue": "2",
+   "page": "36-46",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1998,
+      12,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1998,
+      12,
+      1
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Emerald",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1108/13673279810249369"
+  }
+ },
+ "lam2008framework": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1109/tvcg.2008.109",
+   "type": "journal-article",
+   "title": [
+    "A Framework of Interaction Costs in Information Visualization"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "H.",
+     "family": "Lam",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "IEEE Transactions on Visualization and Computer Graphics"
+   ],
+   "event": null,
+   "volume": "14",
+   "issue": "6",
+   "page": "1149-1156",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2008,
+      11
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2008,
+      11
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1109/tvcg.2008.109"
+  }
+ },
+ "cockburn2009review": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1145/1456650.1456652",
+   "type": "journal-article",
+   "title": [
+    "A review of overview+detail, zooming, and focus+context interfaces"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Andy",
+     "family": "Cockburn",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "University of Canterbury, Christchurch, New Zealand"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Amy",
+     "family": "Karlson",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "University of Maryland, College Park, MD"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Benjamin B.",
+     "family": "Bederson",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "University of Maryland, College Park, MD"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "ACM Computing Surveys"
+   ],
+   "event": null,
+   "volume": "41",
+   "issue": "1",
+   "page": "1-31",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2009,
+      1,
+      15
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2009,
+      1,
+      15
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2009,
+      1,
+      15
+     ]
+    ]
+   },
+   "publisher": "Association for Computing Machinery (ACM)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1145/1456650.1456652"
+  }
+ },
+ "hornbaek2020interaction": {
+  "ok": false,
+  "sim": 0.67,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1109/tvcg.2018.2865233",
+   "type": "journal-article",
+   "title": [
+    "Mitigating the Attraction Effect with Visualizations"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Evanthia",
+     "family": "Dimara",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Gilles",
+     "family": "Bailly",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Anastasia",
+     "family": "Bezerianos",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Steven",
+     "family": "Franconeri",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "IEEE Transactions on Visualization and Computer Graphics"
+   ],
+   "event": null,
+   "volume": "25",
+   "issue": "1",
+   "page": "850-860",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2019,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2019,
+      1
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1109/tvcg.2018.2865233"
+  }
+ },
+ "dimara2020interaction": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1109/tvcg.2019.2934283",
+   "type": "journal-article",
+   "title": [
+    "What is Interaction for Data Visualization?"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Evanthia",
+     "family": "Dimara",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Charles",
+     "family": "Perin",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "IEEE Transactions on Visualization and Computer Graphics"
+   ],
+   "event": null,
+   "volume": "26",
+   "issue": "1",
+   "page": "119-129",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2020,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2020,
+      1
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1109/tvcg.2019.2934283"
+  }
+ },
+ "xu2025navigation": {
+  "ok": false,
+  "sim": 0.64,
+  "author": true,
+  "year": false,
+  "item": {
+   "DOI": "10.1145/3258224",
+   "type": "proceedings-article",
+   "title": [
+    "Session details: Information seeking in context"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Peter",
+     "family": "Ingwersen",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Royal School of Library and Information Science"
+      }
+     ],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Proceedings of the third symposium on Information interaction in context"
+   ],
+   "event": {
+    "name": "IIiX 2010: Information Interaction in Context Symposium",
+    "sponsor": [
+     "IEEE",
+     "SIGIR ACM Special Interest Group on Information Retrieval",
+     "Microsoft Research Microsoft Research",
+     "Rutgers University Rutgers University"
+    ],
+    "location": "New Brunswick New Jersey USA",
+    "acronym": "IIiX 2010"
+   },
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2010,
+      8,
+      18
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2010,
+      8,
+      18
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2010,
+      8,
+      18
+     ]
+    ]
+   },
+   "publisher": "ACM",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1145/3258224"
+  }
+ },
+ "poibeau2021structure": {
+  "ok": false,
+  "sim": 0.69,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1093/actrade/9780199551378.001.0001",
+   "type": "monograph",
+   "title": [
+    "Information"
+   ],
+   "subtitle": [
+    "A Very Short Introduction"
+   ],
+   "author": [
+    {
+     "given": "Luciano",
+     "family": "Floridi",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": null,
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2010,
+      2,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2010,
+      2,
+      1
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Oxford University Press",
+   "ISBN": [
+    "9780199551378"
+   ],
+   "URL": "https://doi.org/10.1093/actrade/9780199551378.001.0001"
+  }
+ },
+ "mackay1969": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.7551/mitpress/3769.001.0001",
+   "type": "monograph",
+   "title": [
+    "Information, Mechanism and Meaning"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Donald M.",
+     "family": "MacKay",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": null,
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1969,
+      12,
+      15
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1969,
+      12,
+      15
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "The MIT Press",
+   "ISBN": [
+    "9780262256605"
+   ],
+   "URL": "https://doi.org/10.7551/mitpress/3769.001.0001"
+  }
+ },
+ "lombardi2016what": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1007/s11229-015-0824-z",
+   "type": "journal-article",
+   "title": [
+    "What is Shannon information?"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Olimpia",
+     "family": "Lombardi",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Federico",
+     "family": "Holik",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Leonardo",
+     "family": "Vanni",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Synthese"
+   ],
+   "event": null,
+   "volume": "193",
+   "issue": "7",
+   "page": "1983-2012",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2015,
+      7,
+      17
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2016,
+      7
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2015,
+      7,
+      17
+     ]
+    ]
+   },
+   "publisher": "Springer Science and Business Media LLC",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1007/s11229-015-0824-z"
+  }
+ },
+ "adriaans2008philosophy": {
+  "ok": false,
+  "sim": 0.41,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1016/b978-0-444-51726-5.50006-6",
+   "type": "book-chapter",
+   "title": [
+    "INTRODUCTION: INFORMATION IS WHAT INFORMATION DOES"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Pieter",
+     "family": "Adriaans",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Johan",
+     "family": "van Benthem",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Philosophy of Information"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": "3-26",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2008
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2008
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Elsevier",
+   "ISBN": [
+    "9780444517265"
+   ],
+   "URL": "https://doi.org/10.1016/b978-0-444-51726-5.50006-6"
+  }
+ },
+ "corry1992nicolas": {
+  "ok": false,
+  "why": "HTTP Error 429: Too Many Requests"
+ },
+ "edelsbrunner2008persistent": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1090/conm/453/08802",
+   "type": "other",
+   "title": [
+    "Persistent homology—a survey"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Herbert",
+     "family": "Edelsbrunner",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "John",
+     "family": "Harer",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Contemporary Mathematics",
+    "Surveys on Discrete and Computational Geometry"
+   ],
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": "257-282",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2008
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2008
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "American Mathematical Society",
+   "ISBN": [
+    "9780821842393",
+    "9780821857823",
+    "9780821881323"
+   ],
+   "URL": "https://doi.org/10.1090/conm/453/08802"
+  }
+ },
+ "otter2017roadmap": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1140/epjds/s13688-017-0109-5",
+   "type": "journal-article",
+   "title": [
+    "A roadmap for the computation of persistent homology"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Nina",
+     "family": "Otter",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Mason A",
+     "family": "Porter",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Ulrike",
+     "family": "Tillmann",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Peter",
+     "family": "Grindrod",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Heather A",
+     "family": "Harrington",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "EPJ Data Science"
+   ],
+   "event": null,
+   "volume": "6",
+   "issue": "1",
+   "page": null,
+   "article-number": "17",
+   "issued": {
+    "date-parts": [
+     [
+      2017,
+      8,
+      9
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2017,
+      12
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2017,
+      8,
+      9
+     ]
+    ]
+   },
+   "publisher": "Springer Science and Business Media LLC",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1140/epjds/s13688-017-0109-5"
+  }
+ },
+ "hansen2019spectral": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1007/s41468-019-00038-7",
+   "type": "journal-article",
+   "title": [
+    "Toward a spectral theory of cellular sheaves"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Jakob",
+     "family": "Hansen",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Robert",
+     "family": "Ghrist",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Journal of Applied and Computational Topology"
+   ],
+   "event": null,
+   "volume": "3",
+   "issue": "4",
+   "page": "315-358",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2019,
+      8,
+      30
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2019,
+      12
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2019,
+      8,
+      30
+     ]
+    ]
+   },
+   "publisher": "Springer Science and Business Media LLC",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1007/s41468-019-00038-7"
+  }
+ },
+ "curry2014sheaves": {
+  "ok": false,
+  "sim": 0.35,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1007/s13160-015-0173-9",
+   "type": "journal-article",
+   "title": [
+    "Topological data analysis and cosheaves"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Justin Michael",
+     "family": "Curry",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Japan Journal of Industrial and Applied Mathematics"
+   ],
+   "event": null,
+   "volume": "32",
+   "issue": "2",
+   "page": "333-371",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2015,
+      6,
+      18
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2015,
+      7
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2015,
+      6,
+      18
+     ]
+    ]
+   },
+   "publisher": "Springer Science and Business Media LLC",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1007/s13160-015-0173-9"
+  }
+ },
+ "bick2023higher": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1137/21m1414024",
+   "type": "journal-article",
+   "title": [
+    "What Are Higher-Order Networks?"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "ORCID": "https://orcid.org/0000-0002-5238-1146",
+     "authenticated-orcid": true,
+     "given": "Christian",
+     "family": "Bick",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Elizabeth",
+     "family": "Gross",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Heather A.",
+     "family": "Harrington",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Michael T.",
+     "family": "Schaub",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "SIAM Review"
+   ],
+   "event": null,
+   "volume": "65",
+   "issue": "3",
+   "page": "686-731",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2023,
+      8
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2023,
+      8
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2023,
+      8,
+      8
+     ]
+    ]
+   },
+   "publisher": "Society for Industrial & Applied Mathematics (SIAM)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1137/21m1414024"
+  }
+ },
+ "bosca2021dissimilarity": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1561/9781601983794",
+   "type": "monograph",
+   "title": [
+    "Dimension Reduction: A Guided Tour"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Christopher J. C.",
+     "family": "Burges",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": null,
+   "event": null,
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2009
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2009
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "now Publishers Inc",
+   "ISBN": [
+    "9781601983794"
+   ],
+   "URL": "https://doi.org/10.1561/9781601983794"
+  }
+ },
+ "espadoto2021quantitative": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1109/tvcg.2019.2944182",
+   "type": "journal-article",
+   "title": [
+    "Toward a Quantitative Survey of Dimension Reduction Techniques"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "ORCID": "https://orcid.org/0000-0002-1922-4309",
+     "authenticated-orcid": false,
+     "given": "Mateus",
+     "family": "Espadoto",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-2901-935X",
+     "authenticated-orcid": false,
+     "given": "Rafael M.",
+     "family": "Martins",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-0519-2537",
+     "authenticated-orcid": false,
+     "given": "Andreas",
+     "family": "Kerren",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Nina S. T.",
+     "family": "Hirata",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Alexandru C.",
+     "family": "Telea",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "IEEE Transactions on Visualization and Computer Graphics"
+   ],
+   "event": null,
+   "volume": "27",
+   "issue": "3",
+   "page": "2153-2173",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2021,
+      3,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2021,
+      3,
+      1
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1109/tvcg.2019.2944182"
+  }
+ },
+ "nonato2019multidimensional": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1109/tvcg.2018.2846735",
+   "type": "journal-article",
+   "title": [
+    "Multidimensional Projection for Visual Analytics: Linking Techniques with Distortions, Tasks, and Layout Enrichment"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "ORCID": "https://orcid.org/0000-0002-8514-8033",
+     "authenticated-orcid": false,
+     "given": "Luis Gustavo",
+     "family": "Nonato",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0001-6321-5242",
+     "authenticated-orcid": false,
+     "given": "Michael",
+     "family": "Aupetit",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "IEEE Transactions on Visualization and Computer Graphics"
+   ],
+   "event": null,
+   "volume": "25",
+   "issue": "8",
+   "page": "2650-2673",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2019,
+      8,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2019,
+      8,
+      1
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1109/tvcg.2018.2846735"
+  }
+ },
+ "sauer1991embedology": {
+  "ok": true,
+  "sim": 1.0,
+  "author": true,
+  "year": true,
+  "item": {
+   "DOI": "10.1007/bf01053745",
+   "type": "journal-article",
+   "title": [
+    "Embedology"
+   ],
+   "subtitle": null,
+   "author": [
+    {
+     "given": "Tim",
+     "family": "Sauer",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "James A.",
+     "family": "Yorke",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Martin",
+     "family": "Casdagli",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Journal of Statistical Physics"
+   ],
+   "event": null,
+   "volume": "65",
+   "issue": "3-4",
+   "page": "579-616",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1991,
+      11
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1991,
+      11
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Springer Science and Business Media LLC",
+   "ISBN": null,
+   "URL": "https://doi.org/10.1007/bf01053745"
+  }
+ }
+}

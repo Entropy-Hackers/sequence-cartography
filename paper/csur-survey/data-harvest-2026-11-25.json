@@ -1,0 +1,3577 @@
+{
+ "date": "2026-11-25",
+ "openalex": {
+  "D1 math: structure/dimension": {
+   "query": "\"intrinsic dimension\" survey",
+   "all": {
+    "count": 48,
+    "error": null,
+    "top": [
+     {
+      "title": "The Elements of Statistical Learning: Data Mining, Inference, and Prediction",
+      "year": 2010,
+      "doi": "https://doi.org/10.1111/j.1467-985x.2010.00646_6.x",
+      "cited": 614
+     },
+     {
+      "title": "Intrinsic Dimension Estimation: Relevant Techniques and a Benchmark Framework",
+      "year": 2015,
+      "doi": "https://doi.org/10.1155/2015/759567",
+      "cited": 188
+     },
+     {
+      "title": "Job Involvement Through the Life Course: A Panel Study of Three Age Groups",
+      "year": 1985,
+      "doi": "https://doi.org/10.2307/2095378",
+      "cited": 164
+     },
+     {
+      "title": "Plant spectra as integrative measures of plant phenotypes",
+      "year": 2022,
+      "doi": "https://doi.org/10.1111/1365-2745.13972",
+      "cited": 96
+     },
+     {
+      "title": "Deep Generative Models through the Lens of the Manifold Hypothesis: A Survey and New Connections",
+      "year": 2024,
+      "doi": "https://doi.org/10.48550/arxiv.2404.02954",
+      "cited": 77
+     },
+     {
+      "title": "A Survey of Unsupervised Learning Methods for High-Dimensional Uncertainty Quantification in Black-Box-Type Problems",
+      "year": 2022,
+      "doi": "https://doi.org/10.2139/ssrn.4041125",
+      "cited": 73
+     },
+     {
+      "title": "Learning as Extraction of Low-Dimensional Representations",
+      "year": 1997,
+      "doi": "https://doi.org/10.1016/s0079-7421(08)60288-1",
+      "cited": 70
+     },
+     {
+      "title": "Enhancing the hospitality customer experience of families with children on the autism spectrum disorder",
+      "year": 2019,
+      "doi": "https://doi.org/10.1002/jtr.2284",
+      "cited": 64
+     },
+     {
+      "title": "Quantitative characterization of biological age and frailty based on locomotor activity records",
+      "year": 2018,
+      "doi": "https://doi.org/10.18632/aging.101603",
+      "cited": 56
+     },
+     {
+      "title": "Intrinsic Dimension Estimation for Discrete Metrics",
+      "year": 2023,
+      "doi": "https://doi.org/10.1103/physrevlett.130.067401",
+      "cited": 24
+     },
+     {
+      "title": "Classification, pattern recognition, and reduction of dimensionality",
+      "year": 1982,
+      "doi": null,
+      "cited": 24
+     },
+     {
+      "title": "A Survey of Dimension Estimation Methods",
+      "year": 2025,
+      "doi": "https://doi.org/10.48550/arxiv.2507.13887",
+      "cited": 22
+     }
+    ]
+   },
+   "reviews": {
+    "count": 0,
+    "error": null,
+    "top": []
+   }
+  },
+  "D1 math: local-to-global": {
+   "query": "sheaf AND (\"data fusion\" OR \"data integration\" OR contextuality)",
+   "all": {
+    "count": 164,
+    "error": null,
+    "top": [
+     {
+      "title": "The sheaf-theoretic structure of non-locality and contextuality",
+      "year": 2011,
+      "doi": "https://doi.org/10.1088/1367-2630/13/11/113036",
+      "cited": 752
+     },
+     {
+      "title": "The Cohomology of Non-Locality and Contextuality",
+      "year": 2012,
+      "doi": "https://doi.org/10.4204/eptcs.95.1",
+      "cited": 135
+     },
+     {
+      "title": "Contextuality, Cohomology and Paradox",
+      "year": 2015,
+      "doi": "https://doi.org/10.4230/lipics.csl.2015.211",
+      "cited": 134
+     },
+     {
+      "title": "A comonadic view of simulation and quantum resources",
+      "year": 2019,
+      "doi": "https://doi.org/10.1109/lics.2019.8785677",
+      "cited": 40
+     },
+     {
+      "title": "On the Cohomology of Contextuality",
+      "year": 2017,
+      "doi": "https://doi.org/10.4204/eptcs.236.2",
+      "cited": 34
+     },
+     {
+      "title": "Contextual logic for quantum systems",
+      "year": 2004,
+      "doi": "https://doi.org/10.1063/1.1819525",
+      "cited": 33
+     },
+     {
+      "title": "Semantic Unification: A Sheaf Theoretic Approach to Natural Language",
+      "year": 2014,
+      "doi": "https://doi.org/10.1007/978-3-642-54789-8_1",
+      "cited": 30
+     },
+     {
+      "title": "Closing Bell Boxing Black Box Simulations in the Resource Theory of Contextuality",
+      "year": 2023,
+      "doi": "https://doi.org/10.1007/978-3-031-24117-8_13",
+      "cited": 29
+     },
+     {
+      "title": "Contextuality: At the Borders of Paradox",
+      "year": 2018,
+      "doi": "https://doi.org/10.1093/oso/9780198748991.003.0011",
+      "cited": 29
+     },
+     {
+      "title": "On monogamy of non-locality and macroscopic averages: examples and preliminary results",
+      "year": 2014,
+      "doi": "https://doi.org/10.4204/eptcs.172.4",
+      "cited": 25
+     },
+     {
+      "title": "The mathematical structure of non-locality and contextuality",
+      "year": 2013,
+      "doi": "https://doi.org/10.5287/ora-j07d4rerb",
+      "cited": 25
+     },
+     {
+      "title": "Fantastic Quantum Theories and Where to Find Them",
+      "year": 2017,
+      "doi": "https://doi.org/10.48550/arxiv.1703.10576",
+      "cited": 24
+     }
+    ]
+   },
+   "reviews": {
+    "count": 0,
+    "error": null,
+    "top": []
+   }
+  },
+  "D2 information: comparison of observations": {
+   "query": "\"Blackwell order\" OR \"comparison of experiments\"",
+   "all": {
+    "count": 689,
+    "error": null,
+    "top": [
+     {
+      "title": "Kinetics of thermal degradation of char‐forming plastics from thermogravimetry. Application to a phenolic plastic",
+      "year": 1964,
+      "doi": "https://doi.org/10.1002/polc.5070060121",
+      "cited": 4419
+     },
+     {
+      "title": "Comparison of Experiments",
+      "year": 1951,
+      "doi": "https://doi.org/10.1525/9780520411586-009",
+      "cited": 862
+     },
+     {
+      "title": "Atomic Scale Identification of Coexisting Graphene Structures on Ni(111)",
+      "year": 2014,
+      "doi": "https://doi.org/10.1021/jz402609d",
+      "cited": 251
+     },
+     {
+      "title": "Heat transfer in micro-channels: Comparison of experiments with theory and numerical results",
+      "year": 2005,
+      "doi": "https://doi.org/10.1016/j.ijheatmasstransfer.2005.05.041",
+      "cited": 236
+     },
+     {
+      "title": "Impurity levels of iron-group ions in TiO2(II)",
+      "year": 1979,
+      "doi": "https://doi.org/10.1016/0022-3697(79)90148-3",
+      "cited": 209
+     },
+     {
+      "title": "Targets for Crop Biotechnology in a Future High-CO2 and High-O3 World",
+      "year": 2008,
+      "doi": "https://doi.org/10.1104/pp.108.117101",
+      "cited": 201
+     },
+     {
+      "title": "QUANTUM CHEMISTRY OF OXIDE SURFACES: FROM CO CHEMISORPTION TO THE IDENTIFICATION OF THE STRUCTURE AND NATURE OF POINT DEFECTS ON MgO",
+      "year": 2000,
+      "doi": "https://doi.org/10.1142/s0218625x00000336",
+      "cited": 196
+     },
+     {
+      "title": "Hydrogenation of Carbon Dioxide to Methanol with a Discharge-Activated Catalyst",
+      "year": 1998,
+      "doi": "https://doi.org/10.1021/ie9709401",
+      "cited": 192
+     },
+     {
+      "title": "Charpentier (1891) on the size—weight illusion",
+      "year": 1999,
+      "doi": "https://doi.org/10.3758/bf03213127",
+      "cited": 175
+     },
+     {
+      "title": "Accurate Verification of the Conserved-Vector-Current and Standard-Model Predictions",
+      "year": 1986,
+      "doi": "https://doi.org/10.1103/physrevlett.57.1994",
+      "cited": 170
+     },
+     {
+      "title": "The flow of powder into simple and stepped dies",
+      "year": 2003,
+      "doi": "https://doi.org/10.1016/s0032-5910(03)00130-x",
+      "cited": 161
+     },
+     {
+      "title": "Physical aspects of protein dynamics",
+      "year": 2002,
+      "doi": "https://doi.org/10.1088/0034-4885/66/2/201",
+      "cited": 156
+     }
+    ]
+   },
+   "reviews": {
+    "count": 4,
+    "error": null,
+    "top": [
+     {
+      "title": "Targets for Crop Biotechnology in a Future High-CO2 and High-O3 World",
+      "year": 2008,
+      "doi": "https://doi.org/10.1104/pp.108.117101",
+      "cited": 201
+     },
+     {
+      "title": "Effectiveness of Interventions for Managing Human-Large Carnivore Conflicts Worldwide: Scare Them Off, Don't Remove Them",
+      "year": 2022,
+      "doi": "https://doi.org/10.1016/j.scitotenv.2022.156195",
+      "cited": 72
+     },
+     {
+      "title": "Basics of standardization and calibration in cytometry – a review",
+      "year": 2009,
+      "doi": "https://doi.org/10.1002/jbio.200910033",
+      "cited": 59
+     },
+     {
+      "title": "Unique Information Through the Lens of Channel Ordering: An Introduction and Review",
+      "year": 2025,
+      "doi": "https://doi.org/10.3390/e27010029",
+      "cited": 0
+     }
+    ]
+   }
+  },
+  "D2 information: synergy": {
+   "query": "\"partial information decomposition\"",
+   "all": {
+    "count": 344,
+    "error": null,
+    "top": [
+     {
+      "title": "Nonnegative Decomposition of Multivariate Information",
+      "year": 2010,
+      "doi": "https://doi.org/10.48550/arxiv.1004.2515",
+      "cited": 992
+     },
+     {
+      "title": "Gene Regulatory Network Inference from Single-Cell Data Using Multivariate Information Measures",
+      "year": 2017,
+      "doi": "https://doi.org/10.1016/j.cels.2017.08.014",
+      "cited": 663
+     },
+     {
+      "title": "Inferring spatial and signaling relationships between cells from single cell transcriptomic data",
+      "year": 2020,
+      "doi": "https://doi.org/10.1038/s41467-020-15968-5",
+      "cited": 490
+     },
+     {
+      "title": "Exploration of synergistic and redundant information sharing in static and dynamical Gaussian systems",
+      "year": 2015,
+      "doi": "https://doi.org/10.1103/physreve.91.052802",
+      "cited": 285
+     },
+     {
+      "title": "Measuring Multivariate Redundant Information with Pointwise Common Change in Surprisal",
+      "year": 2017,
+      "doi": "https://doi.org/10.3390/e19070318",
+      "cited": 219
+     },
+     {
+      "title": "Partial information decomposition as a unified approach to the specification of neural goal functions",
+      "year": 2015,
+      "doi": "https://doi.org/10.1016/j.bandc.2015.09.004",
+      "cited": 188
+     },
+     {
+      "title": "Information Decomposition of Target Effects from Multi-Source Interactions: Perspectives on Previous, Current and Future Work",
+      "year": 2018,
+      "doi": "https://doi.org/10.3390/e20040307",
+      "cited": 183
+     },
+     {
+      "title": "Pointwise Partial Information Decomposition Using the Specificity and Ambiguity Lattices",
+      "year": 2018,
+      "doi": "https://doi.org/10.3390/e20040297",
+      "cited": 132
+     },
+     {
+      "title": "Understanding Convolutional Neural Networks With Information Theory: An Initial Exploration",
+      "year": 2020,
+      "doi": "https://doi.org/10.1109/tnnls.2020.2968509",
+      "cited": 121
+     },
+     {
+      "title": "A Novel Approach to the Partial Information Decomposition",
+      "year": 2022,
+      "doi": "https://doi.org/10.3390/e24030403",
+      "cited": 120
+     },
+     {
+      "title": "Bits and pieces: understanding information decomposition from part-whole relationships and formal logic",
+      "year": 2021,
+      "doi": "https://doi.org/10.1098/rspa.2021.0110",
+      "cited": 115
+     },
+     {
+      "title": "Multiscale Information Decomposition: Exact Computation for Multivariate Gaussian Processes",
+      "year": 2017,
+      "doi": "https://doi.org/10.3390/e19080408",
+      "cited": 107
+     }
+    ]
+   },
+   "reviews": {
+    "count": 4,
+    "error": null,
+    "top": [
+     {
+      "title": "Revealing the Dynamics of Neural Information Processing with Multivariate Information Decomposition",
+      "year": 2022,
+      "doi": "https://doi.org/10.3390/e24070930",
+      "cited": 47
+     },
+     {
+      "title": "A Review of Partial Information Decomposition in Algorithmic Fairness and Explainability",
+      "year": 2023,
+      "doi": "https://doi.org/10.3390/e25050795",
+      "cited": 14
+     },
+     {
+      "title": "Aging as the degradation of conjunctive coupling: A triadic framework S = F × E × N for biological senescence",
+      "year": 2026,
+      "doi": "https://doi.org/10.1016/j.arr.2026.103184",
+      "cited": 0
+     },
+     {
+      "title": "Unique Information Through the Lens of Channel Ordering: An Introduction and Review",
+      "year": 2025,
+      "doi": "https://doi.org/10.3390/e27010029",
+      "cited": 0
+     }
+    ]
+   }
+  },
+  "D3 databases: determinacy": {
+   "query": "\"view determinacy\" OR \"views and queries: determinacy\" OR \"query determinacy\"",
+   "all": {
+    "count": 24,
+    "error": null,
+    "top": [
+     {
+      "title": "Query-Based Data Pricing",
+      "year": 2015,
+      "doi": "https://doi.org/10.1145/2770870",
+      "cited": 164
+     },
+     {
+      "title": "Views and queries: Determinacy and rewriting",
+      "year": 2010,
+      "doi": "https://doi.org/10.1145/1806907.1806913",
+      "cited": 142
+     },
+     {
+      "title": "Completeness of queries over incomplete databases",
+      "year": 2011,
+      "doi": "https://doi.org/10.14778/3402707.3402715",
+      "cited": 70
+     },
+     {
+      "title": "Views and queries: determinacy and rewriting",
+      "year": 2005,
+      "doi": "https://doi.org/10.1145/1065167.1065174",
+      "cited": 67
+     },
+     {
+      "title": "The Hunt for a Red Spider: Conjunctive Query Determinacy Is Undecidable",
+      "year": 2015,
+      "doi": "https://doi.org/10.1109/lics.2015.35",
+      "cited": 28
+     },
+     {
+      "title": "Information-Flow Control for Database-Backed Applications",
+      "year": 2019,
+      "doi": "https://doi.org/10.1109/eurosp.2019.00016",
+      "cited": 25
+     },
+     {
+      "title": "View determinacy for preserving selected information in data transformations",
+      "year": 2011,
+      "doi": "https://doi.org/10.1016/j.is.2011.09.001",
+      "cited": 21
+     },
+     {
+      "title": "Determinacy of Real Conjunctive Queries. The Boolean Case",
+      "year": 2022,
+      "doi": "https://doi.org/10.1145/3517804.3524168",
+      "cited": 13
+     },
+     {
+      "title": "Asymptotic Determinacy of Path Queries Using Union-of-Paths Views",
+      "year": 2016,
+      "doi": "https://doi.org/10.1007/s00224-016-9697-x",
+      "cited": 8
+     },
+     {
+      "title": "Can One Escape Red Chains?",
+      "year": 2018,
+      "doi": "https://doi.org/10.1145/3209108.3209120",
+      "cited": 7
+     },
+     {
+      "title": "On Scalable Query Pricing in Data Marketplaces",
+      "year": 2025,
+      "doi": "https://doi.org/10.1109/icde65448.2025.00235",
+      "cited": 6
+     },
+     {
+      "title": "Asymptotic Determinacy of Path Queries using Union-of-Paths Views",
+      "year": 2015,
+      "doi": "https://doi.org/10.4230/lipics.icdt.2015.44",
+      "cited": 4
+     }
+    ]
+   },
+   "reviews": {
+    "count": 0,
+    "error": null,
+    "top": []
+   }
+  },
+  "D3 databases: view update / bx": {
+   "query": "\"bidirectional transformation\" OR \"view update problem\"",
+   "all": {
+    "count": 699,
+    "error": null,
+    "top": [
+     {
+      "title": "Combinators for bidirectional tree transformations: A linguistic approach to the view-update problem",
+      "year": 2007,
+      "doi": "https://doi.org/10.1145/1232420.1232424",
+      "cited": 532
+     },
+     {
+      "title": "Bidirectional Transformations: A Cross-Discipline Perspective",
+      "year": 2009,
+      "doi": "https://doi.org/10.1007/978-3-642-02408-5_19",
+      "cited": 312
+     },
+     {
+      "title": "Bidirectional Transformation Enables Hierarchical Nanolaminate Dual‐Phase High‐Entropy Alloys",
+      "year": 2018,
+      "doi": "https://doi.org/10.1002/adma.201804727",
+      "cited": 295
+     },
+     {
+      "title": "Bidirectional model transformations in QVT: semantic issues and open questions",
+      "year": 2008,
+      "doi": "https://doi.org/10.1007/s10270-008-0109-9",
+      "cited": 251
+     },
+     {
+      "title": "From model transformation to incremental bidirectional model synchronization",
+      "year": 2008,
+      "doi": "https://doi.org/10.1007/s10270-008-0089-9",
+      "cited": 248
+     },
+     {
+      "title": "Relational lenses: a language for updatable views",
+      "year": 2006,
+      "doi": "https://doi.org/10.1145/1142351.1142399",
+      "cited": 246
+     },
+     {
+      "title": "On propagation of deletions and annotations through views",
+      "year": 2002,
+      "doi": "https://doi.org/10.1145/543613.543633",
+      "cited": 221
+     },
+     {
+      "title": "Combining multiple knowledge bases",
+      "year": 1991,
+      "doi": "https://doi.org/10.1109/69.88001",
+      "cited": 210
+     },
+     {
+      "title": "Boomerang: resourceful lenses for string data",
+      "year": 2008,
+      "doi": "https://doi.org/10.1145/1328438.1328487",
+      "cited": 187
+     },
+     {
+      "title": "A Landscape of Bidirectional Model Transformations",
+      "year": 2008,
+      "doi": "https://doi.org/10.1007/978-3-540-88643-3_10",
+      "cited": 185
+     },
+     {
+      "title": "Incremental Model Synchronization with Triple Graph Grammars",
+      "year": 2006,
+      "doi": "https://doi.org/10.1007/11880240_38",
+      "cited": 175
+     },
+     {
+      "title": "JTL: A Bidirectional and Change Propagating Transformation Language",
+      "year": 2011,
+      "doi": "https://doi.org/10.1007/978-3-642-19440-5_11",
+      "cited": 170
+     }
+    ]
+   },
+   "reviews": {
+    "count": 3,
+    "error": null,
+    "top": [
+     {
+      "title": "Bidirectional Phase Transformations in Multi‐Principal Element Alloys: Mechanisms, Physics, and Mechanical Property Implications",
+      "year": 2024,
+      "doi": "https://doi.org/10.1002/advs.202407283",
+      "cited": 50
+     },
+     {
+      "title": "A scoping review of electronic health records interoperability levels, expectations, approaches, and problems",
+      "year": 2025,
+      "doi": "https://doi.org/10.1177/14604582251385986",
+      "cited": 22
+     },
+     {
+      "title": "Recent advances in the development of 17beta-hydroxysteroid dehydrogenase inhibitors",
+      "year": 2024,
+      "doi": "https://doi.org/10.1016/j.steroids.2024.109529",
+      "cited": 14
+     }
+    ]
+   }
+  },
+  "D3 databases: lossless / information capacity": {
+   "query": "\"lossless decomposition\" OR \"lossless join\" OR \"information capacity\" AND schema",
+   "all": {
+    "count": 223,
+    "error": null,
+    "top": [
+     {
+      "title": "Fuzzy functional dependencies and lossless join decomposition of fuzzy relational database systems",
+      "year": 1988,
+      "doi": "https://doi.org/10.1145/42338.42344",
+      "cited": 429
+     },
+     {
+      "title": "Variations on the Common Subexpression Problem",
+      "year": 1980,
+      "doi": "https://doi.org/10.1145/322217.322228",
+      "cited": 423
+     },
+     {
+      "title": "Managing semantic heterogeneity in databases: a theoretical prospective",
+      "year": 1997,
+      "doi": "https://doi.org/10.1145/263661.263668",
+      "cited": 355
+     },
+     {
+      "title": "Relative Information Capacity of Simple Relational Database Schemata",
+      "year": 1986,
+      "doi": "https://doi.org/10.1137/0215061",
+      "cited": 221
+     },
+     {
+      "title": "The Use of Information Capacity in Schema Integration and Translation",
+      "year": 1993,
+      "doi": null,
+      "cited": 193
+     },
+     {
+      "title": "Maximal objects and the semantics of universal relation databases",
+      "year": 1983,
+      "doi": "https://doi.org/10.1145/319830.319831",
+      "cited": 152
+     },
+     {
+      "title": "Efficient Face Super-Resolution via Wavelet-based Feature Enhancement Network",
+      "year": 2024,
+      "doi": "https://doi.org/10.1145/3664647.3681088",
+      "cited": 139
+     },
+     {
+      "title": "Schema equivalence in heterogeneous systems: Bridging theory and practice",
+      "year": 1994,
+      "doi": "https://doi.org/10.1016/0306-4379(94)90024-8",
+      "cited": 135
+     },
+     {
+      "title": "Mapping RDF Databases to Property Graph Databases",
+      "year": 2020,
+      "doi": "https://doi.org/10.1109/access.2020.2993117",
+      "cited": 117
+     },
+     {
+      "title": "Quantum-limited estimation of the axial separation of two incoherent point sources",
+      "year": 2019,
+      "doi": "https://doi.org/10.1364/optica.6.000534",
+      "cited": 116
+     },
+     {
+      "title": "Synthesizing independent database schemas",
+      "year": 1979,
+      "doi": "https://doi.org/10.1145/582095.582118",
+      "cited": 111
+     },
+     {
+      "title": "Can we use the universal instance assumption without using nulls?",
+      "year": 1981,
+      "doi": "https://doi.org/10.1145/582318.582336",
+      "cited": 107
+     }
+    ]
+   },
+   "reviews": {
+    "count": 0,
+    "error": null,
+    "top": []
+   }
+  },
+  "D3 KR: formal concept analysis survey": {
+   "query": "\"formal concept analysis\" survey",
+   "all": {
+    "count": 92,
+    "error": null,
+    "top": [
+     {
+      "title": "Formal concept analysis in knowledge processing: A survey on applications",
+      "year": 2013,
+      "doi": "https://doi.org/10.1016/j.eswa.2013.05.009",
+      "cited": 304
+     },
+     {
+      "title": "Blockchain-Based Distributed Trust and Reputation Management Systems: A Survey",
+      "year": 2020,
+      "doi": "https://doi.org/10.1109/access.2020.2969820",
+      "cited": 259
+     },
+     {
+      "title": "Formal Concept Analysis in knowledge processing: A survey on models and techniques",
+      "year": 2013,
+      "doi": "https://doi.org/10.1016/j.eswa.2013.05.007",
+      "cited": 192
+     },
+     {
+      "title": "Conceptual Scaling",
+      "year": 1989,
+      "doi": "https://doi.org/10.1007/978-1-4684-6381-1_6",
+      "cited": 191
+     },
+     {
+      "title": "A Survey of Formal Concept Analysis Support for Software Engineering Activities",
+      "year": 2005,
+      "doi": "https://doi.org/10.1007/11528784_13",
+      "cited": 162
+     },
+     {
+      "title": "Formal Concept Analysis in Knowledge Discovery: A Survey",
+      "year": 2010,
+      "doi": "https://doi.org/10.1007/978-3-642-14197-3_15",
+      "cited": 141
+     },
+     {
+      "title": "A survey on sustainability in manufacturing organisations: dimensions and future insights",
+      "year": 2018,
+      "doi": "https://doi.org/10.1080/00207543.2018.1544723",
+      "cited": 113
+     },
+     {
+      "title": "Efficient Mining of Association Rules Based on Formal Concept Analysis",
+      "year": 2005,
+      "doi": "https://doi.org/10.1007/11528784_10",
+      "cited": 107
+     },
+     {
+      "title": "A comprehensive survey on formal concept analysis, its research trends and applications",
+      "year": 2016,
+      "doi": "https://doi.org/10.1515/amcs-2016-0035",
+      "cited": 105
+     },
+     {
+      "title": "Representations of Uncertainty in Artificial Intelligence: Probability and Possibility",
+      "year": 2020,
+      "doi": "https://doi.org/10.1007/978-3-030-06164-7_3",
+      "cited": 91
+     },
+     {
+      "title": "A guideline for software architecture selection based on ISO 25010 quality related characteristics",
+      "year": 2016,
+      "doi": "https://doi.org/10.1007/s13198-016-0546-8",
+      "cited": 84
+     },
+     {
+      "title": "Fuzzy and rough formal concept analysis: a survey",
+      "year": 2014,
+      "doi": "https://doi.org/10.1080/03081079.2013.862377",
+      "cited": 83
+     }
+    ]
+   },
+   "reviews": {
+    "count": 1,
+    "error": null,
+    "top": [
+     {
+      "title": "Rehabilitation professionals at the COVID-19 frontline: a testimony-informed narrative review of health-worker mortality, vaccine hesitancy, physiotherapy and telerehabilitation",
+      "year": 2026,
+      "doi": "https://doi.org/10.3389/fresc.2026.1921614",
+      "cited": 0
+     }
+    ]
+   }
+  },
+  "D4 visualization theory": {
+   "query": "(\"theory of visualization\" OR \"visualization theory\" OR \"theoretical foundations\") AND \"information visualization\"",
+   "all": {
+    "count": 71,
+    "error": null,
+    "top": [
+     {
+      "title": "Designing the user interface: Strategies for effective human-computer interaction",
+      "year": 1993,
+      "doi": "https://doi.org/10.1016/0003-6870(93)90471-k",
+      "cited": 1376
+     },
+     {
+      "title": "The Shaping of Information by Visual Metaphors",
+      "year": 2008,
+      "doi": "https://doi.org/10.1109/tvcg.2008.171",
+      "cited": 155
+     },
+     {
+      "title": "Theoretical Foundations of Information Visualization",
+      "year": 2008,
+      "doi": "https://doi.org/10.1007/978-3-540-70956-5_3",
+      "cited": 153
+     },
+     {
+      "title": "Formalizing Semantic Spaces For Information Access",
+      "year": 2001,
+      "doi": "https://doi.org/10.1111/0004-5608.00242",
+      "cited": 140
+     },
+     {
+      "title": "Representing Scientific Knowledge: The Role of Uncertainty",
+      "year": 2017,
+      "doi": "https://doi.org/10.1007/978-3-319-62543-0",
+      "cited": 81
+     },
+     {
+      "title": "The Impact of Problem-Based Serious Games on Learning Motivation",
+      "year": 2022,
+      "doi": "https://doi.org/10.1109/access.2022.3140434",
+      "cited": 37
+     },
+     {
+      "title": "Why Visualize? Untangling a Large Network of Arguments",
+      "year": 2019,
+      "doi": "https://doi.org/10.1109/tvcg.2019.2940026",
+      "cited": 36
+     },
+     {
+      "title": "Visual Multiplexing",
+      "year": 2014,
+      "doi": "https://doi.org/10.1111/cgf.12380",
+      "cited": 31
+     },
+     {
+      "title": "Information Visualization: Human‐Centered Issues and Perspectives",
+      "year": 2009,
+      "doi": "https://doi.org/10.1002/asi.21140",
+      "cited": 24
+     },
+     {
+      "title": "A Practical Guide to Participatory Design Sessions for the Development of Information Visualizations: Tutorial",
+      "year": 2024,
+      "doi": "https://doi.org/10.2196/64508",
+      "cited": 23
+     },
+     {
+      "title": "Interactive Mode of Visual Communication Based on Information Visualization Theory",
+      "year": 2022,
+      "doi": "https://doi.org/10.1155/2022/4482669",
+      "cited": 20
+     },
+     {
+      "title": "Figurative frames: A critical vocabulary for images in information visualization",
+      "year": 2017,
+      "doi": "https://doi.org/10.1177/1473871617724212",
+      "cited": 19
+     }
+    ]
+   },
+   "reviews": {
+    "count": 0,
+    "error": null,
+    "top": []
+   }
+  },
+  "D4 multiple views": {
+   "query": "\"multiple views\" AND visualization AND (\"coordinated\" OR \"composite\")",
+   "all": {
+    "count": 200,
+    "error": null,
+    "top": [
+     {
+      "title": "State of the Art: Coordinated & Multiple Views in Exploratory Visualization",
+      "year": 2007,
+      "doi": "https://doi.org/10.1109/cmv.2007.20",
+      "cited": 768
+     },
+     {
+      "title": "On the Parametrization of the Three-Dimensional Rotation Group",
+      "year": 1964,
+      "doi": "https://doi.org/10.1137/1006093",
+      "cited": 596
+     },
+     {
+      "title": "Exploring the design space of composite visualization",
+      "year": 2012,
+      "doi": "https://doi.org/10.1109/pacificvis.2012.6183556",
+      "cited": 285
+     },
+     {
+      "title": "Scattering Points in Parallel Coordinates",
+      "year": 2009,
+      "doi": "https://doi.org/10.1109/tvcg.2009.179",
+      "cited": 154
+     },
+     {
+      "title": "Comparison of tomosynthesis methods used with digital mammography",
+      "year": 2000,
+      "doi": "https://doi.org/10.1016/s1076-6332(00)80061-6",
+      "cited": 133
+     },
+     {
+      "title": "Cerebral: Visualizing Multiple Experimental Conditions on a Graph with Biological Context",
+      "year": 2008,
+      "doi": "https://doi.org/10.1109/tvcg.2008.117",
+      "cited": 119
+     },
+     {
+      "title": "How Not to Have to Navigate Through Too Many Displays",
+      "year": 1997,
+      "doi": "https://doi.org/10.1016/b978-044481862-1.50092-3",
+      "cited": 86
+     },
+     {
+      "title": "Cross-Filtered Views for Multidimensional Visual Analysis",
+      "year": 2009,
+      "doi": "https://doi.org/10.1109/tvcg.2009.94",
+      "cited": 82
+     },
+     {
+      "title": "Off the Radar: Comparative Evaluation of Radial Visualization Solutions for Composite Indicators",
+      "year": 2015,
+      "doi": "https://doi.org/10.1109/tvcg.2015.2467322",
+      "cited": 80
+     },
+     {
+      "title": "Interactive Visual Analysis of Families of Function Graphs",
+      "year": 2006,
+      "doi": "https://doi.org/10.1109/tvcg.2006.99",
+      "cited": 79
+     },
+     {
+      "title": "ComVis: A Coordinated Multiple Views System for Prototyping New Visualization Technology",
+      "year": 2008,
+      "doi": "https://doi.org/10.1109/iv.2008.87",
+      "cited": 76
+     },
+     {
+      "title": "VisTiles: Coordinating and Combining Co-located Mobile Devices for Visual Data Exploration",
+      "year": 2017,
+      "doi": "https://doi.org/10.1109/tvcg.2017.2744019",
+      "cited": 75
+     }
+    ]
+   },
+   "reviews": {
+    "count": 1,
+    "error": null,
+    "top": [
+     {
+      "title": "Interactive and coordinated visualization approaches for biological data analysis",
+      "year": 2018,
+      "doi": "https://doi.org/10.1093/bib/bby019",
+      "cited": 20
+     }
+    ]
+   }
+  },
+  "D5 exploratory search/navigation": {
+   "query": "(\"exploratory search\" OR \"information foraging\" OR \"sensemaking\") AND (survey OR review)",
+   "all": {
+    "count": 2403,
+    "error": null,
+    "top": [
+     {
+      "title": "Identification in Organizations: An Examination of Four Fundamental Questions",
+      "year": 2008,
+      "doi": "https://doi.org/10.1177/0149206308316059",
+      "cited": 3822
+     },
+     {
+      "title": "Sensemaking in Organizations: Taking Stock and Moving Forward",
+      "year": 2014,
+      "doi": "https://doi.org/10.5465/19416520.2014.873177",
+      "cited": 3335
+     },
+     {
+      "title": "Identity, Image, and Issue Interpretation: Sensemaking During Strategic Change in Academia",
+      "year": 1996,
+      "doi": "https://doi.org/10.2307/2393936",
+      "cited": 2514
+     },
+     {
+      "title": "Storylines of research in diffusion of innovation: a meta-narrative approach to systematic review",
+      "year": 2005,
+      "doi": "https://doi.org/10.1016/j.socscimed.2004.12.001",
+      "cited": 1177
+     },
+     {
+      "title": "Making sense of the sensemaking perspective: Its constituents, limitations, and opportunities for further development",
+      "year": 2014,
+      "doi": "https://doi.org/10.1002/job.1937",
+      "cited": 999
+     },
+     {
+      "title": "Making Sense of Sensemaking in Organization Studies",
+      "year": 2014,
+      "doi": "https://doi.org/10.1177/0170840614559259",
+      "cited": 873
+     },
+     {
+      "title": "Abductive Thinking and Sensemaking: The Drivers of Design Synthesis",
+      "year": 2009,
+      "doi": "https://doi.org/10.1162/desi.2010.26.1.15",
+      "cited": 821
+     },
+     {
+      "title": "Situation Awareness Misconceptions and Misunderstandings",
+      "year": 2015,
+      "doi": "https://doi.org/10.1177/1555343415572631",
+      "cited": 783
+     },
+     {
+      "title": "Defining uncertainty in projects – a new perspective",
+      "year": 2007,
+      "doi": "https://doi.org/10.1016/j.ijproman.2007.08.005",
+      "cited": 722
+     },
+     {
+      "title": "On the Receiving End: Sensemaking, Emotion, and Assessments of an Organizational Change Initiated by Others",
+      "year": 2006,
+      "doi": "https://doi.org/10.1177/0021886305285455",
+      "cited": 699
+     },
+     {
+      "title": "Compassion at Work",
+      "year": 2014,
+      "doi": "https://doi.org/10.1146/annurev-orgpsych-031413-091221",
+      "cited": 686
+     },
+     {
+      "title": "The contours and consequences of compassion at work",
+      "year": 2008,
+      "doi": "https://doi.org/10.1002/job.508",
+      "cited": 675
+     }
+    ]
+   },
+   "reviews": {
+    "count": 114,
+    "error": null,
+    "top": [
+     {
+      "title": "Storylines of research in diffusion of innovation: a meta-narrative approach to systematic review",
+      "year": 2005,
+      "doi": "https://doi.org/10.1016/j.socscimed.2004.12.001",
+      "cited": 1177
+     },
+     {
+      "title": "Compassion at Work",
+      "year": 2014,
+      "doi": "https://doi.org/10.1146/annurev-orgpsych-031413-091221",
+      "cited": 686
+     },
+     {
+      "title": "Family-Centered Care: Meeting the Needs of Patients’ Families and Helping Families Adapt to Critical Illness",
+      "year": 2009,
+      "doi": "https://doi.org/10.4037/ccn2009611",
+      "cited": 276
+     },
+     {
+      "title": "Organizational sensemaking: A systematic review and a co-evolutionary model",
+      "year": 2021,
+      "doi": "https://doi.org/10.1016/j.emj.2021.07.003",
+      "cited": 223
+     },
+     {
+      "title": "Towards a Theory of Serendipity: A Systematic Review and Conceptualization",
+      "year": 2022,
+      "doi": "https://doi.org/10.1111/joms.12890",
+      "cited": 199
+     },
+     {
+      "title": "Errors, lies and misunderstandings: Systematic review on behavioural decision making in projects",
+      "year": 2016,
+      "doi": "https://doi.org/10.1016/j.ijproman.2016.10.009",
+      "cited": 188
+     },
+     {
+      "title": "The Multifaceted Sensemaking Theory: A Systematic Literature Review and Content Analysis on Sensemaking",
+      "year": 2023,
+      "doi": "https://doi.org/10.3390/systems11030145",
+      "cited": 141
+     },
+     {
+      "title": "Investigating resilience in emergency management: An integrative review of literature",
+      "year": 2020,
+      "doi": "https://doi.org/10.1016/j.apergo.2020.103114",
+      "cited": 119
+     },
+     {
+      "title": "Assessing the role of cingulate cortex in bipolar disorder: Neuropathological, structural and functional imaging data",
+      "year": 2008,
+      "doi": "https://doi.org/10.1016/j.brainresrev.2008.04.005",
+      "cited": 97
+     },
+     {
+      "title": "Avoiding and identifying errors in health technology assessment models: qualitative study and methodological review",
+      "year": 2010,
+      "doi": "https://doi.org/10.3310/hta14250",
+      "cited": 90
+     },
+     {
+      "title": "From exploration to exploitation: a shifting mental mode in late life development",
+      "year": 2021,
+      "doi": "https://doi.org/10.1016/j.tics.2021.09.001",
+      "cited": 85
+     },
+     {
+      "title": "The Entourage Effect in Cannabis Medicinal Products: A Comprehensive Review",
+      "year": 2024,
+      "doi": "https://doi.org/10.3390/ph17111543",
+      "cited": 79
+     }
+    ]
+   }
+  },
+  "D6 external representations": {
+   "query": "\"external representations\" AND (problem solving OR learning)",
+   "all": {
+    "count": 640,
+    "error": null,
+    "top": [
+     {
+      "title": "DeFT: A conceptual framework for considering learning with multiple representations",
+      "year": 2006,
+      "doi": "https://doi.org/10.1016/j.learninstruc.2006.03.001",
+      "cited": 2500
+     },
+     {
+      "title": "External cognition: how do graphical representations work?",
+      "year": 1996,
+      "doi": "https://doi.org/10.1006/ijhc.1996.0048",
+      "cited": 1338
+     },
+     {
+      "title": "Construction and interference in learning from multiple representation",
+      "year": 2003,
+      "doi": "https://doi.org/10.1016/s0959-4752(02)00017-8",
+      "cited": 1272
+     },
+     {
+      "title": "Cognitive load theory: implications of cognitive load theory on the design of learning",
+      "year": 2002,
+      "doi": "https://doi.org/10.1016/s0959-4752(01)00014-7",
+      "cited": 1240
+     },
+     {
+      "title": "The Nature of External Representations in Problem Solving",
+      "year": 1997,
+      "doi": "https://doi.org/10.1207/s15516709cog2102_3",
+      "cited": 1090
+     },
+     {
+      "title": "The Real Story Behind Story Problems: Effects of Representations on Quantitative Reasoning",
+      "year": 2004,
+      "doi": "https://doi.org/10.1207/s15327809jls1302_1",
+      "cited": 548
+     },
+     {
+      "title": "Towards social generative AI for education: theory, practices and ethics",
+      "year": 2023,
+      "doi": "https://doi.org/10.1080/23735082.2023.2261131",
+      "cited": 475
+     },
+     {
+      "title": "Variances in the impact of visual stimuli on design problem solving performance",
+      "year": 2006,
+      "doi": "https://doi.org/10.1016/j.destud.2006.01.002",
+      "cited": 472
+     },
+     {
+      "title": "Representation construction, externalised cognition and individual differences",
+      "year": 1999,
+      "doi": "https://doi.org/10.1016/s0959-4752(98)00051-6",
+      "cited": 464
+     },
+     {
+      "title": "The ideal problem solver : a guide for improving thinking, learning, and creativity",
+      "year": 1984,
+      "doi": null,
+      "cited": 374
+     },
+     {
+      "title": "Using Cognitive Tools to Represent Problems",
+      "year": 2003,
+      "doi": "https://doi.org/10.1080/15391523.2003.10782391",
+      "cited": 353
+     },
+     {
+      "title": "The active integration of information during learning with dynamic and interactive visualisations",
+      "year": 2004,
+      "doi": "https://doi.org/10.1016/j.learninstruc.2004.06.006",
+      "cited": 337
+     }
+    ]
+   },
+   "reviews": {
+    "count": 4,
+    "error": null,
+    "top": [
+     {
+      "title": "The More the Better? A Systematic Review and Meta-Analysis of the Benefits of More than Two External Representations in STEM Education",
+      "year": 2024,
+      "doi": "https://doi.org/10.1007/s10648-024-09958-y",
+      "cited": 71
+     },
+     {
+      "title": "Using models and representations in learning and teaching about the atom : A systematic literature review",
+      "year": 2015,
+      "doi": null,
+      "cited": 7
+     },
+     {
+      "title": "Representational Competence in Science Learning: A Systematic Review",
+      "year": 2025,
+      "doi": "https://doi.org/10.24042/tadris.v10i1.26755",
+      "cited": 1
+     },
+     {
+      "title": "A review of how to optimize learning from external representations",
+      "year": 2013,
+      "doi": null,
+      "cited": 0
+     }
+    ]
+   }
+  },
+  "D6 multiple representations learning": {
+   "query": "\"multiple representations\" AND learning AND (review OR \"meta-analysis\")",
+   "all": {
+    "count": 196,
+    "error": null,
+    "top": [
+     {
+      "title": "Educational virtual environments: A ten-year review of empirical research (1999–2009)",
+      "year": 2010,
+      "doi": "https://doi.org/10.1016/j.compedu.2010.10.020",
+      "cited": 1507
+     },
+     {
+      "title": "Research in clinical reasoning: past history and current trends",
+      "year": 2005,
+      "doi": "https://doi.org/10.1111/j.1365-2929.2005.02127.x",
+      "cited": 1307
+     },
+     {
+      "title": "Exploring visuospatial thinking in chemistry learning",
+      "year": 2004,
+      "doi": "https://doi.org/10.1002/sce.10126",
+      "cited": 853
+     },
+     {
+      "title": "Current Realities and Future Possibilities: Language and science literacy—empowering research and informing instruction",
+      "year": 2005,
+      "doi": "https://doi.org/10.1080/09500690500336973",
+      "cited": 462
+     },
+     {
+      "title": "The Educational Value of Multiple-representations when Learning Complex Scientific Concepts",
+      "year": 2007,
+      "doi": "https://doi.org/10.1007/978-1-4020-5267-5_9",
+      "cited": 422
+     },
+     {
+      "title": "Analysis of peer learning behaviors using multiple representations in virtual reality and their impacts on geometry problem solving",
+      "year": 2012,
+      "doi": "https://doi.org/10.1016/j.compedu.2012.10.005",
+      "cited": 244
+     },
+     {
+      "title": "How Many Hours Is Enough? An Old Profession Meets a New Generation",
+      "year": 2004,
+      "doi": "https://doi.org/10.7326/0003-4819-140-10-200405180-00017",
+      "cited": 191
+     },
+     {
+      "title": "A REVIEW OF EMPIRICAL EVIDENCE ON SCAFFOLDING FOR SCIENCE EDUCATION",
+      "year": 2011,
+      "doi": "https://doi.org/10.1007/s10763-011-9322-z",
+      "cited": 163
+     },
+     {
+      "title": "Multiple representations and algorithms for reinforcement learning in the cortico-basal ganglia circuit",
+      "year": 2011,
+      "doi": "https://doi.org/10.1016/j.conb.2011.04.001",
+      "cited": 159
+     },
+     {
+      "title": "On the joint-effect of class imbalance and overlap: a critical review",
+      "year": 2022,
+      "doi": "https://doi.org/10.1007/s10462-022-10150-3",
+      "cited": 142
+     },
+     {
+      "title": "The Use of Multiple Representations in Undergraduate Physics Education: What Do we Know and Where Do we Go from Here?",
+      "year": 2021,
+      "doi": "https://doi.org/10.29333/ejmste/9577",
+      "cited": 138
+     },
+     {
+      "title": "How to make ‘more’ better? Principles for effective use of multiple representations to enhance students’ learning about fractions",
+      "year": 2017,
+      "doi": "https://doi.org/10.1007/s11858-017-0846-8",
+      "cited": 121
+     }
+    ]
+   },
+   "reviews": {
+    "count": 35,
+    "error": null,
+    "top": [
+     {
+      "title": "Research in clinical reasoning: past history and current trends",
+      "year": 2005,
+      "doi": "https://doi.org/10.1111/j.1365-2929.2005.02127.x",
+      "cited": 1307
+     },
+     {
+      "title": "Multiple representations and algorithms for reinforcement learning in the cortico-basal ganglia circuit",
+      "year": 2011,
+      "doi": "https://doi.org/10.1016/j.conb.2011.04.001",
+      "cited": 159
+     },
+     {
+      "title": "Embodied Learning Environments for Graphing Motion: a Systematic Literature Review",
+      "year": 2019,
+      "doi": "https://doi.org/10.1007/s10648-019-09471-7",
+      "cited": 110
+     },
+     {
+      "title": "Chemistry Learning Using Multiple Representations: A Systematic Literature Review",
+      "year": 2022,
+      "doi": "https://doi.org/10.17509/jsl.v5i2.42656",
+      "cited": 78
+     },
+     {
+      "title": "A Systematic Review of Mathematics Interventions for Middle–School Students Experiencing Mathematics Difficulty",
+      "year": 2021,
+      "doi": "https://doi.org/10.1111/ldrp.12263",
+      "cited": 69
+     },
+     {
+      "title": "Science Teachers’ Pedagogical Scientific Language Knowledge—A Systematic Review",
+      "year": 2022,
+      "doi": "https://doi.org/10.3390/educsci12070497",
+      "cited": 50
+     },
+     {
+      "title": "Can you create? Visualising and modelling real-world mathematics with technologies in STEAM educational settings",
+      "year": 2023,
+      "doi": "https://doi.org/10.1016/j.cobeha.2023.101297",
+      "cited": 44
+     },
+     {
+      "title": "A Systematic Review of Interventions for Algebraic Concepts and Skills of Secondary Students with Learning Disabilities",
+      "year": 2020,
+      "doi": "https://doi.org/10.1111/ldrp.12217",
+      "cited": 36
+     },
+     {
+      "title": "Multimodal Approaches in Problem-Based, Project-Based, and Inquiry-Based Learning Models in Science Education: A Systematic Literature Review",
+      "year": 2025,
+      "doi": "https://doi.org/10.67434/ijse.v7i1.1840",
+      "cited": 32
+     },
+     {
+      "title": "Multiple Representation Approach in Elementary School Science Learning: A Systematic Literature Review",
+      "year": 2023,
+      "doi": "https://doi.org/10.26803/ijlter.22.3.4",
+      "cited": 32
+     },
+     {
+      "title": "In search of the engram, 2017",
+      "year": 2017,
+      "doi": "https://doi.org/10.1016/j.cobeha.2017.11.003",
+      "cited": 21
+     },
+     {
+      "title": "Physics Learning Media with Multirepresentation: A Systematic Literature Review",
+      "year": 2024,
+      "doi": "https://doi.org/10.21009/1.10212",
+      "cited": 16
+     }
+    ]
+   }
+  },
+  "D6 distributed cognition": {
+   "query": "\"distributed cognition\" review",
+   "all": {
+    "count": 310,
+    "error": null,
+    "top": [
+     {
+      "title": "Patient Handoffs: Standardized and Reliable Measurement Tools Remain Elusive",
+      "year": 2010,
+      "doi": "https://doi.org/10.1016/s1553-7250(10)36011-9",
+      "cited": 592
+     },
+     {
+      "title": "Introduction: Multimodal interaction",
+      "year": 2005,
+      "doi": "https://doi.org/10.1515/semi.2005.2005.156.1",
+      "cited": 522
+     },
+     {
+      "title": "A Social-Cognitive Framework for Pedagogical Agents as Learning Companions",
+      "year": 2006,
+      "doi": "https://doi.org/10.1007/s11423-006-0637-3",
+      "cited": 409
+     },
+     {
+      "title": "Interruptions in healthcare: Theoretical views",
+      "year": 2008,
+      "doi": "https://doi.org/10.1016/j.ijmedinf.2008.10.001",
+      "cited": 311
+     },
+     {
+      "title": "Rethinking Health Numeracy: A Multidisciplinary Literature Review",
+      "year": 2007,
+      "doi": "https://doi.org/10.1197/jamia.m2464",
+      "cited": 309
+     },
+     {
+      "title": "Beyond monitoring: distributed situation awareness in anaesthesia",
+      "year": 2010,
+      "doi": "https://doi.org/10.1093/bja/aeq137",
+      "cited": 234
+     },
+     {
+      "title": "Artifacts and collaborative work in healthcare: methodological, theoretical, and technological implications of the tangible",
+      "year": 2004,
+      "doi": "https://doi.org/10.1016/j.jbi.2004.11.004",
+      "cited": 196
+     },
+     {
+      "title": "Organizational creativity: breaking equilibrium and order to innovate",
+      "year": 2005,
+      "doi": "https://doi.org/10.1108/13673270510610305",
+      "cited": 183
+     },
+     {
+      "title": "Reconsidering group cognition: From conceptual confusion to a boundary area between cognitive and socio-cultural perspectives?",
+      "year": 2007,
+      "doi": "https://doi.org/10.1016/j.edurev.2007.02.001",
+      "cited": 180
+     },
+     {
+      "title": "The social nature of primate cognition",
+      "year": 2005,
+      "doi": "https://doi.org/10.1098/rspb.2005.3200",
+      "cited": 172
+     },
+     {
+      "title": "Couples as socially distributed cognitive systems: Remembering in everyday social and material contexts",
+      "year": 2014,
+      "doi": "https://doi.org/10.1177/1750698014530619",
+      "cited": 161
+     },
+     {
+      "title": "Distributed cognition: An alternative model of cognition for medical informatics",
+      "year": 2007,
+      "doi": "https://doi.org/10.1016/j.ijmedinf.2007.04.008",
+      "cited": 147
+     }
+    ]
+   },
+   "reviews": {
+    "count": 29,
+    "error": null,
+    "top": [
+     {
+      "title": "Patient Handoffs: Standardized and Reliable Measurement Tools Remain Elusive",
+      "year": 2010,
+      "doi": "https://doi.org/10.1016/s1553-7250(10)36011-9",
+      "cited": 592
+     },
+     {
+      "title": "Interruptions in healthcare: Theoretical views",
+      "year": 2008,
+      "doi": "https://doi.org/10.1016/j.ijmedinf.2008.10.001",
+      "cited": 311
+     },
+     {
+      "title": "Rethinking Health Numeracy: A Multidisciplinary Literature Review",
+      "year": 2007,
+      "doi": "https://doi.org/10.1197/jamia.m2464",
+      "cited": 309
+     },
+     {
+      "title": "Beyond monitoring: distributed situation awareness in anaesthesia",
+      "year": 2010,
+      "doi": "https://doi.org/10.1093/bja/aeq137",
+      "cited": 234
+     },
+     {
+      "title": "Artifacts and collaborative work in healthcare: methodological, theoretical, and technological implications of the tangible",
+      "year": 2004,
+      "doi": "https://doi.org/10.1016/j.jbi.2004.11.004",
+      "cited": 196
+     },
+     {
+      "title": "The social nature of primate cognition",
+      "year": 2005,
+      "doi": "https://doi.org/10.1098/rspb.2005.3200",
+      "cited": 172
+     },
+     {
+      "title": "Distributed cognition: An alternative model of cognition for medical informatics",
+      "year": 2007,
+      "doi": "https://doi.org/10.1016/j.ijmedinf.2007.04.008",
+      "cited": 147
+     },
+     {
+      "title": "A critical examination of school-based occupational therapy collaborative consultation",
+      "year": 2009,
+      "doi": "https://doi.org/10.1177/000841740907600s05",
+      "cited": 123
+     },
+     {
+      "title": "Theory of the Multiregional Neocortex: Large-Scale Neural Dynamics and Distributed Cognition",
+      "year": 2022,
+      "doi": "https://doi.org/10.1146/annurev-neuro-110920-035434",
+      "cited": 104
+     },
+     {
+      "title": "Mapping the Scaffolding of Metacognition and Learning by AI Tools in STEM Classrooms: A Bibliometric–Systematic Review Approach (2005–2025)",
+      "year": 2025,
+      "doi": "https://doi.org/10.3390/jintelligence13110148",
+      "cited": 89
+     },
+     {
+      "title": "The explanatory power of Schema Theory: theoretical foundations and future applications in Ergonomics",
+      "year": 2012,
+      "doi": "https://doi.org/10.1080/00140139.2012.736542",
+      "cited": 88
+     },
+     {
+      "title": "Things to think with: words and objects as material symbols",
+      "year": 2008,
+      "doi": "https://doi.org/10.1098/rstb.2008.0015",
+      "cited": 57
+     }
+    ]
+   }
+  },
+  "D7 cartography theory": {
+   "query": "\"cartographic theory\" OR \"theory of maps\" OR \"spatialization of information\" OR \"map-like visualization\"",
+   "all": {
+    "count": 238,
+    "error": null,
+    "top": [
+     {
+      "title": "Adverbial Clauses, Main Clause Phenomena, and the Composition of the Left Periphery: The Cartography of Syntactic Structures, Volume 8",
+      "year": 2012,
+      "doi": "https://doi.org/10.1093/acprof:oso/9780199858774.001.0001",
+      "cited": 533
+     },
+     {
+      "title": "Theory of Maps on Orientable Surfaces",
+      "year": 1978,
+      "doi": "https://doi.org/10.1112/plms/s3-37.2.273",
+      "cited": 367
+     },
+     {
+      "title": "CARTOGRAPHY, ETHICS AND SOCIAL THEORY",
+      "year": 1990,
+      "doi": "https://doi.org/10.3138/c211-1512-0603-xj14",
+      "cited": 365
+     },
+     {
+      "title": "Unfolding mapping practices: a new epistemology for cartography",
+      "year": 2012,
+      "doi": "https://doi.org/10.1111/j.1475-5661.2012.00540.x",
+      "cited": 331
+     },
+     {
+      "title": "Permutation Groups and Combinatorial Structures",
+      "year": 1979,
+      "doi": "https://doi.org/10.1017/cbo9780511600739",
+      "cited": 287
+     },
+     {
+      "title": "Understanding person-space-map relations: Cartographic and developmental perspectives.",
+      "year": 1993,
+      "doi": "https://doi.org/10.1037/0012-1649.29.4.739",
+      "cited": 167
+     },
+     {
+      "title": "Chapter 15 Existence of competitive equilibrium",
+      "year": 1982,
+      "doi": "https://doi.org/10.1016/s1573-4382(82)02010-4",
+      "cited": 149
+     },
+     {
+      "title": "On Education and Geographers: The Role of Cognitive Developmental Theory in Geographic Education",
+      "year": 1988,
+      "doi": "https://doi.org/10.1111/j.1467-8306.1988.tb00238.x",
+      "cited": 132
+     },
+     {
+      "title": "Transmitting Vector Geospatial Data across the Internet",
+      "year": 2002,
+      "doi": "https://doi.org/10.1007/3-540-45799-2_4",
+      "cited": 107
+     },
+     {
+      "title": "Proposed Cartographic Design Principles for 3D Maps: A Contribution to an Extended Cartographic Theory",
+      "year": 2008,
+      "doi": "https://doi.org/10.3138/carto.43.3.175",
+      "cited": 96
+     },
+     {
+      "title": "FOUNDATIONS OF THE THEORY OF MAPS ON SURFACES WITH BOUNDARY",
+      "year": 1985,
+      "doi": "https://doi.org/10.1093/qmath/36.1.17",
+      "cited": 93
+     },
+     {
+      "title": "The State of the Art in Map‐Like Visualization",
+      "year": 2020,
+      "doi": "https://doi.org/10.1111/cgf.14031",
+      "cited": 90
+     }
+    ]
+   },
+   "reviews": {
+    "count": 1,
+    "error": null,
+    "top": [
+     {
+      "title": "The Syntax of Adverbials",
+      "year": 2020,
+      "doi": "https://doi.org/10.1146/annurev-linguistics-011619-030334",
+      "cited": 36
+     }
+    ]
+   }
+  },
+  "D8 semiotics of visualization": {
+   "query": "semiotics AND (visualization OR diagrams) AND theory",
+   "all": {
+    "count": 863,
+    "error": null,
+    "top": [
+     {
+      "title": "The Routledge handbook of multimodal analysis",
+      "year": 2009,
+      "doi": null,
+      "cited": 1967
+     },
+     {
+      "title": "Visualization Rhetoric: Framing Effects in Narrative Visualization",
+      "year": 2011,
+      "doi": "https://doi.org/10.1109/tvcg.2011.255",
+      "cited": 687
+     },
+     {
+      "title": "The Visual Dimension in Organizing, Organization, and Organization Research: Core Ideas, Current Developments, and Promising Avenues",
+      "year": 2013,
+      "doi": "https://doi.org/10.5465/19416520.2013.781867",
+      "cited": 649
+     },
+     {
+      "title": "Design research in statistics education : on symbolizing and computer tools",
+      "year": 2004,
+      "doi": null,
+      "cited": 441
+     },
+     {
+      "title": "Frames, Preferences, and the Reading of Third-Person Narratives: Towards a Cognitive Narratology",
+      "year": 1997,
+      "doi": "https://doi.org/10.2307/1773182",
+      "cited": 300
+     },
+     {
+      "title": "Peircean semiotics meets conceptual metaphor: Iconic modes in gestural representations of grammar",
+      "year": 2008,
+      "doi": "https://doi.org/10.1075/gs.3.08mit",
+      "cited": 164
+     },
+     {
+      "title": "Researching the Visual",
+      "year": 2007,
+      "doi": "https://doi.org/10.4135/9781473913899",
+      "cited": 154
+     },
+     {
+      "title": "Multimodal Argumentation and Rhetoric in Media Genres",
+      "year": 2017,
+      "doi": "https://doi.org/10.1075/aic.14",
+      "cited": 129
+     },
+     {
+      "title": "Visualizing the cultural landscape gene of traditional settlements in China: a semiotic perspective",
+      "year": 2021,
+      "doi": "https://doi.org/10.1186/s40494-021-00589-y",
+      "cited": 120
+     },
+     {
+      "title": "Social Semiotics in University Physics Education",
+      "year": 2017,
+      "doi": "https://doi.org/10.1007/978-3-319-58914-5_5",
+      "cited": 95
+     },
+     {
+      "title": "Models as icons: modeling models in the semiotic framework of Peirce’s theory of signs",
+      "year": 2012,
+      "doi": "https://doi.org/10.1007/s11229-012-0176-x",
+      "cited": 92
+     },
+     {
+      "title": "Consuming Technocultures: An Extended JCR Curation",
+      "year": 2019,
+      "doi": "https://doi.org/10.1093/jcr/ucz034",
+      "cited": 86
+     }
+    ]
+   },
+   "reviews": {
+    "count": 3,
+    "error": null,
+    "top": [
+     {
+      "title": "Semiotic Reasoning in Mathematics: A Systematic Literature Review of Future Trends and Opportunities",
+      "year": 2023,
+      "doi": "https://doi.org/10.59670/ml.v20i5.4158",
+      "cited": 4
+     },
+     {
+      "title": "Cognitive Barriers in the Transition from Graphical to Symbolic Representation of Integral Concepts: A Systematic Literature Review",
+      "year": 2026,
+      "doi": "https://doi.org/10.33394/j-ps.v14i3.20660",
+      "cited": 2
+     },
+     {
+      "title": "Tradition meets innovation: A systematic literature review of historical costume culture in chinese historical films (2000–2024)",
+      "year": 2025,
+      "doi": "https://doi.org/10.31893/multirev.2026163",
+      "cited": 2
+     }
+    ]
+   }
+  },
+  "D8 scientific representation": {
+   "query": "\"scientific representation\" AND (structural OR inferential)",
+   "all": {
+    "count": 129,
+    "error": null,
+    "top": [
+     {
+      "title": "An Inferential Conception of Scientific Representation",
+      "year": 2004,
+      "doi": "https://doi.org/10.1086/421415",
+      "cited": 618
+     },
+     {
+      "title": "Scientific Representation, Interpretation, and Surrogative Reasoning",
+      "year": 2007,
+      "doi": "https://doi.org/10.1086/519478",
+      "cited": 313
+     },
+     {
+      "title": "Perspectival Realism",
+      "year": 2022,
+      "doi": "https://doi.org/10.1093/oso/9780197555620.001.0001",
+      "cited": 312
+     },
+     {
+      "title": "Deflationary representation, inference, and practice",
+      "year": 2014,
+      "doi": "https://doi.org/10.1016/j.shpsa.2014.11.001",
+      "cited": 135
+     },
+     {
+      "title": "Theories,Models,and Representations",
+      "year": 1999,
+      "doi": "https://doi.org/10.1007/978-1-4615-4813-3_5",
+      "cited": 85
+     },
+     {
+      "title": "Credibility, Idealisation, and Model Building: An Inferential Approach",
+      "year": 2009,
+      "doi": "https://doi.org/10.1007/s10670-008-9139-5",
+      "cited": 78
+     },
+     {
+      "title": "Rethinking the relation between science and common sense: a comment on the current state of social representation theory",
+      "year": 1995,
+      "doi": null,
+      "cited": 61
+     },
+     {
+      "title": "Varieties of misrepresentation and homomorphism",
+      "year": 2015,
+      "doi": "https://doi.org/10.1007/s13194-015-0125-x",
+      "cited": 56
+     },
+     {
+      "title": "Scientific misrepresentation and guides to ontology: the need for representational code and contents",
+      "year": 2014,
+      "doi": "https://doi.org/10.1007/s11229-014-0506-2",
+      "cited": 51
+     },
+     {
+      "title": "Mathematical formalisms in scientific practice: From denotation to model-based representation",
+      "year": 2011,
+      "doi": "https://doi.org/10.1016/j.shpsa.2010.11.035",
+      "cited": 36
+     },
+     {
+      "title": "The Representation of Architectural Heritage in the Digital Age",
+      "year": 2014,
+      "doi": "https://doi.org/10.4018/978-1-4666-5888-2.ch412",
+      "cited": 33
+     },
+     {
+      "title": "Scientific Representation: An Inferentialist-Expressivist Manifesto",
+      "year": 2022,
+      "doi": "https://doi.org/10.5840/philtopics202250112",
+      "cited": 31
+     }
+    ]
+   },
+   "reviews": {
+    "count": 1,
+    "error": null,
+    "top": [
+     {
+      "title": "Representation of PESTEL drivers in EU forest change research: a systematic review",
+      "year": 2026,
+      "doi": "https://doi.org/10.3389/ffgc.2026.1787085",
+      "cited": 0
+     }
+    ]
+   }
+  },
+  "X multi-view modelling": {
+   "query": "(\"multi-view modelling\" OR \"multi-view modeling\" OR viewpoints) AND consistency AND (survey OR review)",
+   "all": {
+    "count": 694,
+    "error": null,
+    "top": [
+     {
+      "title": "Infectious Diseases Society of America/American Thoracic Society Consensus Guidelines on the Management of Community-Acquired Pneumonia in Adults",
+      "year": 2007,
+      "doi": "https://doi.org/10.1086/511159",
+      "cited": 6775
+     },
+     {
+      "title": "Deliberate Practice and the Acquisition and Maintenance of Expert Performance in Medicine and Related Domains",
+      "year": 2004,
+      "doi": "https://doi.org/10.1097/00001888-200410001-00022",
+      "cited": 3337
+     },
+     {
+      "title": "Infectious Diseases Society of America Guidelines for the Diagnosis and Treatment of Asymptomatic Bacteriuria in Adults",
+      "year": 2005,
+      "doi": "https://doi.org/10.1086/427507",
+      "cited": 1834
+     },
+     {
+      "title": "Ionic liquid processing of cellulose",
+      "year": 2012,
+      "doi": "https://doi.org/10.1039/c2cs15311d",
+      "cited": 1530
+     },
+     {
+      "title": "The Children's Depression Inventory: A systematic evaluation of psychometric properties.",
+      "year": 1984,
+      "doi": "https://doi.org/10.1037/0022-006x.52.6.955",
+      "cited": 1155
+     },
+     {
+      "title": "AUA Guideline on Management of Benign Prostatic Hyperplasia (2003). Chapter 1: Diagnosis and Treatment Recommendations",
+      "year": 2003,
+      "doi": "https://doi.org/10.1097/01.ju.0000078083.38675.79",
+      "cited": 938
+     },
+     {
+      "title": "Analysis of end user security behaviors",
+      "year": 2004,
+      "doi": "https://doi.org/10.1016/j.cose.2004.07.001",
+      "cited": 890
+     },
+     {
+      "title": "Commentary: Reconciling the three accounts of social capital",
+      "year": 2004,
+      "doi": "https://doi.org/10.1093/ije/dyh177",
+      "cited": 626
+     },
+     {
+      "title": "Between Two Extremes: Mitochondrial DNA is neither the Panacea nor the Nemesis of Phylogenetic and Taxonomic Inference",
+      "year": 2005,
+      "doi": "https://doi.org/10.1080/10635150500234674",
+      "cited": 593
+     },
+     {
+      "title": "EACTS/STS Guidelines for diagnosing and treating acute and chronic syndromes of the aortic organ",
+      "year": 2024,
+      "doi": "https://doi.org/10.1093/ejcts/ezad426",
+      "cited": 503
+     },
+     {
+      "title": "The Development and Validation of the Comprehensive Intellectual Humility Scale",
+      "year": 2015,
+      "doi": "https://doi.org/10.1080/00223891.2015.1068174",
+      "cited": 501
+     },
+     {
+      "title": "Pain measures and cut‐offs – ‘no worse than mild pain’ as a simple, universal outcome",
+      "year": 2013,
+      "doi": "https://doi.org/10.1111/anae.12148",
+      "cited": 368
+     }
+    ]
+   },
+   "reviews": {
+    "count": 42,
+    "error": null,
+    "top": [
+     {
+      "title": "Deliberate Practice and the Acquisition and Maintenance of Expert Performance in Medicine and Related Domains",
+      "year": 2004,
+      "doi": "https://doi.org/10.1097/00001888-200410001-00022",
+      "cited": 3337
+     },
+     {
+      "title": "Ionic liquid processing of cellulose",
+      "year": 2012,
+      "doi": "https://doi.org/10.1039/c2cs15311d",
+      "cited": 1530
+     },
+     {
+      "title": "Pain measures and cut‐offs – ‘no worse than mild pain’ as a simple, universal outcome",
+      "year": 2013,
+      "doi": "https://doi.org/10.1111/anae.12148",
+      "cited": 368
+     },
+     {
+      "title": "Scoring system for prediction of metastatic spine tumor prognosis",
+      "year": 2014,
+      "doi": "https://doi.org/10.5312/wjo.v5.i3.262",
+      "cited": 180
+     },
+     {
+      "title": "A systematic literature review of machine learning techniques for software maintainability prediction",
+      "year": 2019,
+      "doi": "https://doi.org/10.1016/j.infsof.2019.106214",
+      "cited": 154
+     },
+     {
+      "title": "Ras-MAPK Signaling in Osteogenic Differentiation: Friend or Foe?",
+      "year": 2006,
+      "doi": "https://doi.org/10.1359/jbmr.060603",
+      "cited": 135
+     },
+     {
+      "title": "Multi-view approaches for software and system modelling: a systematic literature review",
+      "year": 2019,
+      "doi": "https://doi.org/10.1007/s10270-018-00713-w",
+      "cited": 133
+     },
+     {
+      "title": "Functional connectivity drives stroke recovery: shifting the paradigm from correlation to causation",
+      "year": 2021,
+      "doi": "https://doi.org/10.1093/brain/awab469",
+      "cited": 106
+     },
+     {
+      "title": "Collective leadership to improve professional practice, healthcare outcomes and staff well-being",
+      "year": 2021,
+      "doi": "https://doi.org/10.1002/14651858.cd013850.pub2",
+      "cited": 95
+     },
+     {
+      "title": "3D printing as a pedagogical tool for teaching normal human anatomy: a systematic review",
+      "year": 2023,
+      "doi": "https://doi.org/10.1186/s12909-023-04744-w",
+      "cited": 94
+     },
+     {
+      "title": "Assessing the Competence of Nursing Students in Clinical Practice: The Clinical Preceptors’ Perspective",
+      "year": 2024,
+      "doi": "https://doi.org/10.3390/healthcare12101031",
+      "cited": 68
+     },
+     {
+      "title": "Systematic Review on the Efficacy of Fexofenadine in Seasonal Allergic Rhinitis: A Meta-Analysis of Randomized, Double-Blind, Placebo-Controlled Clinical Trials",
+      "year": 2011,
+      "doi": "https://doi.org/10.1159/000321896",
+      "cited": 63
+     }
+    ]
+   }
+  },
+  "X inverse: tomography from projections": {
+   "query": "\"discrete tomography\" OR \"reconstruction from projections\" uniqueness",
+   "all": {
+    "count": 571,
+    "error": null,
+    "top": [
+     {
+      "title": "Geometric Tomography",
+      "year": 2006,
+      "doi": "https://doi.org/10.1017/cbo9781107341029",
+      "cited": 971
+     },
+     {
+      "title": "Electron tomography at 2.4-ångström resolution",
+      "year": 2012,
+      "doi": "https://doi.org/10.1038/nature10934",
+      "cited": 522
+     },
+     {
+      "title": "Discrete Tomography: Foundations, Algorithms, and Applications",
+      "year": 1999,
+      "doi": "https://doi.org/10.1007/978-1-4612-1568-4",
+      "cited": 455
+     },
+     {
+      "title": "Efficient CNF Encoding of Boolean Cardinality Constraints",
+      "year": 2003,
+      "doi": "https://doi.org/10.1007/978-3-540-45193-8_8",
+      "cited": 415
+     },
+     {
+      "title": "DART: A Practical Reconstruction Algorithm for Discrete Tomography",
+      "year": 2011,
+      "doi": "https://doi.org/10.1109/tip.2011.2131661",
+      "cited": 388
+     },
+     {
+      "title": "3D imaging of nanomaterials by discrete tomography",
+      "year": 2009,
+      "doi": "https://doi.org/10.1016/j.ultramic.2009.01.009",
+      "cited": 337
+     },
+     {
+      "title": "Advances in Discrete Tomography and Its Applications",
+      "year": 2007,
+      "doi": "https://doi.org/10.1007/978-0-8176-4543-4",
+      "cited": 283
+     },
+     {
+      "title": "Discrete tomography: Determination of finite sets by X-rays",
+      "year": 1997,
+      "doi": "https://doi.org/10.1090/s0002-9947-97-01741-8",
+      "cited": 177
+     },
+     {
+      "title": "Three-Dimensional Atomic Imaging of Colloidal Core–Shell Nanocrystals",
+      "year": 2011,
+      "doi": "https://doi.org/10.1021/nl201826e",
+      "cited": 171
+     },
+     {
+      "title": "On the computational complexity of reconstructing lattice sets from their X-rays",
+      "year": 1999,
+      "doi": "https://doi.org/10.1016/s0012-365x(98)00347-1",
+      "cited": 161
+     },
+     {
+      "title": "Rapid Estimation of Catalyst Nanoparticle Morphology and Atomic-Coordination by High-Resolution Z-Contrast Electron Microscopy",
+      "year": 2014,
+      "doi": "https://doi.org/10.1021/nl502762m",
+      "cited": 136
+     },
+     {
+      "title": "Discrete tomography by convex–concave regularization and D.C. programming",
+      "year": 2005,
+      "doi": "https://doi.org/10.1016/j.dam.2005.02.028",
+      "cited": 134
+     }
+    ]
+   },
+   "reviews": {
+    "count": 0,
+    "error": null,
+    "top": []
+   }
+  },
+  "X identifiability from several views": {
+   "query": "\"multi-view\" AND identifiability",
+   "all": {
+    "count": 60,
+    "error": null,
+    "top": [
+     {
+      "title": "The Incomplete Rosetta Stone Problem: Identifiability Results for Multi-View Nonlinear ICA",
+      "year": 2020,
+      "doi": "https://doi.org/10.48550/arxiv.1905.06642",
+      "cited": 112
+     },
+     {
+      "title": "Multi-View Causal Representation Learning with Partial Observability",
+      "year": 2024,
+      "doi": "https://doi.org/10.48550/arxiv.2311.04056",
+      "cited": 103
+     },
+     {
+      "title": "Identifiability Results for Multimodal Contrastive Learning",
+      "year": 2023,
+      "doi": "https://doi.org/10.48550/arxiv.2303.09166",
+      "cited": 94
+     },
+     {
+      "title": "Towards Automated Post-Earthquake Inspections with Deep Learning-based Condition-Aware Models",
+      "year": 2018,
+      "doi": "https://doi.org/10.48550/arxiv.1809.09195",
+      "cited": 77
+     },
+     {
+      "title": "Incorporating Covariates Into Integrated Factor Analysis of Multi-View Data",
+      "year": 2017,
+      "doi": "https://doi.org/10.1111/biom.12698",
+      "cited": 41
+     },
+     {
+      "title": "Evaluating visualization approaches to detect abnormal activities in network traffic data",
+      "year": 2020,
+      "doi": "https://doi.org/10.1007/s10207-020-00504-9",
+      "cited": 29
+     },
+     {
+      "title": "Notre Dame Du Haut by Spherical Photogrammetry Integrated by Point Clouds Generated by Multi-View Software",
+      "year": 2012,
+      "doi": "https://doi.org/10.1260/2047-4970.1.3.461",
+      "cited": 22
+     },
+     {
+      "title": "Hierarchical Nuclear Norm Penalization for Multi-View Data Integration",
+      "year": 2023,
+      "doi": "https://doi.org/10.1111/biom.13893",
+      "cited": 21
+     },
+     {
+      "title": "Model-based generation of personalized full-body 3D avatars from uncalibrated multi-view photographs",
+      "year": 2016,
+      "doi": "https://doi.org/10.1007/s11042-016-3808-1",
+      "cited": 17
+     },
+     {
+      "title": "Beyond CCA: Moment Matching for Multi-View Models",
+      "year": 2016,
+      "doi": "https://doi.org/10.48550/arxiv.1602.09013",
+      "cited": 14
+     },
+     {
+      "title": "Encoding Domain Knowledge in Multi-view Latent Variable Models: A Bayesian Approach with Structured Sparsity",
+      "year": 2023,
+      "doi": "https://doi.org/10.48550/arxiv.2204.06242",
+      "cited": 13
+     },
+     {
+      "title": "Identifiable Causal Representation Learning: Unsupervised, Multi-View, and Multi-Environment",
+      "year": 2023,
+      "doi": "https://doi.org/10.17863/cam.106852",
+      "cited": 12
+     }
+    ]
+   },
+   "reviews": {
+    "count": 0,
+    "error": null,
+    "top": []
+   }
+  },
+  "Z whole: structure+representation+navigation": {
+   "query": "\"multiple representations\" AND navigation AND \"information structure\"",
+   "all": {
+    "count": 0,
+    "error": null,
+    "top": []
+   },
+   "reviews": {
+    "count": 0,
+    "error": null,
+    "top": []
+   }
+  },
+  "Z whole: theory of representation across disciplines": {
+   "query": "\"theory of representation\" AND (interdisciplinary OR integrative) AND (survey OR review)",
+   "all": {
+    "count": 6,
+    "error": null,
+    "top": [
+     {
+      "title": "Understanding the meanings of visuals: the motivations and values of Black Lives Matter and social justice art activists",
+      "year": 2023,
+      "doi": "https://doi.org/10.4337/9781800376939.00029",
+      "cited": 6
+     },
+     {
+      "title": "Group identities and party competition",
+      "year": 2026,
+      "doi": "https://doi.org/10.1017/s1475676526100723",
+      "cited": 3
+     },
+     {
+      "title": "Industry Representation of Sustainable Production and Itts Influence on Stakeholder Understanding and Response to Sustainable Production Cues: A Reflectionist-Representation Perspective",
+      "year": 2016,
+      "doi": "https://doi.org/10.2139/ssrn.2877036",
+      "cited": 1
+     },
+     {
+      "title": "The Culture of the Gaze: Visual Communication, Female Objectification and the Right to Dignity in Indian Visual Media",
+      "year": 2026,
+      "doi": "https://doi.org/10.31620/jccc.06.26/15",
+      "cited": 0
+     },
+     {
+      "title": "Contributors",
+      "year": 2019,
+      "doi": "https://doi.org/10.1086/704274",
+      "cited": 0
+     },
+     {
+      "title": "Paranoia from Salvador Dali to Jacques Lacan: psychoanalysis culture and the 1930s",
+      "year": 2012,
+      "doi": "https://doi.org/10.12681/eadd/33839",
+      "cited": 0
+     }
+    ]
+   },
+   "reviews": {
+    "count": 0,
+    "error": null,
+    "top": []
+   }
+  }
+ },
+ "csur": {
+  "representation": [
+   {
+    "doi": "10.1145/242224.242479",
+    "title": "Representation issues for reengineering interactive systems",
+    "year": 1996,
+    "cited": 8
+   },
+   {
+    "doi": "10.1145/356859.356862",
+    "title": "Representation of Three-Dimensional Digital Images",
+    "year": 1981,
+    "cited": 129
+   },
+   {
+    "doi": "10.1145/3605776",
+    "title": "A Survey on Hypergraph Representation Learning",
+    "year": 2023,
+    "cited": 252
+   },
+   {
+    "doi": "10.1145/3487892",
+    "title": "A Comprehensive Taxonomy of Dynamic Texture Representation",
+    "year": 2021,
+    "cited": 8
+   },
+   {
+    "doi": "10.1145/3762179",
+    "title": "Deep Causal Learning: Representation, Discovery and Inference",
+    "year": 2025,
+    "cited": 20
+   },
+   {
+    "doi": "10.1145/3817600",
+    "title": "Universal Time-Series Representation Learning: A Survey",
+    "year": 2026,
+    "cited": 5
+   },
+   {
+    "doi": "10.1145/3490384",
+    "title": "Experimental Comparisons of Clustering Approaches for Data Representation",
+    "year": 2022,
+    "cited": 46
+   },
+   {
+    "doi": "10.1145/3696412",
+    "title": "Causal representation learning through higher-level information extraction",
+    "year": 2024,
+    "cited": 5
+   },
+   {
+    "doi": "10.1145/3331174",
+    "title": "A Survey on Representation Learning Efforts in Cybersecurity Domain",
+    "year": 2019,
+    "cited": 29
+   },
+   {
+    "doi": "10.1145/3664649",
+    "title": "A Survey on Malware Detection with Graph Representation Learning",
+    "year": 2024,
+    "cited": 94
+   },
+   {
+    "doi": "10.1145/212094.212099",
+    "title": "On detection and representation of multiscale low-level image structure",
+    "year": 1995,
+    "cited": 4
+   },
+   {
+    "doi": "10.1145/3491206",
+    "title": "Network Representation Learning: From Preprocessing, Feature Extraction to Node Embedding",
+    "year": 2022,
+    "cited": 100
+   },
+   {
+    "doi": "10.1145/3846173",
+    "title": "Representation Control for Large Language Models: Survey and Research Challenges",
+    "year": 2026,
+    "cited": 1
+   },
+   {
+    "doi": "10.1145/3643806",
+    "title": "Knowledge Graph Embedding: A Survey from the Perspective of Representation Spaces",
+    "year": 2024,
+    "cited": 185
+   },
+   {
+    "doi": "10.1145/3662178",
+    "title": "A Review on the Impact of Data Representation on Model Explainability",
+    "year": 2024,
+    "cited": 3
+   }
+  ],
+  "visualization": [
+   {
+    "doi": "10.1145/234313.234383",
+    "title": "Volume visualization",
+    "year": 1996,
+    "cited": 34
+   },
+   {
+    "doi": "10.1145/242224.250708",
+    "title": "Tailorable information visualization",
+    "year": 1996,
+    "cited": 3
+   },
+   {
+    "doi": "10.1145/242224.242247",
+    "title": "Graph drawing and information visualization",
+    "year": 1996,
+    "cited": 8
+   },
+   {
+    "doi": "10.1145/1287620.1287621",
+    "title": "Ontology visualization methods—a survey",
+    "year": 2007,
+    "cited": 275
+   },
+   {
+    "doi": "10.1145/345966.345984",
+    "title": "Information visualization for hypermedia systems",
+    "year": 1999,
+    "cited": 7
+   },
+   {
+    "doi": "10.1145/3461835",
+    "title": "A Survey of Music Visualization Techniques",
+    "year": 2021,
+    "cited": 46
+   },
+   {
+    "doi": "10.1145/345966.346021",
+    "title": "Three dimensional visualization of the World Wide Web",
+    "year": 1999,
+    "cited": 18
+   },
+   {
+    "doi": "10.1145/3788869",
+    "title": "Systemization of Knowledge (SoK): Visualization Insight -- Two Decades of Research, Practice, and Future Directions",
+    "year": 2026,
+    "cited": 0
+   },
+   {
+    "doi": "10.1145/351936.351975",
+    "title": "Experience form the future—using object-orientation concepts for 3D visualization and validation of industrial scenarios",
+    "year": 2000,
+    "cited": 2
+   }
+  ],
+  "views": [
+   {
+    "doi": "10.1145/7474.7476",
+    "title": "The effect of a priori views on the social implications of computing: the case of office automation",
+    "year": 1986,
+    "cited": 37
+   }
+  ],
+  "navigation exploratory search": [
+   {
+    "doi": "10.1145/3409371",
+    "title": "Predecessor Search",
+    "year": 2020,
+    "cited": 15
+   },
+   {
+    "doi": "10.1145/2523817",
+    "title": "Aggregated search",
+    "year": 2014,
+    "cited": 56
+   },
+   {
+    "doi": "10.1145/323216.323365",
+    "title": "The MITRE map navigation experiment",
+    "year": 1999,
+    "cited": 4
+   },
+   {
+    "doi": "10.1145/2536798",
+    "title": "Multimedia search reranking",
+    "year": 2014,
+    "cited": 163
+   },
+   {
+    "doi": "10.1145/3321516",
+    "title": "Infrastructure-Independent Indoor Localization and Navigation",
+    "year": 2019,
+    "cited": 32
+   },
+   {
+    "doi": "10.1145/3368961",
+    "title": "Autonomous Visual Navigation for Mobile Robots",
+    "year": 2020,
+    "cited": 138
+   },
+   {
+    "doi": "10.1145/3727642",
+    "title": "A Comprehensive Review on Autonomous Navigation",
+    "year": 2025,
+    "cited": 118
+   },
+   {
+    "doi": "10.1145/2379776.2379787",
+    "title": "Search-based software engineering",
+    "year": 2012,
+    "cited": 638
+   },
+   {
+    "doi": "10.1145/3786344",
+    "title": "A Comprehensive Review of Brain-inspired Navigation",
+    "year": 2026,
+    "cited": 4
+   },
+   {
+    "doi": "10.1145/212094.212120",
+    "title": "Space-efficient search algorithms",
+    "year": 1995,
+    "cited": 8
+   },
+   {
+    "doi": "10.1145/5505.5507",
+    "title": "Self-organizing linear search",
+    "year": 1985,
+    "cited": 97
+   },
+   {
+    "doi": "10.1145/3802539",
+    "title": "Robot Navigation via Foundation Language Models: A Review",
+    "year": 2026,
+    "cited": 1
+   },
+   {
+    "doi": "10.1145/242224.242226",
+    "title": "Undirected behavior without unbounded search",
+    "year": 1996,
+    "cited": 1
+   },
+   {
+    "doi": "10.1145/356819.356825",
+    "title": "Surveyor's Forum: Determining a Search",
+    "year": 1980,
+    "cited": 1
+   },
+   {
+    "doi": "10.1145/212094.212104",
+    "title": "Undirected behavior without unbounded search",
+    "year": 1995,
+    "cited": 1
+   }
+  ],
+  "information theory": [
+   {
+    "doi": "10.1145/3402179",
+    "title": "A Survey of Quantum Theory Inspired Approaches to Information Retrieval",
+    "year": 2020,
+    "cited": 29
+   },
+   {
+    "doi": "10.1145/3436817",
+    "title": "Information Integrity",
+    "year": 2021,
+    "cited": 27
+   },
+   {
+    "doi": "10.1145/234313.234337",
+    "title": "Computational complexity theory",
+    "year": 1996,
+    "cited": 5
+   },
+   {
+    "doi": "10.1145/242224.242503",
+    "title": "Theory of computing",
+    "year": 1996,
+    "cited": 5
+   },
+   {
+    "doi": "10.1145/242224.250708",
+    "title": "Tailorable information visualization",
+    "year": 1996,
+    "cited": 3
+   },
+   {
+    "doi": "10.1145/1132956.1132957",
+    "title": "Adaptive information extraction",
+    "year": 2006,
+    "cited": 101
+   },
+   {
+    "doi": "10.1145/242224.242255",
+    "title": "From theory to practice",
+    "year": 1996,
+    "cited": 0
+   },
+   {
+    "doi": "10.1145/356802.356809",
+    "title": "Surveyor's Forum: Related Information",
+    "year": 1980,
+    "cited": 0
+   },
+   {
+    "doi": "10.1145/234782.234807",
+    "title": "Customizing multimedia information access",
+    "year": 1995,
+    "cited": 4
+   },
+   {
+    "doi": "10.1145/210376.210390",
+    "title": "Mediation in information systems",
+    "year": 1995,
+    "cited": 47
+   },
+   {
+    "doi": "10.1145/356802.356808",
+    "title": "Surveyor's Forum: Related Information",
+    "year": 1980,
+    "cited": 0
+   },
+   {
+    "doi": "10.1145/2187671.2187677",
+    "title": "Processing flows of information",
+    "year": 2012,
+    "cited": 693
+   },
+   {
+    "doi": "10.1145/356556.356560",
+    "title": "Information Systems in Perspective",
+    "year": 1969,
+    "cited": 22
+   },
+   {
+    "doi": "10.1145/3447867",
+    "title": "Hardware Information Flow Tracking",
+    "year": 2021,
+    "cited": 86
+   },
+   {
+    "doi": "10.1145/323216.323357",
+    "title": "Task-based information management",
+    "year": 1999,
+    "cited": 2
+   }
+  ],
+  "database views": [
+   {
+    "doi": "10.1145/242224.242343",
+    "title": "Moving database theory into database practice",
+    "year": 1996,
+    "cited": 0
+   },
+   {
+    "doi": "10.1145/311531.311533",
+    "title": "Deductive database languages",
+    "year": 1999,
+    "cited": 34
+   },
+   {
+    "doi": "10.1145/356778.356780",
+    "title": "Relational Database Systemsr",
+    "year": 1979,
+    "cited": 33
+   },
+   {
+    "doi": "10.1145/311531.311623",
+    "title": "Active database systems",
+    "year": 1999,
+    "cited": 316
+   },
+   {
+    "doi": "10.1145/242224.242335",
+    "title": "Repackaging database systems",
+    "year": 1996,
+    "cited": 0
+   },
+   {
+    "doi": "10.1145/356802.356804",
+    "title": "Backend Database Systems",
+    "year": 1980,
+    "cited": 15
+   },
+   {
+    "doi": "10.1145/234313.234362",
+    "title": "Rules in database systems",
+    "year": 1996,
+    "cited": 9
+   },
+   {
+    "doi": "10.1145/3442197",
+    "title": "Main Memory Database Recovery",
+    "year": 2021,
+    "cited": 18
+   },
+   {
+    "doi": "10.1145/234782.234798",
+    "title": "Multimedia database management systems",
+    "year": 1995,
+    "cited": 15
+   },
+   {
+    "doi": "10.1145/242224.242340",
+    "title": "Application-oriented database support",
+    "year": 1996,
+    "cited": 0
+   },
+   {
+    "doi": "10.1145/242224.242337",
+    "title": "Future of database systems",
+    "year": 1996,
+    "cited": 1
+   },
+   {
+    "doi": "10.1145/234313.234370",
+    "title": "Database security and privacy",
+    "year": 1996,
+    "cited": 17
+   },
+   {
+    "doi": "10.1145/356901.356904",
+    "title": "Techniques for Structuring Database Records",
+    "year": 1983,
+    "cited": 42
+   },
+   {
+    "doi": "10.1145/356725.356730",
+    "title": "Recovery Techniques for Database Systems",
+    "year": 1978,
+    "cited": 99
+   },
+   {
+    "doi": "10.1145/356924.356928",
+    "title": "Query Optimization in Database Systems",
+    "year": 1984,
+    "cited": 433
+   }
+  ],
+  "sheaf category theory": [
+   {
+    "doi": "10.1145/3544557",
+    "title": "Survey on Aspect Category Detection",
+    "year": 2022,
+    "cited": 26
+   },
+   {
+    "doi": "10.1145/3626520",
+    "title": "Rare Category Analysis for Complex Data: A Review",
+    "year": 2023,
+    "cited": 6
+   },
+   {
+    "doi": "10.1145/234313.234337",
+    "title": "Computational complexity theory",
+    "year": 1996,
+    "cited": 5
+   },
+   {
+    "doi": "10.1145/242224.242503",
+    "title": "Theory of computing",
+    "year": 1996,
+    "cited": 5
+   },
+   {
+    "doi": "10.1145/242224.242255",
+    "title": "From theory to practice",
+    "year": 1996,
+    "cited": 0
+   },
+   {
+    "doi": "10.1145/356914.356918",
+    "title": "Inductive Inference: Theory and Methods",
+    "year": 1983,
+    "cited": 600
+   },
+   {
+    "doi": "10.1145/214037.214089",
+    "title": "The role of theory today",
+    "year": 1995,
+    "cited": 3
+   },
+   {
+    "doi": "10.1145/242224.242228",
+    "title": "Integrating theory and practice in planning",
+    "year": 1996,
+    "cited": 0
+   },
+   {
+    "doi": "10.1145/242224.242277",
+    "title": "On the power of concurrency theory",
+    "year": 1996,
+    "cited": 0
+   },
+   {
+    "doi": "10.1145/242224.242343",
+    "title": "Moving database theory into database practice",
+    "year": 1996,
+    "cited": 0
+   },
+   {
+    "doi": "10.1145/242224.242501",
+    "title": "A 1996 snapshot of computational learning theory",
+    "year": 1996,
+    "cited": 0
+   },
+   {
+    "doi": "10.1145/3057268",
+    "title": "Game Theory for Cyber Security and Privacy",
+    "year": 2017,
+    "cited": 184
+   },
+   {
+    "doi": "10.1145/2480741.2480742",
+    "title": "Game theory meets network security and privacy",
+    "year": 2013,
+    "cited": 621
+   },
+   {
+    "doi": "10.1145/242224.242297",
+    "title": "Programming languages, analysis tools, and concurrency theory",
+    "year": 1996,
+    "cited": 2
+   },
+   {
+    "doi": "10.1145/592642.592646",
+    "title": "Some facets of complexity theory and cryptography",
+    "year": 2002,
+    "cited": 26
+   }
+  ],
+  "formal concept analysis": [
+   {
+    "doi": "10.1145/3554728",
+    "title": "Formal Concept Analysis Applications in Bioinformatics",
+    "year": 2022,
+    "cited": 14
+   },
+   {
+    "doi": "10.1145/234528.234739",
+    "title": "On the relationship between formal semantics and static analysis",
+    "year": 1996,
+    "cited": 0
+   },
+   {
+    "doi": "10.1145/1592434.1592436",
+    "title": "Formal methods",
+    "year": 2009,
+    "cited": 547
+   },
+   {
+    "doi": "10.1145/242223.242257",
+    "title": "Formal methods",
+    "year": 1996,
+    "cited": 785
+   },
+   {
+    "doi": "10.1145/242224.242380",
+    "title": "Formal methods light",
+    "year": 1996,
+    "cited": 17
+   },
+   {
+    "doi": "10.1145/242224.242386",
+    "title": "The meaning of “formal”",
+    "year": 1996,
+    "cited": 1
+   },
+   {
+    "doi": "10.1145/242224.242377",
+    "title": "Research goals for formal methods",
+    "year": 1996,
+    "cited": 0
+   },
+   {
+    "doi": "10.1145/242224.242381",
+    "title": "User interfaces for formal methods",
+    "year": 1996,
+    "cited": 0
+   },
+   {
+    "doi": "10.1145/356850.356852",
+    "title": "Formal Models for Computer Security",
+    "year": 1981,
+    "cited": 295
+   },
+   {
+    "doi": "10.1145/242224.242378",
+    "title": "Some myths about formal verification",
+    "year": 1996,
+    "cited": 2
+   },
+   {
+    "doi": "10.1145/3280984",
+    "title": "Formal Approaches to Secure Compilation",
+    "year": 2019,
+    "cited": 50
+   },
+   {
+    "doi": "10.1145/242224.242373",
+    "title": "Next steps in formal verification",
+    "year": 1996,
+    "cited": 2
+   },
+   {
+    "doi": "10.1145/356669.356672",
+    "title": "A Sampler of Formal Definitions",
+    "year": 1976,
+    "cited": 65
+   },
+   {
+    "doi": "10.1145/1459352.1459354",
+    "title": "Using formal specifications to support testing",
+    "year": 2009,
+    "cited": 281
+   },
+   {
+    "doi": "10.1145/3357231",
+    "title": "New Opportunities for Integrated Formal Methods",
+    "year": 2019,
+    "cited": 39
+   }
+  ],
+  "dimension reduction intrinsic dimension": [
+   {
+    "doi": "10.1145/125137.125166",
+    "title": "Evaluation of relational algebras incorporating the time dimension in databases",
+    "year": 1991,
+    "cited": 121
+   },
+   {
+    "doi": "10.1145/130844.130851",
+    "title": "Householder reduction of linear equations",
+    "year": 1992,
+    "cited": 12
+   },
+   {
+    "doi": "10.1145/1108956.1108957",
+    "title": "Power reduction techniques for microprocessor systems",
+    "year": 2005,
+    "cited": 311
+   },
+   {
+    "doi": "10.1145/937503.937504",
+    "title": "Survey of code-size reduction methods",
+    "year": 2003,
+    "cited": 66
+   },
+   {
+    "doi": "10.1145/3767726",
+    "title": "Nonnegative Matrix Factorization in Dimensionality Reduction: A Survey",
+    "year": 2025,
+    "cited": 48
+   },
+   {
+    "doi": "10.1145/2480741.2480750",
+    "title": "Power-reduction techniques for data-center storage systems",
+    "year": 2013,
+    "cited": 45
+   },
+   {
+    "doi": "10.1145/3448302",
+    "title": "Dimensionality Reduction Methods for Brain Imaging Data Analysis",
+    "year": 2021,
+    "cited": 42
+   },
+   {
+    "doi": "10.1145/3656338",
+    "title": "Intelligent Edge-powered Data Reduction: A Systematic Literature Review",
+    "year": 2024,
+    "cited": 15
+   },
+   {
+    "doi": "10.1145/2996356",
+    "title": "A Survey About Prediction-Based Data Reduction in Wireless Sensor Networks",
+    "year": 2016,
+    "cited": 90
+   }
+  ],
+  "cognition human understanding": [
+   {
+    "doi": "10.1145/3039868",
+    "title": "Understanding Human-Machine Networks",
+    "year": 2017,
+    "cited": 46
+   },
+   {
+    "doi": "10.1145/2962131",
+    "title": "Understanding GPU Power",
+    "year": 2016,
+    "cited": 112
+   },
+   {
+    "doi": "10.1145/212094.212101",
+    "title": "Seeing and understanding",
+    "year": 1995,
+    "cited": 5
+   },
+   {
+    "doi": "10.1145/3397499",
+    "title": "Understanding Optical Music Recognition",
+    "year": 2020,
+    "cited": 98
+   },
+   {
+    "doi": "10.1145/356869.356871",
+    "title": "Computational Approaches to Image Understanding",
+    "year": 1982,
+    "cited": 154
+   },
+   {
+    "doi": "10.1145/3446370",
+    "title": "Visual Affordance and Function Understanding",
+    "year": 2021,
+    "cited": 89
+   },
+   {
+    "doi": "10.1145/3199674",
+    "title": "Systematically Understanding the Cyber Attack Business",
+    "year": 2018,
+    "cited": 101
+   },
+   {
+    "doi": "10.1145/6041.6042",
+    "title": "On understanding types, data abstraction, and polymorphism",
+    "year": 1985,
+    "cited": 1041
+   },
+   {
+    "doi": "10.1145/3145813",
+    "title": "Understanding Application-Level Caching in Web Applications",
+    "year": 2017,
+    "cited": 25
+   },
+   {
+    "doi": "10.1145/3301299",
+    "title": "Computational Understanding of Visual Interestingness Beyond Semantics",
+    "year": 2019,
+    "cited": 28
+   },
+   {
+    "doi": "10.1145/3329784",
+    "title": "Understanding Deep Learning Techniques for Image Segmentation",
+    "year": 2019,
+    "cited": 376
+   },
+   {
+    "doi": "10.1145/3508359",
+    "title": "Cognition in Software Engineering: A Taxonomy and Survey of a Half-Century of Research",
+    "year": 2022,
+    "cited": 39
+   },
+   {
+    "doi": "10.1145/3811409",
+    "title": "Understanding Hallucinations in Large Visual and Language Models",
+    "year": 2026,
+    "cited": 2
+   },
+   {
+    "doi": "10.1145/3797261",
+    "title": "Towards an Understanding of Context Utilization in Code Intelligence",
+    "year": 2026,
+    "cited": 1
+   },
+   {
+    "doi": "10.1145/2906151",
+    "title": "Understanding Graph-Based Trust Evaluation in Online Social Networks",
+    "year": 2016,
+    "cited": 169
+   }
+  ],
+  "diagrams": [
+   {
+    "doi": "10.1145/356893.356898",
+    "title": "Decision Trees and Diagrams",
+    "year": 1982,
+    "cited": 249
+   },
+   {
+    "doi": "10.1145/136035.136043",
+    "title": "Symbolic Boolean manipulation with ordered binary-decision diagrams",
+    "year": 1992,
+    "cited": 1336
+   },
+   {
+    "doi": "10.1145/116873.116880",
+    "title": "Voronoi diagrams—a survey of a fundamental geometric data structure",
+    "year": 1991,
+    "cited": 3529
+   }
+  ],
+  "maps cartography": [
+   {
+    "doi": "10.1145/2522968.2522975",
+    "title": "Self-organizing maps with a time-varying structure",
+    "year": 2013,
+    "cited": 24
+   },
+   {
+    "doi": "10.1145/3610771",
+    "title": "Extensions of Fuzzy Cognitive Maps: A Systematic Review",
+    "year": 2023,
+    "cited": 23
+   }
+  ],
+  "knowledge representation ontology": [
+   {
+    "doi": "10.1145/3643806",
+    "title": "Knowledge Graph Embedding: A Survey from the Perspective of Representation Spaces",
+    "year": 2024,
+    "cited": 185
+   },
+   {
+    "doi": "10.1145/3771692",
+    "title": "Representation Learning in Complex Logical Query Answering on Knowledge Graphs: A Survey",
+    "year": 2025,
+    "cited": 6
+   },
+   {
+    "doi": "10.1145/2333112.2333115",
+    "title": "Ontology learning from text",
+    "year": 2012,
+    "cited": 273
+   },
+   {
+    "doi": "10.1145/3211871",
+    "title": "Large-Scale Ontology Matching",
+    "year": 2018,
+    "cited": 43
+   },
+   {
+    "doi": "10.1145/1287620.1287621",
+    "title": "Ontology visualization methods—a survey",
+    "year": 2007,
+    "cited": 275
+   },
+   {
+    "doi": "10.1145/3805799",
+    "title": "Survey on Embedding Methods Applied to Ontology Matching",
+    "year": 2026,
+    "cited": 0
+   },
+   {
+    "doi": "10.1145/3447772",
+    "title": "Knowledge Graphs",
+    "year": 2021,
+    "cited": 2060
+   },
+   {
+    "doi": "10.1145/356859.356862",
+    "title": "Representation of Three-Dimensional Digital Images",
+    "year": 1981,
+    "cited": 129
+   },
+   {
+    "doi": "10.1145/242224.242479",
+    "title": "Representation issues for reengineering interactive systems",
+    "year": 1996,
+    "cited": 8
+   },
+   {
+    "doi": "10.1145/3605776",
+    "title": "A Survey on Hypergraph Representation Learning",
+    "year": 2023,
+    "cited": 252
+   },
+   {
+    "doi": "10.1145/3487892",
+    "title": "A Comprehensive Taxonomy of Dynamic Texture Representation",
+    "year": 2021,
+    "cited": 8
+   },
+   {
+    "doi": "10.1145/3762179",
+    "title": "Deep Causal Learning: Representation, Discovery and Inference",
+    "year": 2025,
+    "cited": 20
+   },
+   {
+    "doi": "10.1145/3817600",
+    "title": "Universal Time-Series Representation Learning: A Survey",
+    "year": 2026,
+    "cited": 5
+   },
+   {
+    "doi": "10.1145/3569576",
+    "title": "Knowledge Tracing: A Survey",
+    "year": 2023,
+    "cited": 505
+   },
+   {
+    "doi": "10.1145/3490384",
+    "title": "Experimental Comparisons of Clustering Approaches for Data Representation",
+    "year": 2022,
+    "cited": 46
+   }
+  ],
+  "multi-view": [
+   {
+    "doi": "10.1145/3714407",
+    "title": "Clustering on Attributed Graphs: From Single-view to Multi-view",
+    "year": 2025,
+    "cited": 9
+   },
+   {
+    "doi": "10.1145/3757733",
+    "title": "A Comprehensive Review of Real-Time Multi-View Multi-Person Markerless Motion Capture",
+    "year": 2025,
+    "cited": 3
+   },
+   {
+    "doi": "10.1145/3645108",
+    "title": "A Survey and an Empirical Evaluation of Multi-View Clustering Approaches",
+    "year": 2024,
+    "cited": 116
+   },
+   {
+    "doi": "10.1145/356608.356610",
+    "title": "A Programmer's View of Automata",
+    "year": 1972,
+    "cited": 5
+   },
+   {
+    "doi": "10.1145/356561.356564",
+    "title": "A Structural View of PL/I",
+    "year": 1970,
+    "cited": 14
+   },
+   {
+    "doi": "10.1145/234528.234742",
+    "title": "A unifying view of abstract domain design",
+    "year": 1996,
+    "cited": 62
+   },
+   {
+    "doi": "10.1145/289121.289130",
+    "title": "A unifying view of functional and logic program specialization",
+    "year": 1998,
+    "cited": 10
+   },
+   {
+    "doi": "10.1145/3527152",
+    "title": "Mitigating Bias in Algorithmic Systems—A Fish-eye View",
+    "year": 2022,
+    "cited": 45
+   },
+   {
+    "doi": "10.1145/3323214",
+    "title": "Multi-model Databases",
+    "year": 2019,
+    "cited": 96
+   },
+   {
+    "doi": "10.1145/641865.641868",
+    "title": "View planning for automated three-dimensional object reconstruction and inspection",
+    "year": 2003,
+    "cited": 423
+   },
+   {
+    "doi": "10.1145/3128584",
+    "title": "Cooperative Multi-Agent Planning",
+    "year": 2017,
+    "cited": 129
+   },
+   {
+    "doi": "10.1145/3614424",
+    "title": "Exploiting Blockchain to Make AI Trustworthy: A Software Development Lifecycle View",
+    "year": 2024,
+    "cited": 38
+   },
+   {
+    "doi": "10.1145/3482853",
+    "title": "A Brief Overview of Universal Sentence Representation Methods: A Linguistic View",
+    "year": 2022,
+    "cited": 14
+   },
+   {
+    "doi": "10.1145/356819.356824",
+    "title": "From Electron Mobility to Logical Structure: A View of Integrated Circuits",
+    "year": 1980,
+    "cited": 6
+   },
+   {
+    "doi": "10.1145/1035570.1035571",
+    "title": "Approaches to fault-tolerant and transactional mobile agent execution---an algorithmic view",
+    "year": 2004,
+    "cited": 32
+   }
+  ],
+  "provenance": [
+   {
+    "doi": "10.1145/3593294",
+    "title": "Data Provenance in Security and Privacy",
+    "year": 2023,
+    "cited": 86
+   },
+   {
+    "doi": "10.1145/3539605",
+    "title": "Provenance-based Intrusion Detection Systems: A Survey",
+    "year": 2022,
+    "cited": 158
+   },
+   {
+    "doi": "10.1145/3184900",
+    "title": "Provenance Analytics for Workflow-Based Computational Experiments",
+    "year": 2018,
+    "cited": 28
+   },
+   {
+    "doi": "10.1145/3311955",
+    "title": "A Survey on Collecting, Managing, and Analyzing Provenance from Scripts",
+    "year": 2019,
+    "cited": 42
+   },
+   {
+    "doi": "10.1145/3718735",
+    "title": "Security Approaches for Data Provenance in the Internet of Things: A Systematic Literature Review",
+    "year": 2025,
+    "cited": 15
+   }
+  ],
+  "narrative storytelling": [
+   {
+    "doi": "10.1145/3584741",
+    "title": "A Survey on Event-Based News Narrative Extraction",
+    "year": 2023,
+    "cited": 25
+   },
+   {
+    "doi": "10.1145/3589951",
+    "title": "A Narrative Review of Factors Affecting the Implementation of Privacy and Security Practices in Software Development",
+    "year": 2023,
+    "cited": 22
+   }
+  ],
+  "hypertext": [
+   {
+    "doi": "10.1145/345966.346002",
+    "title": "Dynamic hypertext",
+    "year": 1999,
+    "cited": 10
+   },
+   {
+    "doi": "10.1145/345966.346001",
+    "title": "Spatial hypertext",
+    "year": 1999,
+    "cited": 50
+   },
+   {
+    "doi": "10.1145/345966.346032",
+    "title": "Hypertext functionality",
+    "year": 1999,
+    "cited": 8
+   },
+   {
+    "doi": "10.1145/345966.346026",
+    "title": "Hypertext link integrity",
+    "year": 1999,
+    "cited": 17
+   },
+   {
+    "doi": "10.1145/345966.345985",
+    "title": "Flexible CASE and hypertext",
+    "year": 1999,
+    "cited": 3
+   },
+   {
+    "doi": "10.1145/345966.346005",
+    "title": "Functional link typing in hypertext",
+    "year": 1999,
+    "cited": 11
+   },
+   {
+    "doi": "10.1145/345966.346011",
+    "title": "Structural patterns and hypertext rhetoric",
+    "year": 1999,
+    "cited": 9
+   },
+   {
+    "doi": "10.1145/1267070.1267072",
+    "title": "Autonomous authoring tools for hypertext",
+    "year": 2007,
+    "cited": 5
+   },
+   {
+    "doi": "10.1145/345966.345989",
+    "title": "The evolution of hypertext link services",
+    "year": 1999,
+    "cited": 9
+   },
+   {
+    "doi": "10.1145/345966.346036",
+    "title": "Hypertext in the Web — a history",
+    "year": 1999,
+    "cited": 13
+   },
+   {
+    "doi": "10.1145/345966.346016",
+    "title": "Lexical semantics and automatic hypertext construction",
+    "year": 1999,
+    "cited": 6
+   },
+   {
+    "doi": "10.1145/344588.344596",
+    "title": "Computing surveys' electronic symposium on hypertext and hypermedia",
+    "year": 1999,
+    "cited": 8
+   },
+   {
+    "doi": "10.1145/345966.345969",
+    "title": "Computing Surveys' electronic symposium on hypertext and hypermedia",
+    "year": 1999,
+    "cited": 3
+   },
+   {
+    "doi": "10.1145/345966.346008",
+    "title": "Inter-linker consistency in the manual construction of hypertext documents",
+    "year": 1999,
+    "cited": 4
+   },
+   {
+    "doi": "10.1145/345966.345994",
+    "title": "Where have you been from here? Trials in hypertext systems",
+    "year": 1999,
+    "cited": 12
+   }
+  ],
+  "topological data analysis": [
+   {
+    "doi": "10.1145/27632.27649",
+    "title": "Elimination algorithms for data flow analysis",
+    "year": 1986,
+    "cited": 93
+   },
+   {
+    "doi": "10.1145/356674.356676",
+    "title": "Data Flow Analysis in Software Reliability",
+    "year": 1976,
+    "cited": 185
+   },
+   {
+    "doi": "10.1145/3195833",
+    "title": "Triclustering Algorithms for Three-Dimensional Data Analysis",
+    "year": 2018,
+    "cited": 52
+   },
+   {
+    "doi": "10.1145/3444693",
+    "title": "Fuzzy Logic in Surveillance Big Video Data Analysis",
+    "year": 2021,
+    "cited": 48
+   },
+   {
+    "doi": "10.1145/3448302",
+    "title": "Dimensionality Reduction Methods for Brain Imaging Data Analysis",
+    "year": 2021,
+    "cited": 42
+   },
+   {
+    "doi": "10.1145/3626520",
+    "title": "Rare Category Analysis for Complex Data: A Review",
+    "year": 2023,
+    "cited": 6
+   },
+   {
+    "doi": "10.1145/3332301",
+    "title": "Orchestrating Big Data Analysis Workflows in the Cloud",
+    "year": 2019,
+    "cited": 58
+   },
+   {
+    "doi": "10.1145/2480741.2480748",
+    "title": "A survey of intelligent assistants for data analysis",
+    "year": 2013,
+    "cited": 72
+   },
+   {
+    "doi": "10.1145/1391729.1391731",
+    "title": "Describing shapes by geometrical-topological properties of real functions",
+    "year": 2008,
+    "cited": 160
+   },
+   {
+    "doi": "10.1145/3459666",
+    "title": "Applying Machine Learning for Sensor Data Analysis in Interactive Systems",
+    "year": 2021,
+    "cited": 34
+   },
+   {
+    "doi": "10.1145/3191329",
+    "title": "A Survey on Malicious Domains Detection through DNS Data Analysis",
+    "year": 2018,
+    "cited": 145
+   },
+   {
+    "doi": "10.1145/3768155",
+    "title": "Common Threads in Incremental Data Flow Analysis: A Comprehensive Survey",
+    "year": 2025,
+    "cited": 1
+   },
+   {
+    "doi": "10.1145/3712587",
+    "title": "Getting the Data in Shape for Your Process Mining Analysis: An In-Depth Analysis of the Pre-Analysis Stage",
+    "year": 2025,
+    "cited": 16
+   },
+   {
+    "doi": "10.1145/3092566",
+    "title": "Software Vulnerability Analysis and Discovery Using Machine-Learning and Data-Mining Techniques",
+    "year": 2017,
+    "cited": 313
+   },
+   {
+    "doi": "10.1145/3773075",
+    "title": "Analytical Survey of Learning with Low-Resource Data: From Analysis to Investigation",
+    "year": 2025,
+    "cited": 36
+   }
+  ],
+  "bidirectional transformations": [
+   {
+    "doi": "10.1145/3450952",
+    "title": "Bidirectional Typing",
+    "year": 2021,
+    "cited": 60
+   },
+   {
+    "doi": "10.1145/2431211.2431217",
+    "title": "Bidirectional associative memories",
+    "year": 2013,
+    "cited": 27
+   },
+   {
+    "doi": "10.1145/242224.242444",
+    "title": "Future directions in program transformations",
+    "year": 1996,
+    "cited": 9
+   },
+   {
+    "doi": "10.1145/356778.356788",
+    "title": "Corrigenda: “Geometric Projection and Viewing Transformations”",
+    "year": 1979,
+    "cited": 0
+   },
+   {
+    "doi": "10.1145/356744.356750",
+    "title": "Planar Geometric Projections and Viewing Transformations",
+    "year": 1978,
+    "cited": 122
+   },
+   {
+    "doi": "10.1145/197405.197406",
+    "title": "Compiler transformations for high-performance computing",
+    "year": 1994,
+    "cited": 559
+   },
+   {
+    "doi": "10.1145/289121.289127",
+    "title": "Program specialization via algorithmic unfold/fold transformations",
+    "year": 1998,
+    "cited": 1
+   },
+   {
+    "doi": "10.1145/3538531",
+    "title": "A Survey on Hyperdimensional Computing aka Vector Symbolic Architectures, Part I: Models and Data Transformations",
+    "year": 2022,
+    "cited": 130
+   }
+  ],
+  "schema matching data integration": [
+   {
+    "doi": "10.1145/27633.27634",
+    "title": "A comparative analysis of methodologies for database schema integration",
+    "year": 1986,
+    "cited": 1069
+   },
+   {
+    "doi": "10.1145/3345551",
+    "title": "Large-scale Semantic Integration of Linked Data",
+    "year": 2019,
+    "cited": 59
+   },
+   {
+    "doi": "10.1145/3653317",
+    "title": "Semantic Data Integration and Querying: A Survey and Challenges",
+    "year": 2024,
+    "cited": 28
+   },
+   {
+    "doi": "10.1145/3859866",
+    "title": "Classical and Modern JSON Schema: A Tutorial",
+    "year": 2026,
+    "cited": 0
+   },
+   {
+    "doi": "10.1145/3648356",
+    "title": "Tutorial on Matching-based Causal Analysis of Human Behaviors Using Smartphone Sensor Data",
+    "year": 2024,
+    "cited": 11
+   },
+   {
+    "doi": "10.1145/356827.356830",
+    "title": "Approximate String Matching",
+    "year": 1980,
+    "cited": 380
+   },
+   {
+    "doi": "10.1145/3211871",
+    "title": "Large-Scale Ontology Matching",
+    "year": 2018,
+    "cited": 43
+   },
+   {
+    "doi": "10.1145/242224.242425",
+    "title": "Technology integration",
+    "year": 1996,
+    "cited": 0
+   },
+   {
+    "doi": "10.1145/234313.234331",
+    "title": "Pattern-matching and text-compression algorithms",
+    "year": 1996,
+    "cited": 22
+   },
+   {
+    "doi": "10.1145/2431211.2431212",
+    "title": "The exact online string matching problem",
+    "year": 2013,
+    "cited": 128
+   },
+   {
+    "doi": "10.1145/375360.375365",
+    "title": "A guided tour to approximate string matching",
+    "year": 2001,
+    "cited": 1807
+   },
+   {
+    "doi": "10.1145/3805799",
+    "title": "Survey on Embedding Methods Applied to Ontology Matching",
+    "year": 2026,
+    "cited": 0
+   },
+   {
+    "doi": "10.1145/242224.242480",
+    "title": "Software evolution and integration",
+    "year": 1996,
+    "cited": 0
+   },
+   {
+    "doi": "10.1145/3665323",
+    "title": "Self-tuning Database Systems: A Systematic Literature Review of Automatic Database Schema Design and Tuning",
+    "year": 2024,
+    "cited": 18
+   },
+   {
+    "doi": "10.1145/6462.6502",
+    "title": "Efficient algorithms for finding maximum matching in graphs",
+    "year": 1986,
+    "cited": 375
+   }
+  ]
+ }
+}

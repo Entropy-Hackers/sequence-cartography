@@ -2,12 +2,12 @@
 record in `x-verified`. Nothing is written from memory except the entries
 under MANUAL, which say where they were checked, or that they were not."""
 import html, json, re, time, unicodedata, urllib.request
-DOI={'bondy2008graph':'10.1007/978-1-84628-970-5','knuth1981breaking':'10.1002/spe.4380111102','shneiderman1996eyes':'10.1109/VL.1996.545307','pirolli1999foraging':'10.1037/0033-295X.106.4.643','mueller2000semantic':'10.1117/12.378916','itai1982hamilton':'10.1137/0211056','vickers2013category':'10.1109/TVCG.2012.294','gotsman1996metric':'10.1109/83.499920','gschwandtner2016uncertain':'10.1109/TVCG.2015.2467752','liu2017coreflow':'10.1111/cgf.13208','robinson2011igv':'10.1038/nbt.1754',
+DOI={'abbott2016gw150914':'10.1103/PhysRevLett.116.061102','abbott2021gwosc':'10.1016/j.softx.2021.100658','bondy2008graph':'10.1007/978-1-84628-970-5','knuth1981breaking':'10.1002/spe.4380111102','shneiderman1996eyes':'10.1109/VL.1996.545307','pirolli1999foraging':'10.1037/0033-295X.106.4.643','mueller2000semantic':'10.1117/12.378916','itai1982hamilton':'10.1137/0211056','vickers2013category':'10.1109/TVCG.2012.294','gotsman1996metric':'10.1109/83.499920','gschwandtner2016uncertain':'10.1109/TVCG.2015.2467752','liu2017coreflow':'10.1111/cgf.13208','robinson2011igv':'10.1038/nbt.1754',
 'aalst2016process':'10.1007/978-3-662-49851-4','bader2013sfc':'10.1007/978-3-642-31046-1','ganter1999fca':'10.1007/978-3-642-59830-2','mueller2015fmp':'10.1007/978-3-319-21945-5','wilkinson2005grammar':'10.1007/0-387-28695-0',
 'kraisnikovic2025embeddings':'10.1016/j.engappai.2024.109561','rosenfeld1979digital':'10.1080/00029890.1979.11994873','jonge2015hilbert':'10.1016/j.cpc.2015.08.019','rieser2021cech':'10.1016/j.topol.2021.107613',
 'sperberg2004goddag':'10.1007/978-3-540-39916-2_12','gu2022spiralize':'10.1093/bioinformatics/btab778','parkes1976ordinatio':'10.4324/9781315239132-14','elmqvist2011fluid':'10.1177/1473871611413180'}
 YEAR={'chi2000taxonomy':2000,'card1997structure':1997,'tory2004rethinking':2004,'wattenberg2002arc':2002,'weber2001spirals':2001,'wijk1999calendar':1999,'keim1995recursive':1995,'wattenberg2005note':2005,'skupin2000metaphor':2000,'hibbard1994lattice':1994,'wijk2005value':2005,'mueller1999moviemaps':1999,'mueller2000semantic':2000,'shneiderman1996eyes':1996,'hart1988tlx':1988,'palmer1978fundamental':1978}
-DROP={'keith2012timestampuncertain','waskom2019scrollytelling','tominski2008spiral','thomas2012linking','hankinson2011mei','hearst1997texttiling','paulus2010structure','huang2022music','macEachren1995how','renear1996refining','rouse1982statim','rosenberg2010cartographies','bertin1983semiology','card1999readings','brooke1996sus','drucker2014graphesis','goodman1968languages','genette1980narrative','roberts1983codex','moretti2005graphs','pfister1988drama','lerdahl1983gttm','cech1966topological','bush1945aswe','wu2025database','jordan2021foundations','vilain1990','bach2014cubes','robertson2005','jaenicke2015close','cushing2019','kurzhals2016isg','parkes1976ordinatio','sperberg2000goddag','palmer1978fundamental','moreau2015prov','gonzalez1985treemap','stephenson2005circle','baeza1997toward','newman2002square'}
+DROP={'keith2012timestampuncertain','waskom2019scrollytelling','tominski2008spiral','thomas2012linking','hankinson2011mei','hearst1997texttiling','paulus2010structure','huang2022music','macEachren1995how','renear1996refining','rouse1982statim','rosenberg2010cartographies','bertin1983semiology','card1999readings','brooke1996sus','drucker2014graphesis','goodman1968languages','genette1980narrative','roberts1983codex','moretti2005graphs','pfister1988drama','lerdahl1983gttm','cech1966topological','bush1945aswe','wu2025database','jordan2021foundations','vilain1990','bach2014cubes','robertson2005','jaenicke2015close','cushing2019','kurzhals2016isg','parkes1976ordinatio','sperberg2000goddag','palmer1978fundamental','moreau2015prov','gonzalez1985treemap','stephenson2005circle','baeza1997toward','newman2002square','borucki2010kepler','cms2008detector'}
 MANUAL=r'''
 @misc{holzinger2017augmented, author={Holzinger, Andreas and Malle, Bernd and Kieseberg, Peter and Roth, Peter M. and M{\"u}ller, Heimo and Reihs, Robert and Zatloukal, Kurt}, title={Towards the Augmented Pathologist: Challenges of Explainable-{AI} in Digital Pathology}, year={2017}, eprint={1712.06657}, archivePrefix={arXiv}, howpublished={arXiv:1712.06657}, x-verified={arXiv}}
 @misc{wu2025database, author={Wu, Eugene and Tuang, Xiang Yu and Li, Antonio and Bainwala, Vareesh}, title={A Formalism and Library for Database Visualization}, year={2025}, howpublished={arXiv:2504.08979}, x-verified={arXiv}}
@@ -62,6 +62,7 @@ MANUAL=r'''
 @misc{w3c2013provdm, author={{W3C}}, title={{PROV-DM}: The {PROV} Data Model}, howpublished={W3C Recommendation}, year={2013}, url={https://www.w3.org/TR/prov-dm/}, x-verified={URL}}
 @misc{w3c2017annotation, author={{W3C}}, title={Web Annotation Data Model}, howpublished={W3C Recommendation}, year={2017}, url={https://www.w3.org/TR/annotation-model/}, x-verified={URL}}
 @misc{gotham2025hauptstimme, author={Gotham, Mark and others}, title={Hauptstimme and the {OpenScore Orchestra}}, howpublished={Data set and code, commit 9309b15}, year={2026}, url={https://github.com/MarkGotham/Hauptstimme}, x-verified={repository}}
+@misc{mccauley2017dimuon, author={McCauley, Thomas}, title={Datasets derived from the {Run2011A} {SingleElectron}, {SingleMu}, {DoubleElectron}, and {DoubleMu} primary datasets}, howpublished={CERN Open Data Portal, record 545}, year={2017}, url={https://opendata.cern.ch/record/545}, x-verified={CERN Open Data API}}
 @misc{snortum2025goldberg, author={Snortum, Knute}, title={bach-goldberg: {LilyPond} source of the {Goldberg Variations}}, howpublished={Commit 970dc7c, CC BY-SA 4.0}, year={2025}, url={https://github.com/ksnortum/bach-goldberg}, x-verified={repository}}
 '''
 def tex(s):
@@ -74,8 +75,8 @@ def get(doi):
         except Exception as e: err=e; time.sleep(2)
     raise err
 rec={}
-for f in ('records.json','records2.json','records3.json','records4.json','records5.json'): rec.update({k:v for k,v in json.load(open(f)).items() if k not in rec or not rec[k]['ok']})
-want={l.split('\t')[0]:l.rstrip('\n').split('\t') for f in ('wanted.tsv','wanted2.tsv','wanted3.tsv','wanted4.tsv','wanted5.tsv') for l in open(f) if l.strip()}
+for f in ('records.json','records2.json','records3.json','records4.json','records5.json','records6.json'): rec.update({k:v for k,v in json.load(open(f)).items() if k not in rec or not rec[k]['ok']})
+want={l.split('\t')[0]:l.rstrip('\n').split('\t') for f in ('wanted.tsv','wanted2.tsv','wanted3.tsv','wanted4.tsv','wanted5.tsv','wanted6.tsv') for l in open(f) if l.strip()}
 items,left={},[]
 for k,v in rec.items():
     if k in DROP: continue
@@ -85,7 +86,7 @@ for k,v in rec.items():
     else: left.append(k)
 for k,d in DOI.items():
     if k not in DROP: items[k]=get(d)
-AUTH={'mueller1999moviemaps':'M{\\"u}ller, Heimo and Tan, Ed','mueller2000semantic':'M{\\"u}ller, Heimo and Tan, Ed','hart1988tlx':'Hart, Sandra G. and Staveland, Lowell E.','wilkinson2005grammar':'Wilkinson, Leland'}
+AUTH={'abbott2016gw150914':'Abbott, B. P. and others','abbott2021gwosc':'Abbott, R. and others','mueller1999moviemaps':'M{\\"u}ller, Heimo and Tan, Ed','mueller2000semantic':'M{\\"u}ller, Heimo and Tan, Ed','hart1988tlx':'Hart, Sandra G. and Staveland, Lowell E.','wilkinson2005grammar':'Wilkinson, Leland'}
 out=[]
 T={'journal-article':'article','proceedings-article':'inproceedings','book-chapter':'incollection','book':'book','monograph':'book','edited-book':'book','reference-book':'book','posted-content':'misc','report':'techreport','standard':'misc'}
 for k,it in sorted(items.items()):

@@ -1,0 +1,171 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern,microtype}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,enumitem,xcolor,longtable}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\F}{$\bullet$}\newcommand{\Pt}{$\circ$}\newcommand{\N}{--}
+\title{\bfseries The Structure of Information:\\ Representation, Navigation and Understanding\\[2mm]\large Novelty and feasibility assessment for a survey in ACM Computing Surveys}
+\author{Working paper for the authors}\date{25 November 2026}
+\begin{document}\maketitle
+
+\section*{Verdict}
+\textbf{Conditional go, with a narrower subject.} No survey was found that treats, for several fields together, the question when a \emph{family} of representations carries what no single one carries, what it costs to move among them, and whether people can use them jointly. That question is answerable from existing literature, belongs to computing, and is the part of the plan that survives scepticism. The plan as written (eight domains, six questions, a new framework) does not fit the 35 pages of a long survey, and several of its formulations would be refused: as a question about \emph{dimension} it is ill-posed, as a theory it has strong competitors, and the name \emph{Information Cartography} is taken. The working title can stay until the survey of surveys is done; section~\ref{sec:title} says what it risks.
+
+\paragraph{Four conditions.} (1) Read the official guidelines by hand and ask the editors before writing. (2) Finish the survey of surveys (protocol, 40 or more surveys, two coders); if one covers three of the four questions of scope~B in three or more domains, change the scope. (3) Win a database theorist and a cognitive or learning scientist as authors. (4) Keep the Information Atlas and Information Cartography out of this article except as a list of requirements a theory would have to meet.
+
+\paragraph{What this rests on.} Web and database searches on 25 November 2026; 22 OpenAlex queries and 20 title queries within CSUR (Crossref), stored with script and results in \texttt{data-harvest-2026-11-25.json}; 215 bibliographic records, all but a few looked up in Crossref, Open Library or arXiv (\texttt{x-verified} says where, and what remains open). \textbf{No survey has been read in full.} Abstracts were read for the works marked $^{a}$; every other characterisation is background knowledge checked only for existence of the publication. Codings in the tables are by one coder and provisional. They are a hypothesis for the survey of surveys, not its result.
+
+\section{Existing surveys}
+\begin{small}\begin{longtable}{@{}L{35mm}L{21mm}L{50mm}L{45mm}@{}}
+\toprule Survey&Field&Covers&Leaves open for us\\\midrule\endhead
+Halevy 2001 \cite{halevy2001answering}&databases&answering queries from views&everything outside databases\\
+Batini et al.\ 1986 \cite{batini1986comparative} (CSUR); Rahm \& Bernstein 2001 \cite{rahm2001matching}; Lenzerini 2002 \cite{lenzerini2002integration}&databases&integrating schemata; matching; theory of data integration&human use; navigation\\
+Stevens 2008 \cite{stevens2008landscape}; Czarnecki et al.\ 2009 \cite{czarnecki2009bx}&software, databases, languages&bidirectional transformations across four communities. The nearest model for a \emph{cross-discipline} survey&joint sufficiency of many views; humans\\
+Cicchetti et al.\ 2019$^{a}$ \cite{cicchetti2019multiview}; Bruneliere et al.\ 2019 \cite{bruneliere2019feature}; Knapp \& Mossakowski 2018 \cite{knapp2018multiview}&modelling&multi-view modelling (40 studies of 8600; finds \emph{no agreed terminology} and little semantic consistency management)&information content; cognition\\
+Lizier et al.\ 2018 \cite{lizier2018pid}; Banerjee 2025$^{a}$ \cite{banerjee2025unique}; Rebbin et al.\ 2025$^{a}$ \cite{rebbin2025bits}&information theory&information decomposition; unique information and the Blackwell order; pitfalls in cognitive science&structure other than probability\\
+Camastra \& Staiano 2016 \cite{camastra2016intrinsic}; Campadelli et al.\ 2015 \cite{camastra2015benchmark}; Burges 2010 \cite{burges2010dimension}&geometry of data&intrinsic dimension, dimension reduction&non-metric structure\\
+Battiston et al.\ 2020 \cite{battiston2020networks}; Bick et al.\ 2023 \cite{bick2023higher}; Edelsbrunner \& Harer 2008 \cite{edelsbrunner2008persistent}; Carlsson 2009 \cite{carlsson2009topology}&topology, networks&higher-order and topological structure&representation to people\\
+Purchase et al.\ 2008 \cite{purchase2008theoretical}; Chen et al.\ 2017 \cite{chen2017pathways}; Streeb et al.\ 2021$^{a}$ \cite{streeb2021why}; Rodrigues et al.\ 2015$^{a}$ \cite{rodrigues2015survey}; Parsons et al.\ 2026 \cite{parsons2026design}&visualization&theories of visualization; arguments why it works; design knowledge&families of representations as the object\\
+Roberts 2007 \cite{roberts2007state}; Javed \& Elmqvist 2012 \cite{javed2012exploring}; Chen et al.\ 2021 \cite{chen2021composition}; L'Yi et al.\ 2021 \cite{lyi2021comparative}; Cockburn et al.\ 2009 \cite{cockburn2009review} (CSUR); Nonato \& Aupetit 2019 \cite{nonato2019multidimensional}; He et al.\ 2026$^{a}$ \cite{sok2026insight} (CSUR)&visualization&multiple views, composition, comparison, overview and detail, distortion; insight&whether views are \emph{jointly} sufficient\\
+Vekiri 2002 \cite{vekiri2002value}; Cook 2006 \cite{cook2006visual}; Rau 2017 \cite{rau2017conditions}; Rexigel et al.\ 2024$^{a}$ \cite{rexigel2024more}; Schroeder \& Cenkci 2018 \cite{schroeder2018spatial}; Ginns 2006 \cite{ginns2006integrating}&learning&effects of multiple representations, of their placement&formal notion of what is complementary\\
+Wilson 1999 \cite{wilson1999models}; Palagi et al.\ 2017 \cite{palagi2017survey}; B\"orner et al.\ 2003 \cite{boerner2003visualizing}&information science&models of information behaviour, exploratory search, knowledge domain maps&formal relation to representation\\
+Peer et al.\ 2021 \cite{peer2021structuring}; Behrens et al.\ 2018 \cite{behrens2018cognitive}&neuroscience&cognitive maps and graphs&external representations\\
+Frigg \& Nguyen 2020 \cite{frigg2020modelling}&philosophy&theories of scientific representation&computing\\
+Li et al.\ 2019 \cite{li2018multiview}&machine learning&multi-view representation learning, with consensus and complementarity as principles; excluded by our scope but reviewers will name it&humans; must be delimited in one paragraph\\
+\bottomrule\end{longtable}\end{small}
+Among the first titles that twenty title queries return within CSUR, none has our subject. The nearest are \cite{cockburn2009review,batini1986comparative,hogan2021kg,sok2026insight}. One correction made during the search: \emph{Multi-view Consistency in UML} appeared in a search as a CSUR article; it is a chapter in Lecture Notes in Computer Science.
+
+\section{Foundational frameworks}
+\begin{description}[nosep,leftmargin=0pt]
+\item[Mathematics.] Order dimension \cite{dushnik1941partially}; metric embedding with distortion \cite{linial1995geometry}; reconstruction of a dynamical system from delayed observations \cite{takens1981strange,sauer1991embedology}; reconstruction of graphs from vertex-deleted subgraphs \cite{kelly1957congruence,bondy1991reconstructor}, of point sets from distances \cite{lemke2003reconstructing}, of sets from projections \cite{gardner1997discrete,herman1999discrete,gardner2006tomography,natterer2001mathematics}; measurement scales \cite{stevens1946scales}; sheaves and local-to-global \cite{robinson2017sheaves,hansen2019spectral,abramsky2011sheaf}; institutions \cite{goguen1992institutions}; functorial data migration and ologs \cite{spivak2012functorial,spivak2012ologs}.
+\item[Information.] Shannon \cite{shannon1948mathematical}; sufficiency \cite{halmos1949sufficient} and comparison of experiments \cite{blackwell1953equivalent}; distributed and multiple description coding \cite{slepian1973noiseless,wyner1976rate,elgamal1982multiple}; algorithmic statistics \cite{gacs2001algorithmic}; unique information \cite{bertschinger2014unique}; semantic information \cite{barhillel1953semantic,dretske1981knowledge,floridi2004outline}; information flow \cite{barwise1997flow}; information algebras \cite{kohlas2003algebras}.
+\item[Databases, knowledge representation.] Lossless joins \cite{aho1979joins}; constant complement \cite{bancilhon1981update,cosmadakis1984updates,lechtenboerger2003computation}; information capacity \cite{hull1986capacity,miller1994schema}; determinacy \cite{nash2010views,gogacz2015determinacy,gogacz2016redspider}; data exchange and recovery of mappings \cite{fagin2005exchange,arenas2009recovery,fagin2011reverse}; lenses \cite{foster2007lenses,diskin2011lenses}; formal concepts and rough sets \cite{wille1982restructuring,pawlak1982rough}; Kent \cite{kent1978data}; the knowledge level \cite{newell1982knowledge}.
+\item[Visualization.] Expressiveness and effectiveness \cite{mackinlay1986automating}; graphical perception \cite{cleveland1984graphical}; information-theoretic visualization \cite{chen2010information,chen2016cost}; algebraic design \cite{kindlmann2014algebraic}; category theory and semiotics \cite{vickers2013understanding}; semiotic morphisms \cite{goguen1999semiotics}.
+\item[Cognition.] Informational against computational equivalence \cite{larkin1987diagram}; external and distributed representations \cite{zhang1994distributed,zhang1997nature,scaife1996external,hutchins1995cognition,kirsh1994epistemic,kirsh2010thinking}; specificity \cite{stenning1995theory}; semantic properties of diagrams \cite{shimojima1999graphic,shimojima2015semantic,gurr1999effective}; functions of multiple representations \cite{ainsworth1999functions,ainsworth2006deft}, coherence formation \cite{seufert2003supporting}, conversion between registers \cite{duval2006cognitive}; representational transfer \cite{novick1990representational}; isomorphic problems of unequal difficulty \cite{kotovsky1985why}; cognitive maps \cite{tolman1948maps,bellmund2018navigating}.
+\item[Navigation.] Berrypicking, anomalous states, search as process \cite{bates1989berrypicking,belkin1982ask,kuhlthau1991inside}; view navigation \cite{furnas1997effective,spence1999framework}; cost structure of sensemaking \cite{russell1993sensemaking}; sense-making \cite{dervin1998sense}.
+\item[Maps, signs, knowledge.] \cite{robinson1976nature,maceachren1995how,harley1989deconstructing,couclelis1998worlds,fabrikant2001formalizing,kuhn2012core,goodman1976languages,cassirer1923philosophie,swoyer1991structural,suarez2004inferential,giere2006perspectivism,massimi2022perspectival,mitchell2002integrative,star1989institutional,kaiser2005drawing,mancosu2008philosophy,grosholz2007representation,giaquinto2007visual,detoffoli2017chasing,daston2007objectivity}.
+\end{description}
+
+\section{Disciplines and terminology}
+The same words mean different things, and the same thing has different names. The second is the opportunity of the survey, the first its main danger.
+\par\medskip\noindent\begin{small}\begin{tabularx}{\linewidth}{@{}L{27mm}YYYY@{}}\toprule
+&databases&information theory, inverse problems&visualization, modelling&cognition, philosophy\\\midrule
+the whole&instance, schema&source, state, unknown object&data, system&target, problem, phenomenon\\
+one partial access&view, query&observation, channel, projection&view, viewpoint, chart&external representation, perspective, register\\
+carries the same&equivalent schema, equal information capacity&sufficient statistic, Blackwell equivalent&lossless encoding&informationally equivalent\\
+several together carry it&determinacy, lossless join, complement&identifiability, uniqueness, synergy&complementary views, coverage&complementary functions, integration\\
+do not fit together&inconsistent instance, no global database&inconsistent data, no solution&inconsistent views&conflict, incommensurability\\
+to move between&mapping, lens, exchange&transform, reconstruction&linking, brushing, transformation&translation, conversion, transfer\\
+price&query complexity&regularisation, sample size&space, interaction cost&load, switching, learning\\\bottomrule
+\end{tabularx}\end{small}\par\medskip
+
+\noindent\textbf{False friends.} \emph{Complementary}: a database complement is exact and not unique; in quantum mechanics complementary descriptions are incompatible \cite{halvorson2004complementarity}; in DeFT the word names a pedagogical function. \emph{View}, \emph{dimension}, \emph{representation} (linear representations of groups; mental; scientific), \emph{structure} (Bourbaki; structuralism; data structure) need definitions before use.
+
+\section{Approaches against the research questions}
+\F\ treated as a main subject, \Pt\ in part, \N\ not; provisional, one coder.
+\par\medskip\noindent\begin{small}\begin{tabularx}{\linewidth}{@{}Ycccccc@{}}\toprule
+&RQ1&RQ2&RQ3&RQ4&RQ5&RQ6\\&structure&theory of repr.&complement.&transform.&understanding&integration\\\midrule
+Representational Systems Theory$^{a}$ \cite{raggi2022rst,raggi2025structure}, with \cite{cheng2021cognitive,jamnik2021endowing}&\Pt&\F&\Pt&\F&\F&\Pt\\
+Information flow \cite{barwise1997flow}&\Pt&\F&\F&\Pt&\N&\Pt\\
+Semiotic morphisms \cite{goguen1999semiotics}&\Pt&\F&\N&\F&\Pt&\Pt\\
+View determinacy, complements, lenses \cite{nash2010views,bancilhon1981update,foster2007lenses}&\Pt&\Pt&\F&\F&\N&\N\\
+Sheaf models \cite{robinson2017sheaves,abramsky2011sheaf}&\F&\Pt&\F&\Pt&\N&\Pt\\
+Blackwell order, information decomposition \cite{blackwell1953equivalent,lyu2025pid}&\N&\Pt&\F&\Pt&\N&\N\\
+Tomography, embedding \cite{natterer2001mathematics,takens1981strange}&\F&\N&\F&\N&\N&\N\\
+Algebraic visualization design \cite{kindlmann2014algebraic,vickers2013understanding}&\Pt&\F&\N&\Pt&\Pt&\N\\
+DeFT and successors \cite{ainsworth2006deft,rau2017conditions}&\N&\Pt&\F&\F&\F&\Pt\\
+Distributed cognition \cite{zhang1994distributed,hutchins1995cognition,kirsh2010thinking}&\N&\F&\Pt&\F&\F&\Pt\\
+Perspectivism, integrative pluralism \cite{giere2006perspectivism,massimi2022perspectival,mitchell2002integrative}&\N&\F&\F&\N&\Pt&\F\\\bottomrule
+\end{tabularx}\end{small}\par\medskip
+
+\noindent Three readings of the table. Every question has a home, so none may be called open as such. Formal work on RQ3 stops before RQ5, empirical work on RQ5 does not use formal notions of RQ3; that seam is the survey. RQ1 stands apart: intrinsic structure is a subject of its own and can only be an introduction here.
+
+\section{Strongest competitors}
+\begin{enumerate}[nosep,leftmargin=*]
+\item \textbf{Representational Systems Theory} \cite{raggi2022rst,raggi2025structure}. Encodes representations by syntax, entailment and properties, transforms among systems, supports the choice of a representation; with a cognitive companion \cite{cheng2021cognitive}. It already claims what a ``theory of representation'' would claim. What it does not centre on, judged from the abstracts: several representations held at once, joint sufficiency, navigation as a path. To be read in full first.
+\item \textbf{DeFT} \cite{ainsworth2006deft}. The best known account of why several representations help and what they cost, with two decades of experiments.
+\item \textbf{Larkin and Simon's distinction} \cite{larkin1987diagram}. Two representations may be informationally and not computationally equivalent. It answers much of the central question in one step: the limit of a single representation is often not what it holds but what it lets us find.
+\item \textbf{Databases} \cite{bancilhon1981update,cosmadakis1984updates,lechtenboerger2003computation,nash2010views}. Have an exact theory of complementary views, including negative results: determinacy of conjunctive queries is undecidable$^{a}$ \cite{gogacz2015determinacy}.
+\item \textbf{Sheaves} \cite{robinson2017sheaves} and \textbf{contextuality} \cite{abramsky2011sheaf}. The formal language of ``locally consistent, globally not''; an ``atlas'' with correspondences and preservation is, formally, close to a presheaf with extra structure.
+\item \textbf{Information flow} \cite{barwise1997flow}: distributed systems of classifications joined by channels, that is, a family of representations with mappings.
+\item \textbf{Perspectivism} \cite{giere2006perspectivism,massimi2022perspectival}: the philosophical version of the same claim.
+\item \textbf{New work, 2025--26}: information in structural representations \cite{mann2025quantifying} (after \cite{vigo2011representational}), operations that mathematical theories of concepts support$^{a}$ \cite{shani2026concepts}, contexts and invariance in problem solving$^{a}$ \cite{jakovac2026structural}. The topic is in the air; watch monthly.
+\end{enumerate}
+
+\section{Mathematical foundations}
+\textbf{The central question as worded is ill-posed.} ``More complex than any representational space'' has no content until the admissible maps are fixed: as sets, a line and a cube have equally many points, so something is lost only if order, continuity, distance, computability or reading cost must be kept. The precise form is: \emph{for a class of structures, a class of admissible representations and a class of questions, which families of representations allow which questions to be answered, at what cost?} In this form every field above has an answer of its own.
+
+\par\medskip\noindent\begin{small}\begin{tabularx}{\linewidth}{@{}L{36mm}L{19mm}YY@{}}\toprule
+Concept&Status&What it can carry in the survey&Where metaphor begins\\\midrule
+Sufficiency, Blackwell order&proven&when one observation is at least as good as another for every decision&the order is partial; most representations cannot be ranked\\
+Information decomposition&contested&redundant, unique, synergistic parts&inconsistent for three and more sources$^{a}$ \cite{lyu2025pid}: do not build on it\\
+Determinacy, lossless join, complement&proven&joint sufficiency, minimal families&complements are not unique; undecidable in general\\
+Identifiability, uniqueness of reconstruction&proven, by case&how many projections determine an object&each theorem has its own class of objects; no transfer\\
+Embedding theorems&proven, generic&one observed series may carry the whole state; a counterexample to ``one view is never enough''&needs smoothness, genericity, no noise\\
+Distortion, stress&proven / numerical&what a flat picture must lose&only for metric structure\\
+Order and intrinsic dimension&proven / estimated&one sense of ``complex''&several dimensions exist and disagree\\
+Sheaves, cohomology&proven&gluing, obstruction, degree of inconsistency&needs restriction maps; few representations come with them\\
+Institutions, ologs, semiotic morphisms&proven / framework&translation that keeps satisfaction or structure&people do not read morphisms\\
+Lenses&proven&moving back and forth without loss&two sides; many sides open\\
+Formal concepts, Galois connections&proven&objects and attributes; selection across views&Boolean data\\
+Atlas, chart, manifold&\emph{metaphor}&a name&charts need overlaps and invertible transitions, which representations lack. Do not use the mathematics\\\bottomrule
+\end{tabularx}\end{small}\par\medskip
+
+\noindent No new theorem is needed or wanted in a survey. A useful and modest contribution is a table of \emph{correspondences} (which notions are instances of one another, which only resemble), each with a reference or marked as ours.
+
+\section{Gaps, with their evidence}
+\par\medskip\noindent\begin{small}\begin{tabularx}{\linewidth}{@{}L{52mm}YL{22mm}@{}}\toprule
+Gap&Evidence so far, and what would refute it&Strength\\\midrule
+G1 Joint sufficiency is treated in databases, inverse problems, information theory and sheaf theory without a common survey&no survey in our searches; three targeted searches; OpenAlex queries ``Z'' without relevant hits. Refuted by one such survey, also outside computing&moderate\\
+G2 Formal joint sufficiency has not met evidence on joint comprehension&co-citation below; the meta-analyses code number and kind of representations, not what they determine$^{a}$ (46 studies, 132 effect sizes \cite{rexigel2024more}); to be checked in their coding manuals&moderate\\
+G3 Moving between representations is studied as mapping, as interaction and as translation, apart&separate surveys \cite{stevens2008landscape,dimara2020interaction,ainsworth2006deft}; co-citation between the blocks nearly absent, see below&moderate\\
+G4 Terms are not mapped&one field's review reports no agreement on terms even within itself$^{a}$ \cite{cicchetti2019multiview}&moderate\\
+G5 Negative results are not collected (when more representations hurt)&single lines: split attention \cite{ginns2006integrating,schroeder2018spatial}, expertise reversal \cite{kalyuga2003expertise}, imagery that impedes \cite{knauff2002visual}, switching between views \cite{convertino2003exploring}&moderate\\\bottomrule
+\end{tabularx}\end{small}\par\medskip
+
+\noindent \textbf{Measured: who cites whom together.} For 18 landmark works (chosen by us) the citing works were taken from OpenCitations and intersected (\texttt{data-cocitation-2026-11-25.json}). Nine formal works (databases, information, information flow, reconstruction, sheaves) against seven on visualization, cognition, learning and information seeking: of 63 pairs three have any common citing work, four in all. The seven among themselves: 20 of 21 pairs, 535. The formal ones among different subfields: 5 of 31 pairs, 16. Two blocks, then, and the formal block is itself split. This supports that the literatures are separate. It does \emph{not} show that they share a problem: unrelated fields look the same. Coverage of books and older works is incomplete, and the choice of landmarks matters. In the provisional coding, six of 44 surveys have joint sufficiency as main subject and eleven understanding; none has both.
+
+\noindent \textbf{Not gaps:} a theory of representation; multiple views in visualization; effects of multiple representations on learning; consistency of views; maps as metaphor for information. Evidence \emph{against} the thesis that several representations help belongs in the article: benefits are positive on average and very uneven; a further meta-analysis in mathematics (Educational Psychology Review 38, 2026, seen only as a search result) reports about a quarter of negative effects and must be retrieved.
+
+\section{Three scopes}
+\par\medskip\noindent\begin{small}\begin{tabularx}{\linewidth}{@{}L{20mm}YYY@{}}\toprule
+&\textbf{A focused}&\textbf{B middle (recommended)}&\textbf{C comprehensive}\\\midrule
+Question&When do several views determine the whole?&What do families of representations preserve, what do they jointly determine, what does it cost to move among them, what do people integrate?&RQ1--RQ6 in eight domains\\
+Fields&databases, inverse problems, information theory, sheaves&the same, with visualization, modelling, cognition and learning; information seeking for movement&and cartography, semiotics, epistemology, history\\
+Framing fields&one page&history, maps and philosophy in one section&own sections\\
+Examples&none or one&two: \emph{Don Giovanni}; a map atlas&five\\
+References&140--180&200--240&400 and more\\
+Length&fits&fits with supplement (corpus, coding, search)&a book, or three articles\\
+Novelty&clear, narrow&clear, if G2 holds&diffuse\\
+Main risk&read as a database paper&breadth; authors' competence&desk rejection\\
+Title&\emph{When Views Suffice}&working title, with subtitle&working title\\\bottomrule
+\end{tabularx}\end{small}\par\medskip
+
+\noindent In scope B the four levels of the plan become the four questions, and are tested: if coders cannot assign papers to them reliably, they go. RQ1 shrinks to a section of definitions, RQ6 to the conclusion. At about 25 references per page (estimate), 220 references take nine of the 35 pages, which leaves 26 for text, figures and tables; eight figures and eight tables are too many. Four and five are realistic, the rest goes to the supplement.
+
+\section{Suitability for ACM Computing Surveys}\label{sec:title}
+\textbf{For.} Cross-community surveys exist there and nearby \cite{batini1986comparative,czarnecki2009bx,cockburn2009review}; databases, information theory, visualization and HCI are its core; no AI needed, but a paragraph must place multi-view learning \cite{li2018multiview,yao2023multiview}. \textbf{Against.} Parts of the corpus are philosophy and education; a survey that argues for its authors' theory is suspicious; breadth invites experts who find their own field thin; database theory and cognitive science are not represented among the intended authors.
+
+\textbf{Formal limits} (reported by a search that quoted the official page; the page itself refuses automated access and must be read by an author): long survey 35 pages with references, electronic supplement when justified, short survey 15; over-long manuscripts may be returned without review. Rules for systematic reviews, the policy on writing tools and on fees were not found.
+
+\textbf{Title.} \emph{The Structure of Information} was not found as a title in one web search, but it promises the whole of information theory and data structures, and the subtitle reads like information architecture. A safer form, to be decided after the survey of surveys: \emph{Families of Representations: A Survey of Preservation, Joint Sufficiency, Navigation and Understanding}. For the theoretical paper, \emph{Information Cartography} is the title of Shahaf et al.\ in Communications of the ACM, 2015 \cite{shahaf2015cartography} (metro maps of information), in the same publisher's flagship; and \emph{complementary} has an exact meaning in databases \cite{bancilhon1981update,lechtenboerger2003computation}. Either cite both in the first paragraph and delimit, or choose other words. \emph{Sequence Cartography} is not affected.
+
+\textbf{Alternatives if CSUR declines:} a survey in a visualization journal (scope B with more visualization), a monograph series (scope C). Their rules were not checked.
+
+\section{Recommendation}
+\textbf{Go} for work package 1 with scope B; scope A is the fall-back, scope C a later book. \textbf{No go} for the full plan as one article, for the dimensional wording of the central question, for a new theory inside the survey, and for the mathematics of manifolds.
+
+\par\medskip\noindent\begin{small}\begin{tabularx}{\linewidth}{@{}L{17mm}L{22mm}YY@{}}\toprule
+Gate&by&passes if&otherwise\\\midrule
+G0&15 Jan 2027&guidelines read; editor answers that the subject is welcome&scope A, or another journal\\
+G1&28 Feb 2027&40+ surveys coded by two people; none covers three of four questions in three fields&reposition against that survey, or stop\\
+G2&30 Apr 2027&pilot of 40 papers: $\kappa\ge .6$ \cite{cohen1960kappa} for the four questions; taxonomy after \cite{nickerson2013taxonomy}&other taxonomy; drop the levels\\
+G3&30 Sep 2027&an external database theorist and a cognitive scientist find no serious error in their part&revise before submission\\\bottomrule
+\end{tabularx}\end{small}\par\medskip
+
+\paragraph{Reading order for the first month.} \cite{raggi2022rst,larkin1987diagram,ainsworth2006deft,nash2010views,lechtenboerger2003computation,czarnecki2009bx,robinson2017sheaves,banerjee2025unique,rexigel2024more,streeb2021why,barwise1997flow,frigg2020modelling}.
+
+\bibliographystyle{plainnat}{\footnotesize\setlength{\bibsep}{1.5pt}\bibliography{references}}
+\end{document}

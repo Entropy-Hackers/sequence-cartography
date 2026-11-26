@@ -1,0 +1,811 @@
+{
+ "date": "2026-11-25",
+ "source": "OpenCitations Index v2",
+ "dois": {
+  "db: Bancilhon+ 1981": "10.1145/319628.319634",
+  "db: Halevy 2001": "10.1007/s007780100054",
+  "db: lenses 2007": "10.1145/1232420.1232424",
+  "info: Blackwell 1953": "10.1214/aoms/1177729032",
+  "info: Bertschinger+ 2014": "10.3390/e16042161",
+  "info flow: Barwise+ 1997": "10.1017/cbo9780511895968",
+  "inverse: Takens 1981": "10.1007/bfb0091924",
+  "inverse: Gardner 2006": "10.1017/cbo9781107341029",
+  "sheaf: Abramsky+ 2011": "10.1088/1367-2630/13/11/113036",
+  "vis: Mackinlay 1986": "10.1145/22949.22950",
+  "vis: Baldonado+ 2000": "10.1145/345513.345271",
+  "vis: Roberts 2007": "10.1109/cmv.2007.20",
+  "cogn: Larkin+Simon 1987": "10.1111/j.1551-6708.1987.tb00863.x",
+  "cogn: Zhang+Norman 1994": "10.1207/s15516709cog1801_3",
+  "learn: Ainsworth 2006": "10.1016/j.learninstruc.2006.03.001",
+  "infosci: Bates 1989": "10.1108/eb024320",
+  "model: Finkelstein+ 1994": "10.1109/32.310667",
+  "philos: Suarez 2004": "10.1086/421415"
+ },
+ "citing": {
+  "db: Bancilhon+ 1981": 397,
+  "db: Halevy 2001": 885,
+  "db: lenses 2007": 321,
+  "info: Blackwell 1953": 1127,
+  "info: Bertschinger+ 2014": 260,
+  "info flow: Barwise+ 1997": 431,
+  "inverse: Takens 1981": 6059,
+  "inverse: Gardner 2006": 360,
+  "sheaf: Abramsky+ 2011": 440,
+  "vis: Mackinlay 1986": 1107,
+  "vis: Baldonado+ 2000": 483,
+  "vis: Roberts 2007": 465,
+  "cogn: Larkin+Simon 1987": 2189,
+  "cogn: Zhang+Norman 1994": 704,
+  "learn: Ainsworth 2006": 1179,
+  "infosci: Bates 1989": 1121,
+  "model: Finkelstein+ 1994": 307,
+  "philos: Suarez 2004": 323
+ },
+ "pairs": [
+  [
+   "db: Bancilhon+ 1981",
+   "db: Halevy 2001",
+   7
+  ],
+  [
+   "db: Bancilhon+ 1981",
+   "db: lenses 2007",
+   92
+  ],
+  [
+   "db: Bancilhon+ 1981",
+   "info: Blackwell 1953",
+   0
+  ],
+  [
+   "db: Bancilhon+ 1981",
+   "info: Bertschinger+ 2014",
+   0
+  ],
+  [
+   "db: Bancilhon+ 1981",
+   "info flow: Barwise+ 1997",
+   0
+  ],
+  [
+   "db: Bancilhon+ 1981",
+   "inverse: Takens 1981",
+   0
+  ],
+  [
+   "db: Bancilhon+ 1981",
+   "inverse: Gardner 2006",
+   0
+  ],
+  [
+   "db: Bancilhon+ 1981",
+   "sheaf: Abramsky+ 2011",
+   0
+  ],
+  [
+   "db: Bancilhon+ 1981",
+   "vis: Mackinlay 1986",
+   0
+  ],
+  [
+   "db: Bancilhon+ 1981",
+   "vis: Baldonado+ 2000",
+   0
+  ],
+  [
+   "db: Bancilhon+ 1981",
+   "vis: Roberts 2007",
+   0
+  ],
+  [
+   "db: Bancilhon+ 1981",
+   "cogn: Larkin+Simon 1987",
+   0
+  ],
+  [
+   "db: Bancilhon+ 1981",
+   "cogn: Zhang+Norman 1994",
+   0
+  ],
+  [
+   "db: Bancilhon+ 1981",
+   "learn: Ainsworth 2006",
+   0
+  ],
+  [
+   "db: Bancilhon+ 1981",
+   "infosci: Bates 1989",
+   0
+  ],
+  [
+   "db: Bancilhon+ 1981",
+   "model: Finkelstein+ 1994",
+   1
+  ],
+  [
+   "db: Bancilhon+ 1981",
+   "philos: Suarez 2004",
+   0
+  ],
+  [
+   "db: Halevy 2001",
+   "db: lenses 2007",
+   2
+  ],
+  [
+   "db: Halevy 2001",
+   "info: Blackwell 1953",
+   0
+  ],
+  [
+   "db: Halevy 2001",
+   "info: Bertschinger+ 2014",
+   0
+  ],
+  [
+   "db: Halevy 2001",
+   "info flow: Barwise+ 1997",
+   1
+  ],
+  [
+   "db: Halevy 2001",
+   "inverse: Takens 1981",
+   0
+  ],
+  [
+   "db: Halevy 2001",
+   "inverse: Gardner 2006",
+   0
+  ],
+  [
+   "db: Halevy 2001",
+   "sheaf: Abramsky+ 2011",
+   0
+  ],
+  [
+   "db: Halevy 2001",
+   "vis: Mackinlay 1986",
+   0
+  ],
+  [
+   "db: Halevy 2001",
+   "vis: Baldonado+ 2000",
+   0
+  ],
+  [
+   "db: Halevy 2001",
+   "vis: Roberts 2007",
+   0
+  ],
+  [
+   "db: Halevy 2001",
+   "cogn: Larkin+Simon 1987",
+   0
+  ],
+  [
+   "db: Halevy 2001",
+   "cogn: Zhang+Norman 1994",
+   0
+  ],
+  [
+   "db: Halevy 2001",
+   "learn: Ainsworth 2006",
+   0
+  ],
+  [
+   "db: Halevy 2001",
+   "infosci: Bates 1989",
+   0
+  ],
+  [
+   "db: Halevy 2001",
+   "model: Finkelstein+ 1994",
+   0
+  ],
+  [
+   "db: Halevy 2001",
+   "philos: Suarez 2004",
+   0
+  ],
+  [
+   "db: lenses 2007",
+   "info: Blackwell 1953",
+   0
+  ],
+  [
+   "db: lenses 2007",
+   "info: Bertschinger+ 2014",
+   0
+  ],
+  [
+   "db: lenses 2007",
+   "info flow: Barwise+ 1997",
+   0
+  ],
+  [
+   "db: lenses 2007",
+   "inverse: Takens 1981",
+   0
+  ],
+  [
+   "db: lenses 2007",
+   "inverse: Gardner 2006",
+   0
+  ],
+  [
+   "db: lenses 2007",
+   "sheaf: Abramsky+ 2011",
+   1
+  ],
+  [
+   "db: lenses 2007",
+   "vis: Mackinlay 1986",
+   0
+  ],
+  [
+   "db: lenses 2007",
+   "vis: Baldonado+ 2000",
+   0
+  ],
+  [
+   "db: lenses 2007",
+   "vis: Roberts 2007",
+   0
+  ],
+  [
+   "db: lenses 2007",
+   "cogn: Larkin+Simon 1987",
+   0
+  ],
+  [
+   "db: lenses 2007",
+   "cogn: Zhang+Norman 1994",
+   0
+  ],
+  [
+   "db: lenses 2007",
+   "learn: Ainsworth 2006",
+   0
+  ],
+  [
+   "db: lenses 2007",
+   "infosci: Bates 1989",
+   0
+  ],
+  [
+   "db: lenses 2007",
+   "model: Finkelstein+ 1994",
+   2
+  ],
+  [
+   "db: lenses 2007",
+   "philos: Suarez 2004",
+   0
+  ],
+  [
+   "info: Blackwell 1953",
+   "info: Bertschinger+ 2014",
+   23
+  ],
+  [
+   "info: Blackwell 1953",
+   "info flow: Barwise+ 1997",
+   0
+  ],
+  [
+   "info: Blackwell 1953",
+   "inverse: Takens 1981",
+   0
+  ],
+  [
+   "info: Blackwell 1953",
+   "inverse: Gardner 2006",
+   0
+  ],
+  [
+   "info: Blackwell 1953",
+   "sheaf: Abramsky+ 2011",
+   0
+  ],
+  [
+   "info: Blackwell 1953",
+   "vis: Mackinlay 1986",
+   0
+  ],
+  [
+   "info: Blackwell 1953",
+   "vis: Baldonado+ 2000",
+   0
+  ],
+  [
+   "info: Blackwell 1953",
+   "vis: Roberts 2007",
+   0
+  ],
+  [
+   "info: Blackwell 1953",
+   "cogn: Larkin+Simon 1987",
+   0
+  ],
+  [
+   "info: Blackwell 1953",
+   "cogn: Zhang+Norman 1994",
+   0
+  ],
+  [
+   "info: Blackwell 1953",
+   "learn: Ainsworth 2006",
+   0
+  ],
+  [
+   "info: Blackwell 1953",
+   "infosci: Bates 1989",
+   0
+  ],
+  [
+   "info: Blackwell 1953",
+   "model: Finkelstein+ 1994",
+   0
+  ],
+  [
+   "info: Blackwell 1953",
+   "philos: Suarez 2004",
+   0
+  ],
+  [
+   "info: Bertschinger+ 2014",
+   "info flow: Barwise+ 1997",
+   0
+  ],
+  [
+   "info: Bertschinger+ 2014",
+   "inverse: Takens 1981",
+   5
+  ],
+  [
+   "info: Bertschinger+ 2014",
+   "inverse: Gardner 2006",
+   0
+  ],
+  [
+   "info: Bertschinger+ 2014",
+   "sheaf: Abramsky+ 2011",
+   1
+  ],
+  [
+   "info: Bertschinger+ 2014",
+   "vis: Mackinlay 1986",
+   0
+  ],
+  [
+   "info: Bertschinger+ 2014",
+   "vis: Baldonado+ 2000",
+   0
+  ],
+  [
+   "info: Bertschinger+ 2014",
+   "vis: Roberts 2007",
+   0
+  ],
+  [
+   "info: Bertschinger+ 2014",
+   "cogn: Larkin+Simon 1987",
+   0
+  ],
+  [
+   "info: Bertschinger+ 2014",
+   "cogn: Zhang+Norman 1994",
+   0
+  ],
+  [
+   "info: Bertschinger+ 2014",
+   "learn: Ainsworth 2006",
+   0
+  ],
+  [
+   "info: Bertschinger+ 2014",
+   "infosci: Bates 1989",
+   0
+  ],
+  [
+   "info: Bertschinger+ 2014",
+   "model: Finkelstein+ 1994",
+   0
+  ],
+  [
+   "info: Bertschinger+ 2014",
+   "philos: Suarez 2004",
+   0
+  ],
+  [
+   "info flow: Barwise+ 1997",
+   "inverse: Takens 1981",
+   0
+  ],
+  [
+   "info flow: Barwise+ 1997",
+   "inverse: Gardner 2006",
+   0
+  ],
+  [
+   "info flow: Barwise+ 1997",
+   "sheaf: Abramsky+ 2011",
+   8
+  ],
+  [
+   "info flow: Barwise+ 1997",
+   "vis: Mackinlay 1986",
+   0
+  ],
+  [
+   "info flow: Barwise+ 1997",
+   "vis: Baldonado+ 2000",
+   0
+  ],
+  [
+   "info flow: Barwise+ 1997",
+   "vis: Roberts 2007",
+   0
+  ],
+  [
+   "info flow: Barwise+ 1997",
+   "cogn: Larkin+Simon 1987",
+   2
+  ],
+  [
+   "info flow: Barwise+ 1997",
+   "cogn: Zhang+Norman 1994",
+   0
+  ],
+  [
+   "info flow: Barwise+ 1997",
+   "learn: Ainsworth 2006",
+   0
+  ],
+  [
+   "info flow: Barwise+ 1997",
+   "infosci: Bates 1989",
+   1
+  ],
+  [
+   "info flow: Barwise+ 1997",
+   "model: Finkelstein+ 1994",
+   1
+  ],
+  [
+   "info flow: Barwise+ 1997",
+   "philos: Suarez 2004",
+   0
+  ],
+  [
+   "inverse: Takens 1981",
+   "inverse: Gardner 2006",
+   0
+  ],
+  [
+   "inverse: Takens 1981",
+   "sheaf: Abramsky+ 2011",
+   0
+  ],
+  [
+   "inverse: Takens 1981",
+   "vis: Mackinlay 1986",
+   0
+  ],
+  [
+   "inverse: Takens 1981",
+   "vis: Baldonado+ 2000",
+   0
+  ],
+  [
+   "inverse: Takens 1981",
+   "vis: Roberts 2007",
+   1
+  ],
+  [
+   "inverse: Takens 1981",
+   "cogn: Larkin+Simon 1987",
+   0
+  ],
+  [
+   "inverse: Takens 1981",
+   "cogn: Zhang+Norman 1994",
+   0
+  ],
+  [
+   "inverse: Takens 1981",
+   "learn: Ainsworth 2006",
+   0
+  ],
+  [
+   "inverse: Takens 1981",
+   "infosci: Bates 1989",
+   0
+  ],
+  [
+   "inverse: Takens 1981",
+   "model: Finkelstein+ 1994",
+   0
+  ],
+  [
+   "inverse: Takens 1981",
+   "philos: Suarez 2004",
+   0
+  ],
+  [
+   "inverse: Gardner 2006",
+   "sheaf: Abramsky+ 2011",
+   0
+  ],
+  [
+   "inverse: Gardner 2006",
+   "vis: Mackinlay 1986",
+   0
+  ],
+  [
+   "inverse: Gardner 2006",
+   "vis: Baldonado+ 2000",
+   0
+  ],
+  [
+   "inverse: Gardner 2006",
+   "vis: Roberts 2007",
+   0
+  ],
+  [
+   "inverse: Gardner 2006",
+   "cogn: Larkin+Simon 1987",
+   0
+  ],
+  [
+   "inverse: Gardner 2006",
+   "cogn: Zhang+Norman 1994",
+   0
+  ],
+  [
+   "inverse: Gardner 2006",
+   "learn: Ainsworth 2006",
+   0
+  ],
+  [
+   "inverse: Gardner 2006",
+   "infosci: Bates 1989",
+   0
+  ],
+  [
+   "inverse: Gardner 2006",
+   "model: Finkelstein+ 1994",
+   0
+  ],
+  [
+   "inverse: Gardner 2006",
+   "philos: Suarez 2004",
+   0
+  ],
+  [
+   "sheaf: Abramsky+ 2011",
+   "vis: Mackinlay 1986",
+   0
+  ],
+  [
+   "sheaf: Abramsky+ 2011",
+   "vis: Baldonado+ 2000",
+   0
+  ],
+  [
+   "sheaf: Abramsky+ 2011",
+   "vis: Roberts 2007",
+   0
+  ],
+  [
+   "sheaf: Abramsky+ 2011",
+   "cogn: Larkin+Simon 1987",
+   0
+  ],
+  [
+   "sheaf: Abramsky+ 2011",
+   "cogn: Zhang+Norman 1994",
+   0
+  ],
+  [
+   "sheaf: Abramsky+ 2011",
+   "learn: Ainsworth 2006",
+   0
+  ],
+  [
+   "sheaf: Abramsky+ 2011",
+   "infosci: Bates 1989",
+   0
+  ],
+  [
+   "sheaf: Abramsky+ 2011",
+   "model: Finkelstein+ 1994",
+   0
+  ],
+  [
+   "sheaf: Abramsky+ 2011",
+   "philos: Suarez 2004",
+   0
+  ],
+  [
+   "vis: Mackinlay 1986",
+   "vis: Baldonado+ 2000",
+   26
+  ],
+  [
+   "vis: Mackinlay 1986",
+   "vis: Roberts 2007",
+   21
+  ],
+  [
+   "vis: Mackinlay 1986",
+   "cogn: Larkin+Simon 1987",
+   31
+  ],
+  [
+   "vis: Mackinlay 1986",
+   "cogn: Zhang+Norman 1994",
+   12
+  ],
+  [
+   "vis: Mackinlay 1986",
+   "learn: Ainsworth 2006",
+   2
+  ],
+  [
+   "vis: Mackinlay 1986",
+   "infosci: Bates 1989",
+   2
+  ],
+  [
+   "vis: Mackinlay 1986",
+   "model: Finkelstein+ 1994",
+   0
+  ],
+  [
+   "vis: Mackinlay 1986",
+   "philos: Suarez 2004",
+   0
+  ],
+  [
+   "vis: Baldonado+ 2000",
+   "vis: Roberts 2007",
+   99
+  ],
+  [
+   "vis: Baldonado+ 2000",
+   "cogn: Larkin+Simon 1987",
+   4
+  ],
+  [
+   "vis: Baldonado+ 2000",
+   "cogn: Zhang+Norman 1994",
+   4
+  ],
+  [
+   "vis: Baldonado+ 2000",
+   "learn: Ainsworth 2006",
+   5
+  ],
+  [
+   "vis: Baldonado+ 2000",
+   "infosci: Bates 1989",
+   6
+  ],
+  [
+   "vis: Baldonado+ 2000",
+   "model: Finkelstein+ 1994",
+   0
+  ],
+  [
+   "vis: Baldonado+ 2000",
+   "philos: Suarez 2004",
+   0
+  ],
+  [
+   "vis: Roberts 2007",
+   "cogn: Larkin+Simon 1987",
+   3
+  ],
+  [
+   "vis: Roberts 2007",
+   "cogn: Zhang+Norman 1994",
+   4
+  ],
+  [
+   "vis: Roberts 2007",
+   "learn: Ainsworth 2006",
+   5
+  ],
+  [
+   "vis: Roberts 2007",
+   "infosci: Bates 1989",
+   1
+  ],
+  [
+   "vis: Roberts 2007",
+   "model: Finkelstein+ 1994",
+   0
+  ],
+  [
+   "vis: Roberts 2007",
+   "philos: Suarez 2004",
+   0
+  ],
+  [
+   "cogn: Larkin+Simon 1987",
+   "cogn: Zhang+Norman 1994",
+   163
+  ],
+  [
+   "cogn: Larkin+Simon 1987",
+   "learn: Ainsworth 2006",
+   111
+  ],
+  [
+   "cogn: Larkin+Simon 1987",
+   "infosci: Bates 1989",
+   3
+  ],
+  [
+   "cogn: Larkin+Simon 1987",
+   "model: Finkelstein+ 1994",
+   2
+  ],
+  [
+   "cogn: Larkin+Simon 1987",
+   "philos: Suarez 2004",
+   4
+  ],
+  [
+   "cogn: Zhang+Norman 1994",
+   "learn: Ainsworth 2006",
+   31
+  ],
+  [
+   "cogn: Zhang+Norman 1994",
+   "infosci: Bates 1989",
+   2
+  ],
+  [
+   "cogn: Zhang+Norman 1994",
+   "model: Finkelstein+ 1994",
+   0
+  ],
+  [
+   "cogn: Zhang+Norman 1994",
+   "philos: Suarez 2004",
+   0
+  ],
+  [
+   "learn: Ainsworth 2006",
+   "infosci: Bates 1989",
+   0
+  ],
+  [
+   "learn: Ainsworth 2006",
+   "model: Finkelstein+ 1994",
+   0
+  ],
+  [
+   "learn: Ainsworth 2006",
+   "philos: Suarez 2004",
+   1
+  ],
+  [
+   "infosci: Bates 1989",
+   "model: Finkelstein+ 1994",
+   0
+  ],
+  [
+   "infosci: Bates 1989",
+   "philos: Suarez 2004",
+   0
+  ],
+  [
+   "model: Finkelstein+ 1994",
+   "philos: Suarez 2004",
+   0
+  ]
+ ]
+}

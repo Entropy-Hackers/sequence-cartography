@@ -1,3 +1,14 @@
+# Programme and working titles (set on 25 November 2026)
+
+| Publication | Working title | State |
+|---|---|---|
+| ACM Computing Surveys | *The Structure of Information: Representation, Navigation and Understanding* | foundation in `../../csur-survey/`; title and scope decided after the survey of surveys |
+| Theoretical paper | *Information Cartography: A Mathematical Theory of Complementary Representations* | not begun. Two collisions to settle: *Information Cartography* is the title of Shahaf et al., CACM 2015; *complement* has an exact meaning in database theory |
+| Computational framework | *Sequence Cartography* | foundation manuscript `../main.pdf` |
+| InfVis, Rome 2027 | *Sequence Cartography: Mapping Complex Sequential Structures* | draft `../conference-iv2027/`, with examples from all kinds of material to set it apart from Movie Maps |
+
+The survey is the basis, Information Cartography a possible theoretical synthesis, Sequence Cartography its specialization. The survey must not argue for the theory.
+
 # Journal selection and submission strategy
 
 Looked up on 25 November 2026. "Official" = publisher's page as returned by the search; everything else is marked.

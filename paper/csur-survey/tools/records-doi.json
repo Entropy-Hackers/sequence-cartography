@@ -1,0 +1,2319 @@
+{
+ "kohlas2003algebras": {
+  "ok": true,
+  "item": {
+   "DOI": "10.1007/978-1-4471-0009-6",
+   "type": "book",
+   "title": [
+    "Information Algebras"
+   ],
+   "subtitle": [],
+   "author": [
+    {
+     "given": "Jürg",
+     "family": "Kohlas",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [],
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2003
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2003
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Springer London"
+  }
+ },
+ "pawlak1982rough": {
+  "ok": true,
+  "item": {
+   "DOI": "10.1007/bf01001956",
+   "type": "journal-article",
+   "title": [
+    "Rough sets"
+   ],
+   "subtitle": [],
+   "author": [
+    {
+     "given": "Zdzis?aw",
+     "family": "Pawlak",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "International Journal of Computer &amp; Information Sciences"
+   ],
+   "volume": "11",
+   "issue": "5",
+   "page": "341-356",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1982,
+      10
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1982,
+      10
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Springer Science and Business Media LLC"
+  }
+ },
+ "engl1996regularization": {
+  "ok": true,
+  "item": {
+   "DOI": "10.1007/978-94-009-1740-8",
+   "type": "book",
+   "title": [
+    "Regularization of Inverse Problems"
+   ],
+   "subtitle": [],
+   "author": [
+    {
+     "given": "Heinz W.",
+     "family": "Engl",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Martin",
+     "family": "Hanke",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Andreas",
+     "family": "Neubauer",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [],
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1996
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1996
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Springer Netherlands"
+  }
+ },
+ "purchase2008theoretical": {
+  "ok": true,
+  "item": {
+   "DOI": "10.1007/978-3-540-70956-5_3",
+   "type": "book-chapter",
+   "title": [
+    "Theoretical Foundations of Information Visualization"
+   ],
+   "subtitle": [],
+   "author": [
+    {
+     "given": "Helen C.",
+     "family": "Purchase",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Natalia",
+     "family": "Andrienko",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "T. J.",
+     "family": "Jankun-Kelly",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Matthew",
+     "family": "Ward",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Lecture Notes in Computer Science",
+    "Information Visualization"
+   ],
+   "volume": null,
+   "issue": null,
+   "page": "46-64",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      null
+     ]
+    ]
+   },
+   "published-print": null,
+   "published-online": null,
+   "publisher": "Springer Berlin Heidelberg"
+  }
+ },
+ "mayer2009multimedia": {
+  "ok": true,
+  "item": {
+   "DOI": "10.1017/cbo9780511811678",
+   "type": "monograph",
+   "title": [
+    "Multimedia Learning"
+   ],
+   "subtitle": [],
+   "author": [
+    {
+     "given": "Richard E.",
+     "family": "Mayer",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [],
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2009,
+      1,
+      12
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2009,
+      1,
+      12
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2012,
+      6,
+      5
+     ]
+    ]
+   },
+   "publisher": "Cambridge University Press"
+  }
+ },
+ "dodge2001mapping": {
+  "ok": true,
+  "item": {
+   "DOI": "10.4324/9780203165270",
+   "type": "book",
+   "title": [
+    "Mapping Cyberspace"
+   ],
+   "subtitle": [],
+   "author": [
+    {
+     "given": "Martin",
+     "family": "Dodge",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Rob",
+     "family": "Kitchin",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [],
+   "volume": null,
+   "issue": null,
+   "page": null,
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2003,
+      9,
+      2
+     ]
+    ]
+   },
+   "published-print": null,
+   "published-online": {
+    "date-parts": [
+     [
+      2003,
+      9,
+      2
+     ]
+    ]
+   },
+   "publisher": "Routledge"
+  }
+ },
+ "boerner2003visualizing": {
+  "ok": true,
+  "item": {
+   "DOI": "10.1002/aris.1440370106",
+   "type": "journal-article",
+   "title": [
+    "Visualizing knowledge domains"
+   ],
+   "subtitle": [],
+   "author": [
+    {
+     "given": "Katy",
+     "family": "Börner",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Chaomei",
+     "family": "Chen",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Kevin W.",
+     "family": "Boyack",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Annual Review of Information Science and Technology"
+   ],
+   "volume": "37",
+   "issue": "1",
+   "page": "179-255",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2003,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2003,
+      1
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2005,
+      1,
+      31
+     ]
+    ]
+   },
+   "publisher": "Wiley"
+  }
+ },
+ "hull1986capacity": {
+  "ok": true,
+  "item": {
+   "DOI": "10.1137/0215061",
+   "type": "journal-article",
+   "title": [
+    "Relative Information Capacity of Simple Relational Database Schemata"
+   ],
+   "subtitle": [],
+   "author": [
+    {
+     "given": "Richard",
+     "family": "Hull",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "SIAM Journal on Computing"
+   ],
+   "volume": "15",
+   "issue": "3",
+   "page": "856-886",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1986,
+      8
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1986,
+      8
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2006,
+      7,
+      31
+     ]
+    ]
+   },
+   "publisher": "Society for Industrial & Applied Mathematics (SIAM)"
+  }
+ },
+ "gacs2001algorithmic": {
+  "ok": true,
+  "item": {
+   "DOI": "10.1109/18.945257",
+   "type": "journal-article",
+   "title": [
+    "Algorithmic statistics"
+   ],
+   "subtitle": [],
+   "author": [
+    {
+     "given": "P.",
+     "family": "Gacs",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "J.T.",
+     "family": "Tromp",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "P.M.B.",
+     "family": "Vitanyi",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "IEEE Transactions on Information Theory"
+   ],
+   "volume": "47",
+   "issue": "6",
+   "page": "2443-2463",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2001
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2001
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+  }
+ },
+ "convertino2003exploring": {
+  "ok": true,
+  "item": {
+   "DOI": "10.1109/cmv.2003.1215003",
+   "type": "proceedings-article",
+   "title": [
+    "Exploring context switching and cognition in dual-view coordinated visualizations"
+   ],
+   "subtitle": [],
+   "author": [
+    {
+     "given": "G.",
+     "family": "Convertino",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "J.",
+     "family": "Chen",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "B.",
+     "family": "Yost",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Y.-S.",
+     "family": "Ryu",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "C.",
+     "family": "North",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Proceedings International Conference on Coordinated and Multiple Views in Exploratory Visualization - CMV 2003 -"
+   ],
+   "volume": null,
+   "issue": null,
+   "page": "55-62",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      null
+     ]
+    ]
+   },
+   "published-print": null,
+   "published-online": null,
+   "publisher": "IEEE"
+  }
+ },
+ "opfermann2017more": {
+  "ok": true,
+  "item": {
+   "DOI": "10.1007/978-3-319-58914-5_1",
+   "type": "book-chapter",
+   "title": [
+    "Multiple Representations in Physics and Science Education – Why Should We Use Them?"
+   ],
+   "subtitle": [],
+   "author": [
+    {
+     "given": "Maria",
+     "family": "Opfermann",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Annett",
+     "family": "Schmeck",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Hans E.",
+     "family": "Fischer",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Models and Modeling in Science Education",
+    "Multiple Representations in Physics Education"
+   ],
+   "volume": null,
+   "issue": null,
+   "page": "1-22",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2017
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2017
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2017,
+      7,
+      26
+     ]
+    ]
+   },
+   "publisher": "Springer International Publishing"
+  }
+ },
+ "kolchinsky2025unique": {
+  "ok": true,
+  "item": {
+   "DOI": "10.3390/e27010029",
+   "type": "journal-article",
+   "title": [
+    "Unique Information Through the Lens of Channel Ordering: An Introduction and Review"
+   ],
+   "subtitle": [],
+   "author": [
+    {
+     "given": "Pradeep Kr.",
+     "family": "Banerjee",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Institute for Data Science Foundations, Blohmstraße 15, 21079 Hamburg, Germany"
+      }
+     ],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Entropy"
+   ],
+   "volume": "27",
+   "issue": "1",
+   "page": "29",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2025,
+      1,
+      1
+     ]
+    ]
+   },
+   "published-print": null,
+   "published-online": {
+    "date-parts": [
+     [
+      2025,
+      1,
+      1
+     ]
+    ]
+   },
+   "publisher": "MDPI AG"
+  }
+ },
+ "fabrikant2001formalizing": {
+  "ok": true,
+  "item": {
+   "DOI": "10.1111/0004-5608.00242",
+   "type": "journal-article",
+   "title": [
+    "Formalizing Semantic Spaces For Information Access"
+   ],
+   "subtitle": [],
+   "author": [
+    {
+     "given": "Sara Irina",
+     "family": "Fabrikant",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    },
+    {
+     "given": "Barbara P.",
+     "family": "Buttenfield",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "role": "author",
+       "vocabulary": "crossref"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Annals of the Association of American Geographers"
+   ],
+   "volume": "91",
+   "issue": "2",
+   "page": "263-280",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2001,
+      6
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2001,
+      6
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Informa UK Limited"
+  }
+ },
+ "sok2026insight": {
+  "ok": true,
+  "item": {
+   "DOI": "10.1145/3788869",
+   "type": "journal-article",
+   "title": [
+    "Systemization of Knowledge (SoK): Visualization Insight -- Two Decades of Research, Practice, and Future Directions"
+   ],
+   "subtitle": [],
+   "author": [
+    {
+     "ORCID": "https://orcid.org/0000-0003-2055-4468",
+     "authenticated-orcid": false,
+     "given": "Chen",
+     "family": "He",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Department of Computer Science, University of Helsinki",
+       "place": [
+        "Helsinki, Finland"
+       ]
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0001-5805-5301",
+     "authenticated-orcid": false,
+     "given": "Niklas",
+     "family": "Elmqvist",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Department of Computer Science, Aarhus University",
+       "place": [
+        "Aarhus, Denmark"
+       ]
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0003-4035-5271",
+     "authenticated-orcid": false,
+     "given": "Andrea",
+     "family": "Bellucci",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Department of Computer Science, Universidad Carlos III de Madrid",
+       "place": [
+        "Leganés, Spain"
+       ]
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0009-0004-1974-6643",
+     "authenticated-orcid": false,
+     "given": "Mahdi",
+     "family": "Munshi",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "University of Helsinki",
+       "place": [
+        "Helsinki, Finland"
+       ]
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-9185-7928",
+     "authenticated-orcid": false,
+     "given": "Giulio",
+     "family": "Jacucci",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Department of Computer Science, University of Helsinki",
+       "place": [
+        "Helsinki, Finland"
+       ]
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "ACM Computing Surveys"
+   ],
+   "volume": "58",
+   "issue": "9",
+   "page": "1-37",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2026,
+      2,
+      11
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2026,
+      7,
+      31
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2026,
+      2,
+      11
+     ]
+    ]
+   },
+   "publisher": "Association for Computing Machinery (ACM)"
+  }
+ },
+ "camastra2015benchmark": {
+  "ok": true,
+  "item": {
+   "DOI": "10.1155/2015/759567",
+   "type": "journal-article",
+   "title": [
+    "Intrinsic Dimension Estimation: Relevant Techniques and a Benchmark Framework"
+   ],
+   "subtitle": [],
+   "author": [
+    {
+     "given": "P.",
+     "family": "Campadelli",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Dipartimento di Informatica, Università degli Studi di Milano, Via Comelico 39, 20135 Milano, Italy"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "E.",
+     "family": "Casiraghi",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Dipartimento di Informatica, Università degli Studi di Milano, Via Comelico 39, 20135 Milano, Italy"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "C.",
+     "family": "Ceruti",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Dipartimento di Informatica, Università degli Studi di Milano, Via Comelico 39, 20135 Milano, Italy"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "A.",
+     "family": "Rozza",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Research Group, Hyera Software, Via Mattei 2, Coccaglio, 25030 Brescia, Italy"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Mathematical Problems in Engineering"
+   ],
+   "volume": "2015",
+   "issue": null,
+   "page": "1-21",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2015
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2015
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Hindawi Limited"
+  }
+ },
+ "miller1993capacity": {
+  "ok": true,
+  "item": {
+   "DOI": "10.1145/170035.170041",
+   "type": "proceedings-article",
+   "title": [
+    "The 007 Benchmark"
+   ],
+   "subtitle": [],
+   "author": [
+    {
+     "given": "Michael J.",
+     "family": "Carey",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Computer Sciences Department, University of Wisconsin-Madison"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "David J.",
+     "family": "DeWitt",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Computer Sciences Department, University of Wisconsin-Madison"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Jeffrey F.",
+     "family": "Naughton",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Computer Sciences Department, University of Wisconsin-Madison"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Proceedings of the 1993 ACM SIGMOD international conference on Management of data"
+   ],
+   "volume": null,
+   "issue": null,
+   "page": "12-21",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1993,
+      6
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1993,
+      6
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      1993,
+      6
+     ]
+    ]
+   },
+   "publisher": "ACM"
+  }
+ },
+ "kuhn2012core": {
+  "ok": true,
+  "item": {
+   "DOI": "10.1080/13658816.2012.722637",
+   "type": "journal-article",
+   "title": [
+    "Core concepts of spatial information for transdisciplinary research"
+   ],
+   "subtitle": [],
+   "author": [
+    {
+     "given": "Werner",
+     "family": "Kuhn",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "International Journal of Geographical Information Science"
+   ],
+   "volume": "26",
+   "issue": "12",
+   "page": "2267-2276",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2012,
+      12
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2012,
+      12
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Informa UK Limited"
+  }
+ },
+ "hentschel2026": {
+  "ok": true,
+  "item": {
+   "DOI": "10.5334/tismir.296",
+   "type": "journal-article",
+   "title": [
+    "Time to Align! Modelling Musical Timelines for Music Information Retrieval and Digital Musicology"
+   ],
+   "subtitle": [],
+   "author": [
+    {
+     "ORCID": "https://orcid.org/0000-0002-1986-9545",
+     "authenticated-orcid": false,
+     "given": "Johannes",
+     "family": "Hentschel",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0009-0006-2807-592X",
+     "authenticated-orcid": false,
+     "given": "Axel",
+     "family": "Berndt",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0001-5770-7005",
+     "authenticated-orcid": false,
+     "given": "Carlos",
+     "family": "Cancino-Chacón",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-6098-481X",
+     "authenticated-orcid": false,
+     "given": "Simon",
+     "family": "Dixon",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0009-0003-9839-473X",
+     "authenticated-orcid": false,
+     "given": "Anne",
+     "family": "Foo",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0003-0722-3074",
+     "authenticated-orcid": false,
+     "given": "Mark",
+     "family": "Gotham",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0009-0006-8057-3993",
+     "authenticated-orcid": false,
+     "given": "Patricia",
+     "family": "Hu",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0009-0009-0236-408X",
+     "authenticated-orcid": false,
+     "given": "Maik",
+     "family": "Köster",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-9965-042X",
+     "authenticated-orcid": false,
+     "given": "Felipe D.",
+     "family": "Martins",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0001-8437-4517",
+     "authenticated-orcid": false,
+     "given": "Davide A.",
+     "family": "Mauro",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0001-6062-7524",
+     "authenticated-orcid": false,
+     "given": "Meinard",
+     "family": "Müller",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0003-1990-052X",
+     "authenticated-orcid": false,
+     "given": "Markus",
+     "family": "Neuwirth",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-6064-7696",
+     "authenticated-orcid": false,
+     "given": "Alexander",
+     "family": "Pacha",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-1668-6540",
+     "authenticated-orcid": false,
+     "given": "Kevin R.",
+     "family": "Page",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0009-0000-8328-291X",
+     "authenticated-orcid": false,
+     "given": "Silvan",
+     "family": "Peter",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0003-0913-0429",
+     "authenticated-orcid": false,
+     "given": "Egor",
+     "family": "Polyakov",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-9525-4331",
+     "authenticated-orcid": false,
+     "given": "Laurent",
+     "family": "Pugin",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0003-1502-1528",
+     "authenticated-orcid": false,
+     "given": "David M.",
+     "family": "Weigl",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0003-2143-4679",
+     "authenticated-orcid": false,
+     "given": "Christof",
+     "family": "Weiß",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0003-3531-1282",
+     "authenticated-orcid": false,
+     "given": "Gerhard",
+     "family": "Widmer",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Transactions of the International Society for Music Information Retrieval"
+   ],
+   "volume": "9",
+   "issue": "1",
+   "page": "384-404",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2026
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2026,
+      7,
+      23
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Ubiquity Press, Ltd."
+  }
+ },
+ "jamnik2021": {
+  "ok": true,
+  "item": {
+   "DOI": "10.1093/oso/9780198862536.003.0018",
+   "type": "book-chapter",
+   "title": [
+    "Endowing Machines with the Expert Human Ability to Select Representations: Why and How"
+   ],
+   "subtitle": [],
+   "author": [
+    {
+     "given": "Mateja",
+     "family": "Jamnik",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Peter",
+     "family": "Cheng",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Human-Like Machine Intelligence"
+   ],
+   "volume": null,
+   "issue": null,
+   "page": "355-378",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2021,
+      7,
+      13
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2021,
+      7,
+      13
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2021,
+      8,
+      19
+     ]
+    ]
+   },
+   "publisher": "Oxford University Press"
+  }
+ },
+ "guo2022survey": {
+  "ok": true,
+  "item": {
+   "DOI": "10.1109/tvcg.2021.3100413",
+   "type": "journal-article",
+   "title": [
+    "Survey on Visual Analysis of Event Sequence Data"
+   ],
+   "subtitle": [],
+   "author": [
+    {
+     "given": "Yi",
+     "family": "Guo",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Intelligent Big Data Visualization Lab, Tongji University, Shanghai, China"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0001-5355-8399",
+     "authenticated-orcid": false,
+     "given": "Shunan",
+     "family": "Guo",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Intelligent Big Data Visualization Lab, Tongji University, Shanghai, China"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Zhuochen",
+     "family": "Jin",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Intelligent Big Data Visualization Lab, Tongji University, Shanghai, China"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0001-6435-0497",
+     "authenticated-orcid": false,
+     "given": "Smiti",
+     "family": "Kaul",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Visual Analysis and Communication Lab, University of North Carolina at Chapel Hill, Chapel Hill, NC, USA"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-6424-7374",
+     "authenticated-orcid": false,
+     "given": "David",
+     "family": "Gotz",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Visual Analysis and Communication Lab, University of North Carolina at Chapel Hill, Chapel Hill, NC, USA"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0003-1316-7515",
+     "authenticated-orcid": false,
+     "given": "Nan",
+     "family": "Cao",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Intelligent Big Data Visualization Lab, Tongji University, Shanghai, China"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "IEEE Transactions on Visualization and Computer Graphics"
+   ],
+   "volume": "28",
+   "issue": "12",
+   "page": "5091-5112",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2022,
+      12,
+      1
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2022,
+      12,
+      1
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Institute of Electrical and Electronics Engineers (IEEE)"
+  }
+ },
+ "elmasri1986batini": {
+  "ok": true,
+  "item": {
+   "DOI": "10.1145/27633.27634",
+   "type": "journal-article",
+   "title": [
+    "A comparative analysis of methodologies for database schema integration"
+   ],
+   "subtitle": [],
+   "author": [
+    {
+     "given": "C.",
+     "family": "Batini",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "Univ. of Rome, Rome, Italy"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "M.",
+     "family": "Lenzerini",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Univ. of Rome, Rome, Italy"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "S. B.",
+     "family": "Navathe",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Univ. of Florida, Gainesville, FL"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "ACM Computing Surveys"
+   ],
+   "volume": "18",
+   "issue": "4",
+   "page": "323-364",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      1986,
+      12,
+      11
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1986,
+      12,
+      11
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      1986,
+      12,
+      11
+     ]
+    ]
+   },
+   "publisher": "Association for Computing Machinery (ACM)"
+  }
+ },
+ "hogan2021kg": {
+  "ok": true,
+  "item": {
+   "DOI": "10.1145/3447772",
+   "type": "journal-article",
+   "title": [
+    "Knowledge Graphs"
+   ],
+   "subtitle": [],
+   "author": [
+    {
+     "ORCID": "https://orcid.org/0000-0001-9482-1982",
+     "authenticated-orcid": false,
+     "given": "Aidan",
+     "family": "Hogan",
+     "sequence": "first",
+     "affiliation": [
+      {
+       "name": "DCC, Universidad de Chile; IMFD, Chile"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Eva",
+     "family": "Blomqvist",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Linköping University, Sweden"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Michael",
+     "family": "Cochez",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Vrije Universiteit and Discovery Lab, Elsevier, The Netherlands"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Claudia",
+     "family": "D’amato",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "University of Bari, Italy"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Gerard De",
+     "family": "Melo",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Rutgers University, USA"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "ORCID": "https://orcid.org/0000-0002-4559-6544",
+     "authenticated-orcid": false,
+     "given": "Claudio",
+     "family": "Gutierrez",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "DCC, Universidad de Chile; IMFD, Chile"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Sabrina",
+     "family": "Kirrane",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "WU Vienna, Austria"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "José Emilio Labra",
+     "family": "Gayo",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Universidad de Oviedo, Spain"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Roberto",
+     "family": "Navigli",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Sapienza University of Rome, Italy"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Sebastian",
+     "family": "Neumaier",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "WU Vienna, Austria"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Axel-Cyrille Ngonga",
+     "family": "Ngomo",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "DICE, Universität Paderborn, Germany"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Axel",
+     "family": "Polleres",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "WU Vienna, Austria"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Sabbir M.",
+     "family": "Rashid",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Tetherless World Constellation, Rensselaer Polytechnic Institute, USA"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Anisa",
+     "family": "Rula",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "University of Milano–Bicocca, Italy and University of Bonn, Germany"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Lukas",
+     "family": "Schmelzeisen",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Universität Stuttgart, Germany"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Juan",
+     "family": "Sequeda",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "data.world, USA"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Steffen",
+     "family": "Staab",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "Universität Stuttgart, Germany and University of Southampton, UK"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "Antoine",
+     "family": "Zimmermann",
+     "sequence": "additional",
+     "affiliation": [
+      {
+       "name": "École des mines de Saint-Étienne, France"
+      }
+     ],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "ACM Computing Surveys"
+   ],
+   "volume": "54",
+   "issue": "4",
+   "page": "1-37",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2021,
+      7,
+      2
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2022,
+      5,
+      31
+     ]
+    ]
+   },
+   "published-online": {
+    "date-parts": [
+     [
+      2021,
+      7,
+      2
+     ]
+    ]
+   },
+   "publisher": "Association for Computing Machinery (ACM)"
+  }
+ },
+ "knauff2002visual": {
+  "ok": true,
+  "item": {
+   "DOI": "10.3758/bf03194937",
+   "type": "journal-article",
+   "title": [
+    "Visual imagery can impede reasoning"
+   ],
+   "subtitle": [],
+   "author": [
+    {
+     "given": "Markus",
+     "family": "Knauff",
+     "sequence": "first",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    },
+    {
+     "given": "P. N.",
+     "family": "Johnson-Laird",
+     "sequence": "additional",
+     "affiliation": [],
+     "role": [
+      {
+       "vocabulary": "crossref",
+       "role": "author"
+      }
+     ]
+    }
+   ],
+   "editor": null,
+   "container-title": [
+    "Memory &amp; Cognition"
+   ],
+   "volume": "30",
+   "issue": "3",
+   "page": "363-371",
+   "article-number": null,
+   "issued": {
+    "date-parts": [
+     [
+      2002,
+      4
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2002,
+      4
+     ]
+    ]
+   },
+   "published-online": null,
+   "publisher": "Springer Science and Business Media LLC"
+  }
+ }
+}
