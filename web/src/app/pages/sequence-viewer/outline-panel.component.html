@@ -25,10 +25,11 @@
   @if (rows().length) {
     <ol class="toc">
       @for (row of rows(); track row.section.tag_id; let i = $index) {
+        @let at = row.index;
         <li
           class="toc-row"
-          [class.active]="i === activeIndex()"
-          [class.in-chain]="isInActiveChain(i)"
+          [class.active]="at === activeIndex()"
+          [class.in-chain]="isInActiveChain(at)"
           [style.padding-left.px]="8 + row.depth * 14"
         >
           <button type="button" class="toc-open" [title]="label(row.section)" (click)="openSection.emit(row.section)">
