@@ -39,6 +39,18 @@ export function spiralPoint(t: number, outwards = 0, g: SpiralGeometry = ROLL_GE
   return { x: c + r * Math.sin(a), y: c - r * Math.cos(a) };
 }
 
+/** What the track covers, its band included: the spiral is a little higher
+ * than wide and lies off the middle, so it is shown fitted into a square --
+ * then it looks round (the user found it oval, 2026-11-26). */
+export function spiralBox(g: SpiralGeometry = ROLL_GEOMETRY): { x: number; y: number; width: number; height: number } {
+  let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
+  for (let i = 0; i <= 4000; i++) {
+    const p = spiralPoint(i / 4000, g.band / 2, g);
+    [x0, x1, y0, y1] = [Math.min(x0, p.x), Math.max(x1, p.x), Math.min(y0, p.y), Math.max(y1, p.y)];
+  }
+  return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+}
+
 /** The track's length in the geometry's units. */
 export function spiralLength(g: SpiralGeometry = ROLL_GEOMETRY): number {
   return Math.PI * g.turns * (g.outerRadius + g.innerRadius);

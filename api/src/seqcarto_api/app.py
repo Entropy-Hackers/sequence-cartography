@@ -8,6 +8,7 @@ from flask import Flask
 from .blueprints.analysis import bp as analysis_bp
 from .blueprints.auth import bp as auth_bp
 from .blueprints.events import bp as events_bp
+from .blueprints.kinds import bp as kinds_bp
 from .blueprints.projects import bp as projects_bp
 from .blueprints.sequences import bp as sequences_bp
 from .blueprints.sources import bp as sources_bp
@@ -36,6 +37,7 @@ def create_app(database_url: str | None = None) -> Flask:
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(projects_bp)
+    app.register_blueprint(kinds_bp)
     app.register_blueprint(sources_bp)
     app.register_blueprint(analysis_bp)
     app.register_blueprint(sequences_bp)

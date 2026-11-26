@@ -100,3 +100,56 @@ def test_add_member_rejects_unknown_email(client):
         headers=auth_headers(owner_token),
     )
     assert resp.status_code == 404
+
+
+def test_a_project_holds_one_kind_of_sequences(client):
+    token, _ = register_and_login(client)
+    headers = auth_headers(token)
+    assert client.post("/api/projects", json={"name": "Filme"}, headers=headers).get_json()["kind"] == "movie"
+    music = client.post("/api/projects", json={"name": "Music", "kind": "music"}, headers=headers).get_json()
+    assert music["kind"] == "music"
+    assert client.post("/api/projects", json={"name": "?", "kind": "weather"}, headers=headers).status_code == 400
+    assert client.post("/api/projects", json={"name": "?", "kind": ["music"]}, headers=headers).status_code == 400
+    assert [p["kind"] for p in client.get("/api/projects", headers=headers).get_json()] == ["movie", "music"]
+    assert client.get(f"/api/projects/{music['id']}", headers=headers).get_json()["kind"] == "music"
+
+
+def test_a_project_brings_the_spirals_of_its_newest_raw_sequences(app, client):
+    import uuid
+    from datetime import datetime, timedelta, timezone
+
+    from sqlalchemy.orm import Session
+
+    from seqcarto_api.models import DerivativeKind, SourceAsset, SourceDerivative, SourceProfile, SourceStatus
+
+    token, _ = register_and_login(client)
+    headers = auth_headers(token)
+    project_id = client.post("/api/projects", json={"name": "Filme"}, headers=headers).get_json()["id"]
+    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    ids = []
+    with Session(app.extensions["db_engine"]) as session:
+        for i in range(6):
+            source = SourceAsset(project_id=uuid.UUID(project_id), profile=SourceProfile.VIDEO, status=SourceStatus.READY, original_filename=f"{i}.mp4", storage_key=f"k{i}", checksum="c")
+            source.created_at = start + timedelta(days=i)
+            session.add(source)
+            session.flush()
+            ids.append(str(source.id))
+            for old in (True, False):
+                icon = SourceDerivative(source_id=source.id, kind=DerivativeKind.ICON, storage_key=f"i{i}{old}", extra={"old": old})
+                icon.created_at = start + timedelta(days=i, hours=0 if old else 1)
+                session.add(icon)
+        session.commit()
+    listed = client.get("/api/projects", headers=headers).get_json()[0]["previews"]
+    assert [p["source_id"] for p in listed] == ids[:1:-1]
+    assert not any(p["extra"]["old"] for p in listed)
+    assert client.get(f"/api/projects/{project_id}", headers=headers).get_json()["previews"] == listed
+
+
+def test_the_kinds_are_one_list(client):
+    from seqcarto_core.kinds import IDS
+
+    token, _ = register_and_login(client)
+    assert client.get("/api/kinds").status_code == 401
+    kinds = client.get("/api/kinds", headers=auth_headers(token)).get_json()
+    assert [k["id"] for k in kinds] == list(IDS)
+    assert kinds[1]["unit"]["show"] == "time" and kinds[1]["playback"] == "audio"

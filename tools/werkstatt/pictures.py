@@ -129,8 +129,19 @@ def fifths_color(pos, strength=1.0):
     return np.array(colorsys.hsv_to_rgb((pos % 12) / 12, 0.68 * strength, 0.78)) * 255
 BASES = {"A": BLUE, "C": ORANGE, "G": AQUA, "T": WINE}
 KD = dict(zip("IVLFCMAGTSWYPHEQDNKR", [4.5, 4.2, 3.8, 2.8, 2.5, 1.9, 1.8, -.4, -.7, -.8, -.9, -1.3, -1.6, -3.2, -3.5, -3.5, -3.5, -3.5, -3.9, -4.5]))
-_AA = "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG"
-CODE = {a + b + c: _AA[i * 16 + j * 4 + k] for i, a in enumerate("TCAG") for j, b in enumerate("TCAG") for k, c in enumerate("TCAG")}
+_STANDARD = "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG"
+_TABLES = {1: _STANDARD, 11: _STANDARD, 2: "FFLLSSSSYY**CCWWLLLLPPPPHHQQRRRRIIMMTTTTNNKKSS**VVVVAAAADDEEGGGG"}
+CODE = {}
+
+
+def genetic_code(table: int) -> None:
+    """What the codons mean from now on (NCBI's number of the code)."""
+    CODE.clear()
+    CODE.update({a + b + c: _TABLES[table][i * 16 + j * 4 + k] for i, a in enumerate("TCAG") for j, b in enumerate("TCAG") for k, c in enumerate("TCAG")})
+
+
+genetic_code(1)
+KIND_COLOR = [rgb("#35302c"), rgb("#8f8579"), rgb("#eda100"), rgb("#cfc5b6"), rgb("#e3ddd3")]
 COMP = str.maketrans("ACGTN", "TGCAN")
 
 
@@ -158,7 +169,7 @@ def genome_word(seq, s, e, kind, rev, gene, product, color, cds):
             h = np.clip(gy * sign, 0, 66)
             c.poly(np.vstack([np.column_stack([gx, mid - sign * h]), [[gx[-1], mid], [0, mid]]]), col)
         c.line([(0, mid), (W, mid)], INK, .6)
-    elif kind in ("rRNA", "D-loop"):
+    elif kind in ("rRNA", "D-loop", "zwischen"):
         walk = np.cumsum([{"G": 1, "C": -1}.get(b, 0) for b in part]).astype(float)
         walk -= np.linspace(walk[0], walk[-1], len(walk))
         k = 46 / max(8, np.abs(walk).max())
@@ -186,7 +197,7 @@ def genome_word(seq, s, e, kind, rev, gene, product, color, cds):
     c.poly([(0, 0), (W, 0), (W, 7), (0, 7)], color)
     img = c.out()
     if kind == "tRNA":
-        letter = {"Leu": "L", "Ser": "S"}.get(product[5:8]) or {"Phe": "F", "Val": "V", "Ile": "I", "Gln": "Q", "Met": "M", "Trp": "W", "Ala": "A", "Asn": "N", "Cys": "C", "Tyr": "Y", "Asp": "D", "Lys": "K", "Gly": "G", "Arg": "R", "His": "H", "Glu": "E", "Thr": "T", "Pro": "P"}.get(product[5:8], "?")
+        letter = {"Leu": "L", "Ser": "S"}.get(product[5:8]) or {"Phe": "F", "Val": "V", "Ile": "I", "Gln": "Q", "Met": "M", "Trp": "W", "Ala": "A", "Asn": "N", "Cys": "C", "Tyr": "Y", "Asp": "D", "Lys": "K", "Gly": "G", "Arg": "R", "His": "H", "Glu": "E", "Thr": "T", "Pro": "P", "fMe": "M", "Sec": "U"}.get(product[5:8], "?")
         img = text_on(img, W / 2, mid, letter, 44, INK, True, "mm")
         if rev:
             img = text_on(img, W / 2, mid + 40, "←", 26, MUTED, False, "mm")
@@ -226,7 +237,7 @@ def read_mitdb(base: Path):
     return (sig - 1024) / 200, out
 
 
-def ecg_word(sig, beats, group, edge, fs, px):
+def ecg_word(sig, beats, group, edge, fs, px, color_of):
     s, e = edge(group[0]), edge(group[-1] + 1)
     W = (e - s) / fs * px
     c = Canvas(W)
@@ -236,10 +247,13 @@ def ecg_word(sig, beats, group, edge, fs, px):
     c.line(np.column_stack([xs, np.clip(mid - sig[1, s:e] * k, 2, KEY - 2)]), rgb("#b5aca0"), 1)
     for i in group:
         a, b = edge(i), edge(i + 1)
-        color = ORANGE if beats[i][1] == 5 else BLUE
+        color = color_of(beats[i][1])
         x = (np.arange(a, b + 1) - s) / fs * px
-        c.line(np.column_stack([x, mid - sig[0, a:b + 1] * k]), color, 2.4)
+        curve = mid - sig[0, a:b + 1] * k
+        c.line(np.column_stack([x[:len(curve)], np.clip(curve, 1, KEY - 1)]), color, 2.4)
         seg, lag = sig[0, a:b], 14
+        if b - a <= lag + 1:
+            continue
         cx, cy = (x[0] + x[-1]) / 2, KEY + GLYPH / 2 + 9
         c.line(np.column_stack([cx - 8 + seg[:-lag] * 11, cy + 2 - seg[lag:] * 11]), color, 1.5)
     top = diverging(sig[0, s:e] / 1.0)[None].repeat(2, 0)
@@ -357,7 +371,7 @@ def cern_strip(D, a, b, width):
     return heat(np.clip(h / .4, 0, 1) ** .7)[::-1].repeat(2, 0)
 
 
-def cern_word(D, a, b, name, per_px):
+def cern_word(D, a, b, name, per_px, logs=(3.0, 5.75)):
     W = max(60, (b - a) / per_px)
     c = Canvas(W)
     m = D[a:b, 0]
@@ -367,7 +381,7 @@ def cern_word(D, a, b, name, per_px):
     e = np.geomspace(m[0], m[-1] + 1e-6, bins + 1) if log else np.linspace(m[0], m[-1] + 1e-6, bins + 1)
     h, _ = np.histogram(m, e)
     dens = h / np.diff(np.log(e))  # events per relative mass step: one scale for all words
-    y = KEY - 4 - np.clip((np.log10(dens + 1) - 3.0) / (5.75 - 3.0), 0, 1) * (KEY - 50)
+    y = KEY - 4 - np.clip((np.log10(dens + 1) - logs[0]) / (logs[1] - logs[0]), 0, 1) * (KEY - 50)
     xs = np.linspace(0, W, bins + 1)
     for i in range(bins):
         c.poly([(xs[i] + .4, KEY), (xs[i] + .4, y[i]), (xs[i + 1] - .4, y[i]), (xs[i + 1] - .4, KEY)], color)
@@ -390,3 +404,61 @@ def cern_word(D, a, b, name, per_px):
         img = text_on(img, 4, 30 if name else 4, f"{m[0]:.1f}–{m[-1]:.1f} GeV".replace(".", ","), 20, MUTED)
     cols = max(1, round(W / 120))
     return (img, [W * i / cols for i in range(cols + 1)])
+
+
+def pulse_word(cyc, F, drawn, k, swing, wide=330):
+    """One beat of a pulsating star; the light's rise at a quarter."""
+    W = wide
+    sel = (cyc >= k - .04) & (cyc <= k + 1.04)
+    x, v, d = (cyc[sel] - k) * W, F[sel], drawn[sel]
+    o = np.argsort(x)
+    x, v, d = x[o], v[o], d[o]
+    c = Canvas(W)
+    gx = np.arange(W)
+    if len(x) < 2:
+        c.image(np.broadcast_to(GRID, (2, 2, 3)), 0, KEY + GLYPH, W, STRIP)
+        return (c.out(), [0, W / 2, W])
+    y = KEY / 2 - v / swing * 110
+    c.line([(0, KEY / 2), (W, KEY / 2)], GRID, .8)
+    c.line([(0, KEY + GLYPH / 2), (W, KEY + GLYPH / 2)], GRID, .8)
+    for piece in np.split(np.arange(len(x)), np.flatnonzero(np.diff(x) > W * .16) + 1):
+        if len(piece) < 2:
+            continue
+        c.line(np.column_stack([x[piece], y[piece]]), INK, 2.2)
+        rate = np.gradient(v[piece], x[piece]) / swing * W
+        c.line(np.column_stack([x[piece], KEY + GLYPH / 2 - np.clip(rate * 4, -28, 28)]), ORANGE, 1.6)
+        for px_, vy in zip(x[piece], y[piece]):
+            c.dot(px_, vy, 2, BLUE)
+    j = np.clip(np.searchsorted(x, gx), 0, len(x) - 1)
+    col = diverging(np.interp(gx, x, d) / 130)
+    col[np.abs(x[j] - gx) > W * .12] = GRID
+    c.image(col[None].repeat(2, 0), 0, KEY + GLYPH, W, STRIP)
+    return (c.out(), [0, W / 2, W])
+
+
+def higgs_word(events):
+    """Events with four leptons side by side."""
+    one = 130
+    c = Canvas(one * len(events))
+    for i, (mass, _, m1, m2, leptons) in enumerate(events):
+        cx, cy = (i + .5) * one, 24 + (KEY - 24) / 2
+        tone = WINE if 120 <= mass < 130 else MUTED
+        c.ring(cx, cy, 58, tone if 120 <= mass < 130 else GRID, 1.5)
+        for pid, x, y, _ in leptons:
+            pt = math.hypot(x, y)
+            length = 58 * min(1, math.log1p(pt) / math.log1p(150))
+            c.line([(cx, cy), (cx + x / pt * length, cy - y / pt * length)], BLUE if abs(pid) == 13 else ORANGE, 2.6)
+        for j, m in enumerate((m1, m2)):
+            top = KEY + 10 + j * 24
+            w = (one - 24) * min(1, m / 100)
+            c.poly([(cx - one / 2 + 12, top), (cx - one / 2 + 12 + w, top), (cx - one / 2 + 12 + w, top + 14), (cx - one / 2 + 12, top + 14)], tone)
+        z = cx - one / 2 + 12 + (one - 24) * .912
+        c.line([(z, KEY + 5), (z, KEY + 53)], INK, 1)
+        for j, (pid, _, _, energy) in enumerate(sorted(leptons, key=lambda v: -v[3])):
+            h = STRIP * min(1, max(.05, math.log1p(energy) / math.log1p(400)))
+            x0 = cx - one / 2 + 12 + j * (one - 24) / 4
+            c.poly([(x0, HEIGHT), (x0 + (one - 24) / 4 - 2, HEIGHT), (x0 + (one - 24) / 4 - 2, HEIGHT - h), (x0, HEIGHT - h)], BLUE if abs(pid) == 13 else ORANGE)
+    img = c.out()
+    for i, (mass, *_) in enumerate(events):
+        img = text_on(img, (i + .5) * one, 0, f"{mass:.0f}", 20, WINE if 120 <= mass < 130 else MUTED, 120 <= mass < 130, "ma")
+    return (img, [one * i for i in range(len(events) + 1)])

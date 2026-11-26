@@ -1,5 +1,5 @@
 import fc from 'fast-check';
-import { barAt, barLines, fitting, formText, Heading, headingText, moveHeading, moveRange, nudgeHeading, removeHeading, renameHeading, sameHeadings, sectionAt, sectionsFrom, setHeading, STYLES, styleOf } from './form';
+import { barAt, barLines, fitting, formText, Heading, headingText, moveHeading, moveRange, nudgeHeading, removeHeading, renameHeading, sameHeadings, sectionAt, sectionsFrom, setHeading, STYLES, styleOf } from './headings';
 import { Work } from './work';
 
 const h = (start: number, style: string, title = ''): Heading => ({ start, style, title });

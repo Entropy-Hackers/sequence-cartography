@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import vectors from '../../../../spec/fixtures/spiral.json';
 import { HierarchySection, SourceDerivative, StructureTag } from '../core/models';
-import { paragraphStarts, ROLL_GEOMETRY, spiralFraction, spiralGaps, spiralLength, spiralPath, spiralPictureId, spiralPoint } from './spiral';
+import { paragraphStarts, ROLL_GEOMETRY, spiralBox, spiralFraction, spiralGaps, spiralLength, spiralPath, spiralPictureId, spiralPoint } from './spiral';
 
 const { size, turns, innerRadius, outerRadius, band } = ROLL_GEOMETRY;
 const c = size / 2;
@@ -178,5 +178,22 @@ describe('shared vectors (spec/fixtures/spiral.json)', () => {
 
   it.each(vectors.fractions)('fraction: $name', ({ x, y, t }) => {
     expect(spiralFraction(x, y)).toBeCloseTo(t, tol);
+  });
+});
+
+describe('spiralBox', () => {
+  it('holds the whole track and nothing much besides', () => {
+    const box = spiralBox();
+    for (let i = 0; i <= 200; i++) {
+      for (const out of [-7, 7]) {
+        const p = spiralPoint(i / 200, out);
+        expect(p.x).toBeGreaterThanOrEqual(box.x - 1e-6);
+        expect(p.x).toBeLessThanOrEqual(box.x + box.width + 1e-6);
+        expect(p.y).toBeGreaterThanOrEqual(box.y - 1e-6);
+        expect(p.y).toBeLessThanOrEqual(box.y + box.height + 1e-6);
+      }
+    }
+    expect(box.y).toBeCloseTo(3, 1); // the start, at the top
+    expect(box.height / box.width).toBeGreaterThan(1.02); // why it is fitted
   });
 });

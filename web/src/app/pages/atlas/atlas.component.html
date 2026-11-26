@@ -6,7 +6,7 @@
     </div>
     @if (project()) {
       <div class="actions">
-        @if (canEdit()) {
+        @if (canEdit() && films()) {
           <input #fileInput type="file" accept="video/*" (change)="onFileSelected($event)" hidden />
           <button mat-stroked-button type="button" [disabled]="uploading()" (click)="fileInput.click()"><mat-icon>upload</mat-icon>Video hochladen</button>
           <button mat-flat-button type="button" [disabled]="!readySources().length" (click)="newDocument()"><mat-icon>note_add</mat-icon>Neues Dokument</button>
@@ -16,6 +16,11 @@
             <button mat-menu-item [disabled]="project()!.role !== 'owner' || !!documents()?.length || !!sources().length" (click)="deleteProject()">
               <mat-icon>delete</mat-icon>Projekt löschen{{ project()!.role !== 'owner' ? ' (nur der Eigentümer)' : documents()?.length || sources().length ? ' (nicht leer)' : '' }}
             </button>
+          </mat-menu>
+        } @else if (canEdit()) {
+          <button mat-icon-button type="button" [matMenuTriggerFor]="kindMenu" aria-label="Aktionen für das Projekt"><mat-icon>more_vert</mat-icon></button>
+          <mat-menu #kindMenu="matMenu">
+            <button mat-menu-item (click)="renameProject()"><mat-icon>edit</mat-icon>Projekt umbenennen</button>
           </mat-menu>
         } @else {
           <span class="read-only">nur lesen</span>
@@ -34,7 +39,28 @@
     <mat-progress-bar mode="indeterminate" />
   }
 
-  @if (documents(); as all) {
+  @if (!films() && project()) {
+    <section>
+      <div class="section-head">
+        <h2>{{ kind().many }} <span class="count">{{ works().length }}</span></h2>
+      </div>
+      <div class="document-grid">
+        @for (work of works(); track work.id) {
+          <article class="document-card">
+            <a class="document-link" [routerLink]="['/projects', projectId, 'works', work.id]" [title]="work.subtitle">
+              <span class="spiral"><img [src]="workIcon(work)" [alt]="work.title" loading="lazy" /></span>
+              <span class="title">{{ work.title }}</span>
+              <span class="meta">{{ work.short }} · {{ work.chapters }} {{ work.chapters === 1 ? 'Kapitel' : 'Kapitel' }}</span>
+            </a>
+          </article>
+        } @empty {
+          <p class="hint">Noch keine {{ kind().many }}. Sie entstehen mit tools/werkstatt/export.py.</p>
+        }
+      </div>
+    </section>
+  }
+
+  @if (films() && documents(); as all) {
     <section>
       <div class="section-head">
         <h2>Dokumente <span class="count">{{ all.length }}</span></h2>

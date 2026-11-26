@@ -1,4 +1,4 @@
-import { Section } from './form';
+import { Section } from './headings';
 import { Work, WorkWord } from './work';
 
 /* How a work is set: paragraphs of words of columns. A heading begins a

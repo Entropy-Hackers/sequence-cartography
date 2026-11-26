@@ -7,21 +7,28 @@ from flask_jwt_extended import get_jwt_identity, jwt_required
 from sqlalchemy import func, select
 
 from ..database import get_session
-from ..models import Project, ProjectMember, ProjectRole, Sequence, SourceAsset, User
+from ..models import DerivativeKind, Project, ProjectMember, ProjectRole, Sequence, SourceAsset, SourceDerivative, User
+from ..models.project import KINDS
 from ..rbac import NotFound, require_project_role
 
 bp = Blueprint("projects", __name__, url_prefix="/api/projects")
 
 
-def _project_dict(project: Project, role: ProjectRole, contents: tuple[int, int] = (0, 0)) -> dict:
-    """`contents`: how many documents and raw sequences are in it."""
+MOST_PREVIEWS = 4
+
+
+def _project_dict(project: Project, role: ProjectRole, contents: tuple[int, int] = (0, 0), previews: list[dict] = ()) -> dict:
+    """`contents`: how many documents and raw sequences are in it;
+    `previews`: spirals of some of them."""
     return {
         "id": str(project.id),
         "name": project.name,
+        "kind": project.kind,
         "archived": project.archived,
         "role": role.value,
         "documents": contents[0],
         "raw_sequences": contents[1],
+        "previews": list(previews),
     }
 
 
@@ -33,9 +40,26 @@ def _contents(session, project_ids) -> dict[uuid.UUID, tuple[int, int]]:
     return {i: (counts[0].get(i, 0), counts[1].get(i, 0)) for i in project_ids}
 
 
+def _previews(session, project_ids) -> dict[uuid.UUID, list[dict]]:
+    """The spiral pictures of each project's newest raw sequences."""
+    found: dict[uuid.UUID, list[dict]] = {}
+    rows = session.execute(
+        select(SourceAsset.project_id, SourceDerivative)
+        .join(SourceDerivative, SourceDerivative.source_id == SourceAsset.id)
+        .where(SourceAsset.project_id.in_(project_ids), SourceDerivative.kind == DerivativeKind.ICON)
+        .order_by(SourceAsset.created_at.desc(), SourceDerivative.created_at.desc())
+    ).all()
+    for project_id, d in rows:
+        mine = found.setdefault(project_id, [])
+        if len(mine) < MOST_PREVIEWS and all(m["source_id"] != str(d.source_id) for m in mine):
+            mine.append({"id": str(d.id), "source_id": str(d.source_id), "kind": d.kind.value, "url": "", "extra": d.extra})
+    return found
+
+
 def _current_project_dict() -> dict:
     project = g.current_project
-    return _project_dict(project, g.current_membership.role, _contents(get_session(), [project.id])[project.id])
+    session = get_session()
+    return _project_dict(project, g.current_membership.role, _contents(session, [project.id])[project.id], _previews(session, [project.id]).get(project.id, []))
 
 
 def _member_dict(member: ProjectMember) -> dict:
@@ -73,10 +97,14 @@ def create_project():
     if not name:
         return jsonify(error="name is required"), 400
 
+    kind = body.get("kind", "movie")
+    if not isinstance(kind, str) or kind not in KINDS:
+        return jsonify(error=f"kind must be one of {', '.join(KINDS)}"), 400
+
     session = get_session()
     user_id = uuid.UUID(get_jwt_identity())
 
-    project = Project(name=name)
+    project = Project(name=name, kind=kind)
     session.add(project)
     session.flush()  # assigns project.id for the membership row below
     session.add(ProjectMember(project_id=project.id, user_id=user_id, role=ProjectRole.OWNER))
@@ -90,8 +118,9 @@ def list_projects():
     session = get_session()
     user_id = uuid.UUID(get_jwt_identity())
     memberships = session.scalars(select(ProjectMember).where(ProjectMember.user_id == user_id)).all()
-    contents = _contents(session, [m.project_id for m in memberships])
-    found = [_project_dict(m.project, m.role, contents[m.project_id]) for m in memberships]
+    ids = [m.project_id for m in memberships]
+    contents, previews = _contents(session, ids), _previews(session, ids)
+    found = [_project_dict(m.project, m.role, contents[m.project_id], previews.get(m.project_id, [])) for m in memberships]
     return jsonify(sorted(found, key=lambda p: p["name"].lower()))
 
 
@@ -223,3 +252,4 @@ def remove_member(project_id: str, member_user_id: str):
     session.delete(member)
     session.commit()
     return "", 204
+

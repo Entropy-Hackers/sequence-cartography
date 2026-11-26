@@ -15,11 +15,16 @@ class ProjectRole(str, enum.Enum):
     READER = "reader"
 
 
+from seqcarto_core.kinds import IDS as KINDS  # what kind of sequences a project holds
+
+
 class Project(IdMixin, TimestampMixin, Base):
     __tablename__ = "projects"
 
     name: Mapped[str] = mapped_column(String(255))
     archived: Mapped[bool] = mapped_column(default=False)
+    kind: Mapped[str] = mapped_column(String(32), default="movie", server_default="movie")
+    """One of seqcarto_core.kinds."""
 
     members: Mapped[list["ProjectMember"]] = relationship(back_populates="project", cascade="all, delete-orphan")
     source_assets: Mapped[list["SourceAsset"]] = relationship(back_populates="project", cascade="all, delete-orphan")  # noqa: F821

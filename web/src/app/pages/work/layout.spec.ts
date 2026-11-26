@@ -1,4 +1,4 @@
-import { Heading, sectionsFrom } from './form';
+import { Heading, sectionsFrom } from './headings';
 import { paragraphsOf } from './layout';
 import { Work, WorkWord } from './work';
 

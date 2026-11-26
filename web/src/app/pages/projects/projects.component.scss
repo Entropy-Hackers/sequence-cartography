@@ -49,15 +49,44 @@
   color: inherit;
 }
 
-.folder {
+// the spirals of what is in it, on paper whatever the theme
+.spirals {
   grid-row: 1 / 3;
-  color: var(--mat-sys-primary);
-  font-size: 32px;
-  width: 32px;
-  height: 32px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  width: 76px;
+  height: 76px;
+  padding: 4px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: #fbf8f3;
 
-  &.empty {
-    color: var(--mat-sys-outline);
+  img,
+  app-spiral-roll {
+    width: 100%;
+    height: 100%;
+  }
+
+  &.one {
+    grid-template-columns: 1fr;
+  }
+
+  &.none {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  mat-icon {
+    font-size: 34px;
+    width: 34px;
+    height: 34px;
+    color: #57534e;
+
+    &.empty {
+      color: #b9afa2;
+    }
   }
 }
 

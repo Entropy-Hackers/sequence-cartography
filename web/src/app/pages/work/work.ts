@@ -1,10 +1,12 @@
 import { HierarchySection } from '../../core/models';
-import { Heading } from './form';
+import { Heading, headingText, Section } from './headings';
 
 /** A sequence of other data than film, as tools/werkstatt/export.py writes
  * it. Positions run from 0 to `length` in the sequence's own unit. */
 export interface Work {
   id: string;
+  /** What kind of sequence it is (core/kinds.ts). */
+  kind: string;
   /** When it was computed. */
   version: number;
   title: string;
@@ -23,7 +25,7 @@ export interface Work {
   audio: { file: string; start: number; end: number }[];
   legend: [string, string][];
   key: [string, string][];
-  /** Music: what the whole piece is made of. */
+  /** Music: its headings. */
   form?: Form;
 }
 
@@ -43,14 +45,6 @@ export interface WorkParagraph {
 export interface Form {
   /** To begin with: from the literature or the score. Set by hand here. */
   headings: Heading[];
-  leading: { start: number; end: number; name: string; sure: number; solo: boolean; chapter: number }[];
-  keys: { start: number; end: number; name: string; color: string }[];
-  /** 0..1, evenly over the whole piece. */
-  loudness: number[];
-  tempo: number[];
-  /** "88–132" */
-  tempoRange: string;
-  lanes: { name: string; values: number[] }[];
 }
 
 export interface WorkWord {
@@ -131,6 +125,55 @@ export function formatPosition(unit: string, position: number, length: number): 
 
 export function sectionsOf(work: Work): HierarchySection[] {
   return work.chapters.map((c, i) => ({ tag_id: `c${i}`, level: 1, level_name: null, address: String(i + 1), title: c.title, start: c.start, end: c.end, parent_index: null }));
+}
+
+/** A row of the table of contents: a chapter, or a heading in it. */
+export interface OutlineRow {
+  key: string;
+  depth: number;
+  address: string;
+  title: string;
+  start: number;
+  end: number;
+  color: string | null;
+  /** The heading's place in the list, or null for a chapter. */
+  heading: number | null;
+}
+
+/** The table of contents. A piece of one chapter begins with its headings:
+ * its name stands above them anyway. */
+export function outlineOf(work: Work, parts: readonly Section[]): OutlineRow[] {
+  const one = work.chapters.length === 1 && parts.length > 0;
+  return work.chapters.flatMap((c, i) => {
+    const rows: OutlineRow[] = one ? [] : [{ key: `c${i}`, depth: 0, address: String(i + 1), title: c.title, start: c.start, end: c.end, color: null, heading: null }];
+    const base = one ? 0 : 1;
+    let large = 0;
+    let small = 0;
+    for (const s of parts.filter((x) => x.chapter === i)) {
+      const within = s.level === 2 && large > 0;
+      const prefix = one ? '' : `${i + 1}.`;
+      if (s.level === 1) {
+        large++;
+        small = 0;
+      } else {
+        small++;
+      }
+      const address = s.level === 1 ? `${prefix}${large}` : within ? `${prefix}${large}.${small}` : `${prefix}${small}`;
+      rows.push({ key: `h${s.index}`, depth: base + (within ? 1 : 0), address, title: headingText(s), start: s.start, end: s.end, color: s.color, heading: s.index });
+    }
+    return rows;
+  });
+}
+
+/** The row a position lies in: the last one that begins there or before. */
+export function rowAt(rows: readonly OutlineRow[], at: number): number {
+  let found = -1;
+  rows.forEach((r, i) => {
+    if (at >= r.start - 0.03 && at < r.end) {
+      found = i;
+    }
+  });
+  return found;
 }
 
 /** Where a position lies on the spiral with one winding per period, as
