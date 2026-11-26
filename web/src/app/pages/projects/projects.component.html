@@ -21,11 +21,7 @@
             @if (pictures.length) {
               <span class="spirals" [class.one]="pictures.length === 1">
                 @for (url of pictures; track url) {
-                  @if (url.startsWith('roll:')) {
-                    <app-spiral-roll [pictureUrl]="url.slice(5)" label="" />
-                  } @else {
-                    <img [src]="url" alt="" loading="lazy" />
-                  }
+                  <app-spiral-roll [pictureUrl]="url" label="" />
                 }
               </span>
             } @else {

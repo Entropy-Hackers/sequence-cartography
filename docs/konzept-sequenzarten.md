@@ -1,6 +1,6 @@
 # Konzept: Sequenzarten
 
-Stand 26.11.2026. Plan für den Umbau; Entscheidungen in Abschnitt 7. Erledigt: Stufe 0 und 1.
+Stand 26.11.2026. Plan für den Umbau; Entscheidungen in Abschnitt 7. Erledigt (26.11.): Stufen 0, 1, 3, 4 und 6; von Stufe 2 alles außer den Clip-Attributen der Arten und Dokumenten mit Clips mehrerer Arten (der Editor zeigt noch eine Rohsequenz je Dokument). Offen: diese beiden und Stufe 5 (Spirale nach Länge).
 
 ## 1. Grundsatz
 
