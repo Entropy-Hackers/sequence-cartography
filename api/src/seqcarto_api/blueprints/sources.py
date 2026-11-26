@@ -181,6 +181,16 @@ def get_source(source_id: str):
     return jsonify(_source_dict(g.current_source))
 
 
+# not every image knows them (the slim Python one has no mime.types)
+MEDIA_TYPES = {".m4a": "audio/mp4", ".mp4": "video/mp4", ".m4v": "video/mp4", ".mov": "video/quicktime", ".webm": "video/webm",
+               ".mkv": "video/x-matroska", ".mp3": "audio/mpeg", ".wav": "audio/wav", ".ogg": "audio/ogg", ".flac": "audio/flac"}
+
+
+def _media_type(name: str) -> str | None:
+    suffix = name[name.rfind("."):].lower() if "." in name else ""
+    return MEDIA_TYPES.get(suffix) or mimetypes.guess_type(name)[0]
+
+
 @bp.get("/api/sources/<source_id>/file")
 @require_project_role(ProjectRole.READER, resolve_project_id=_resolve_project_for_reading_source)
 def get_source_file(source_id: str):
@@ -192,7 +202,7 @@ def get_source_file(source_id: str):
     # the type from the stored file's name, else the uploaded one's: an
     # imported recording is sound.m4a under a title without an extension,
     # and Safari plays no sound sent as application/octet-stream
-    mimetype = mimetypes.guess_type(source.storage_key)[0] or mimetypes.guess_type(source.original_filename)[0]
+    mimetype = _media_type(source.storage_key) or _media_type(source.original_filename)
     return send_file(resolve_storage_key(source.storage_key), conditional=True, download_name=source.original_filename, mimetype=mimetype)
 
 
