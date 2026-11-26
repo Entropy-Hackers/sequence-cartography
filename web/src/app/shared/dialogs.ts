@@ -166,6 +166,47 @@ export class NewDocumentDialogComponent {
   }
 }
 
+/** Raw sequences to choose from, by project. */
+export interface RawChoice {
+  project: string;
+  icon: string;
+  sources: { id: string; name: string }[];
+}
+
+@Component({
+  selector: 'app-raw-choice-dialog',
+  standalone: true,
+  imports: [MatButtonModule, MatDialogModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <h2 mat-dialog-title>Rohsequenz einfügen</h2>
+    <mat-dialog-content>
+      <p class="hint">Sie kommt als eigener Absatz an die Stelle des Cursors, geschnitten wie ihre Analyse vorschlägt. Dort lässt sie sich bearbeiten wie alles andere.</p>
+      @for (group of data; track group.project) {
+        <h3>{{ group.project }}</h3>
+        <div class="choices">
+          @for (source of group.sources; track source.id) {
+            <button mat-stroked-button type="button" [mat-dialog-close]="source.id">{{ source.name }}</button>
+          }
+        </div>
+      } @empty {
+        <p>Keine Rohsequenzen da.</p>
+      }
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button mat-button type="button" cdkFocusInitial mat-dialog-close>Abbrechen</button>
+    </mat-dialog-actions>
+  `,
+  styles: `
+    .hint { margin: 0 0 8px; color: var(--mat-sys-on-surface-variant); font-size: 13px; }
+    h3 { margin: 14px 0 6px; font-size: 14px; }
+    .choices { display: flex; flex-wrap: wrap; gap: 6px; }
+  `,
+})
+export class RawChoiceDialogComponent {
+  protected readonly data = inject<RawChoice[]>(MAT_DIALOG_DATA);
+}
+
 @Injectable({ providedIn: 'root' })
 export class DialogsService {
   private readonly dialog = inject(MatDialog);
@@ -177,6 +218,11 @@ export class DialogsService {
 
   async confirm(data: Confirmation): Promise<boolean> {
     return (await firstValueFrom(this.dialog.open<ConfirmDialogComponent, Confirmation, boolean>(ConfirmDialogComponent, { data, width: '440px' }).afterClosed())) === true;
+  }
+
+  /** The id of the raw sequence chosen, or null. */
+  async rawSequence(data: RawChoice[]): Promise<string | null> {
+    return (await firstValueFrom(this.dialog.open<RawChoiceDialogComponent, RawChoice[], string>(RawChoiceDialogComponent, { data, width: '560px' }).afterClosed())) ?? null;
   }
 
   async newDocument(data: NewDocumentQuestion): Promise<NewDocument | null> {
