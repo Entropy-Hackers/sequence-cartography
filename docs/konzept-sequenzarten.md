@@ -1,6 +1,6 @@
 # Konzept: Sequenzarten
 
-Stand 26.11.2026. Plan für den Umbau; Entscheidungen in Abschnitt 7.
+Stand 26.11.2026. Plan für den Umbau; Entscheidungen in Abschnitt 7. Erledigt: Stufe 0 und 1.
 
 ## 1. Grundsatz
 

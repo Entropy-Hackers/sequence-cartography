@@ -139,3 +139,34 @@ def test_placements_get_the_cuts_their_document_shows(migrated):
         (0, 0): [4000, 7000, 10_000], (1, 0): [7000], (1, 1): [], (1, 2): [4000, 7000, 10_000],
     }
     command.downgrade(config, "c9d0e1f2a3b4")
+
+
+def test_films_get_their_kind_a_part_and_breaks(migrated):
+    """a3b4c5d6e7f8: every raw sequence so far is a film of one file; clip
+    pictures say where they may be divided; and back."""
+    config, engine = migrated
+    command.upgrade(config, "f2a3b4c5d6e7")
+    source, tile, other = str(uuid.uuid4()), str(uuid.uuid4()), str(uuid.uuid4())
+    with engine.begin() as connection:
+        project = str(uuid.uuid4())
+        connection.execute(text("INSERT INTO projects (id, name, archived) VALUES (:id, 'p', false)"), {"id": project})
+        connection.execute(
+            text("INSERT INTO source_assets (id, project_id, profile, status, original_filename, storage_key, length, checksum) VALUES (:id, :p, 'video', 'ready', 'film.mp4', 'sources/k', 90000, 'abc')"),
+            {"id": source, "p": project},
+        )
+        for d, kind, extra in ((tile, "om_tile", {"start_ms": 0, "end_ms": 9000, "keyframes_ms": [2000, 7000]}), (other, "stripe_tile", {"start_ms": 0})):
+            connection.execute(text("INSERT INTO source_derivatives (id, source_id, kind, storage_key, extra) VALUES (:id, :s, :k, 'k', :e)"), {"id": d, "s": source, "k": kind, "e": json.dumps(extra)})
+
+    command.upgrade(config, "a3b4c5d6e7f8")
+    with engine.connect() as connection:
+        assert connection.execute(text("SELECT kind FROM source_assets")).scalar() == "movie"
+        parts = connection.execute(text('SELECT ordinal, original_filename, storage_key, start, "end", checksum FROM source_parts')).all()
+        assert [tuple(p) for p in parts] == [(0, "film.mp4", "sources/k", 0, 90000, "abc")]
+        extras = dict(connection.execute(text("SELECT id::text, extra FROM source_derivatives")).all())
+    assert extras[tile]["breaks"] == [0, 500, 1000]
+    assert "breaks" not in extras[other]
+
+    command.downgrade(config, "f2a3b4c5d6e7")
+    with engine.connect() as connection:
+        extras = dict(connection.execute(text("SELECT id::text, extra FROM source_derivatives")).all())
+    assert extras[tile] == {"start_ms": 0, "end_ms": 9000, "keyframes_ms": [2000, 7000]}

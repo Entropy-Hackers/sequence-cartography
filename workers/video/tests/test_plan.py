@@ -14,6 +14,7 @@ from seqcarto_video.plan import (
     frame_ranges,
     frame_to_ms,
     ms_to_frame,
+    om_tile_extra,
     scene_extras,
     stripe_extras,
 )
@@ -94,3 +95,11 @@ def test_what_adjoins_is_read_in_one_go():
     assert adjoining([]) == []
     assert adjoining([(5, 9), (0, 5), (20, 30), (9, 12), (0, 5)]) == [[(0, 5), (5, 9), (9, 12)], [(20, 30)]]
     assert adjoining([(0, 10), (5, 10), (10, 20)]) == [[(0, 10)], [(5, 10), (10, 20)]]
+
+
+@pytest.mark.parametrize("seconds", [0.04, 5, 8, 60])
+def test_a_clip_picture_may_be_divided_between_its_keyframe_columns(seconds):
+    plan = plan_scene(0, 0, max(1, round(seconds * 25)), 25.0)
+    breaks = om_tile_extra(0, 0, 1000, plan, 25.0)["breaks"]
+    assert breaks[0] == 0 and breaks[-1] == plan.width
+    assert breaks == [i * BIG_WIDTH for i in range(len(plan.keyframes) + 1)]
