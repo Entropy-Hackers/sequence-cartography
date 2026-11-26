@@ -34,6 +34,12 @@ describe('omTilesOf', () => {
     expect(omTilesOf([use(0, 9000, 8000)], [bars, odd]).map((t) => t.breaks)).toEqual([[0, 120, 410, 600], [0, 500, 1000]]);
   });
 
+  it('takes each clip\'s picture from its own raw sequence', () => {
+    const p = (id: string) => ({ id, kind: 'om_tile' as const, url: '', extra: { start_ms: 0, end_ms: 10 } });
+    const tiles = omTilesOf([{ source_id: 'a', source_start: 0, source_end: 10 }, { source_id: 'b', source_start: 0, source_end: 10 }], new Map([['a', [p('fromA')]], ['b', [p('fromB')]]]));
+    expect(tiles.map((t) => [t.derivativeId, t.sourceId, t.startMs])).toEqual([['fromA', 'a', 0], ['fromB', 'b', 10]]);
+  });
+
   it('counts positions in the document, not in the film', () => {
     expect(omTilesOf([use(5000, 9000, 6000)], []).map((t) => [t.startMs, t.endMs])).toEqual([[0, 1000], [1000, 4000]]);
   });
