@@ -1,6 +1,6 @@
 # Konzept: Sequenzarten
 
-Stand 26.11.2026. Plan für den Umbau; Entscheidungen in Abschnitt 7. Erledigt (26.11.): alle Stufen 0 bis 6. Clip-Attribute je Art (Musik: Noten, Harmonie), Dokumente mit Clips mehrerer Arten („Rohsequenz einfügen“), Spirale nach Länge. Offen: Kopieren und Einfügen von Ausschnitten zwischen Dokumenten (konzept-rohsequenzen.md, Stufen 4 bis 6), Inhaltsverzeichnis nur H1 (einstellbar).
+Stand 26.11.2026. Plan für den Umbau; Entscheidungen in Abschnitt 7. Erledigt (26.11.): alle Stufen 0 bis 6. Clip-Attribute je Art (Musik: Noten, Harmonie), Dokumente mit Clips mehrerer Arten („Rohsequenz einfügen“), Spirale nach Länge (5 bis 20 Windungen). Offen: Kopieren und Einfügen von Ausschnitten zwischen Dokumenten (konzept-rohsequenzen.md, Stufen 4 bis 6), Inhaltsverzeichnis nur H1 (einstellbar).
 
 ## 1. Grundsatz
 
@@ -98,12 +98,14 @@ Positionen bleiben ganze Zahlen. Nur ihre Bedeutung und Anzeige hängt an der Ar
 
 ## 5. Spirale: Länge statt Streckung
 
-Bisher hat jede Spirale sechs Windungen, gleich wie lang die Sequenz ist. Danach (entschieden 26.11.):
+Bisher hatte jede Spirale sechs Windungen, gleich wie lang die Sequenz war. Entschieden am 26.11.:
 
-- **Der Radius bleibt immer gleich, nur die Zahl der Windungen steigt mit der Länge.** Jede Art legt fest, wie viel auf eine Windung geht (`per_turn`): Film 10 min, Musik 2 min, EKG 5 min, Genom 3000 Basen, Lichtkurve 10 Umläufe, Teilchen 10 000 Ereignisse.
-- Die Spur beginnt außen wie bisher. Eine kurze Sequenz hat nur ein, zwei Windungen und endet weit außen; die Mitte bleibt dann leer.
-- Der Abstand der Windungen bleibt gleich, solange sie Platz haben. Ab etwa sechs Windungen wird er enger, damit auch Sunrise (94 min, gut neun Windungen) in denselben Kreis passt.
-- Icons, Karten und die Rolle im Editor zeigen dieselbe Spirale; ein Klick trifft weiterhin die Stelle.
+- **Der Radius bleibt immer gleich.** Die Zahl der Windungen hängt von der Länge ab: **mindestens 5, höchstens 20.**
+- Jede Art legt eine **kürzeste** und eine **längste** Länge fest (`shortest`, `longest` in `seqcarto_core/kinds.py`): Film 1 min bis 3 h, Musik 1 bis 90 min, EKG 1 bis 60 min, Gravitationswelle 1 bis 64 s, Genom 1 000 bis 200 000 Basen, Lichtkurve 10 bis 1 000 Umläufe, Teilchen 100 bis 100 000 Ereignisse.
+- Dazwischen wächst die Zahl der Windungen gleichmäßig mit der Länge von 5 auf 20, und die Spirale füllt den Kreis; je mehr Windungen, desto enger liegen sie.
+- Kürzer als die kürzeste Länge: Die Windungen liegen so weit auseinander wie bei 5, die Spur endet früher, innen bleibt es leer.
+- Länger als die längste: 20 Windungen.
+- Icons, Karten und die Rolle im Editor zeigen dieselbe Spirale; ein Klick trifft die Stelle.
 
 ## 6. Stufen
 

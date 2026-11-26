@@ -94,13 +94,14 @@ def test_no_readable_tiles(tmp_path):
 
 
 def test_the_radius_stays_and_the_windings_grow_with_the_length():
-    from seqcarto_video.icon import BAND, GEOMETRY, OUTER_RADIUS, geometry_for
+    from seqcarto_video.icon import GEOMETRY, OUTER_RADIUS, geometry_for
 
-    short, six, long = geometry_for(60_000, 120_000), geometry_for(720_000, 120_000), geometry_for(5_661_000, 600_000)
-    assert all(g["outerRadius"] == OUTER_RADIUS and g["by_length"] for g in (short, six, long))
-    assert short["turns"] == 0.5 and short["band"] == BAND and short["innerRadius"] > 100  # half a winding, far outside
+    short, few, six, most = geometry_for(2), geometry_for(5), geometry_for(6), geometry_for(20)
+    assert all(g["outerRadius"] == OUTER_RADIUS and g["by_length"] for g in (short, few, six, most))
     assert {k: six[k] for k in GEOMETRY} == GEOMETRY  # six windings: what every spiral had
-    assert long["turns"] > 9 and long["innerRadius"] == GEOMETRY["innerRadius"] and long["band"] < BAND
+    assert few["innerRadius"] == most["innerRadius"] == GEOMETRY["innerRadius"]  # from 5 on they fill the circle
+    assert abs(few["band"] - 14 * 6 / 5) < 1e-3 and abs(most["band"] - 14 * 6 / 20) < 1e-3
+    assert short["band"] == few["band"] and short["innerRadius"] > 70  # fewer: as far apart as 5, the middle empty
 
 
 def test_a_picture_unwound_and_wound_again_keeps_its_strip():
@@ -114,5 +115,5 @@ def test_a_picture_unwound_and_wound_again_keeps_its_strip():
     back = unwind(wind(strip, GEOMETRY), GEOMETRY)
     w = back.shape[1]
     assert back[12, int(w * 0.2), 2] > 200 and back[12, int(w * 0.8), 0] > 200
-    again = unwind(wind(back, geometry_for(60_000, 120_000)), geometry_for(60_000, 120_000))
+    again = unwind(wind(back, geometry_for(5)), geometry_for(5))
     assert again[12, int(again.shape[1] * 0.2), 2] > 200 and again[12, int(again.shape[1] * 0.8), 0] > 200
