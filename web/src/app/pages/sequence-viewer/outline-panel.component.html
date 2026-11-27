@@ -22,6 +22,17 @@
     (seek)="seek.emit($event)"
   />
 
+  @if (depthChoices().length > 1) {
+    <label class="toc-depth">
+      Inhalt bis Ebene
+      <select [value]="tocDepth()" (change)="onDepthChange($event)" aria-label="Wie viele Ebenen das Inhaltsverzeichnis zeigt">
+        @for (d of depthChoices(); track d) {
+          <option [value]="d" [selected]="d === tocDepth()">{{ d }}</option>
+        }
+      </select>
+    </label>
+  }
+
   @if (rows().length) {
     <ol class="toc">
       @for (row of rows(); track row.section.tag_id; let i = $index) {

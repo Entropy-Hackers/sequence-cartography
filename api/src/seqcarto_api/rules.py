@@ -31,6 +31,10 @@ def merge_page(current: dict, changes) -> tuple[dict | None, str | None]:
             if value not in ("portrait", "landscape"):
                 return None, "orientation must be portrait or landscape"
             page[key] = value
+        elif key == "tocDepth":  # how many outline levels the table of contents shows
+            if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= 6:
+                return None, "tocDepth must be a whole number from 1 to 6"
+            page[key] = value
         elif key in PAGE_MARGINS:
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 100:
                 return None, f"{key} must be a number of mm between 0 and 100"

@@ -45,10 +45,11 @@ export class OutlinePanelComponent {
   readonly position = input(0);
   /** The section the caret is in (its heading's tag id), if any. */
   readonly activeTagId = input<string | null>(null);
-  /** How many levels the table of contents shows: the H1 headings for
-   * every kind (decided 2026-11-26; to be made settable later). The roll
+  /** How many levels the table of contents shows, the document's own
+   * setting: the H1 headings by default (decided 2026-11-26). The roll
    * shows all of them as spaces. */
   readonly tocDepth = input(1);
+  readonly tocDepthChange = output<number>();
   /** The source's precomputed spiral picture, if there is one, and what it was drawn with. */
   readonly pictureUrl = input<string | null>(null);
   readonly geometry = input<SpiralGeometry | null>(null);
@@ -69,15 +70,25 @@ export class OutlinePanelComponent {
     }
   }
 
-  protected readonly rows = computed<OutlineRow[]>(() => {
+  private readonly allRows = computed<OutlineRow[]>(() => {
     const depth: number[] = [];
-    return this.sections()
-      .map((section, i) => {
-        depth[i] = section.parent_index === null ? 0 : depth[section.parent_index] + 1;
-        return { section, depth: depth[i], index: i };
-      })
-      .filter((row) => row.depth < this.tocDepth());
+    return this.sections().map((section, i) => {
+      depth[i] = section.parent_index === null ? 0 : depth[section.parent_index] + 1;
+      return { section, depth: depth[i], index: i };
+    });
   });
+
+  protected readonly rows = computed<OutlineRow[]>(() => this.allRows().filter((row) => row.depth < this.tocDepth()));
+
+  /** The depths one may choose: as deep as the outline goes, and the one set. */
+  protected readonly depthChoices = computed<number[]>(() => {
+    const deepest = Math.max(this.tocDepth(), ...this.allRows().map((r) => r.depth + 1));
+    return Array.from({ length: Math.min(6, deepest) }, (_, i) => i + 1);
+  });
+
+  protected onDepthChange(event: Event): void {
+    this.tocDepthChange.emit(Number((event.target as HTMLSelectElement).value));
+  }
 
   /** The active section and its ancestors, by index. */
   private readonly activeChain = computed<Set<number>>(() => {

@@ -22,6 +22,7 @@ from seqcarto_api.rules import (
         (None, {"orientation": "landscape"}, {"orientation": "landscape"}),
         ({"marginLeft": 5}, {}, {"marginLeft": 5}),
         ({}, {"marginRight": 100, "marginLeft": 12.5}, {"marginRight": 100, "marginLeft": 12.5}),
+        ({"tocDepth": 2}, {"tocDepth": 3}, {"tocDepth": 3}),
     ],
 )
 def test_merge_page(current, changes, expected):
@@ -34,7 +35,7 @@ def test_merge_page(current, changes, expected):
     "changes",
     ["A4", [], None, {"format": "A0"}, {"format": ["A4"][0] + " "}, {"orientation": "upside down"}, {"marginTop": -1},
      {"marginTop": 101}, {"marginTop": "10"}, {"marginTop": True}, {"marginTop": float("nan")}, {"colour": "red"},
-     {"format": ["A4"]}, {"orientation": {}}],
+     {"format": ["A4"]}, {"orientation": {}}, {"tocDepth": 0}, {"tocDepth": 7}, {"tocDepth": 2.5}, {"tocDepth": True}],
 )
 def test_merge_page_refuses(changes):
     page, error = merge_page({"format": "A4"}, changes)

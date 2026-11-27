@@ -340,6 +340,8 @@
           [paragraphs]="paragraphPositions()"
           [activeTagId]="activeSectionTagId()"
           [formatPosition]="formatPosition"
+          [tocDepth]="pageSetup().tocDepth"
+          (tocDepthChange)="updatePage({ tocDepth: $event })"
           (openSection)="openSection($event)"
           (seek)="seekFromRoll($event)"
         />

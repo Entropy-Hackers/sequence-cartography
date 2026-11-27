@@ -46,6 +46,19 @@ describe('OutlinePanelComponent', () => {
     expect(rows()[0].querySelector('.toc-level')!.textContent).toBe('Akt');
   });
 
+  it('offers as many levels as the outline has, and says which one is chosen', () => {
+    const chosen: number[] = [];
+    fixture.componentInstance.tocDepthChange.subscribe((d) => chosen.push(d));
+    const select = el.querySelector<HTMLSelectElement>('.toc-depth select')!;
+    expect([...select.options].map((o) => o.value)).toEqual(['1', '2']);
+    select.value = '2';
+    select.dispatchEvent(new Event('change'));
+    expect(chosen).toEqual([2]);
+    fixture.componentRef.setInput('sections', [section('x', 1, '1', 0, 10, null)]);
+    fixture.detectChanges();
+    expect(el.querySelector('.toc-depth')).toBeNull(); // one level: nothing to choose
+  });
+
   it('shows the start time of each section', () => {
     fixture.componentRef.setInput('sections', [section('x', 1, '1', 3_725_000, 4_000_000, null)]);
     fixture.componentRef.setInput('length', 4_000_000);
