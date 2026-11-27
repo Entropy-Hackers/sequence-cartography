@@ -114,7 +114,7 @@ def test_analysis_stores_everything_and_can_be_repeated(stored, tmp_path):
         tasks.analyze_source.apply(args=(str(source_id), str(run_id)), throw=True)
         with factory() as session:
             source, run = session.get(SourceAsset, source_id), session.get(AnalysisRun, run_id)
-            assert (source.status, source.length, run.status, run.progress) == (SourceStatus.READY, FRAMES * 40, AnalysisStatus.READY, 1.0)
+            assert (source.status, source.length, source.frame_rate, run.status, run.progress) == (SourceStatus.READY, FRAMES * 40, 25.0, AnalysisStatus.READY, 1.0)
             cuts = session.scalars(select(Suggestion.position).where(Suggestion.analysis_run_id == run_id)).all()
             assert sorted(cuts) == [c * 40 for c in CUTS]
             assert {p for _, p in published} == {source.project_id}

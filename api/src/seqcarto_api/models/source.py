@@ -3,7 +3,7 @@ from __future__ import annotations
 import enum
 import uuid
 
-from sqlalchemy import BigInteger, ForeignKey, Integer, JSON, String, UniqueConstraint
+from sqlalchemy import BigInteger, Float, ForeignKey, Integer, JSON, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base, IdMixin, TimestampMixin, str_enum
@@ -53,6 +53,9 @@ class SourceAsset(IdMixin, TimestampMixin, Base):
     length: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     """Length in its kind's unit (ms for films and music, bases for a genome,
     ...), a whole number -- set once probing completes."""
+    frame_rate: Mapped[float | None] = mapped_column(Float, nullable=True)
+    """A film's frames per second, as the analysis measured it; the editor
+    steps through it frame by frame. None for other kinds."""
     checksum: Mapped[str | None] = mapped_column(String(128), nullable=True)
     storage_key: Mapped[str] = mapped_column(String(1024))
     """Where the original lives in storage (not a public URL)."""

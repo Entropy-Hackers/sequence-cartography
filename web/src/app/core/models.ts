@@ -42,6 +42,9 @@ export interface SourceAsset {
   original_filename: string;
   /** In its kind's unit (ms for films). */
   length: number | null;
+  /** A film's frames per second, as measured; null for other kinds and
+   * for films not measured yet. */
+  frame_rate?: number | null;
   checksum: string | null;
   /** Its files, each holding a stretch of it: a film has one, a symphony
    * one per movement. */

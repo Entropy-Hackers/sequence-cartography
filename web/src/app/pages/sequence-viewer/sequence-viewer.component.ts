@@ -12,7 +12,7 @@ import { formatPosition, Kind, kindOf, KindsService } from '../../core/kinds';
 import { ProjectsService } from '../../core/projects.service';
 import { DialogsService } from '../../shared/dialogs';
 import { clipsOf } from '../../shared/clips';
-import { ClipPiece, isPending, omTilesOf, pictureBreaks, pieceAt, piecesOf, variantKey, variantPictures } from '../../shared/clips';
+import { ClipPiece, frameStep, isPending, omTilesOf, pictureBreaks, pieceAt, piecesOf, variantKey, variantPictures } from '../../shared/clips';
 import { paragraphStarts, spiralPicture } from '../../shared/spiral';
 import {
   AnalysisRun,
@@ -422,7 +422,12 @@ export class SequenceViewerComponent {
       const starts = [...this.clipRanges().map((c) => c.start), length];
       to = direction > 0 ? (starts.find((s) => s > here) ?? length) : ([...starts].reverse().find((s) => s < here) ?? 0);
     } else {
-      to = here + direction * Math.max(1, this.kind().step || this.kind().min_clip);
+      // a film measured: its own frames, counted in the raw sequence it shows here
+      const clip = this.clipHere();
+      const fps = this.playSource()?.frame_rate;
+      to = clip && fps
+        ? clip.start + frameStep(clip.source_start + here - clip.start, fps, direction) - clip.source_start
+        : here + direction * Math.max(1, this.kind().step || this.kind().min_clip);
     }
     this.seekTo(Math.min(Math.max(0, to), Math.max(0, length - 1)));
   }

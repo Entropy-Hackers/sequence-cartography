@@ -134,6 +134,7 @@ def analyze_source(self, source_id: str, analysis_run_id: str) -> None:
             session.add(Suggestion(analysis_run_id=run.id, kind="cut_candidate", position=position))
 
         source.length = frame_to_ms(result.frames_read, info.fps)
+        source.frame_rate = info.fps
         if not source.parts:  # uploaded before raw sequences had parts
             source.parts.append(SourcePart(ordinal=0, title="", original_filename=source.original_filename, storage_key=source.storage_key, start=0, end=0, checksum=source.checksum))
         if len(source.parts) == 1:
