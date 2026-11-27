@@ -326,6 +326,8 @@ export interface PageSetup {
   marginRight: number;
   marginBottom: number;
   marginLeft: number;
+  /** How many outline levels the table of contents shows. */
+  tocDepth: number;
 }
 
 export const PAGE_DEFAULTS: PageSetup = {
@@ -335,6 +337,7 @@ export const PAGE_DEFAULTS: PageSetup = {
   marginRight: 20,
   marginBottom: 25,
   marginLeft: 20,
+  tocDepth: 1,
 };
 
 /** Portrait paper sizes in mm (width x height). */
