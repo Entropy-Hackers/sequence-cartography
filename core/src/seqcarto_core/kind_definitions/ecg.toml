@@ -1,0 +1,16 @@
+# A kind of sequence (docs/konzept-sequenzarten.md, section 2).
+id = "ecg"
+order = 40
+name = "ECG"
+one = "Aufzeichnung"
+many = "Aufzeichnungen"
+icon = "monitor_heart"
+playback = "none"
+shortest = 60000
+longest = 3600000
+clip_size = 100
+min_clip = 200
+
+[unit]
+base = "ms"
+show = "time"

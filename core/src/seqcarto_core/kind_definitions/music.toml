@@ -1,0 +1,27 @@
+# A kind of sequence (docs/konzept-sequenzarten.md, section 2).
+id = "music"
+order = 20
+name = "Music"
+one = "Musikstück"
+many = "Musikstücke"
+icon = "music_note"
+playback = "audio"
+shortest = 60000
+longest = 5400000
+clip_size = 140
+min_clip = 200
+
+[unit]
+base = "ms"
+show = "time"
+
+# the attribute ids are the bands of the pictures and their options (tools/werkstatt music.py)
+[[attributes]]
+id = "noten"
+label = "Noten"
+options = [["noten", "Noten und Stimmen"], ["stimmen", "Nur Stimmlinien"], ["klang", "Klangbild"]]
+
+[[attributes]]
+id = "harmonie"
+label = "Harmonie"
+options = [["kreis", "Quintenkreis mit Tonart"], ["uhr", "Rhythmus-Uhr je Takt"]]

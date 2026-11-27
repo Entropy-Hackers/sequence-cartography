@@ -1,0 +1,16 @@
+# A kind of sequence (docs/konzept-sequenzarten.md, section 2).
+id = "gravitational_wave"
+order = 50
+name = "Gravitational Waves"
+one = "Gravitationswelle"
+many = "Gravitationswellen"
+icon = "waves"
+playback = "audio"
+shortest = 1000
+longest = 64000
+clip_size = 110
+min_clip = 20
+
+[unit]
+base = "ms"
+show = "time"

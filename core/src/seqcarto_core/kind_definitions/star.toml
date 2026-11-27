@@ -1,0 +1,17 @@
+# A kind of sequence (docs/konzept-sequenzarten.md, section 2).
+id = "star"
+order = 60
+name = "Stars and Planets"
+one = "Lichtkurve"
+many = "Lichtkurven"
+icon = "public"
+playback = "none"
+shortest = 10000
+longest = 1000000
+clip_size = 100
+min_clip = 10
+
+[unit]
+base = "milliturn"
+show = "fraction"
+name = "Umlauf"
