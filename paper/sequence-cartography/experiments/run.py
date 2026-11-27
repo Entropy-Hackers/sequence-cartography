@@ -64,7 +64,7 @@ def eroica(data, m):
     brk = [0] + [i for i in range(1, last) if lab[i] != lab[i - 1]]
     return lab, brk
 
-def compare(labels, breaks, exact):
+def compare(labels, breaks, exact, turns=None):
     n = len(labels)
     if exact:
         rel = lambda a, b: labels[a] == labels[b]
@@ -84,6 +84,8 @@ def compare(labels, breaks, exact):
     add("Morton", grid_edges(morton(k)[:n]))
     add("grid spiral", grid_edges(grid_spiral(side, side)[:n]))
     add("Archimedean spiral, equal arc", voronoi_edges(spiral_equal_arc(n)))
+    if turns:  # the demonstrator's own spiral: as many windings as it gives the recording's length
+        add(f"the same, {turns:.1f} windings (demonstrator)", voronoi_edges(spiral_equal_arc(n, turns)))
     lengths = np.diff([*breaks, n])
     add("semantic lines", grid_edges(lines(lengths)))
     best = max(range(4, min(n // 2, 400)), key=lambda b: (lambda r: r["u"] - r["t"])(measure(n, grid_edges(raster(n, b)), rel)))
@@ -100,7 +102,10 @@ def compare(labels, breaks, exact):
 if len(sys.argv) > 1:
     data = Path(sys.argv[1])
     lab, brk = goldberg(data)
-    out["goldberg"] = {"n": len(lab), "classes": len(set(lab)), "rows": compare(lab, brk, True)}
+    sys.path.insert(0, str(HERE.parents[2] / "core/src"))
+    from seqcarto_core.kinds import BY_ID, spiral_turns  # 5 to 20 windings by length (since 2026-11-26)
+    seconds = json.loads((data.parent / "beispiele/werkstatt/goldberg/manifest.json").read_text())["length"]
+    out["goldberg"] = {"n": len(lab), "classes": len(set(lab)), "rows": compare(lab, brk, True, spiral_turns(BY_ID["music"], round(seconds * 1000)))}
     for m in (1, 2):
         lab, brk = eroica(data, m)
         out[f"eroica{m}"] = {"n": len(lab), "classes": len(set(lab)), "rows": compare(lab, brk, False)}

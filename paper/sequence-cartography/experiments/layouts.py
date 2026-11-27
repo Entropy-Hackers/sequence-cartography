@@ -74,7 +74,9 @@ def lines(lengths):
 
 
 def spiral_equal_arc(n, turns=None):
-    """Archimedean, equal arc length per element (the demonstrator's)."""
+    """Archimedean, equal arc length per element; by default with cells
+    about as long as the windings are apart (the demonstrator winds by the
+    sequence's length instead, 5 to 20 times: pass `turns`)."""
     turns = turns or np.sqrt(n / np.pi) * .98
     th = np.linspace(0, 2 * np.pi * turns, 200000)
     r = th / (2 * np.pi)

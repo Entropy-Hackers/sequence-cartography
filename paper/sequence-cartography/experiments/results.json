@@ -528,6 +528,22 @@
     "odd_lags": 0.49987083440971325
    },
    {
+    "layout": "the same, 18.7 windings (demonstrator)",
+    "n": 2016,
+    "edges": 5836,
+    "beta0": 1,
+    "beta1": 3821,
+    "t": 0,
+    "f": 3821,
+    "u": 121,
+    "s": 3700,
+    "check": true,
+    "mean_lag": 139.94399371892175,
+    "median_lag": 148.0,
+    "max_lag": 210,
+    "odd_lags": 0.4998691442030882
+   },
+   {
     "layout": "semantic lines",
     "n": 2016,
     "edges": 3936,
