@@ -1,0 +1,17 @@
+# A kind of sequence (docs/konzept-sequenzarten.md, section 2).
+id = "genetics"
+order = 30
+name = "Genetics"
+one = "Genom"
+many = "Genome"
+icon = "biotech"
+playback = "none"
+shortest = 1000
+longest = 200000
+clip_size = 110
+min_clip = 3
+
+[unit]
+base = "base"
+show = "count"
+name = "Base"

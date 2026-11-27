@@ -1,0 +1,17 @@
+# A kind of sequence (docs/konzept-sequenzarten.md, section 2).
+id = "particles"
+order = 70
+name = "Particles"
+one = "Datensatz"
+many = "Datensätze"
+icon = "hub"
+playback = "none"
+shortest = 100
+longest = 100000
+clip_size = 110
+min_clip = 1
+
+[unit]
+base = "event"
+show = "count"
+name = "Ereignis"

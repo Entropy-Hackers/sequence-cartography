@@ -1,0 +1,27 @@
+# A kind of sequence (docs/konzept-sequenzarten.md, section 2).
+id = "movie"
+order = 10
+name = "Movie"
+one = "Film"
+many = "Filme"
+icon = "movie"
+playback = "video"
+shortest = 60000
+longest = 10800000
+clip_size = 42
+min_clip = 200
+# a frame at 25 per second, for a film whose own rate is not known
+step = 40
+
+[unit]
+base = "ms"
+show = "time"
+
+[[attributes]]
+id = "clipView"
+label = "Ansicht"
+options = [["om", "OM-Image"], ["motion", "Motion"], ["sonogram", "Sonogramm"]]
+
+[[attributes]]
+id = "clipSize"
+label = "Größe"

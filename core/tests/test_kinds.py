@@ -48,3 +48,85 @@ def test_an_arrow_step_is_a_frame_of_film_else_the_shortest_clip():
 
     steps = {k["id"]: k["step"] for k in as_json()}
     assert steps["movie"] == 40 and steps["genetics"] == 3 and steps["music"] == 200
+
+
+# ---- plugins (docs/konzept-sequenzarten.md, section 2) ----
+
+import logging  # noqa: E402
+
+import pytest  # noqa: E402
+
+from seqcarto_core import kinds as registry  # noqa: E402
+
+SEISMOGRAM = """
+id = "seismogram"
+order = 35
+name = "Seismology"
+one = "Seismogramm"
+many = "Seismogramme"
+playback = "audio"
+shortest = 60000
+longest = 86400000
+clip_size = 90
+min_clip = 100
+
+[unit]
+base = "ms"
+show = "time"
+
+[[attributes]]
+id = "component"
+label = "Komponente"
+options = [["z", "vertikal"], ["n", "Nord"], ["e", "Ost"]]
+"""
+
+
+def test_a_kind_comes_as_a_file_in_a_folder_named(tmp_path, monkeypatch):
+    (tmp_path / "seismogram.toml").write_text(SEISMOGRAM)
+    monkeypatch.setenv("SEQCARTO_KIND_DIRS", str(tmp_path))
+    found = registry.load_kinds()
+    assert [k.id for k in found][:4] == ["movie", "music", "genetics", "seismogram"]  # by its order, after 30
+    s = next(k for k in found if k.id == "seismogram")
+    assert (s.icon, s.step, s.attributes[0].options[0]) == ("folder", 0, ("z", "vertikal"))
+
+
+def test_a_broken_or_taken_kind_is_left_out_with_a_warning(tmp_path, monkeypatch, caplog):
+    (tmp_path / "a.toml").write_text(SEISMOGRAM.replace('playback = "audio"', 'playback = "smell"'))
+    (tmp_path / "b.toml").write_text(SEISMOGRAM.replace('"seismogram"', '"movie"'))
+    (tmp_path / "c.toml").write_text("id = [")
+    monkeypatch.setenv("SEQCARTO_KIND_DIRS", str(tmp_path))
+    with caplog.at_level(logging.WARNING):
+        found = registry.load_kinds()
+    assert [k.id for k in found] == list(IDS)
+    assert len(caplog.records) == 3
+    assert "playback" in caplog.text and "taken" in caplog.text
+
+
+def test_a_kind_comes_from_a_package(monkeypatch):
+    class Point:
+        value = "seismo.kinds:KINDS"
+
+        def load(self):
+            return lambda: [{**registry.tomllib.loads(SEISMOGRAM)}, registry.BY_ID["ecg"]]
+
+    class Broken:
+        value = "broken:KINDS"
+
+        def load(self):
+            raise ImportError("no such package")
+
+    monkeypatch.setattr(registry, "entry_points", lambda group: [Point(), Broken()] if group == "seqcarto.kinds" else [])
+    found = [k.id for k in registry.load_kinds()]
+    assert found.count("ecg") == 1 and "seismogram" in found  # the built-in ecg stays the one
+
+
+@pytest.mark.parametrize("change, says", [
+    ({"id": "Movie Two"}, "id"), ({"shortest": 0}, "shortest"), ({"longest": 1}, "longest"), ({"clip_size": 200}, "clip_size"),
+    ({"unit": {"base": "ms", "show": "loud"}}, "unit.show"), ({"colour": "red"}, "unknown colour"),
+    ({"attributes": [{"id": "a", "label": "A", "options": [["x"]]}]}, "options"), ({"min_clip": True}, "min_clip"),
+])
+def test_a_description_says_what_is_wrong(change, says):
+    data = {**registry.tomllib.loads(SEISMOGRAM), **change}
+    data.pop("order")
+    with pytest.raises(ValueError, match=says):
+        registry.kind_from(data)

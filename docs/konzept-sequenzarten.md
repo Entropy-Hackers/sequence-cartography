@@ -1,6 +1,6 @@
 # Konzept: Sequenzarten
 
-Stand 26.11.2026. Plan für den Umbau; Entscheidungen in Abschnitt 7. Erledigt (26.11.): alle Stufen 0 bis 6. Clip-Attribute je Art (Musik: Noten, Harmonie), Dokumente mit Clips mehrerer Arten („Rohsequenz einfügen“), Spirale nach Länge (5 bis 20 Windungen), Inhaltsverzeichnis aus den H1-Überschriften, Kopieren, Ausschneiden und Einfügen von Ausschnitten zwischen Dokumenten, auch über Projekte und Arten (konzept-rohsequenzen.md §5). Offen: Tiefe des Inhaltsverzeichnisses einstellbar; Arten als Plugins.
+Stand 26.11.2026. Plan für den Umbau; Entscheidungen in Abschnitt 7. Erledigt (26.11.): alle Stufen 0 bis 6. Clip-Attribute je Art (Musik: Noten, Harmonie), Dokumente mit Clips mehrerer Arten („Rohsequenz einfügen“), Spirale nach Länge (5 bis 20 Windungen), Inhaltsverzeichnis aus den H1-Überschriften, Kopieren, Ausschneiden und Einfügen von Ausschnitten zwischen Dokumenten, auch über Projekte und Arten (konzept-rohsequenzen.md §5). Erledigt (27.11.): Tiefe des Inhaltsverzeichnisses je Dokument einstellbar; Arten als Plugins (Abschnitt 2, „Gebaut“).
 
 ## 1. Grundsatz
 
@@ -66,6 +66,13 @@ Ebenso `movie.yaml` (`playback: video`, Analyse = Schnitterkennung, Renderer = O
 
 **Was „dynamisch“ heißt:** Eine neue Art, die vorhandene Renderer und Analysen nur anders zusammensetzt, ist eine neue Datei ohne Code, zum Beispiel ein weiteres EKG-Format oder eine Lichtkurve eines anderen Teleskops. Eine Art, die anders gezeichnet werden muss, braucht dazu einen Renderer im Worker, der sich unter seinem Namen registriert.
 
+**Gebaut (27.11.2026):** Jede Art ist eine TOML-Datei (TOML statt YAML: Python liest es ohne Zusatzpaket). Die sieben eingebauten liegen in `core/src/seqcarto_core/kind_definitions/`, mit den Feldern aus `kinds.py` (`id`, `order`, `name`, `one`, `many`, `icon`, `playback`, `shortest`, `longest`, `clip_size`, `min_clip`, `step`, `[unit]`, `[[attributes]]`). Plugins kommen auf zwei Wegen dazu:
+
+- **Dateien:** jede `*.toml` in den Ordnern, die `SEQCARTO_KIND_DIRS` nennt (getrennt wie bei `PATH`). Das reicht für eine Art, deren Bilder mit den vorhandenen Werkzeugen gerechnet und über den Import (`python -m seqcarto_api.importer`) eingelesen werden.
+- **Pakete:** ein Entry Point der Gruppe `seqcarto.kinds`, der eine `Kind`, eine Tabelle wie in der Datei oder eine Liste davon liefert (oder eine Funktion, die das tut). Für eine Art mit eigener Analyse.
+
+Die Liste wird einmal beim Start gelesen; API, Worker und Werkzeuge müssen dieselben Plugins sehen. Ein Plugin, das fehlerhaft ist oder eine schon vergebene `id` nimmt, wird mit einer Warnung ausgelassen; eingebaute Arten lassen sich nicht überschreiben. Die Reihenfolge (`order`, eingebaute 10 bis 70, Plugins sonst 1000) ordnet die Projekte. Noch nicht gebaut: Renderer im Worker, die sich unter ihrem Namen registrieren (bisher zeichnet der Worker nur Filme selbst, andere Arten bringen ihre Bilder mit), und Arten, die in der App angelegt werden.
+
 ## 3. Datenmodell
 
 | Heute | Danach |
@@ -127,4 +134,4 @@ Stufen 0 bis 2 ändern nichts Sichtbares an den Filmen. Das ist Absicht: Erst we
 2. **Teilchen:** Die Ordnung nach Masse gehört zur Rohsequenz.
 3. **Spirale:** gleicher Radius, die Zahl der Windungen wächst mit der Länge; Maßstab je Art wie in Abschnitt 5.
 4. **Noten und Aufnahme** gehören fest zusammen: eine Rohsequenz. Die Noten sind eine Information vorab für die Analyse (Takte, Stimmen, Tonart), keine eigene Rohsequenz.
-5. **Die Arten sind vorerst statisch** im Programm festgelegt. Dynamisch (Plugins, Anlegen in der App) kommt später, wenn es gebraucht wird; jetzt nicht. Abschnitt 2 beschreibt das Ziel, gebaut wird zunächst nur die feste Liste an einer Stelle.
+5. **Die Arten waren zuerst statisch** im Programm festgelegt (seit 27.11. als Dateien und Plugins, Abschnitt 2). Dynamisch (Plugins, Anlegen in der App) kommt später, wenn es gebraucht wird; jetzt nicht. Abschnitt 2 beschreibt das Ziel, gebaut wird zunächst nur die feste Liste an einer Stelle.
