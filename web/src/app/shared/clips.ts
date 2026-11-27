@@ -149,3 +149,11 @@ export function variantPictures(derivatives: SourceDerivative[]): Map<string, So
 export function pictureBreaks(picture: SourceDerivative): number[] {
   return breaksOf(picture);
 }
+
+/** The position one frame on (or back) in a film of `fps` frames per
+ * second, in whole ms: inside the frame, not before it, so a seek shows it
+ * (frame k begins at k * 1000 / fps, mostly no whole ms). */
+export function frameStep(ms: number, fps: number, direction: 1 | -1): number {
+  const frame = Math.floor((ms * fps) / 1000 + 1e-6) + direction;
+  return Math.max(0, Math.ceil((frame * 1000) / fps - 1e-6));
+}

@@ -1,6 +1,6 @@
 import vectors from '../../../../spec/fixtures/clips.json';
 import { SourceDerivative } from '../core/models';
-import { clipsOf, isPending, omTilesOf, percent, pieceAt, piecesOf, usedShare, variantKey, variantPictures } from './clips';
+import { clipsOf, frameStep, isPending, omTilesOf, percent, pieceAt, piecesOf, usedShare, variantKey, variantPictures } from './clips';
 
 /* spec/fixtures/clips.json -- core's clips() checks the same file. */
 describe('shared vectors (spec/fixtures/clips.json)', () => {
@@ -92,5 +92,15 @@ describe('variants', () => {
     const all = [d('own', {}), d('v', { variant: 'noten=stimmen' })];
     expect([...variantPictures(all).entries()].map(([k, p]) => [k, p.id])).toEqual([['0-10|noten=stimmen', 'v']]);
     expect(omTilesOf([{ source_id: 's', source_start: 0, source_end: 10 }], all)[0].derivativeId).toBe('own');
+  });
+});
+
+describe('frameStep', () => {
+  it('goes one frame on or back, landing inside it', () => {
+    expect([frameStep(0, 25, 1), frameStep(40, 25, 1), frameStep(79, 25, 1), frameStep(80, 25, -1)]).toEqual([40, 80, 80, 40]);
+    // 24 frames a second: frames begin at 41.67, 83.33, 125 ms
+    expect([frameStep(0, 24, 1), frameStep(42, 24, 1), frameStep(84, 24, 1), frameStep(125, 24, -1), frameStep(30, 24, -1)]).toEqual([42, 84, 125, 84, 0]);
+    // NTSC: 29.97
+    expect(frameStep(frameStep(0, 30000 / 1001, 1), 30000 / 1001, 1)).toBe(67);
   });
 });

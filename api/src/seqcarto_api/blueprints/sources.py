@@ -45,6 +45,7 @@ def _source_dict(source: SourceAsset, *, include_derivatives: bool = True) -> di
         "status": source.status.value,
         "original_filename": source.original_filename,
         "length": source.length,
+        "frame_rate": source.frame_rate,
         "checksum": source.checksum,
     }
     body["parts"] = [
