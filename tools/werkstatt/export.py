@@ -5,8 +5,8 @@ and a manifest.json.
     python -I export.py DATA_DIR OUT_DIR [goldberg ... genom lambda ... ekg ekg-100 ... higgs | icons]
 
 DATA_DIR is data/sequenzen: one folder per sequence (roh, noten, texte,
-abgeleitet). OUT_DIR is data/beispiele/werkstatt (what the dev
-server serves as /werkstatt-daten).
+abgeleitet). OUT_DIR is data/beispiele/werkstatt; from there
+`python -m seqcarto_api.importer` reads a sequence into a project.
 Environment: requirements.txt. Music is listened to first (listen.py; minutes
 per piece, kept beside the recording).
 

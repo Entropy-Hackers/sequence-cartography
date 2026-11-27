@@ -134,12 +134,3 @@ services:
       timeout: 4s
       retries: 12
       start_period: 30s
-
-  # what tools/werkstatt/export.py computed, for the page /werkstatt; only
-  # the web server's proxy reaches it
-  werkstatt:
-    <<: *service
-    container_name: seqcarto-werkstatt-dev
-    image: nginx:1.28-alpine
-    volumes:
-      - ../data/beispiele/werkstatt:/usr/share/nginx/html/werkstatt-daten:ro
