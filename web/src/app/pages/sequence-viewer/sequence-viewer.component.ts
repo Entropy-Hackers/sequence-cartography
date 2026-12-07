@@ -267,14 +267,6 @@ function escapeHtml(text: string): string {
   styleUrl: './sequence-viewer.component.scss',
 })
 export class SequenceViewerComponent {
-  /** Visible at the very top of the page, bumped by hand on every change
-   * to this component -- found live: after a burst of rapid rebuilds, a
-   * browser tab can end up showing a stale bundle with no visible sign of
-   * it (a hard reload sometimes isn't enough if the tab never actually
-   * re-fetched). This is the one unambiguous way to confirm which build a
-   * given screenshot/live-test is actually looking at. */
-  protected readonly buildMarker = 'build 2026-11-21 M4 Gliederung/Undo';
-
   protected readonly projectId: string;
   protected readonly sequenceId: string;
   protected readonly sequence = signal<Sequence | null>(null);
@@ -410,7 +402,14 @@ export class SequenceViewerComponent {
   /** Holding Cmd (Meta -- not Ctrl, which macOS already overloads as a
    * right-click/secondary-button simulator) while editing is a momentary
    * peek at navigate, same idea as holding Space to pan in a design tool. */
-  protected readonly effectiveMode = computed<ViewerMode>(() => (this.viewerMode() === 'navigate' || this.metaHeld() ? 'navigate' : 'edit'));
+  protected readonly effectiveMode = computed<ViewerMode>(() => (this.viewerMode() === 'navigate' || this.metaHeld() || this.readOnly() ? 'navigate' : 'edit'));
+
+  /** Only reading rights in the project: navigating, copying, nothing to
+   * change (the API refuses it anyway). */
+  protected readonly readOnly = signal(false);
+
+  /** The text can be typed into. */
+  protected readonly editable = computed(() => this.viewerMode() === 'edit' && !this.readOnly());
 
   /** Navigating: one frame (the kind's step) or, with Shift, to the
    * neighbouring clip's start, by the arrow keys. */
@@ -2004,6 +2003,10 @@ export class SequenceViewerComponent {
   }
 
   private async load(): Promise<void> {
+    this.projectsService.get(this.projectId).then(
+      (project) => this.readOnly.set(project.role === 'reader'),
+      () => undefined, // the document's own loading says what went wrong
+    );
     const sequence = await this.sequencesService.get(this.sequenceId);
     this.sequence.set(sequence);
     const ids = [...new Set((sequence.current_revision?.placements ?? []).map((p) => p.source_id))];
@@ -2215,11 +2218,17 @@ export class SequenceViewerComponent {
   }
 
   protected cutSelection(): void {
+    if (this.readOnly()) {
+      return;
+    }
     this.internalClipboard = this.selectedFlowText();
     document.execCommand('cut');
   }
 
   protected async pasteAtCaret(): Promise<void> {
+    if (this.readOnly()) {
+      return;
+    }
     let text = '';
     if (window.isSecureContext && navigator.clipboard?.readText) {
       try {
@@ -2281,6 +2290,9 @@ export class SequenceViewerComponent {
   }
 
   protected async splitClipAtPlayhead(): Promise<void> {
+    if (this.readOnly()) {
+      return;
+    }
     const at = Math.round(this.positionMs());
     if (this.canSplitClip()) {
       await this.editClips('Clip teilen', (id, rev) => this.sequencesService.splitClip(id, rev, at), at);
@@ -2312,6 +2324,9 @@ export class SequenceViewerComponent {
   /** A raw sequence of any kind, from any of one's projects, into the
    * document: mixing (docs/konzept-sequenzarten.md). */
   protected async insertRawSequence(): Promise<void> {
+    if (this.readOnly()) {
+      return;
+    }
     const projects = await this.projectsService.list().catch(() => []);
     const groups = await Promise.all(
       projects.map(async (p) => ({
@@ -2329,6 +2344,9 @@ export class SequenceViewerComponent {
   }
 
   protected async joinClipsAtCaret(): Promise<void> {
+    if (this.readOnly()) {
+      return;
+    }
     const at = this.joinBoundary();
     if (at !== null && this.canJoinClips()) {
       await this.editClips('Clips verbinden', (id, rev) => this.sequencesService.joinClips(id, rev, at), at);

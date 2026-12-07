@@ -1,0 +1,105 @@
+<div class="users-page">
+  <header class="page-header">
+    <div>
+      <a class="back" routerLink="/projects"><mat-icon>arrow_back</mat-icon>Projekte</a>
+      <h1>Benutzer</h1>
+      <p class="lead">Wer sich anmelden darf. Wer welches Projekt sieht, entscheiden dessen Projekt-Admins unter „Mitglieder“.</p>
+    </div>
+    @if (accounts()) {
+      <button mat-flat-button type="button" (click)="startCreating()" [disabled]="creating()"><mat-icon>person_add</mat-icon>Neues Konto</button>
+    }
+  </header>
+
+  @if (forbidden()) {
+    <p class="notice"><mat-icon>lock</mat-icon>Diese Seite ist nur für Admins.</p>
+  }
+
+  @if (creating()) {
+    <form class="card create" (ngSubmit)="create()">
+      <h2>Neues Konto</h2>
+      <div class="fields">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>E-Mail</mat-label>
+          <input matInput type="email" name="email" autocomplete="off" required [ngModel]="email()" (ngModelChange)="email.set($event)" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Passwort</mat-label>
+          <input matInput name="password" autocomplete="new-password" required minlength="8" [ngModel]="password()" (ngModelChange)="password.set($event)" />
+          <button mat-icon-button matSuffix type="button" aria-label="Anderes Passwort vorschlagen" title="Anderes Passwort vorschlagen" (click)="newPassword()"><mat-icon>casino</mat-icon></button>
+        </mat-form-field>
+      </div>
+      <mat-checkbox name="admin" [checked]="makeAdmin()" (change)="makeAdmin.set($event.checked)">Admin: darf selbst Konten anlegen und verwalten</mat-checkbox>
+      <div class="buttons">
+        <button mat-button type="button" (click)="creating.set(false)">Abbrechen</button>
+        <button mat-flat-button type="submit" [disabled]="busy() || !email().includes('@') || password().length < 8">Anlegen</button>
+      </div>
+    </form>
+  }
+
+  @if (made(); as m) {
+    <div class="card made" role="status">
+      <mat-icon>check_circle</mat-icon>
+      <div>
+        <strong>{{ m.email }}</strong> ist angelegt. Gib die Zugangsdaten weiter; das Passwort wird nur jetzt angezeigt:
+        <code>{{ m.password }}</code>
+      </div>
+      <button mat-icon-button type="button" aria-label="Zugangsdaten kopieren" title="Zugangsdaten kopieren" (click)="copyMade()"><mat-icon>content_copy</mat-icon></button>
+      <button mat-icon-button type="button" aria-label="Schließen" (click)="made.set(null)"><mat-icon>close</mat-icon></button>
+    </div>
+  }
+
+  @if (error(); as e) {
+    <p class="error" role="alert">{{ e }}</p>
+  }
+
+  @if (accounts(); as all) {
+    <div class="card list">
+      <div class="list-head">
+        <span class="count">{{ all.length }} {{ all.length === 1 ? 'Konto' : 'Konten' }} · {{ admins() }} {{ admins() === 1 ? 'Admin' : 'Admins' }}</span>
+        <mat-form-field class="search" appearance="outline" subscriptSizing="dynamic">
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput placeholder="Suchen" aria-label="Konten suchen" [ngModel]="filter()" (ngModelChange)="filter.set($event)" />
+        </mat-form-field>
+      </div>
+      <ul class="accounts">
+        @for (a of shown(); track a.id) {
+          <li class="account">
+            <span class="avatar" [class.admin]="a.is_admin" aria-hidden="true">{{ a.email[0] }}</span>
+            <span class="who">
+              <span class="email">
+                {{ a.email }}
+                @if (a.id === myId()) {
+                  <span class="me">du</span>
+                }
+                @if (a.is_admin) {
+                  <span class="admin-chip"><mat-icon>admin_panel_settings</mat-icon>Admin</span>
+                }
+              </span>
+              <span class="details">
+                seit {{ a.created_at | date: 'd.M.yyyy' }} ·
+                {{ a.projects === 0 ? 'in keinem Projekt' : a.projects === 1 ? 'in 1 Projekt' : 'in ' + a.projects + ' Projekten' }}
+                @if (a.owns.length) {
+                  · Projekt-Admin von <span [title]="a.owns.join(', ')">{{ a.owns.length <= 2 ? a.owns.join(', ') : a.owns.slice(0, 2).join(', ') + ' und ' + (a.owns.length - 2) + ' weiteren' }}</span>
+                }
+              </span>
+            </span>
+            <button mat-icon-button type="button" [matMenuTriggerFor]="menu" [disabled]="busy()" [attr.aria-label]="'Aktionen für ' + a.email"><mat-icon>more_vert</mat-icon></button>
+            <mat-menu #menu="matMenu" xPosition="before">
+              @if (a.is_admin) {
+                <button mat-menu-item [disabled]="admins() === 1" (click)="setAdmin(a, false)">
+                  <mat-icon>remove_moderator</mat-icon>Admin-Recht entziehen{{ admins() === 1 ? ' (einziger Admin)' : '' }}
+                </button>
+              } @else {
+                <button mat-menu-item (click)="setAdmin(a, true)"><mat-icon>admin_panel_settings</mat-icon>Zum Admin machen</button>
+              }
+              <button mat-menu-item (click)="setPassword(a)"><mat-icon>key</mat-icon>Passwort setzen</button>
+              <button mat-menu-item [disabled]="a.id === myId()" (click)="remove(a)"><mat-icon>person_remove</mat-icon>Konto entfernen{{ a.id === myId() ? ' (das eigene)' : '' }}</button>
+            </mat-menu>
+          </li>
+        } @empty {
+          <li class="none">Kein Konto passt zu „{{ filter() }}“.</li>
+        }
+      </ul>
+    </div>
+  }
+</div>

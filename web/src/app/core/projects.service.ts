@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_BASE } from './api-base';
-import { Project, ProjectMember } from './models';
+import { Project, ProjectMember, ProjectRole } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ProjectsService {
@@ -33,9 +33,18 @@ export class ProjectsService {
     return firstValueFrom(this.http.get<ProjectMember[]>(`${API_BASE}/projects/${projectId}/members`));
   }
 
-  addMember(projectId: string, email: string, role: string): Promise<ProjectMember> {
+  addMember(projectId: string, email: string, role: ProjectRole): Promise<ProjectMember> {
     return firstValueFrom(
       this.http.post<ProjectMember>(`${API_BASE}/projects/${projectId}/members`, { email, role }),
     );
+  }
+
+  /** Only project admins; the last one stays one (409). */
+  setMemberRole(projectId: string, userId: string, role: ProjectRole): Promise<ProjectMember> {
+    return firstValueFrom(this.http.patch<ProjectMember>(`${API_BASE}/projects/${projectId}/members/${userId}`, { role }));
+  }
+
+  removeMember(projectId: string, userId: string): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`${API_BASE}/projects/${projectId}/members/${userId}`));
   }
 }

@@ -13,6 +13,30 @@ export interface Project {
   kind: string;
   /** Spirals of its newest raw sequences. */
   previews: (SourceDerivative & { source_id: string })[];
+  /** The e-mails of its owners (the project admins). */
+  owners?: string[];
+}
+
+/** What each role may, in the words the app uses. */
+export const ROLE_NAMES: Record<ProjectRole, { name: string; hint: string; icon: string }> = {
+  owner: { name: 'Projekt-Admin', hint: 'bearbeiten, Mitglieder und Rechte verwalten, Projekt löschen', icon: 'shield_person' },
+  editor: { name: 'Bearbeiter', hint: 'lesen und schreiben: Dokumente, Videos, Gliederung', icon: 'edit' },
+  reader: { name: 'Betrachter', hint: 'ansehen, abspielen, kopieren; nichts ändern', icon: 'visibility' },
+};
+
+/** The one logged in. */
+export interface CurrentUser {
+  id: string;
+  email: string;
+  is_admin: boolean;
+}
+
+/** An account, as administrators see it. */
+export interface Account extends CurrentUser {
+  created_at: string;
+  /** In how many projects, and which it owns. */
+  projects: number;
+  owns: string[];
 }
 
 export interface ProjectMember {

@@ -183,8 +183,9 @@ describe('AtlasComponent', () => {
 
   it('offers a reader nothing to change', async () => {
     await show([doc('1')], [raw('s')], 'reader');
-    expect(el.querySelectorAll('button')).toHaveLength(0);
-    expect(el.querySelector('.read-only')!.textContent).toBe('nur lesen');
+    // only who is in it, to look at
+    expect([...el.querySelectorAll('button')].map((b) => b.classList.contains('members-button'))).toEqual([true]);
+    expect(el.querySelector('.read-only')!.textContent).toContain('Nur lesen');
   });
 
   it('deletes only an empty project', async () => {

@@ -5,7 +5,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
 import { byKind, kindOf, KindsService } from '../../core/kinds';
-import { Project } from '../../core/models';
+import { Project, ROLE_NAMES } from '../../core/models';
 import { ProjectsService } from '../../core/projects.service';
 import { SourcesService } from '../../core/sources.service';
 import { spiralPicture, SpiralGeometry } from '../../shared/spiral';
@@ -41,6 +41,7 @@ export class ProjectsComponent {
   protected readonly projects = signal<Project[] | null>(null);
   protected readonly failed = signal(false);
   protected readonly kindOf = kindOf;
+  protected readonly roleNames = ROLE_NAMES;
 
   constructor() {
     void this.reload();
@@ -93,6 +94,12 @@ export class ProjectsComponent {
         await this.router.navigate(['/projects', project.id]);
       });
     }
+  }
+
+  /** Who is in it with which rights: a project admin changes them. */
+  protected async showMembers(project: Project): Promise<void> {
+    await this.dialogs.members({ projectId: project.id, projectName: project.name, role: project.role });
+    await this.reload(); // one's own rights or the admins may have changed
   }
 
   protected async rename(project: Project): Promise<void> {

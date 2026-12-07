@@ -29,13 +29,20 @@
             }
           }
           <span class="name">{{ project.name }}</span>
-          <span class="meta">{{ contentsOf(project) }}@if (project.role !== 'owner') { · {{ project.role === 'editor' ? 'Bearbeiter' : 'nur lesen' }}}</span>
+          <span class="meta">{{ contentsOf(project) }}</span>
+          <span class="access">
+            <span class="role-chip" [class]="'role-chip ' + project.role" [title]="roleNames[project.role].hint"><mat-icon>{{ roleNames[project.role].icon }}</mat-icon>{{ roleNames[project.role].name }}</span>
+            @if (project.role !== 'owner' && project.owners?.length) {
+              <span class="owned-by" [title]="'Projekt-Admin: ' + project.owners!.join(', ')">von {{ project.owners![0] }}</span>
+            }
+          </span>
         </a>
         @if (project.role !== 'reader') {
           <button mat-icon-button type="button" class="more" [matMenuTriggerFor]="menu" [attr.aria-label]="'Aktionen für ' + project.name">
             <mat-icon>more_vert</mat-icon>
           </button>
           <mat-menu #menu="matMenu">
+            <button mat-menu-item (click)="showMembers(project)"><mat-icon>group</mat-icon>Mitglieder und Rechte</button>
             <button mat-menu-item (click)="rename(project)"><mat-icon>edit</mat-icon>Umbenennen</button>
             <button mat-menu-item [disabled]="!!undeletable(project)" (click)="delete(project)">
               <mat-icon>delete</mat-icon>Löschen@if (undeletable(project); as why) { ({{ why }})}
