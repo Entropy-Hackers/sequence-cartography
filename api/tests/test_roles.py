@@ -11,6 +11,7 @@ import uuid
 import pytest
 from flask_jwt_extended import create_access_token
 from sqlalchemy import select
+from werkzeug.security import generate_password_hash
 
 from seqcarto_api.models import (
     AnalysisRun,
@@ -34,14 +35,23 @@ from seqcarto_api.models import (
     User,
 )
 
-PUBLIC, USER, READER, EDITOR, OWNER = "public", "user", "reader", "editor", "owner"
-ACTORS = ("owner", "editor", "reader", "outsider", "anonymous")
+PUBLIC, USER, READER, EDITOR, OWNER, ADMIN = "public", "user", "reader", "editor", "owner", "admin"
+# the admin is in no project: administering accounts opens none of them
+ACTORS = ("owner", "editor", "reader", "outsider", "admin", "anonymous")
+PASSWORD = "password123"
+HASH = generate_password_hash(PASSWORD)  # once: hashing per test adds up
 
 # (method, rule) -> who may. USER: anybody logged in (sees only their own).
 ROUTES = {
     ("GET", "/api/healthz"): PUBLIC,
     ("POST", "/api/auth/register"): PUBLIC,
     ("POST", "/api/auth/login"): PUBLIC,
+    ("GET", "/api/auth/me"): USER,
+    ("POST", "/api/auth/password"): USER,
+    ("GET", "/api/admin/users"): ADMIN,
+    ("POST", "/api/admin/users"): ADMIN,
+    ("PATCH", "/api/admin/users/<user_id>"): ADMIN,
+    ("DELETE", "/api/admin/users/<user_id>"): ADMIN,
     ("GET", "/api/events"): USER,
     ("POST", "/api/projects"): USER,
     ("GET", "/api/projects"): USER,
@@ -155,8 +165,8 @@ class World:
         self.client = app.test_client()
         with app.app_context():
             session = app.extensions["db_sessionmaker"]()
-            # not through /register: hashing five passwords per test adds up
-            users = {n: User(email=f"{n}@example.com", password_hash="-") for n in ("owner", "editor", "reader", "outsider", "guest")}
+            # not through /register: hashing passwords per test adds up
+            users = {n: User(email=f"{n}@example.com", password_hash=HASH, is_admin=n == "admin") for n in ("owner", "editor", "reader", "outsider", "guest", "admin")}
             session.add_all(users.values())
             session.flush()
             roles = [(users["owner"], ProjectRole.OWNER), (users["editor"], ProjectRole.EDITOR), (users["reader"], ProjectRole.READER)]
@@ -165,6 +175,7 @@ class World:
             self.users = {n: str(u.id) for n, u in users.items()}
             self.mine["member_user_id"] = self.users["reader"]
             self.theirs["member_user_id"] = self.users["outsider"]
+            self.mine["user_id"] = self.users["guest"]  # owns nothing: may be removed
             self.tokens = {n: create_access_token(identity=i) for n, i in self.users.items()}
             session.commit()
             session.close()
@@ -204,6 +215,9 @@ def _bodies(ids, users):
     return {
         ("POST", "/api/auth/register"): {"email": "new@example.com", "password": "long enough"},
         ("POST", "/api/projects"): {"name": "Neu"},
+        ("POST", "/api/auth/password"): {"current": PASSWORD, "new": "password456"},
+        ("POST", "/api/admin/users"): {"email": "made@example.com", "password": "long enough"},
+        ("PATCH", "/api/admin/users/<user_id>"): {"password": "password456"},
         ("PATCH", "/api/projects/<project_id>"): {"name": "Anders"},
         ("POST", "/api/projects/<project_id>/members"): {"email": "guest@example.com", "role": "reader"},
         ("PATCH", "/api/projects/<project_id>/members/<member_user_id>"): {"role": "editor"},
@@ -265,7 +279,7 @@ def test_role(world, method, rule, actor):
     response = _request(world, actor, method, rule, world.mine)
     if actor == "anonymous":
         assert response.status_code == 401
-    elif need == USER or (actor in RANK and RANK[actor] >= RANK[need]):
+    elif need == USER or (need == ADMIN and actor == "admin") or (actor in RANK and need in RANK and RANK[actor] >= RANK[need]):
         assert 200 <= response.status_code < 300, (response.status_code, response.get_data(as_text=True)[:300])
         return
     else:
@@ -290,7 +304,7 @@ def test_lists_show_only_ones_own(world):
 @pytest.mark.parametrize("token", ["", "x", "Bearer", "a.b.c"])
 def test_a_broken_token_is_no_login(world, token):
     response = world.client.get("/api/projects", headers={"Authorization": f"Bearer {token}"})
-    assert response.status_code in (401, 422)
+    assert response.status_code == 401
 
 
 def test_unknown_ids_are_not_found_and_never_an_error(world):
@@ -298,7 +312,8 @@ def test_unknown_ids_are_not_found_and_never_an_error(world):
         for bad in (str(uuid.uuid4()), "not-a-uuid"):
             ids = dict.fromkeys(world.mine, bad)
             if "<" in rule:
-                assert _request(world, "owner", method, rule, ids).status_code == 404, (method, rule, bad)
+                actor = "admin" if ROUTES[(method, rule)] == ADMIN else "owner"
+                assert _request(world, actor, method, rule, ids).status_code == 404, (method, rule, bad)
 
 
 # ---- ids of another project inside one's own (the outsider owns "theirs") ----

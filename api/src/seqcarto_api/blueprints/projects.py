@@ -17,9 +17,9 @@ bp = Blueprint("projects", __name__, url_prefix="/api/projects")
 MOST_PREVIEWS = 4
 
 
-def _project_dict(project: Project, role: ProjectRole, contents: tuple[int, int] = (0, 0), previews: list[dict] = ()) -> dict:
+def _project_dict(project: Project, role: ProjectRole, contents: tuple[int, int] = (0, 0), previews: list[dict] = (), owners: list[str] = ()) -> dict:
     """`contents`: how many documents and raw sequences are in it;
-    `previews`: spirals of some of them."""
+    `previews`: spirals of some of them; `owners`: their e-mails."""
     return {
         "id": str(project.id),
         "name": project.name,
@@ -29,7 +29,21 @@ def _project_dict(project: Project, role: ProjectRole, contents: tuple[int, int]
         "documents": contents[0],
         "raw_sequences": contents[1],
         "previews": list(previews),
+        "owners": list(owners),
     }
+
+
+def _owners(session, project_ids) -> dict[uuid.UUID, list[str]]:
+    found: dict[uuid.UUID, list[str]] = {}
+    rows = session.execute(
+        select(ProjectMember.project_id, User.email)
+        .join(User, User.id == ProjectMember.user_id)
+        .where(ProjectMember.project_id.in_(project_ids), ProjectMember.role == ProjectRole.OWNER)
+        .order_by(User.email)
+    ).all()
+    for project_id, email in rows:
+        found.setdefault(project_id, []).append(email)
+    return found
 
 
 def _contents(session, project_ids) -> dict[uuid.UUID, tuple[int, int]]:
@@ -65,7 +79,13 @@ def _previews(session, project_ids) -> dict[uuid.UUID, list[dict]]:
 def _current_project_dict() -> dict:
     project = g.current_project
     session = get_session()
-    return _project_dict(project, g.current_membership.role, _contents(session, [project.id])[project.id], _previews(session, [project.id]).get(project.id, []))
+    return _project_dict(
+        project,
+        g.current_membership.role,
+        _contents(session, [project.id])[project.id],
+        _previews(session, [project.id]).get(project.id, []),
+        _owners(session, [project.id]).get(project.id, []),
+    )
 
 
 def _member_dict(member: ProjectMember) -> dict:
@@ -115,7 +135,7 @@ def create_project():
     session.flush()  # assigns project.id for the membership row below
     session.add(ProjectMember(project_id=project.id, user_id=user_id, role=ProjectRole.OWNER))
     session.commit()
-    return jsonify(_project_dict(project, ProjectRole.OWNER)), 201
+    return jsonify(_project_dict(project, ProjectRole.OWNER, owners=[session.get(User, user_id).email])), 201
 
 
 @bp.get("")
@@ -125,8 +145,8 @@ def list_projects():
     user_id = uuid.UUID(get_jwt_identity())
     memberships = session.scalars(select(ProjectMember).where(ProjectMember.user_id == user_id)).all()
     ids = [m.project_id for m in memberships]
-    contents, previews = _contents(session, ids), _previews(session, ids)
-    found = [_project_dict(m.project, m.role, contents[m.project_id], previews.get(m.project_id, [])) for m in memberships]
+    contents, previews, owners = _contents(session, ids), _previews(session, ids), _owners(session, ids)
+    found = [_project_dict(m.project, m.role, contents[m.project_id], previews.get(m.project_id, []), owners.get(m.project_id, [])) for m in memberships]
     return jsonify(sorted(found, key=lambda p: p["name"].lower()))
 
 

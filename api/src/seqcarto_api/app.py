@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import os
+
+import click
 from datetime import timedelta
 
 from flask import Flask
 
+from .blueprints.admin import bp as admin_bp
 from .blueprints.analysis import bp as analysis_bp
 from .blueprints.auth import bp as auth_bp
 from .blueprints.events import bp as events_bp
@@ -42,6 +45,23 @@ def create_app(database_url: str | None = None) -> Flask:
     app.register_blueprint(sequences_bp)
     app.register_blueprint(events_bp)
     app.register_blueprint(usage_bp)
+    app.register_blueprint(admin_bp)
+
+    @app.cli.command("make-admin")
+    @click.argument("email")
+    def make_admin(email: str) -> None:
+        """Makes an existing account an administrator (the first one)."""
+        from sqlalchemy import select
+
+        from .models import User
+
+        with app.extensions["db_sessionmaker"]() as session:  # closed also when there is no such account
+            user = session.scalar(select(User).where(User.email == email.strip().lower()))
+            if user is None:
+                raise click.ClickException(f"no account {email}")
+            user.is_admin = True
+            session.commit()
+            click.echo(f"{user.email} is an administrator")
 
     @app.get("/api/healthz")
     def healthz():
