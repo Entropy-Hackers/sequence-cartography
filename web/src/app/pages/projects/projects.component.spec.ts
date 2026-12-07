@@ -24,7 +24,7 @@ describe('contentsOf', () => {
 
 describe('ProjectsComponent', () => {
   const api = { list: vi.fn(), create: vi.fn(), rename: vi.fn(), delete: vi.fn() };
-  const dialogs = { text: vi.fn(), confirm: vi.fn() };
+  const dialogs = { text: vi.fn(), confirm: vi.fn(), members: vi.fn() };
   const snackBar = { open: vi.fn() };
   const sources = { derivativeUrl: vi.fn((s: string, d: string) => `file:${s}/${d}`) };
   let fixture: ComponentFixture<ProjectsComponent>;
@@ -66,9 +66,12 @@ describe('ProjectsComponent', () => {
   });
 
   it('lists projects with what is in them', async () => {
-    await show(project(), project({ id: 'q', name: 'Musik', documents: 2, raw_sequences: 1, role: 'reader' }));
+    await show(project(), project({ id: 'q', name: 'Musik', documents: 2, raw_sequences: 1, role: 'reader', owners: ['ana@example.com', 'bo@example.com'] }));
     expect([...el.querySelectorAll('.name')].map((n) => n.textContent)).toEqual(['Filme', 'Musik']);
-    expect(el.querySelectorAll('.meta')[1].textContent).toBe('2 Dokumente · 1 Rohsequenz · nur lesen');
+    expect(el.querySelectorAll('.meta')[1].textContent).toBe('2 Dokumente · 1 Rohsequenz');
+    // one's own rights, and whose it is when not one's own
+    expect([...el.querySelectorAll('.role-chip')].map((c) => c.textContent!.replace(/^[a-z_]+/, ''))).toEqual(['Projekt-Admin', 'Betrachter']);
+    expect([...el.querySelectorAll('.owned-by')].map((o) => o.textContent!.trim())).toEqual(['von ana@example.com']);
     expect(el.querySelector('a.project-link')!.getAttribute('href')).toBe('/projects/p');
   });
 
@@ -84,19 +87,30 @@ describe('ProjectsComponent', () => {
     [project({ role: 'editor' }), true, 'Löschen (nur der Eigentümer)'],
   ])('deletes only an empty project, by its owner (%#)', async (p, disabled, text) => {
     await show(p);
-    const [, remove] = await menu();
+    const [, , remove] = await menu();
     expect(remove.disabled).toBe(disabled);
     expect(remove.textContent).toContain(text);
+  });
+
+  it('opens who is in a project and with which rights, then shows what changed', async () => {
+    await show(project({ role: 'editor' }));
+    dialogs.members.mockResolvedValue(undefined);
+    const [members] = await menu();
+    expect(members.textContent).toContain('Mitglieder und Rechte');
+    members.click();
+    await settle();
+    expect(dialogs.members).toHaveBeenCalledWith({ projectId: 'p', projectName: 'Filme', role: 'editor' });
+    expect(api.list).toHaveBeenCalledTimes(2);
   });
 
   it('asks before deleting', async () => {
     await show(project());
     dialogs.confirm.mockResolvedValue(false);
-    (await menu())[1].click();
+    (await menu())[2].click();
     await settle();
     expect(api.delete).not.toHaveBeenCalled();
     dialogs.confirm.mockResolvedValue(true);
-    (await menu())[1].click();
+    (await menu())[2].click();
     await settle();
     expect(api.delete).toHaveBeenCalledWith('p');
     expect(api.list).toHaveBeenCalledTimes(2);
@@ -117,7 +131,7 @@ describe('ProjectsComponent', () => {
     await show(project());
     dialogs.text.mockResolvedValue('Anders');
     api.rename.mockRejectedValue(new HttpErrorResponse({ status: 403 }));
-    (await menu())[0].click();
+    (await menu())[1].click();
     await settle();
     expect(snackBar.open.mock.calls[0][0]).toBe('Umbenennen: dafür fehlt dir das Recht');
     expect(api.list).toHaveBeenCalledTimes(2);

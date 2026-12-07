@@ -1,18 +1,127 @@
+:host {
+  display: block;
+  height: 100%;
+  --app-bar-height: 56px;
+}
+
+// a quiet bar: the surface colour, a hairline below, the brand small
+.app-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--app-bar-height);
+  padding: 0 12px 0 16px;
+  box-sizing: border-box;
+  background: color-mix(in srgb, var(--mat-sys-surface) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   text-decoration: none;
   color: inherit;
+  font-size: 16px;
   font-weight: 600;
+  letter-spacing: -0.1px;
+}
+
+.mark {
+  width: 26px;
+  height: 26px;
+  padding: 3px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: var(--mat-sys-primary);
+  fill: none;
+  stroke: var(--mat-sys-on-primary);
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
 
 .spacer {
   flex: 1 1 auto;
 }
 
-main {
-  min-height: calc(100% - 64px);
+.account-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+
+  &:hover .avatar,
+  &:focus-visible .avatar {
+    box-shadow: 0 0 0 3px var(--mat-sys-outline-variant);
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
 }
 
-:host {
-  display: block;
-  height: 100%;
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font: 500 14px/1 Roboto, 'Helvetica Neue', sans-serif;
+  text-transform: uppercase;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+  transition: box-shadow 120ms;
+
+  &.admin {
+    background: var(--mat-sys-primary);
+    color: var(--mat-sys-on-primary);
+  }
+
+  &.large {
+    width: 40px;
+    height: 40px;
+    font-size: 17px;
+  }
+}
+
+.account-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.account-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.account-email {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 220px;
+}
+
+.account-role {
+  font-size: 12px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+main {
+  min-height: calc(100% - var(--app-bar-height));
 }

@@ -1,15 +1,38 @@
-<mat-toolbar color="primary">
-  <a routerLink="/projects" class="brand">Sequence Cartography</a>
+<header class="app-bar">
+  <a routerLink="/projects" class="brand" aria-label="Sequence Cartography: Projekte">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 12.2c.9 0 1.4-.7 1.2-1.4-.3-1-1.6-1.4-2.6-.9-1.4.7-1.7 2.6-.8 3.8 1.2 1.6 3.7 1.7 5.1.4 1.8-1.6 1.7-4.5 0-6.1-2.1-2-5.6-1.9-7.6.2-2.3 2.4-2.1 6.4.4 8.6 2.8 2.5 7.2 2.2 9.6-.6 2.7-3.1 2.4-8-.7-10.6" />
+    </svg>
+    <span>Sequence Cartography</span>
+  </a>
   <span class="spacer"></span>
-  <button mat-icon-button (click)="theme.toggle()" aria-label="Design umschalten">
+  <button mat-icon-button type="button" (click)="theme.toggle()" [attr.aria-label]="theme.choice() === 'light' ? 'Dunkles Design' : 'Helles Design'" [title]="theme.choice() === 'light' ? 'Dunkles Design' : 'Helles Design'">
     <mat-icon>{{ theme.choice() === 'light' ? 'dark_mode' : 'light_mode' }}</mat-icon>
   </button>
   @if (auth.isAuthenticated()) {
-    <button mat-icon-button (click)="logout()" aria-label="Abmelden">
-      <mat-icon>logout</mat-icon>
+    <button type="button" class="account-button" [matMenuTriggerFor]="accountMenu" [attr.aria-label]="'Konto' + (auth.user() ? ': ' + auth.user()!.email : '')" [title]="auth.user()?.email ?? 'Konto'">
+      <span class="avatar" [class.admin]="auth.isAdmin()">{{ (auth.user()?.email ?? '?')[0] }}</span>
     </button>
+    <mat-menu #accountMenu="matMenu" xPosition="before" class="account-menu">
+      @if (auth.user(); as user) {
+        <div class="account-head" (click)="$event.stopPropagation()">
+          <span class="avatar large" [class.admin]="user.is_admin">{{ user.email[0] }}</span>
+          <span class="account-text">
+            <span class="account-email">{{ user.email }}</span>
+            <span class="account-role">{{ user.is_admin ? 'Admin' : 'Benutzer' }}</span>
+          </span>
+        </div>
+      }
+      <button mat-menu-item routerLink="/projects"><mat-icon>folder</mat-icon>Projekte</button>
+      @if (auth.isAdmin()) {
+        <button mat-menu-item routerLink="/users"><mat-icon>manage_accounts</mat-icon>Benutzer verwalten</button>
+      }
+      <button mat-menu-item routerLink="/storage"><mat-icon>data_usage</mat-icon>Speicher</button>
+      <button mat-menu-item (click)="changePassword()"><mat-icon>key</mat-icon>Passwort ändern</button>
+      <button mat-menu-item (click)="logout()"><mat-icon>logout</mat-icon>Abmelden</button>
+    </mat-menu>
   }
-</mat-toolbar>
+</header>
 
 <main>
   <router-outlet />

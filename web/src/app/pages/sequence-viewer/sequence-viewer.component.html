@@ -1,88 +1,102 @@
 <div class="viewer-page">
-  <div class="build-marker">{{ buildMarker }}</div>
-  <div class="doc-topbar">
-    <a [routerLink]="['/projects', projectId]" class="back-link">
-      <button mat-stroked-button>
+  <div class="doc-topbar" role="toolbar" aria-label="Dokument">
+    <div class="doc-identity">
+      <a mat-icon-button class="back-link" [routerLink]="['/projects', projectId]" aria-label="Zurück zum Atlas" title="Zurück zum Atlas">
         <mat-icon>arrow_back</mat-icon>
-        Zurück zum Atlas
-      </button>
-    </a>
-    <div class="zoom-control">
-      <button type="button" mat-icon-button [disabled]="zoom() <= 0.5" (click)="adjustZoom(-0.1)">
-        <mat-icon>remove</mat-icon>
-      </button>
-      <span class="zoom-value">{{ zoomPercent() }}%</span>
-      <button type="button" mat-icon-button [disabled]="zoom() >= 3" (click)="adjustZoom(0.1)">
-        <mat-icon>add</mat-icon>
-      </button>
-      <button type="button" mat-icon-button aria-label="Seitenbreite" title="Seitenbreite" [class.active]="viewMode() === 'width' && !spread()" (click)="showPageWidth()">
-        <mat-icon>swap_horiz</mat-icon>
-      </button>
-      <button type="button" mat-icon-button aria-label="Gesamte Seite" title="Gesamte Seite" [class.active]="viewMode() === 'page' && !spread()" (click)="showWholePage()">
-        <mat-icon>fit_screen</mat-icon>
-      </button>
-      <button type="button" mat-icon-button [class.active]="spread()" aria-label="Doppelseiten" title="Doppelseiten: zwei Seiten nebeneinander" (click)="showSpread()">
-        <mat-icon>auto_stories</mat-icon>
-      </button>
-    </div>
-    <div class="toolbar-group mode-switch" role="group" aria-label="Modus">
-      <button type="button" mat-icon-button [class.active]="viewerMode() === 'edit'" [attr.aria-pressed]="viewerMode() === 'edit'" aria-label="Bearbeiten" title="Bearbeiten: Text, Absätze, Clips (Cmd gedrückt halten: kurz navigieren)" (mousedown)="$event.preventDefault()" (click)="setViewerMode('edit')">
-        <mat-icon>edit_note</mat-icon>
-      </button>
-      <button type="button" mat-icon-button [class.active]="viewerMode() === 'navigate'" [attr.aria-pressed]="viewerMode() === 'navigate'" aria-label="Navigieren" title="Navigieren: Klick setzt die Position; ← → ein Bild, Shift+← → ein Clip, Leertaste spielt" (mousedown)="$event.preventDefault()" (click)="setViewerMode('navigate')">
-        <mat-icon>near_me</mat-icon>
-      </button>
-    </div>
-    <button type="button" mat-icon-button class="play-toggle" [disabled]="kind().playback === 'none'" [attr.aria-label]="playing() ? 'Pause' : 'Abspielen'" (click)="togglePlayback()">
-      <mat-icon>{{ playing() ? 'pause' : 'play_arrow' }}</mat-icon>
-    </button>
-
-    <div class="toolbar-group" title="Rückgängig / Wiederholen">
-      <button type="button" mat-icon-button [disabled]="!canUndo()" aria-label="Rückgängig" [title]="'Rückgängig' + (undoTitle() ? ': ' + undoTitle() : '') + ' (Strg/Cmd+Z)'" (mousedown)="$event.preventDefault()" (click)="undo()">
-        <mat-icon>undo</mat-icon>
-      </button>
-      <button type="button" mat-icon-button [disabled]="!canRedo()" aria-label="Wiederholen" [title]="'Wiederholen' + (redoTitle() ? ': ' + redoTitle() : '') + ' (Strg/Cmd+Shift+Z)'" (mousedown)="$event.preventDefault()" (click)="redo()">
-        <mat-icon>redo</mat-icon>
-      </button>
+      </a>
+      <div class="doc-name">
+        <span class="doc-title" [title]="sequence()?.title ?? ''">{{ sequence()?.title }}</span>
+        @if (readOnly()) {
+          <span class="read-only-chip"><mat-icon>visibility</mat-icon>Nur lesen</span>
+        }
+      </div>
     </div>
 
-    <div class="toolbar-group" title="Clips">
-      <button type="button" mat-icon-button [disabled]="!canSplitClip()" aria-label="Clip teilen" title="Clip am Playhead teilen" (click)="splitClipAtPlayhead()">
-        <mat-icon>call_split</mat-icon>
-      </button>
-      <button type="button" mat-icon-button [disabled]="!canJoinClips()" aria-label="Clips verbinden" title="Clips an der Cursor-Lücke verbinden" (click)="joinClipsAtCaret()">
-        <mat-icon>call_merge</mat-icon>
-      </button>
-      <button type="button" mat-icon-button [disabled]="!!clipEditBusy()" aria-label="Rohsequenz einfügen" title="Rohsequenz einfügen: eine ganze Sequenz, auch anderer Art, an die Stelle des Cursors" (mousedown)="$event.preventDefault()" (click)="insertRawSequence()">
-        <mat-icon>playlist_add</mat-icon>
-      </button>
-      @if (clipEditBusy(); as busy) {
-        <span class="clip-edit-busy">{{ busy }}</span>
+    @if (!readOnly()) {
+      <!-- the one switch between the two modes: the thumb slides to the one in use -->
+      <div class="mode-switch" role="radiogroup" aria-label="Modus" [class.navigate]="viewerMode() === 'navigate'">
+        <span class="thumb" aria-hidden="true"></span>
+        <button type="button" role="radio" [attr.aria-checked]="viewerMode() === 'edit'" title="Bearbeiten: Text, Absätze, Clips (Cmd gedrückt halten: kurz navigieren)" (mousedown)="$event.preventDefault()" (click)="setViewerMode('edit')">
+          <mat-icon>edit</mat-icon><span>Bearbeiten</span>
+        </button>
+        <button type="button" role="radio" [attr.aria-checked]="viewerMode() === 'navigate'" title="Navigieren: Klick setzt die Position; ← → ein Bild, Shift+← → ein Clip, Leertaste spielt" (mousedown)="$event.preventDefault()" (click)="setViewerMode('navigate')">
+          <mat-icon>arrow_selector_tool</mat-icon><span>Navigieren</span>
+        </button>
+      </div>
+    }
+
+    <div class="tool-strip">
+      <div class="tool-group">
+        <button type="button" mat-icon-button class="play-toggle" [disabled]="kind().playback === 'none'" [attr.aria-label]="playing() ? 'Pause' : 'Abspielen'" [title]="(playing() ? 'Pause' : 'Abspielen') + ' (Leertaste)'" (click)="togglePlayback()">
+          <mat-icon>{{ playing() ? 'pause' : 'play_arrow' }}</mat-icon>
+        </button>
+      </div>
+
+      @if (!readOnly()) {
+        <div class="tool-group" aria-label="Rückgängig / Wiederholen">
+          <button type="button" mat-icon-button [disabled]="!canUndo()" aria-label="Rückgängig" [title]="'Rückgängig' + (undoTitle() ? ': ' + undoTitle() : '') + ' (Strg/Cmd+Z)'" (mousedown)="$event.preventDefault()" (click)="undo()">
+            <mat-icon>undo</mat-icon>
+          </button>
+          <button type="button" mat-icon-button [disabled]="!canRedo()" aria-label="Wiederholen" [title]="'Wiederholen' + (redoTitle() ? ': ' + redoTitle() : '') + ' (Strg/Cmd+Shift+Z)'" (mousedown)="$event.preventDefault()" (click)="redo()">
+            <mat-icon>redo</mat-icon>
+          </button>
+        </div>
+
+        <div class="tool-group" aria-label="Clips">
+          <button type="button" mat-icon-button [disabled]="!canSplitClip()" aria-label="Clip teilen" title="Clip am Playhead teilen" (click)="splitClipAtPlayhead()">
+            <mat-icon>call_split</mat-icon>
+          </button>
+          <button type="button" mat-icon-button [disabled]="!canJoinClips()" aria-label="Clips verbinden" title="Clips an der Cursor-Lücke verbinden" (click)="joinClipsAtCaret()">
+            <mat-icon>call_merge</mat-icon>
+          </button>
+          <button type="button" mat-icon-button [disabled]="!!clipEditBusy()" aria-label="Rohsequenz einfügen" title="Rohsequenz einfügen: eine ganze Sequenz, auch anderer Art, an die Stelle des Cursors" (mousedown)="$event.preventDefault()" (click)="insertRawSequence()">
+            <mat-icon>playlist_add</mat-icon>
+          </button>
+          @if (clipEditBusy(); as busy) {
+            <span class="clip-edit-busy">{{ busy }}</span>
+          }
+        </div>
       }
-    </div>
 
-    <div class="toolbar-group" title="Zwischenablage">
-      <button type="button" mat-icon-button aria-label="Kopieren" (mousedown)="$event.preventDefault()" (click)="copySelection()">
-        <mat-icon>content_copy</mat-icon>
-      </button>
-      <button type="button" mat-icon-button aria-label="Ausschneiden" (mousedown)="$event.preventDefault()" (click)="cutSelection()">
-        <mat-icon>content_cut</mat-icon>
-      </button>
-      <button type="button" mat-icon-button aria-label="Einfügen" (mousedown)="$event.preventDefault()" (click)="pasteAtCaret()">
-        <mat-icon>content_paste</mat-icon>
-      </button>
-    </div>
+      <div class="tool-group" aria-label="Zwischenablage">
+        <button type="button" mat-icon-button aria-label="Kopieren" title="Kopieren (Strg/Cmd+C)" (mousedown)="$event.preventDefault()" (click)="copySelection()">
+          <mat-icon>content_copy</mat-icon>
+        </button>
+        @if (!readOnly()) {
+          <button type="button" mat-icon-button aria-label="Ausschneiden" title="Ausschneiden (Strg/Cmd+X)" (mousedown)="$event.preventDefault()" (click)="cutSelection()">
+            <mat-icon>content_cut</mat-icon>
+          </button>
+          <button type="button" mat-icon-button aria-label="Einfügen" title="Einfügen (Strg/Cmd+V)" (mousedown)="$event.preventDefault()" (click)="pasteAtCaret()">
+            <mat-icon>content_paste</mat-icon>
+          </button>
+        }
+      </div>
 
-    <div class="toolbar-group" title="Formatierungszeichen ein-/ausblenden">
-      <button
-        type="button"
-        mat-icon-button
-        [class.active]="showFormattingMarks()"
-        aria-label="Formatierungszeichen ein-/ausblenden"
-        (click)="toggleFormattingMarks()"
-      >
-        <mat-icon>{{ showFormattingMarks() ? 'visibility' : 'visibility_off' }}</mat-icon>
-      </button>
+      <div class="tool-group" aria-label="Ansicht">
+        <button type="button" mat-icon-button class="toggle" [class.on]="showFormattingMarks()" [attr.aria-pressed]="showFormattingMarks()" aria-label="Formatierungszeichen" [title]="(showFormattingMarks() ? 'Formatierungszeichen ausblenden' : 'Formatierungszeichen einblenden') + ': Absätze, Umbrüche, Satzspiegel'" (mousedown)="$event.preventDefault()" (click)="toggleFormattingMarks()">
+          <mat-icon>format_paragraph</mat-icon>
+        </button>
+      </div>
+
+      <div class="tool-group zoom-control" aria-label="Zoom">
+        <button type="button" mat-icon-button [disabled]="zoom() <= 0.5" aria-label="Verkleinern" title="Verkleinern" (click)="adjustZoom(-0.1)">
+          <mat-icon>zoom_out</mat-icon>
+        </button>
+        <span class="zoom-value">{{ zoomPercent() }} %</span>
+        <button type="button" mat-icon-button [disabled]="zoom() >= 3" aria-label="Vergrößern" title="Vergrößern" (click)="adjustZoom(0.1)">
+          <mat-icon>zoom_in</mat-icon>
+        </button>
+        <span class="divider" aria-hidden="true"></span>
+        <button type="button" mat-icon-button class="toggle" [class.on]="viewMode() === 'width' && !spread()" aria-label="Seitenbreite" title="Seitenbreite" (click)="showPageWidth()">
+          <mat-icon>fit_page_width</mat-icon>
+        </button>
+        <button type="button" mat-icon-button class="toggle" [class.on]="viewMode() === 'page' && !spread()" aria-label="Gesamte Seite" title="Gesamte Seite" (click)="showWholePage()">
+          <mat-icon>fit_page</mat-icon>
+        </button>
+        <button type="button" mat-icon-button class="toggle" [class.on]="spread()" aria-label="Doppelseiten" title="Doppelseiten: zwei Seiten nebeneinander" (click)="showSpread()">
+          <mat-icon>auto_stories</mat-icon>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -145,7 +159,7 @@
           class="doc-flow"
           [class.navigate-mode]="effectiveMode() === 'navigate'"
           [class.show-marks]="showFormattingMarks()"
-          [attr.contenteditable]="viewerMode() === 'edit' ? 'true' : 'false'"
+          [attr.contenteditable]="editable() ? 'true' : 'false'"
           spellcheck="false"
           #flowRoot
           (keydown)="onFlowKeydown($event)"
@@ -347,7 +361,7 @@
         />
 
         <!-- Always shown: the Cmd navigate peek only changes what a click in the document does (found live: holding Cmd for Cmd+C/V hid the menus). -->
-          <div class="fmt-panel">
+          <div class="fmt-panel" [hidden]="readOnly()">
             <!-- Zeichen: how text and clips (the words) look. Targets the
                  selected clips, else the text of the paragraph with the caret. -->
             <fieldset class="style-section" [disabled]="!charTarget()">
@@ -565,7 +579,7 @@
             }
           </div>
 
-        <div class="fmt-panel format-editor-disclosure">
+        <div class="fmt-panel format-editor-disclosure" [hidden]="readOnly()">
           <button type="button" class="disclosure-toggle" (click)="toggleFormatEditor()">
             <mat-icon>{{ formatEditorOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
             Style-Editor

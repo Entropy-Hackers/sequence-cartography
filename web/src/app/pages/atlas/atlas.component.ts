@@ -240,6 +240,21 @@ export class AtlasComponent implements OnDestroy {
 
   // ---- the project ----
 
+  protected async showMembers(): Promise<void> {
+    const project = this.project();
+    if (!project) {
+      return;
+    }
+    await this.dialogs.members({ projectId: project.id, projectName: project.name, role: project.role });
+    // one's own rights may have changed, or the project's admins
+    try {
+      this.project.set(await this.projectsService.get(project.id));
+    } catch {
+      // no longer a member: the list of projects
+      void this.router.navigateByUrl('/projects');
+    }
+  }
+
   protected async renameProject(): Promise<void> {
     const project = this.project();
     const name = project && (await this.dialogs.text({ title: 'Projekt umbenennen', label: 'Name', value: project.name, action: 'Umbenennen' }));

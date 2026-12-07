@@ -1,7 +1,7 @@
 .login-page {
   // Percentage heights don't resolve through <main>'s min-height alone,
   // so anchor to the viewport minus the toolbar's fixed height instead.
-  min-height: calc(100vh - 64px);
+  min-height: calc(100vh - var(--app-bar-height, 56px));
   display: flex;
   align-items: center;
   justify-content: center;

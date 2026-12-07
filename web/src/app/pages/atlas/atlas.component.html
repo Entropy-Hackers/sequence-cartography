@@ -4,8 +4,11 @@
       <a class="back" routerLink="/projects"><mat-icon>arrow_back</mat-icon>Projekte</a>
       <h1>{{ project()?.name }}</h1>
     </div>
-    @if (project()) {
+    @if (project(); as p) {
       <div class="actions">
+        <button mat-button type="button" class="members-button" (click)="showMembers()" [title]="'Mitglieder und Rechte' + (p.owners?.length ? ' · Projekt-Admin: ' + p.owners!.join(', ') : '')">
+          <mat-icon>group</mat-icon>Mitglieder
+        </button>
         @if (canEdit() && films()) {
           <input #fileInput type="file" accept="video/*" (change)="onFileSelected($event)" hidden />
           <button mat-stroked-button type="button" [disabled]="uploading()" (click)="fileInput.click()"><mat-icon>upload</mat-icon>Video hochladen</button>
@@ -23,7 +26,7 @@
             <button mat-menu-item (click)="renameProject()"><mat-icon>edit</mat-icon>Projekt umbenennen</button>
           </mat-menu>
         } @else {
-          <span class="read-only">nur lesen</span>
+          <span class="read-only"><mat-icon>visibility</mat-icon>Nur lesen</span>
         }
       </div>
     }

@@ -8,6 +8,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { SourceAsset } from '../core/models';
+import { MembersDialogComponent, MembersQuestion } from './members-dialog.component';
 
 interface TextQuestion {
   title: string;
@@ -223,6 +224,11 @@ export class DialogsService {
   /** The id of the raw sequence chosen, or null. */
   async rawSequence(data: RawChoice[]): Promise<string | null> {
     return (await firstValueFrom(this.dialog.open<RawChoiceDialogComponent, RawChoice[], string>(RawChoiceDialogComponent, { data, width: '560px' }).afterClosed())) ?? null;
+  }
+
+  /** Resolves once closed. */
+  async members(data: MembersQuestion): Promise<void> {
+    await firstValueFrom(this.dialog.open<MembersDialogComponent, MembersQuestion>(MembersDialogComponent, { data, width: '620px', maxWidth: '95vw', autoFocus: false }).afterClosed());
   }
 
   async newDocument(data: NewDocumentQuestion): Promise<NewDocument | null> {

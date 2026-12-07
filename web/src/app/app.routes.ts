@@ -21,6 +21,11 @@ export const routes: Routes = [
       import('./pages/sequence-viewer/sequence-viewer.component').then((m) => m.SequenceViewerComponent),
   },
   {
+    path: 'users',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/users/users.component').then((m) => m.UsersComponent),
+  },
+  {
     path: 'storage',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/storage/storage.component').then((m) => m.StorageComponent),
