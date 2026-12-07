@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from flask import Blueprint, jsonify, request
-from flask_jwt_extended import create_access_token
+import uuid
+
+from flask_jwt_extended import create_access_token, get_jwt_identity, jwt_required
 from sqlalchemy import select
 
 from ..database import get_session
@@ -47,4 +49,41 @@ def login():
         return jsonify(error="invalid email or password"), 401
 
     token = create_access_token(identity=str(user.id))
-    return jsonify(access_token=token, user={"id": str(user.id), "email": user.email})
+    return jsonify(access_token=token, user=user_dict(user))
+
+
+def user_dict(user: User) -> dict:
+    return {"id": str(user.id), "email": user.email, "is_admin": user.is_admin}
+
+
+def current_user(session) -> User | None:
+    """The account the token speaks for; None once it has been removed."""
+    return session.get(User, uuid.UUID(get_jwt_identity()))
+
+
+@bp.get("/me")
+@jwt_required()
+def me():
+    user = current_user(get_session())
+    if user is None:
+        return jsonify(error="no such account"), 401
+    return jsonify(user_dict(user))
+
+
+@bp.post("/password")
+@jwt_required()
+def change_password():
+    """One's own: the current one first."""
+    body = request.get_json(force=True, silent=True) or {}
+    session = get_session()
+    user = current_user(session)
+    if user is None:
+        return jsonify(error="no such account"), 401
+    if not user.check_password(body.get("current", "")):
+        return jsonify(error="the current password is wrong"), 403
+    new = body.get("new", "")
+    if not isinstance(new, str) or len(new) < 8:
+        return jsonify(error="password must be at least 8 characters"), 400
+    user.set_password(new)
+    session.commit()
+    return "", 204
